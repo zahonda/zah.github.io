@@ -253,7 +253,7 @@
   <h4>🛠 表示がおかしい時</h4>
   <div class="prow"><label><input type="checkbox" id="fxCompat"> 互換モード（iPhone向けの軽い描画方式）</label></div>
   <div class="prow"><button class="chip" id="diagBtn">🩺 診断情報を表示</button></div>
-  <div class="pnote">プリセット（雪・桜など）はボタンをもう一度押すとオフ。爆発は選択中のモデルの位置で起き、落雷は選択中のモデルの頭上に落ちます（モデルが無ければ画面中央）。「雷（ランダム）」は背景のあちこちに雷が落ち続けます。雨と組み合わせると雷雨になります。キラキラ・自作パーティクルは選択中のモデルに付きます。エフェクトはiPhoneの処理が重くなるので、録画がカクつく時は数を減らしてください。設定は端末に保存されます。</div>
+  <div class="pnote">プリセット（雪・桜など）はボタンをもう一度押すとオフ。爆発は選択中のモデルの位置で起き、落雷は選択中のモデルの頭上に落ちます（モデルが無ければ画面中央）。「雷（ランダム）」は背景のあちこちに雷が落ち続けます。雨と組み合わせると雷雨になります。キラキラ・自作パーティクルは選択中のモデルに付きます（モデルが無い時は画面中央）。エフェクトはiPhoneの処理が重くなるので、録画がカクつく時は数を減らしてください。設定は端末に保存されます。</div>
 </div>
 
 <div id="posePanel" class="mpanel" hidden>
@@ -2664,17 +2664,19 @@ function updateFXInner(dt) {
   if (qBatch) {
     const sp = ptSystems.sparkle;
     if (sp) {
+      // 選択中のモデルの周りに出す。モデルが無い・非表示の時は画面中央に出す
       const target = sel && sel.pivot.visible ? sel : null;
       if (target) {
         _box.setFromObject(target.holder);
         _box.getCenter(_fc);
         sp.emitter.position.copy(_fc);
         sp.emitter.scale.setScalar(Math.max(_box.getSize(_sz).length() / 2, 0.05));
+      } else {
+        sp.emitter.position.set(0, 0, BASE_Z);
+        sp.emitter.scale.setScalar(0.9);
       }
-      // モデルが無い・非表示の時は止めて隠す（カメラ位置で粒が出ないように）
-      if (!target && !sp.userData_paused) { sp.restart(); sp.pause(); sp.userData_paused = true; }   // 粒も消す
-      if (target && sp.userData_paused) { sp.play(); sp.userData_paused = false; }
-      sp.emitter.visible = !!target;
+      if (sp.userData_paused) { sp.play(); sp.userData_paused = false; }
+      sp.emitter.visible = true;
     }
     qBatch.update(Math.min(dt, 0.1));
   }
