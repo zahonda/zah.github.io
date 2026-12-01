@@ -244,6 +244,10 @@
   <h4>🔊 効果音（雷・爆発）</h4>
   <div class="prow"><label><input type="checkbox" id="sfxOn"> 効果音を鳴らす</label><button class="chip" id="sfxTestBtn" style="margin-left:auto">試し聞き</button></div>
   <div class="prow"><span>音量</span><input type="range" id="fxSfxVol" min="0" max="1" step="0.05"><output id="oSfxVol"></output></div>
+  <div class="prow"><label><input type="checkbox" id="sfxRain"> 雨音（雨がオンの時）</label></div>
+  <div class="prow"><label><input type="checkbox" id="sfxSparkle"> キラキラ音（キラキラがオンの時）</label></div>
+  <div class="chips"><button class="chip" id="windBtn">🌬 風の音</button></div>
+  <div class="prow"><span>風の強さ</span><input type="range" id="fxWindAmt" min="0.1" max="1" step="0.05"><output id="oWindAmt"></output></div>
   <div class="pnote">効果音は録画にも入ります（マイクがオンなら声と混ぜて記録）。遠くの雷ほど光ってから音が届くまで遅れます（音速 約340m/s）。マナーモードでは鳴らない機種があります。</div>
 
   <h4>🛠 表示がおかしい時</h4>
@@ -1618,6 +1622,7 @@ const FX_DEFAULT = {
   grain: false, grainAmt: 0.18, vig: false, vigAmt: 0.55,
   particles: [], ptAmt: 1, boomSize: 1, boltPow: 1, storm: false,
   rainAmt: 1, rainWind: 0.2, stormFreq: 1, sfx: true, sfxVol: 0.8,
+  sfxRain: true, sfxSparkle: true, wind: false, windAmt: 0.5,
   boltTarget: 'head', boltLen: 1, boltTilt: 0, boltTiltRand: true, boltTime: 1,
   // iPhone/iPad では、エフェクト用の高品質バッファ（半精度浮動小数＋マルチサンプル）で表示が崩れることがあるため既定でオン
   compat: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
@@ -2339,7 +2344,110 @@ function stopSfx(g) {
   setTimeout(() => g.disconnect(), 400);
 }
 function stopFarThunder() { while (farThunder.length) stopSfx(farThunder.pop()); }
-function stopAllSfx() { stopFarThunder(); if (boomSfx) { stopSfx(boomSfx); boomSfx = null; } for (const st of strikes) if (st.sfx) stopSfx(st.sfx); }
+// ---------- 環境音（雨・風・キラキラ）: 鳴らし続ける音 ----------
+const amb = { rain: null, wind: null, sparkleNext: 0 };
+let rainBuf = null;
+// 雨の音を4秒分あらかじめ作ってループ再生する（サーという音＋たくさんの雨粒）
+function makeRainBuffer() {
+  const sr = actx.sampleRate, n = sr * 4, buf = actx.createBuffer(2, n, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; lp = lp * 0.96 + w * 0.04; d[i] = w * 0.05 + lp * 0.5; }
+    for (let k = 0; k < 2600; k++) {            // 雨粒: 短く減衰する「パラッ」
+      const t0 = Math.floor(Math.random() * n), len = Math.floor((0.0015 + Math.random() * 0.008) * sr);
+      const amp = 0.04 + Math.random() ** 3 * 0.45, tau = len * 0.22;
+      for (let j = 0; j < len; j++) d[(t0 + j) % n] += amp * Math.exp(-j / tau) * (Math.random() * 2 - 1);
+    }
+  }
+  return buf;
+}
+function startRainSound() {
+  if (!rainBuf) rainBuf = makeRainBuffer();
+  const src = actx.createBufferSource();
+  src.buffer = rainBuf; src.loop = true;
+  const hp = filt('highpass', 250), lp = filt('lowpass', 5000), g = actx.createGain();
+  g.gain.value = 0.0001;
+  src.connect(hp).connect(lp).connect(g).connect(sfxMaster);
+  src.start();
+  return { src, lp, g };
+}
+// 風: 低いゴーッ＋高めのヒューを、不規則な強弱（ときどき突風）で鳴らす
+function startWindSound() {
+  const mk = (type, f, q, rate) => {
+    const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true; src.playbackRate.value = rate;
+    const fl = filt(type, f, q), g = actx.createGain(); g.gain.value = 0.0001;
+    src.connect(fl).connect(g).connect(sfxMaster); src.start(0, Math.random() * 3);
+    return { src, fl, g };
+  };
+  return { low: mk('lowpass', 300, 0.7, 0.6), whistle: mk('bandpass', 700, 6, 1), next: 0, level: 0.5 };
+}
+function stopAmb(key) {
+  const a = amb[key];
+  if (!a) return;
+  const t = actx.currentTime;
+  const parts = key === 'wind' ? [a.low, a.whistle] : [a];
+  for (const p of parts) { p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0.0001, t, 0.25); p.src.stop(t + 1.5); }
+  amb[key] = null;
+}
+// キラキラ: 高い鈴の音（不協和にならない5音）を左右に散らして鳴らす
+const CHIME = [1568, 1760, 2093, 2349, 2637, 3136, 3520];
+function playChime() {
+  const t = actx.currentTime, f = CHIME[Math.floor(Math.random() * CHIME.length)], dec = 0.6 + Math.random() * 0.8;
+  const out = actx.createGain();
+  let node = out;
+  if (actx.createStereoPanner) { const pn = actx.createStereoPanner(); pn.pan.value = Math.random() * 1.6 - 0.8; out.connect(pn); node = pn; }
+  node.connect(sfxMaster);
+  for (const [mul, a] of [[1, 0.13], [2.76, 0.035], [5.4, 0.014]]) {
+    const o = actx.createOscillator(); o.type = 'sine'; o.frequency.value = f * mul;
+    o.connect(envGain(t, a * (0.5 + Math.random() * 0.5), 0.002, dec / mul ** 0.5)).connect(out);
+    o.start(t); o.stop(t + dec + 0.1);
+  }
+  setTimeout(() => out.disconnect(), (dec + 0.5) * 1000);
+}
+
+// 状態に合わせて環境音を出したり止めたりする（設定変更時と、描画ループで定期的に呼ぶ）
+function updateAmbient() {
+  if (!actx || !fx.sfx || actx.state !== 'running') { if (actx) { stopAmb('rain'); stopAmb('wind'); } return; }
+  const t = actx.currentTime;
+  // 雨
+  const rainOn = fx.sfxRain && fx.particles.includes('rain');
+  if (rainOn && !amb.rain) amb.rain = startRainSound();
+  if (!rainOn && amb.rain) stopAmb('rain');
+  if (amb.rain) {
+    const ra = Math.min(fx.rainAmt, 3);
+    amb.rain.g.gain.setTargetAtTime(0.45 * Math.pow(ra, 0.6), t, 0.4);
+    amb.rain.lp.frequency.setTargetAtTime(2500 + 1500 * ra, t, 0.4);   // 強い雨ほど明るい音
+  }
+  // 風
+  if (fx.wind && !amb.wind) amb.wind = startWindSound();
+  if (!fx.wind && amb.wind) stopAmb('wind');
+}
+// 描画ループから: 風の強弱とキラキラ音の発生
+function tickAmbient(dt) {
+  if (!actx || !fx.sfx || actx.state !== 'running') return;
+  const t = actx.currentTime;
+  const w = amb.wind;
+  if (w && t > w.next) {
+    // 次の強さを不規則に決める（15%で突風）
+    const base = fx.windAmt, gust = Math.random() < 0.15;
+    w.level = base * (gust ? 1.4 + Math.random() * 0.4 : 0.35 + Math.random() * 0.65);
+    const tc = gust ? 0.35 : 0.9 + Math.random() * 0.8;
+    w.low.g.gain.setTargetAtTime(0.55 * w.level, t, tc);
+    w.low.fl.frequency.setTargetAtTime(160 + 420 * w.level, t, tc);
+    w.whistle.g.gain.setTargetAtTime(0.12 * w.level * w.level, t, tc);
+    w.whistle.fl.frequency.setTargetAtTime(450 + 900 * w.level, t, tc);
+    w.next = t + (gust ? 0.6 : 0.8 + Math.random() * 1.6);
+  }
+  // キラキラ音: キラキラが表示されている間、ランダムな間隔で
+  const sp = ptSystems.sparkle;
+  if (fx.sfxSparkle && sp && sp.emitter.visible) {
+    amb.sparkleNext -= dt;
+    if (amb.sparkleNext <= 0) { playChime(); amb.sparkleNext = (0.12 + Math.random() * 0.55) / Math.max(fx.ptAmt, 0.3); }
+  }
+}
+
+function stopAllSfx() { if (actx) { stopAmb('rain'); stopAmb('wind'); } stopFarThunder(); if (boomSfx) { stopSfx(boomSfx); boomSfx = null; } for (const st of strikes) if (st.sfx) stopSfx(st.sfx); }
 function noiseSrc(t0, dur, rate = 1) {
   const src = actx.createBufferSource();
   src.buffer = noiseBuf; src.loop = true; src.playbackRate.value = rate;
@@ -2452,6 +2560,7 @@ function updateFxButtons(force) {
   else if (boltActive()) setBtn('boltBtn', '⚡ 落雷中（押すと停止）', 'on');
   else setBtn('boltBtn', '⚡ 落雷', '');
   setBtn('boltDelayBtn', countdowns.bolt ? `⏱ あと${countdowns.bolt.n}秒（押すと取消）` : '⏱ 3秒後に落雷', countdowns.bolt ? 'wait' : '');
+  setBtn('windBtn', fx.wind ? '🌬 風の音オン（押すと停止）' : '🌬 風の音', fx.wind ? 'on' : '');
   setBtn('stormBtn', fx.storm ? '🌩 雷オン（押すと停止）' : '🌩 雷（ランダム）', fx.storm ? 'on' : '');
   const rs = fx.storm && fx.particles.includes('rain');
   setBtn('rainstormBtn', rs ? '⛈ 雷雨中（押すと停止）' : '⛈ 雷雨セット（雨＋雷）', rs ? 'on' : '');
@@ -2532,8 +2641,11 @@ function updateFX(dt) {
     if (!fxErrShown) { fxErrShown = true; window.__showErr('エフェクト更新エラー: ' + err.message); }
   }
 }
+let ambFrame = 0;
 function updateFXInner(dt) {
   updateFxButtons();
+  tickAmbient(Math.min(dt, 0.1));
+  if (++ambFrame % 30 === 0) updateAmbient();   // 音の準備が後からできた時なども拾う
   updateLightning(Math.min(dt, 0.1));
   updateBoomLights(Math.min(dt, 0.1));
   if (qBatch) {
@@ -2696,6 +2808,8 @@ function initFXPanel() {
       b.addEventListener('click', () => {
         fx.particles = fx.particles.includes(k) ? fx.particles.filter(x => x !== k) : [...fx.particles, k];
         saveFX(); drawPt(); rebuildParticles();
+        if (fx.sfx && (k === 'rain' || k === 'sparkle')) ensureAudio();
+        updateAmbient();
       });
       pc.appendChild(b);
     }
@@ -2708,7 +2822,7 @@ function initFXPanel() {
     if (f) loadCustomVFX(f);
   });
   $('vfxClearBtn').addEventListener('click', () => { if (Q) clearCustomVFX(); else toast('自作パーティクルは読み込まれていません'); });
-  $('ptAllOffBtn').addEventListener('click', () => { clearAllParticles(); drawPt(); toast('すべてのパーティクルを消しました'); });
+  $('ptAllOffBtn').addEventListener('click', () => { clearAllParticles(); drawPt(); updateAmbient(); toast('すべてのパーティクルを消しました'); });
   bind('fxBoomSize', 'boomSize', v => (+v).toFixed(1) + '×', () => {});
   $('fxCompat').checked = fx.compat;
   $('fxCompat').addEventListener('change', e => { fx.compat = e.target.checked; saveFX(); rebuildEffects(); });
@@ -2762,6 +2876,8 @@ function initFXPanel() {
     setStorm(on);
     fx.particles = on ? [...new Set([...fx.particles, 'rain'])] : fx.particles.filter(x => x !== 'rain');
     saveFX(); drawPt(); rebuildParticles(); updateFxButtons(true);
+    if (on && fx.sfx) ensureAudio();
+    updateAmbient();
   });
   bind('fxStormFreq', 'stormFreq', v => (+v).toFixed(1) + '×', () => {});
   // 雨の強さ・風を変えたら雨だけ作り直す
@@ -2770,13 +2886,19 @@ function initFXPanel() {
     if (ptSystems.rain) { removeSystem(ptSystems.rain); delete ptSystems.rain; }
     rebuildParticles();
   }, 250); };
-  bind('fxRainAmt', 'rainAmt', v => (+v).toFixed(1) + '×', rebuildRain);
+  bind('fxRainAmt', 'rainAmt', v => (+v).toFixed(1) + '×', () => { rebuildRain(); updateAmbient(); });
   bind('fxRainWind', 'rainWind', v => (v > 0.02 ? '右へ' : v < -0.02 ? '左へ' : 'なし') + (Math.abs(v) > 0.02 ? Math.round(Math.abs(v) * 100) + '%' : ''), rebuildRain);
   // 効果音
   $('sfxOn').checked = fx.sfx;
-  $('sfxOn').addEventListener('change', e => { fx.sfx = e.target.checked; saveFX(); if (fx.sfx) ensureAudio(); else stopAllSfx(); });
+  $('sfxOn').addEventListener('change', e => { fx.sfx = e.target.checked; saveFX(); if (fx.sfx) ensureAudio(); else stopAllSfx(); updateAmbient(); });
   bind('fxSfxVol', 'sfxVol', v => Math.round(v * 100) + '%', () => { if (sfxMaster) sfxMaster.gain.value = fx.sfxVol; });
   $('sfxTestBtn').addEventListener('click', () => { if (ensureAudio()) playThunder(0, sfxEvent()); });
+  $('sfxRain').checked = fx.sfxRain;
+  $('sfxRain').addEventListener('change', e => { fx.sfxRain = e.target.checked; saveFX(); updateAmbient(); });
+  $('sfxSparkle').checked = fx.sfxSparkle;
+  $('sfxSparkle').addEventListener('change', e => { fx.sfxSparkle = e.target.checked; saveFX(); updateAmbient(); });
+  $('windBtn').addEventListener('click', () => { fx.wind = !fx.wind; saveFX(); if (fx.wind) ensureAudio(); updateAmbient(); updateFxButtons(true); });
+  bind('fxWindAmt', 'windAmt', v => Math.round(v * 100) + '%', () => updateAmbient());
   updateFxButtons(true);
 
   // 保存してあった設定で起動
