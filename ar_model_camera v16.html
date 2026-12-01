@@ -2332,8 +2332,18 @@ function ensureAudio() {
 }
 // iPhone: マナーモードでも鳴るように（対応しているiOSのみ）。マイク使用時は録音と両立する種類に
 function setAudioSession() {
-  try { if (navigator.audioSession) navigator.audioSession.type = micOn ? 'play-and-record' : 'playback'; } catch (e) {}
+  try {
+    const want = micOn ? 'play-and-record' : 'playback';
+    // 同じ値でも設定し直すと iPhone では音の出力が中断されることがあるので、変わる時だけ設定する
+    if (navigator.audioSession && navigator.audioSession.type !== want) navigator.audioSession.type = want;
+  } catch (e) {}
 }
+// 中断された音を復帰させる（iPhone: 電話・他のアプリ・音の設定変更などで 'interrupted' や 'suspended' になる）
+function resumeAudio() {
+  if (actx && fx.sfx && actx.state !== 'running' && actx.state !== 'closed') actx.resume().catch(() => {});
+}
+// 画面に触れた時は確実に復帰できる（iPhoneは操作の中での復帰が一番確実）
+['pointerdown', 'touchend'].forEach(ev => document.addEventListener(ev, resumeAudio, { capture: true, passive: true }));
 function sfxEvent() { const g = actx.createGain(); g.connect(sfxMaster); return g; }
 function stopSfx(g) {
   if (!g || !actx) return;
@@ -2408,7 +2418,9 @@ function playChime() {
 
 // 状態に合わせて環境音を出したり止めたりする（設定変更時と、描画ループで定期的に呼ぶ）
 function updateAmbient() {
-  if (!actx || !fx.sfx || actx.state !== 'running') { if (actx) { stopAmb('rain'); stopAmb('wind'); } return; }
+  if (!actx) return;
+  if (!fx.sfx) { stopAmb('rain'); stopAmb('wind'); return; }
+  if (actx.state !== 'running') { resumeAudio(); return; }   // 中断中は音を消さずに復帰を待つ
   const t = actx.currentTime;
   // 雨
   const rainOn = fx.sfxRain && fx.particles.includes('rain');
@@ -2425,7 +2437,8 @@ function updateAmbient() {
 }
 // 描画ループから: 風の強弱とキラキラ音の発生
 function tickAmbient(dt) {
-  if (!actx || !fx.sfx || actx.state !== 'running') return;
+  if (!actx || !fx.sfx) return;
+  if (actx.state !== 'running') { resumeAudio(); return; }
   const t = actx.currentTime;
   const w = amb.wind;
   if (w && t > w.next) {
@@ -2659,7 +2672,7 @@ function updateFXInner(dt) {
         sp.emitter.scale.setScalar(Math.max(_box.getSize(_sz).length() / 2, 0.05));
       }
       // モデルが無い・非表示の時は止めて隠す（カメラ位置で粒が出ないように）
-      if (!target && !sp.userData_paused) { sp.pause(); sp.userData_paused = true; }
+      if (!target && !sp.userData_paused) { sp.restart(); sp.pause(); sp.userData_paused = true; }   // 粒も消す
       if (target && sp.userData_paused) { sp.play(); sp.userData_paused = false; }
       sp.emitter.visible = !!target;
     }
@@ -2684,6 +2697,9 @@ function showDiagnostics() {
       `頂点uniform: ${gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS)} / テクスチャ: ${gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)}`,
     `エフェクト: ${on.join(' / ') || 'なし'} / ポスト処理: ${usePP ? '使用中' : '未使用'}（${composerCompat === null ? '未作成' : composerCompat ? '互換' : '高品質'}）`,
     `描画: 呼び出し${renderer.info.render.calls} / 三角形${renderer.info.render.triangles} / プログラム${renderer.info.programs.length}`,
+    `音: ${actx ? actx.state : '未準備'} / 効果音${fx.sfx ? 'オン' : 'オフ'} / セッション: ${navigator.audioSession ? navigator.audioSession.type : '非対応'}`,
+    `キラキラ: ${ptSystems.sparkle ? `粒${ptSystems.sparkle.particleNum} ${ptSystems.sparkle.paused ? '停止中' : '動作中'} 表示${ptSystems.sparkle.emitter.visible ? '○' : '×'}` : 'オフ'}` +
+      ` / 選択中モデル: ${sel ? sel.name + (sel.pivot.visible ? '' : '（非表示）') : 'なし'}`,
   ];
   for (const m of models) {
     let meshes = 0, vis = 0;
