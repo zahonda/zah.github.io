@@ -107,6 +107,7 @@
   .grip::before{content:'';width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
   .grip span{font-size:10px;color:#9aa6b8;line-height:1}
   .grip + h4{border-top:none !important;margin-top:0 !important;padding-top:0 !important}
+  #lightPanel h4{margin:8px 0 2px;font-size:13px;color:#ffcc33;border-top:1px solid rgba(255,255,255,.15);padding-top:6px}
   #fxPanel h4{margin:8px 0 2px;font-size:13px;color:#ffcc33;border-top:1px solid rgba(255,255,255,.15);padding-top:6px}
   #fxPanel h4:first-child{border-top:none;margin-top:0;padding-top:0}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
@@ -173,6 +174,15 @@
 </div>
 
 <div id="lightPanel" hidden>
+  <h4>☀️ 本物の太陽に合わせる</h4>
+  <div class="chips">
+    <button class="chip" id="solarBtn">☀️ 太陽に合わせる</button>
+    <button class="chip" id="solarCalBtn">🎯 いまカメラが太陽の方を向いている</button>
+  </div>
+  <div class="prow"><label><input type="checkbox" id="solarTilt" checked> 影の面の角度をスマホの傾きに合わせる</label></div>
+  <div class="prow"><span>方位の補正</span><input type="range" id="solarOff" min="-60" max="60" step="1"><output id="oSolarOff"></output></div>
+  <div class="pnote" id="solarStatus">現在地と時刻から太陽の方位・高度を計算し、スマホの向き（コンパス）と傾きに合わせて光と影を自動で設定します。</div>
+  <h4>🔧 手動の設定</h4>
   <div class="prow"><label><input type="checkbox" id="shadowOn" checked> 影を表示</label></div>
   <div class="prow"><span>光の方位</span><input type="range" id="lAz" min="0" max="360" step="1"><output id="oAz"></output></div>
   <div class="prow"><span>光の高さ</span><input type="range" id="lEl" min="3" max="90" step="1"><output id="oEl"></output></div>
@@ -188,6 +198,11 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
+  <h4>🧍 人物の前後関係</h4>
+  <div class="chips"><button class="chip" id="occBtn">🧍 人をモデルより手前に表示</button></div>
+  <div class="prow"><span>境界</span><input type="range" id="fxOccEdge" min="0.02" max="0.3" step="0.01"><output id="oOccEdge"></output></div>
+  <div class="pnote" id="occStatus">カメラに映った人を切り抜いて、モデルより手前に重ねます。人がモデルの前を横切ると、モデルが人の後ろに隠れます（奥行きは測れないため、人は常に手前として扱います）。</div>
+
   <h4>🌟 ブルーム（モデルとパーティクルだけ光らせる）</h4>
   <div class="prow"><label><input type="checkbox" id="fxBloom"> オン</label><span id="fxState" style="margin-left:auto;color:#9aa6b8"></span></div>
   <div class="prow"><span>強さ</span><input type="range" id="fxBloomInt" min="0" max="4" step="0.05"><output id="oBloomInt"></output></div>
@@ -1519,6 +1534,94 @@ function drawOverlay() {
   }
 }
 
+// ---------- 人物の前後関係（MediaPipe Image Segmenter で人を切り抜く） ----------
+const SEG_MODEL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+let segmenter = null, segLoading = null, segTs = 0, segLast = 0, segFps = 0, segFrames = 0, segFpsT = 0;
+let maskTex = null, maskData = null, occMesh = null;
+
+function occSetStatus(t) { const el = document.getElementById('occStatus'); if (el) el.textContent = t; }
+
+async function ensureSegmenter() {
+  if (segmenter) return segmenter;
+  if (!segLoading) segLoading = (async () => {
+    occSetStatus('人物の切り抜きモデルを読み込み中…（初回は数秒）');
+    const { FilesetResolver, ImageSegmenter } = await import(`${MP_BASE}/vision_bundle.mjs`);
+    const files = await FilesetResolver.forVisionTasks(`${MP_BASE}/wasm`);
+    const opts = delegate => ({ baseOptions: { modelAssetPath: SEG_MODEL, delegate },
+      runningMode: 'VIDEO', outputCategoryMask: false, outputConfidenceMasks: true });
+    let used = 'GPU';
+    try { segmenter = await ImageSegmenter.createFromOptions(files, opts('GPU')); }
+    catch (e) { used = 'CPU'; segmenter = await ImageSegmenter.createFromOptions(files, opts('CPU')); }
+    occSetStatus(`人物を切り抜いています（${used}）`);
+    return segmenter;
+  })().catch(err => {
+    segLoading = null;
+    occSetStatus('⚠️ 人物の切り抜きモデルを読み込めませんでした');
+    window.__showErr('人物の切り抜きモデルを読み込めませんでした: ' + (err.message || err));
+    throw err;
+  });
+  return segLoading;
+}
+
+// カメラ映像の「人の部分」だけを、モデルより手前に描く板（カメラの直前に置き、画面全体を覆う）
+function ensureOccMesh() {
+  if (occMesh) return;
+  maskTex = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
+  occMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
+    map: videoTex, alphaMap: maskTex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  occMesh.renderOrder = 5;            // モデル・影の後、パーティクル（雨・雪）より前
+  occMesh.frustumCulled = false;
+  occMesh.visible = false;
+  occMesh.userData.noBloom = true;
+  scene.add(occMesh);
+}
+
+function updateOcclusion(now) {
+  if (!fx.occ || !videoTex) { if (occMesh) occMesh.visible = false; return; }
+  ensureOccMesh();
+  // 板の位置と大きさ（背景と同じ映り方になるよう、映像の切り出し・反転・ズームを共有）
+  const d = 0.3, hh = d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  occMesh.position.set(0, 0, -d);
+  occMesh.scale.set(hh * 2 * camera.aspect, hh * 2, 1);
+  occMesh.material.map = videoTex;
+  maskTex.repeat.copy(videoTex.repeat);
+  maskTex.offset.copy(videoTex.offset);
+  if (!segmenter || video.readyState < 2 || now - segLast < 45) return;
+  segLast = now;
+  const ts = Math.max(Math.round(now), segTs + 1);
+  segTs = ts;
+  let res;
+  try { res = segmenter.segmentForVideo(video, ts); }
+  catch (err) { fx.occ = false; occSetStatus('⚠️ 切り抜きでエラーが出たため停止しました'); window.__showErr('人物の切り抜きエラー: ' + err.message); return; }
+  const m = res && res.confidenceMasks && res.confidenceMasks[0];
+  if (m) {
+    const w = m.width, h = m.height, a = m.getAsFloat32Array();
+    if (!maskData || maskData.length !== w * h * 4) {
+      maskData = new Uint8Array(w * h * 4);
+      maskTex.dispose();
+      maskTex = new THREE.DataTexture(maskData, w, h, THREE.RGBAFormat);
+      maskTex.magFilter = maskTex.minFilter = THREE.LinearFilter;
+      maskTex.repeat.copy(videoTex.repeat); maskTex.offset.copy(videoTex.offset);
+      occMesh.material.alphaMap = maskTex;
+      occMesh.material.needsUpdate = true;
+    }
+    // 人である確からしさ → 不透明度（境界の幅で柔らかさを調整）。上下を反転して映像の向きに合わせる
+    const lo = 0.5 - fx.occEdge, hi = 0.5 + fx.occEdge;
+    for (let y = 0; y < h; y++) {
+      const src = (h - 1 - y) * w, dst = y * w;
+      for (let x = 0; x < w; x++) {
+        const v = a[src + x], s = v <= lo ? 0 : v >= hi ? 255 : ((v - lo) / (hi - lo)) * 255, k = (dst + x) * 4;
+        maskData[k] = maskData[k + 1] = maskData[k + 2] = maskData[k + 3] = s;
+      }
+    }
+    maskTex.needsUpdate = true;
+    occMesh.visible = true;
+    segFrames++;
+    if (now - segFpsT > 1000) { segFps = segFrames * 1000 / (now - segFpsT); segFrames = 0; segFpsT = now; occSetStatus(`人物を切り抜いています（${segFps.toFixed(0)}回/秒）`); }
+  }
+  if (res && res.close) res.close();
+}
+
 // ---------- 光と影 ----------
 const D2R = Math.PI / 180;
 const _box = new THREE.Box3(), _c = new THREE.Vector3(), _sz = new THREE.Vector3();
@@ -1527,8 +1630,9 @@ const _n = new THREE.Vector3(), _f = new THREE.Vector3(), _d = new THREE.Vector3
 const _u = new THREE.Box3(), _uc = new THREE.Vector3();
 
 function updateLightAndShadow() {
-  sun.intensity = light.int;
-  sun.castShadow = light.on;
+  const night = solar.on && solar.below;
+  sun.intensity = night ? light.int * 0.08 : light.int;
+  sun.castShadow = light.on && !night;
 
   // 影を受ける面: 法線 n（tilt=0で真上、90°でカメラ方向）、f は面内でカメラ側を向く軸
   const t = light.tilt * D2R;
@@ -1554,7 +1658,7 @@ function updateLightAndShadow() {
     m.ground.position.copy(_c).addScaledVector(_n, minD - _c.dot(_n) - 0.001 * r);
     m.ground.rotation.set(-Math.PI / 2 + t, 0, 0);
     m.ground.scale.setScalar(r * 8);
-    m.ground.visible = light.on;
+    m.ground.visible = light.on && !(solar.on && solar.below);
   }
 
   const showAids = !recorder && !capturing;
@@ -1612,6 +1716,192 @@ for (const [id, [key, fmt]] of Object.entries(sliders)) {
   el.addEventListener('input', () => { light[key] = +el.value; out.textContent = fmt(el.value); });
 }
 $('shadowOn').addEventListener('change', e => { light.on = e.target.checked; });
+
+// ---------- 本物の太陽に合わせる ----------
+// 太陽の方位（北=0°、東回り）と高度（大気差補正つき）— NOAAの計算式
+function sunPosition(date, lat, lon) {
+  const rad = Math.PI / 180;
+  const jd = date.getTime() / 86400000 + 2440587.5;
+  const T = (jd - 2451545) / 36525;
+  const L0 = ((280.46646 + T * (36000.76983 + T * 0.0003032)) % 360 + 360) % 360;
+  const M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+  const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+  const C = Math.sin(M * rad) * (1.914602 - T * (0.004817 + 0.000014 * T))
+          + Math.sin(2 * M * rad) * (0.019993 - 0.000101 * T) + Math.sin(3 * M * rad) * 0.000289;
+  const omega = 125.04 - 1934.136 * T;
+  const lambda = L0 + C - 0.00569 - 0.00478 * Math.sin(omega * rad);
+  const eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60;
+  const eps = eps0 + 0.00256 * Math.cos(omega * rad);
+  const decl = Math.asin(Math.sin(eps * rad) * Math.sin(lambda * rad));
+  const y = Math.tan(eps * rad / 2) ** 2;
+  const eot = 4 / rad * (y * Math.sin(2 * L0 * rad) - 2 * e * Math.sin(M * rad)
+    + 4 * e * y * Math.sin(M * rad) * Math.cos(2 * L0 * rad) - 0.5 * y * y * Math.sin(4 * L0 * rad)
+    - 1.25 * e * e * Math.sin(2 * M * rad));                       // 均時差（分）
+  const utcMin = (((date.getTime() % 86400000) + 86400000) % 86400000) / 60000;
+  const ha = ((utcMin + eot + 4 * lon) / 4 - 180) * rad;            // 時角
+  const phi = lat * rad;
+  const cosZ = Math.min(1, Math.max(-1, Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(ha)));
+  let el = 90 - Math.acos(cosZ) / rad;
+  const az = ((Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(phi) - Math.tan(decl) * Math.cos(phi)) / rad + 180) % 360 + 360) % 360;
+  // 大気差（NOAA）
+  let r = 0;
+  if (el <= 85) {
+    const te = Math.tan(el * rad);
+    if (el > 5) r = 58.1 / te - 0.07 / te ** 3 + 0.000086 / te ** 5;
+    else if (el > -0.575) r = 1735 + el * (-518.2 + el * (103.4 + el * (-12.79 + el * 0.711)));
+    else r = -20.774 / te;
+  }
+  el += r / 3600;
+  return { az, el };
+}
+
+// 日本付近の磁気偏角（西偏, 度）の近似。コンパスは磁北基準なので真北に直すのに使う（範囲外は補正なし）
+function magDeclinationJP(lat, lon) {
+  if (lat < 20 || lat > 46 || lon < 122 || lon > 154) return null;
+  return 7.67 + 0.32 * (lat - 37) - 0.11 * (lon - 138);
+}
+// W3C仕様の計算式: 端末の背面（背面カメラ）が向いている方位
+function compassHeadingW3C(alpha, beta, gamma) {
+  const x = beta * D2R, y = gamma * D2R, z = alpha * D2R;
+  const cX = Math.cos(x), cY = Math.cos(y), cZ = Math.cos(z), sX = Math.sin(x), sY = Math.sin(y), sZ = Math.sin(z);
+  const Vx = -cZ * sY - sZ * sX * cY, Vy = -sZ * sY + cZ * sX * cY;
+  let h = Math.atan(Vx / Vy);
+  if (Vy < 0) h += Math.PI; else if (Vx < 0) h += 2 * Math.PI;
+  return h / D2R;
+}
+const DIR16 = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'];
+const dirName = a => DIR16[Math.round(((a % 360) + 360) % 360 / 22.5) % 16];
+const angDiff = (a, b) => ((a - b) % 360 + 540) % 360 - 180;   // a-b を -180〜180 に
+
+const solar = { on: false, lat: null, lon: null, acc: null, heading: null, pitch: null, src: '', lastCalc: 0,
+  below: false, watchId: null, offset: 0, followTilt: true, sun: null };
+try { solar.offset = +(localStorage.getItem('arcam_sunoff') || 0); solar.followTilt = localStorage.getItem('arcam_suntilt') !== '0'; } catch (e) {}
+
+function onOrient(e) {
+  if (e.beta == null) return;
+  if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) {
+    solar.heading = e.webkitCompassHeading; solar.src = 'iPhoneのコンパス';     // iOS（磁北基準・傾き補正済み）
+  } else if (e.absolute && e.alpha != null) {
+    solar.heading = compassHeadingW3C(e.alpha, e.beta, e.gamma || 0); solar.src = '方位センサー';
+  }
+  // カメラが水平より何度下を向いているか（端末の向き・縦横に関係なく求まる）
+  const c = Math.cos(e.beta * D2R) * Math.cos((e.gamma || 0) * D2R);
+  solar.pitch = Math.asin(Math.max(-1, Math.min(1, c))) / D2R;
+}
+
+async function startSolar() {
+  // iPhone: 方位センサーの許可はボタン操作の中で最初に求める必要がある
+  let permP = null;
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    permP = DeviceOrientationEvent.requestPermission();
+  }
+  const geoP = new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('この端末は位置情報に対応していません'));
+    navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
+  });
+  if (permP) {
+    const r = await permP;
+    if (r !== 'granted') throw new Error('方位・傾きセンサーの使用が許可されませんでした');
+  }
+  window.addEventListener('deviceorientation', onOrient);
+  if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onOrient);
+  let pos;
+  try { pos = await geoP; }
+  catch (err) { throw new Error('現在地を取得できませんでした（' + (err.message || err.code) + '）。位置情報の許可を確認してください'); }
+  solar.lat = pos.coords.latitude; solar.lon = pos.coords.longitude; solar.acc = pos.coords.accuracy;
+  solar.watchId = navigator.geolocation.watchPosition(p => { solar.lat = p.coords.latitude; solar.lon = p.coords.longitude; },
+    () => {}, { enableHighAccuracy: false, maximumAge: 120000 });
+  solar.on = true;
+}
+function stopSolar() {
+  solar.on = false; solar.below = false;
+  window.removeEventListener('deviceorientation', onOrient);
+  window.removeEventListener('deviceorientationabsolute', onOrient);
+  if (solar.watchId != null) navigator.geolocation.clearWatch(solar.watchId);
+  solar.watchId = null;
+}
+
+// カメラの真方位（コンパス→真北、前面カメラは反対向き）
+function cameraTrueHeading() {
+  const dec = magDeclinationJP(solar.lat, solar.lon) ?? 0;
+  let h = solar.heading - dec + solar.offset;
+  if (facing === 'user') h += 180;
+  return ((h % 360) + 360) % 360;
+}
+
+function updateSolar(now) {
+  if (!solar.on || now - solar.lastCalc < 100) return;
+  solar.lastCalc = now;
+  const st = $('solarStatus');
+  if (solar.heading == null || solar.pitch == null) {
+    st.textContent = 'スマホの向きを取得しています…（取得できない場合は、一度スマホを8の字に動かしてコンパスを調整してください）';
+    return;
+  }
+  const p = solar.sun = sunPosition(new Date(), solar.lat, solar.lon);
+  const camH = cameraTrueHeading();
+  let pitch = facing === 'user' ? -solar.pitch : solar.pitch;
+  // 太陽がカメラの向きから右に何度か → アプリの光の方位（0°=手前から, 90°=右から, 180°=奥から＝逆光）
+  const rel = angDiff(p.az, camH);
+  let az = ((180 - rel) % 360 + 360) % 360;
+  if (facing === 'user') az = (360 - az) % 360;            // 前面カメラは左右反転して表示しているため
+  solar.below = p.el < 0;
+  // なめらかに追従
+  light.az = ((light.az + angDiff(az, light.az) * 0.35) % 360 + 360) % 360;
+  light.el = light.el + (Math.max(p.el, 3) - light.el) * 0.35;
+  if (solar.followTilt) light.tilt = light.tilt + (Math.min(90, Math.max(0, pitch)) - light.tilt) * 0.35;
+  // スライダーの表示も合わせる
+  for (const [id, key] of [['lAz', 'az'], ['lEl', 'el'], ['lTilt', 'tilt']]) {
+    const v = Math.round(light[key]);
+    $(id).value = v; $('o' + id.slice(1)).textContent = sliders[id][1](v);
+  }
+  const dec = magDeclinationJP(solar.lat, solar.lon);
+  st.innerHTML =
+    `太陽: ${dirName(p.az)} ${p.az.toFixed(1)}° ／ 高度 ${p.el.toFixed(1)}°` +
+    (solar.below ? '<br><b>夜間（太陽は地平線の下）のため影を消しています</b>' : '') +
+    `<br>カメラの向き: ${dirName(camH)} ${camH.toFixed(0)}° ／ ${pitch >= 0 ? '下向き' : '上向き'} ${Math.abs(pitch).toFixed(0)}°（${solar.src}）` +
+    `<br>現在地 ${solar.lat.toFixed(3)}, ${solar.lon.toFixed(3)} ／ 偏角補正 ${dec == null ? 'なし（日本国外）' : '西偏 ' + dec.toFixed(1) + '°'}` +
+    `<br>影の向きが実際とずれる時は「方位の補正」で合わせてください（コンパスは周りの金属などで数度〜十数度ずれます）`;
+}
+
+function syncSolarUI() {
+  const on = solar.on;
+  $('solarBtn').textContent = on ? '☀️ 太陽に合わせ中（押すと解除）' : '☀️ 太陽に合わせる';
+  $('solarBtn').classList.toggle('on', on);
+  $('solarCalBtn').disabled = !on;
+  $('lAz').disabled = on; $('lEl').disabled = on; $('lTilt').disabled = on && solar.followTilt;
+  if (!on) $('solarStatus').textContent = '現在地と時刻から太陽の方位・高度を計算し、スマホの向き（コンパス）と傾きに合わせて光と影を自動で設定します。';
+}
+$('solarBtn').addEventListener('click', async () => {
+  if (solar.on) { stopSolar(); syncSolarUI(); return; }
+  $('solarStatus').textContent = '許可を確認しています…（位置情報と、iPhoneでは「動作と方向」の許可が必要です）';
+  try { await startSolar(); }
+  catch (err) { stopSolar(); syncSolarUI(); $('solarStatus').textContent = '⚠️ ' + err.message; return; }
+  syncSolarUI();
+});
+// 校正: カメラを太陽の方向に向けた状態で押すと、その時の方位のずれを補正値にする
+$('solarCalBtn').addEventListener('click', () => {
+  if (!solar.on || solar.heading == null) return;
+  const p = sunPosition(new Date(), solar.lat, solar.lon);
+  const off = angDiff(p.az, ((cameraTrueHeading() - solar.offset) % 360 + 360) % 360);
+  solar.offset = Math.max(-60, Math.min(60, Math.round(off)));
+  $('solarOff').value = solar.offset; $('oSolarOff').textContent = (solar.offset > 0 ? '+' : '') + solar.offset + '°';
+  try { localStorage.setItem('arcam_sunoff', solar.offset); } catch (e) {}
+  toast(Math.abs(off) > 60 ? '補正が大きすぎます（±60°まで）。コンパスの調整をお試しください' : `方位を ${solar.offset}° 補正しました`);
+});
+$('solarOff').value = solar.offset;
+$('oSolarOff').textContent = (solar.offset > 0 ? '+' : '') + solar.offset + '°';
+$('solarOff').addEventListener('input', e => {
+  solar.offset = +e.target.value;
+  $('oSolarOff').textContent = (solar.offset > 0 ? '+' : '') + solar.offset + '°';
+  try { localStorage.setItem('arcam_sunoff', solar.offset); } catch (err) {}
+});
+$('solarTilt').checked = solar.followTilt;
+$('solarTilt').addEventListener('change', e => {
+  solar.followTilt = e.target.checked;
+  try { localStorage.setItem('arcam_suntilt', solar.followTilt ? '1' : '0'); } catch (err) {}
+  syncSolarUI();
+});
+syncSolarUI();
 $('lightBtn').addEventListener('click', () => { panelOpen = !panelOpen; if (panelOpen) fxOpen = false; syncPanels(); });
 $('fxBtn').addEventListener('click', () => { fxOpen = !fxOpen; if (fxOpen) panelOpen = false; syncPanels(); });
 
@@ -1623,6 +1913,7 @@ const FX_DEFAULT = {
   particles: [], ptAmt: 1, boomSize: 1, boltPow: 1, storm: false,
   rainAmt: 1, rainWind: 0.2, stormFreq: 1, sfx: true, sfxVol: 0.8,
   sfxRain: true, sfxSparkle: true, wind: false, windAmt: 0.5,
+  occ: false, occEdge: 0.1,
   boltTarget: 'head', boltLen: 1, boltTilt: 0, boltTiltRand: true, boltTime: 1,
   // iPhone/iPad では、エフェクト用の高品質バッファ（半精度浮動小数＋マルチサンプル）で表示が崩れることがあるため既定でオン
   compat: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
@@ -2911,6 +3202,15 @@ function initFXPanel() {
   $('sfxOn').addEventListener('change', e => { fx.sfx = e.target.checked; saveFX(); if (fx.sfx) ensureAudio(); else stopAllSfx(); updateAmbient(); });
   bind('fxSfxVol', 'sfxVol', v => Math.round(v * 100) + '%', () => { if (sfxMaster) sfxMaster.gain.value = fx.sfxVol; });
   $('sfxTestBtn').addEventListener('click', () => { if (ensureAudio()) playThunder(0, sfxEvent()); });
+  const drawOcc = () => { $('occBtn').textContent = fx.occ ? '🧍 人を手前に表示中（押すと解除）' : '🧍 人をモデルより手前に表示'; $('occBtn').classList.toggle('on', fx.occ); };
+  $('occBtn').addEventListener('click', async () => {
+    fx.occ = !fx.occ; saveFX(); drawOcc();
+    if (fx.occ) { try { await ensureSegmenter(); } catch (e) { fx.occ = false; saveFX(); drawOcc(); } }
+    else occSetStatus('カメラに映った人を切り抜いて、モデルより手前に重ねます。');
+  });
+  drawOcc();
+  if (fx.occ) ensureSegmenter().catch(() => { fx.occ = false; drawOcc(); });
+  bind('fxOccEdge', 'occEdge', v => (v < 0.07 ? 'くっきり ' : v > 0.18 ? 'なめらか ' : '') + (+v).toFixed(2), () => {});
   $('sfxRain').checked = fx.sfxRain;
   $('sfxRain').addEventListener('change', e => { fx.sfxRain = e.target.checked; saveFX(); updateAmbient(); });
   $('sfxSparkle').checked = fx.sfxSparkle;
@@ -2936,6 +3236,8 @@ renderer.setAnimationLoop(() => {
   const dt = clock.getDelta();
   for (const m of models) if (m.playing) m.mixer.update(dt);
   runMocap(performance.now());
+  updateOcclusion(performance.now());
+  updateSolar(performance.now());
   updateHandles();
   updateLightAndShadow();
   if (videoTex && (video.videoWidth !== vw || video.videoHeight !== vh)) fitBackground();
