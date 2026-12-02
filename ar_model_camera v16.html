@@ -97,6 +97,10 @@
   #zoom{flex:1;min-width:0;accent-color:#ffcc33}
   #zoomVal{width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
   #anchorRow{display:flex;align-items:center;gap:8px}
+  #videoRow{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.5);border-radius:16px;padding:3px 6px 3px 10px;max-width:92vw}
+  #videoRow[hidden]{display:none}
+  #vName{font-size:12px;color:#cfd8e6;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #videoRow button{height:28px;min-width:32px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:13px;padding:0 8px}
   #anchorRow[hidden],#anchorRow2[hidden],#moreRow[hidden]{display:none}
   #anchorRow button{font-size:12px;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:13px;height:26px;padding:0 10px}
   #anchorRow #recenterBtn{background:rgba(106,162,255,.35);border-color:#6aa2ff}
@@ -155,6 +159,13 @@
   #camCtl{bottom:calc(env(safe-area-inset-bottom) + 136px)}
   #countdown{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;font-size:120px;
     font-weight:700;color:#fff;text-shadow:0 0 24px rgba(0,0,0,.6);pointer-events:auto;font-variant-numeric:tabular-nums}
+  #addMenu{position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 62px);z-index:9;
+    background:rgba(20,22,28,.95);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;
+    width:min(86vw,320px);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  #addMenu[hidden]{display:none}
+  #addMenu .am{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:none;width:100%;padding:9px 12px;border-radius:10px;font-size:15px;color:#fff;background:rgba(255,255,255,.06)}
+  #addMenu .am small{font-size:11px;color:#9aa6b8;margin-top:2px}
+  #addMenu .am:active{background:rgba(47,124,246,.4)}
   #placeBadge{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:8;
     background:#ff7a1a;color:#fff;border:none;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;
     box-shadow:0 2px 10px rgba(0,0,0,.4)}
@@ -221,7 +232,7 @@
 
 <div id="top" class="bar">
   <div class="tb">
-    <label class="btn ib" id="loadBtn">📂<small>追加</small><input type="file" id="file" multiple hidden></label>
+    <button class="btn ib" id="loadBtn">📂<small>追加</small></button>
     <button class="btn ib" id="lightBtn">💡<small>光と影</small></button>
     <button class="btn ib" id="fxBtn">✨<small>効果</small></button>
     <button class="btn ib" id="anchorBtn">🧭<small>固定</small></button>
@@ -402,6 +413,32 @@
   <div class="pnote" id="sceneUsage"></div>
 </div>
 
+<div id="videoPanel" class="mpanel" hidden>
+  <h4 style="display:flex;align-items:center;justify-content:space-between;position:sticky;top:-10px;z-index:2;background:rgba(20,22,28,.96);margin:-10px -12px 6px;padding:8px 12px">🎞 動画スクリーン<button class="chip" id="vCloseBtn">✕ 閉じる</button></h4>
+  <div class="pnote">形・切り抜き・見た目は選択中の動画に効きます。置き場所・大きさ・向きはモデルと同じ指の操作で変えられます。</div>
+  <h4>形</h4>
+  <div class="chips" id="vShapeChips"></div>
+  <h4>背景の切り抜き（クロマキー）</h4>
+  <div class="chips" id="vKeyChips"></div>
+  <div id="vKeyRows">
+    <div class="prow"><span>消す色</span><span id="vKeyColor" style="display:inline-block;width:28px;height:18px;border-radius:4px;border:1px solid #fff"></span></div>
+    <div class="prow"><span>消す範囲</span><input type="range" id="vSim" min="0.01" max="0.4" step="0.005"></div>
+    <div class="prow"><span>ふちのぼかし</span><input type="range" id="vSmooth" min="0" max="0.3" step="0.005"></div>
+    <div class="prow"><span>色かぶり除去</span><input type="range" id="vSpill" min="0" max="1" step="0.05"></div>
+  </div>
+  <h4>見た目</h4>
+  <div class="chips"><button class="chip" id="vHoloBtn">✨ ホログラム風：オフ</button></div>
+  <div id="vHoloRows">
+    <div class="chips" id="vHoloChips"></div>
+    <div class="prow"><span>走査線</span><input type="range" id="vScan" min="0" max="1" step="0.05"></div>
+    <div class="prow"><span>ちらつき</span><input type="range" id="vFlick" min="0" max="1" step="0.05"></div>
+  </div>
+  <div class="prow"><span>明るさ</span><input type="range" id="vBright" min="0.3" max="2" step="0.05"></div>
+  <div class="prow"><span>音量</span><input type="range" id="vVol" min="0" max="1" step="0.05"></div>
+  <div class="prow"><label><input type="checkbox" id="vLoop"> くり返し再生</label></div>
+  <div class="prow"><label><input type="checkbox" id="vShadow"> 床に影を落とす（切り抜いた人の形の影）</label></div>
+</div>
+
 <div id="posePanel" class="mpanel" hidden>
   <div class="prow"><span>選択中の骨</span><span id="poseBoneName">なし</span></div>
   <div class="prow"><span>回し方</span>
@@ -433,6 +470,13 @@
 </div>
 
 <div id="camCtl">
+  <div id="videoRow" hidden>
+    <span id="vName"></span>
+    <button id="vRestartBtn" title="最初から">⏮</button>
+    <button id="vPlayBtn">❚❚</button>
+    <button id="vSoundBtn">🔇</button>
+    <button id="vSetBtn">🎞 設定</button>
+  </div>
   <div id="zoomRow">
     <span>🔍</span>
     <input type="range" id="zoom" min="1" max="5" step="0.05" value="1">
@@ -459,6 +503,13 @@
 <div id="modeStrip"><div id="modeTrack">
   <span data-m="tl">タイムラプス</span><span data-m="slow">スロー</span><span data-m="video">ビデオ</span><span data-m="photo">写真</span><span data-m="burst">連写</span>
 </div></div>
+<div id="addMenu" hidden>
+  <label class="am">🧊 3Dモデル<small>glb・gltf・fbx・zip（ファイルから）</small><input type="file" id="fileModel" accept=".glb,.gltf,.fbx,.zip,.bin" multiple hidden></label>
+  <button class="am" data-for="fileVideo">🎞 動画<small>写真ライブラリ・ファイル・「ビデオを撮る」からスクリーンにする</small></button>
+  <button class="am" data-for="file">📄 画像付きの .gltf など<small>.gltf と .bin・テクスチャ画像をまとめて選ぶ時</small></button>
+  <input type="file" id="fileVideo" accept="video/*,.mp4,.mov,.m4v" hidden>
+  <input type="file" id="file" multiple hidden>
+</div>
 <div id="countdown"></div>
 <button id="placeBadge" hidden>🔥 タップした所に炎を置きます（ここを押すと終了）</button>
 <div id="shotFlash"></div>
@@ -565,10 +616,11 @@ let selFlashUntil = 0;
 const light = { az: 35, el: 50, int: 1.6, opacity: 0.45, tilt: 35, on: true };
 let panelOpen = false, fxOpen = false, sceneOpen = false, capturing = false;
 function syncPanels() {
-  const other = panelOpen || fxOpen || sceneOpen;
+  const other = panelOpen || fxOpen || sceneOpen || videoOpen;
   $('lightPanel').hidden = !panelOpen;
   $('fxPanel').hidden = !fxOpen;
   $('scenePanel').hidden = !sceneOpen;
+  $('videoPanel').hidden = !videoOpen;
   $('sceneBtn').classList.toggle('on', sceneOpen);
   $('modeStrip').style.visibility = other ? 'hidden' : '';
   $('posePanel').hidden = other || mode !== 'pose';
@@ -675,6 +727,7 @@ function removeModel(m) {
     }
   }
   models.splice(i, 1);
+  disposeVideo(m);
   m.mixer.stopAllAction();
   m.mixer.uncacheRoot(m.mixer.getRoot());
   scene.remove(m.pivot, m.ground);
@@ -689,6 +742,7 @@ function selectModel(m) {
   sel = m;
   selFlashUntil = m ? performance.now() + 1200 : 0;
   refreshUI();
+  syncVideoUI();
 }
 
 function refreshUI() {
@@ -825,11 +879,56 @@ function loadFBX(fbxs, quiet = false) {
   if (!quiet || failed.length || missing.size) toast(msg, failed.length || missing.size ? 6000 : 2500);
 }
 
-$('file').addEventListener('change', e => {
-  const files = [...e.target.files];
-  e.target.value = '';
-  if (files.length) loadModelFiles(files);
-});
+// 「追加」: 3Dモデル（ファイルだけ）／動画／その他 を選ぶ小さなメニュー
+// （iPhoneでは受け付ける種類を絞ると、使わない「写真またはビデオを撮る」が出なくなる）
+$('loadBtn').addEventListener('click', e => { e.stopPropagation(); $('addMenu').hidden = !$('addMenu').hidden; $('loadBtn').classList.toggle('on', !$('addMenu').hidden); });
+document.addEventListener('pointerdown', e => { if (!$('addMenu').hidden && !$('addMenu').contains(e.target) && e.target !== $('loadBtn') && !$('loadBtn').contains(e.target)) { $('addMenu').hidden = true; $('loadBtn').classList.remove('on'); } }, true);
+// iPhoneの「ビデオを撮る／写真を撮る」は、このアプリがカメラ・マイク・音を使っている間は正しく動かない
+// （ピンぼけの静止画になる、録画が2〜3秒で止まる）。選ぶ画面を開く前にそれらを全部手放し、少し待ってから開く。
+// 選び終わる・取り消す・画面に戻ったら元に戻す
+let pickerPaused = false, pickerMedia = [];
+function releaseForPicker() {
+  if (pickerPaused) return;
+  pickerPaused = true;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  try { video.pause(); video.srcObject = null; } catch (e) {}
+  // 鳴っているBGM・動画スクリーンを止める（後で再開）
+  pickerMedia = [];
+  const els = [bgm.el, ...models.filter(m => m.video).map(m => m.video.el)].filter(Boolean);
+  for (const el of els) if (!el.paused) { el.pause(); pickerMedia.push(el); }
+  try { if (actx && actx.state === 'running') actx.suspend(); } catch (e) {}
+  try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {}
+}
+async function resumeAfterPicker() {
+  if (!pickerPaused) return;
+  pickerPaused = false;
+  try { await restartKeepingZoom(); resize(); } catch (err) { window.__showErr('カメラ再開に失敗: ' + err.message); }
+  if (actx) { setAudioSession(); actx.resume().catch(() => {}); }
+  for (const el of pickerMedia) el.play().catch(() => {});
+  pickerMedia = [];
+}
+const closeAddMenu = () => { $('addMenu').hidden = true; $('loadBtn').classList.remove('on'); };
+$('fileModel').addEventListener('click', closeAddMenu);
+for (const b of document.querySelectorAll('#addMenu button.am')) {
+  b.addEventListener('click', () => {
+    closeAddMenu();
+    if (recorder || tl.on) return toast('撮影中は追加できません');
+    releaseForPicker();
+    // カメラが本当に解放されるのを少し待ってから選ぶ画面を開く（操作から1秒以内なら開ける）
+    setTimeout(() => $(b.dataset.for).click(), 400);
+  });
+}
+for (const id of ['fileModel', 'fileVideo', 'file']) {
+  $(id).addEventListener('cancel', resumeAfterPicker);
+  $(id).addEventListener('change', e => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    resumeAfterPicker();
+    if (files.length) loadModelFiles(files);
+  });
+}
+// 取り消しの知らせが来ない場合も、画面に触れたらカメラを戻す
+document.addEventListener('pointerdown', () => { if (pickerPaused) resumeAfterPicker(); }, true);
 // ファイル一式を読み込んでモデルを追加する。追加したモデルを返す（失敗時は null）
 let pendingSrc = null;
 function loadModelFiles(files, quiet = false) {
@@ -847,6 +946,17 @@ function loadModelFiles(files, quiet = false) {
   };
   const say = (msg, ms) => { if (!quiet) toast(msg, ms); };
   try {
+    // 動画ファイルはスクリーンとして置く
+    const vids = files.filter(isVideoFile);
+    if (vids.length) {
+      $('loading').style.display = 'none';
+      let last = null;
+      for (const f of vids) { pendingSrc = [f]; last = (await addVideo(f)) || last; }
+      pendingSrc = null;
+      if (last && !quiet) toast('動画をスクリーンとして置きました\n下の 🎞 で切り抜き・ホログラム・形を変えられます', 3500);
+      resolve(last);
+      return;
+    }
     pendingSrc = files;
     const entries = await collectEntries(files);
     const main = entries.find(x => /\.glb$/i.test(x.path)) || entries.find(x => /\.gltf$/i.test(x.path));
@@ -1161,6 +1271,7 @@ function checkCamera() {
 // アプリを裏に回して戻ったとき、止まったカメラを再開する（Webアプリで起きやすい）
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || !stream || $('start').style.display !== 'none') return;
+  pickerPaused = false;
   const tr = stream.getVideoTracks()[0];
   try {
     if (!tr || tr.readyState === 'ended') await restartKeepingZoom();
@@ -1487,7 +1598,7 @@ async function restartKeepingZoom() {
 }
 
 function watchCamera() {
-  if (!stream || recovering || document.visibilityState !== 'visible' ||
+  if (!stream || recovering || pickerPaused || document.visibilityState !== 'visible' ||
       !$('modal').hidden || $('start').style.display !== 'none') { stallSince = performance.now(); return; }
   const t = video.currentTime, now = performance.now();
   if (t !== lastVT) {
@@ -1591,6 +1702,11 @@ canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   last2 = null;
+  if (pts.size === 1 && videoPicking) {
+    pickVideoColor(e.clientX, e.clientY);
+    pts.delete(e.pointerId);
+    return;
+  }
   if (pts.size === 1 && firePlacing) {
     placeFire(e.clientX, e.clientY);
     pts.delete(e.pointerId);
@@ -2535,9 +2651,20 @@ $('solarTilt').addEventListener('change', e => {
   syncSolarUI();
 });
 syncSolarUI();
-$('lightBtn').addEventListener('click', () => { panelOpen = !panelOpen; if (panelOpen) fxOpen = sceneOpen = false; syncPanels(); });
-$('fxBtn').addEventListener('click', () => { fxOpen = !fxOpen; if (fxOpen) panelOpen = sceneOpen = false; syncPanels(); });
-$('sceneBtn').addEventListener('click', () => { sceneOpen = !sceneOpen; if (sceneOpen) { panelOpen = fxOpen = false; drawScenes(); } syncPanels(); });
+$('lightBtn').addEventListener('click', () => { panelOpen = !panelOpen; if (panelOpen) fxOpen = sceneOpen = videoOpen = false; syncPanels(); });
+$('fxBtn').addEventListener('click', () => { fxOpen = !fxOpen; if (fxOpen) panelOpen = sceneOpen = videoOpen = false; syncPanels(); });
+$('sceneBtn').addEventListener('click', () => { sceneOpen = !sceneOpen; if (sceneOpen) { panelOpen = fxOpen = videoOpen = false; drawScenes(); } syncPanels(); });
+// 動画スクリーンの操作
+$('vSetBtn').addEventListener('click', () => { videoOpen = !videoOpen; if (videoOpen) panelOpen = fxOpen = sceneOpen = false; syncPanels(); syncVideoUI(); });
+$('vCloseBtn').addEventListener('click', () => { videoOpen = false; syncPanels(); });
+$('vPlayBtn').addEventListener('click', () => { const v = sel && sel.video; if (!v) return; if (v.el.paused) v.el.play().catch(() => {}); else v.el.pause(); syncVideoUI(); });
+$('vRestartBtn').addEventListener('click', () => { const v = sel && sel.video; if (!v) return; v.el.currentTime = 0; v.el.play().catch(() => {}); syncVideoUI(); });
+$('vSoundBtn').addEventListener('click', () => { if (sel && sel.video) { videoSound(sel, !sel.vset.sound); if (sel.vset.sound && sel.video.el.paused) sel.video.el.play().catch(() => {}); syncVideoUI(); } });
+$('vHoloBtn').addEventListener('click', () => { if (!sel || !sel.video) return; sel.vset.holo = !sel.vset.holo; applyVideoSettings(sel); syncVideoUI(); });
+for (const [id, key] of [['vSim', 'sim'], ['vSmooth', 'smooth'], ['vSpill', 'spill'], ['vScan', 'scan'], ['vFlick', 'flicker'], ['vBright', 'bright'], ['vVol', 'vol']])
+  $(id).addEventListener('input', e => { if (!sel || !sel.video) return; sel.vset[key] = +e.target.value; applyVideoSettings(sel); });
+for (const [id, key] of [['vLoop', 'loop'], ['vShadow', 'shadow']])
+  $(id).addEventListener('change', e => { if (!sel || !sel.video) return; sel.vset[key] = e.target.checked; applyVideoSettings(sel); });
 
 // ---------- エフェクト（postprocessing / three.quarks） ----------
 const FX_DEFAULT = {
@@ -3022,6 +3149,205 @@ function updateBoomLights(dt) {
     boomLight.distance = boomDistBase.d;
     boomLight.intensity = bi;
   }
+}
+
+// ---------- 動画スクリーン（端末の動画を板や立体に貼って空間に置く） ----------
+const isVideoFile = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name);
+const VSET_DEFAULT = { shape: 'plane', loop: true, key: 'off', keyColor: '#00ff00', sim: 0.12, smooth: 0.08, spill: 0.5,
+  holo: false, holoColor: '#46d7ff', scan: 0.5, flicker: 0.4, bright: 1, shadow: true, vol: 0.8, sound: false };
+const VKEY = { green: '#00ff00', blue: '#0047ff' };
+const VSHAPES = { plane: '▭ 平面', curved: '◜ 曲面', cube: '⬛ 立方体', sphere: '⚪ 球' };
+// 切り抜き（クロマキー）とホログラム風の見た目を材質に足す
+const VIDEO_GLSL = `
+uniform float uKeyOn, uSim, uSmooth, uSpill, uHolo, uScan, uFlick, uTime, uBright;
+uniform vec3 uKey, uTint;
+vec2 vCbCr(vec3 c){ return vec2(-0.169 * c.r - 0.331 * c.g + 0.5 * c.b, 0.5 * c.r - 0.419 * c.g - 0.081 * c.b); }
+`;
+const VIDEO_FRAG = `
+  if (uKeyOn > 0.5) {
+    vec3 cs = pow(max(diffuseColor.rgb, 0.0), vec3(1.0 / 2.2));        // 見た目の色（sRGB）で比べる
+    float d = distance(vCbCr(cs), vCbCr(uKey));
+    float a = smoothstep(uSim, uSim + uSmooth, d);
+    diffuseColor.a *= a;
+    // 色かぶり除去: 背景色の成分を抑える
+    vec3 k = normalize(uKey + 1e-4);
+    float sp = clamp((1.0 - a) + 0.35, 0.0, 1.0) * uSpill;
+    float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    vec3 grey = vec3(lum);
+    float kk = max(0.0, dot(normalize(diffuseColor.rgb + 1e-4), k) - 0.6) / 0.4;
+    diffuseColor.rgb = mix(diffuseColor.rgb, grey, clamp(kk * sp, 0.0, 1.0));
+  }
+  if (uHolo > 0.5) {
+    float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    float y = gl_FragCoord.y;
+    float scan = 1.0 - uScan * 0.55 * (0.5 + 0.5 * sin(y * 1.6 + uTime * 8.0));
+    float band = 1.0 + 0.6 * uScan * smoothstep(0.96, 1.0, sin(y * 0.02 - uTime * 3.0));
+    float fl = 1.0 - uFlick * 0.35 * (0.5 + 0.5 * sin(uTime * 37.0) * sin(uTime * 23.0 + 1.0));
+    diffuseColor.rgb = uTint * (0.25 + lum * 1.6) * scan * band * fl;
+    diffuseColor.a *= (0.55 + 0.45 * lum) * fl;
+  }
+  diffuseColor.rgb *= uBright;
+`;
+function patchVideoMat(mat, u, depth) {
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, u);
+    sh.fragmentShader = VIDEO_GLSL + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' +
+      (depth ? 'if (uKeyOn > 0.5) { vec3 cs = pow(max(diffuseColor.rgb, 0.0), vec3(1.0 / 2.2)); diffuseColor.a *= step(uSim + uSmooth * 0.5, distance(vCbCr(cs), vCbCr(uKey))); }\n  if (uHolo > 0.5) diffuseColor.a *= 0.0;\n' : VIDEO_FRAG));
+  };
+  mat.customProgramCacheKey = () => depth ? 'vidD1' : 'vid1';
+}
+function videoGeometry(shape, a) {
+  if (shape === 'curved') {
+    // 横幅 a・高さ1 の円筒の一部（内側を向いた湾曲スクリーン）
+    const th = 1.2, R = a / th;
+    const g = new THREE.CylinderGeometry(R, R, 1, 48, 1, true, Math.PI - th / 2, th);
+    g.translate(0, 0, R); g.scale(-1, 1, 1);   // 手前に向けて、内側が見えるように
+    return g;
+  }
+  if (shape === 'cube') return new THREE.BoxGeometry(0.8, 0.8, 0.8);
+  if (shape === 'sphere') return new THREE.SphereGeometry(0.5, 64, 32);
+  return new THREE.PlaneGeometry(a, 1);
+}
+function addVideo(file) {
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.src = url; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.crossOrigin = 'anonymous';
+    v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    document.body.appendChild(v);   // iPhoneでは画面にある方が確実に再生される
+    let done = false;
+    const fail = msg => { if (done) return; done = true; v.remove(); URL.revokeObjectURL(url); toast(msg, 5000); resolve(null); };
+    const ready = () => {
+      if (done) return; done = true;
+      const a = (v.videoWidth / v.videoHeight) || 16 / 9;
+      const tex = new THREE.VideoTexture(v);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const u = { uKeyOn: { value: 0 }, uSim: { value: 0.12 }, uSmooth: { value: 0.08 }, uSpill: { value: 0.5 }, uHolo: { value: 0 },
+        uScan: { value: 0.5 }, uFlick: { value: 0.4 }, uTime: { value: 0 }, uBright: { value: 1 },
+        uKey: { value: new THREE.Color() }, uTint: { value: new THREE.Color() } };
+      const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, alphaTest: 0.04, toneMapped: false });
+      patchVideoMat(mat, u, false);
+      const dmat = new THREE.MeshDepthMaterial({ map: tex, alphaTest: 0.5, depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+      patchVideoMat(dmat, u, true);
+      const mesh = new THREE.Mesh(videoGeometry('plane', a), mat);
+      mesh.customDepthMaterial = dmat;
+      const root = new THREE.Group(); root.add(mesh);
+      addModel(root, [], file.name.replace(/\.[^.]+$/, ''));
+      const m = models[models.length - 1];
+      m.video = { el: v, url, tex, mesh, u, a, node: null, gain: null };
+      m.vset = { ...VSET_DEFAULT };
+      // 縦長の動画は床に立つ人物のことが多いので、少し大きめに
+      applyVideoSettings(m);
+      v.play().catch(() => {});
+      syncVideoUI();
+      resolve(m);
+    };
+    v.addEventListener('loadedmetadata', () => { if (v.videoWidth) ready(); });
+    v.addEventListener('error', () => fail('この動画は読み込めません（iPhoneで再生できる mp4 / mov を選んでください）'));
+    // iPhoneは再生を始めないと大きさが分からないことがあるので、音なしで再生を始めておく
+    v.play().then(() => { if (v.videoWidth) ready(); }).catch(() => {});
+    setTimeout(() => { if (!done && v.videoWidth) ready(); else if (!done) fail('動画を開けませんでした'); }, 8000);
+  });
+}
+function applyVideoSettings(m) {
+  const V = m.video, S = m.vset, u = V.u;
+  if (V.shape !== S.shape) {
+    V.mesh.geometry.dispose(); V.mesh.geometry = videoGeometry(S.shape, V.a); V.shape = S.shape;
+    const t = V.tex;
+    if (S.shape === 'cube') { const k = Math.min(1, 1 / V.a); t.repeat.set(k, Math.min(1, V.a)); t.offset.set((1 - k) / 2, (1 - Math.min(1, V.a)) / 2); }
+    else { t.repeat.set(1, 1); t.offset.set(0, 0); }
+    bloomDirty = true;
+  }
+  V.el.loop = S.loop;
+  u.uKeyOn.value = S.key === 'off' ? 0 : 1;
+  u.uKey.value.set(S.key === 'pick' ? S.keyColor : VKEY[S.key] || S.keyColor);
+  u.uKey.value.convertLinearToSRGB();   // シェーダーでは sRGB の値で比べる
+  u.uSim.value = S.sim; u.uSmooth.value = S.smooth; u.uSpill.value = S.spill;
+  u.uHolo.value = S.holo ? 1 : 0; u.uTint.value.set(S.holoColor); u.uScan.value = S.scan; u.uFlick.value = S.flicker;
+  u.uBright.value = S.bright;
+  V.mesh.castShadow = S.shadow && !S.holo;
+  V.mesh.material.blending = S.holo ? THREE.AdditiveBlending : THREE.NormalBlending;
+  V.mesh.material.depthWrite = !S.holo;
+  V.mesh.material.needsUpdate = true;
+  if (V.gain) V.gain.gain.value = S.sound ? S.vol : 0;
+}
+// 音: 録画にも入るように効果音と同じ出口へつなぐ（最初は無音。🔊で鳴らす）
+function videoSound(m, on) {
+  const V = m.video;
+  if (on && !V.node) {
+    if (!ensureAudio()) return toast('この端末では音を出せません');
+    try { V.node = actx.createMediaElementSource(V.el); V.gain = actx.createGain(); V.node.connect(V.gain).connect(audioOut); }
+    catch (e) { return toast('動画の音を出せません: ' + e.message); }
+  }
+  m.vset.sound = on;
+  V.el.muted = false;
+  if (V.gain) V.gain.gain.value = on ? m.vset.vol : 0;
+  if (!on && !V.node) V.el.muted = true;
+}
+function disposeVideo(m) {
+  const V = m.video; if (!V) return;
+  V.el.pause(); V.el.removeAttribute('src'); V.el.load(); V.el.remove();
+  URL.revokeObjectURL(V.url);
+  try { if (V.node) V.node.disconnect(); } catch (e) {}
+  V.tex.dispose();
+}
+function updateVideos(t) { for (const m of models) if (m.video) m.video.u.uTime.value = t; }
+
+// 選択中が動画の時に出す操作の行と、詳しい設定のパネル
+function syncVideoUI() {
+  const m = sel && sel.video ? sel : null;
+  $('videoRow').hidden = !m;
+  if (!m) { if (videoOpen) { videoOpen = false; syncPanels(); } return; }
+  const V = m.video, S = m.vset;
+  $('vPlayBtn').textContent = V.el.paused ? '▶' : '❚❚';
+  $('vSoundBtn').textContent = S.sound ? '🔊' : '🔇';
+  $('vName').textContent = m.name;
+  if (!videoOpen) return;
+  const chips = (id, list, cur, onPick) => {
+    const box = $(id); box.innerHTML = '';
+    for (const [k, label] of Object.entries(list)) {
+      const b = document.createElement('button'); b.className = 'chip' + (k === cur ? ' on' : ''); b.textContent = label;
+      b.addEventListener('click', () => onPick(k)); box.appendChild(b);
+    }
+  };
+  const set = (k, v) => { S[k] = v; applyVideoSettings(m); syncVideoUI(); };
+  chips('vShapeChips', VSHAPES, S.shape, k => set('shape', k));
+  chips('vKeyChips', { off: 'なし', green: '🟩 グリーンバック', blue: '🟦 ブルーバック', pick: '💧 色を選ぶ' }, S.key, k => {
+    if (k === 'pick') { videoPicking = true; videoOpen = false; syncPanels(); toast('動画の中の、消したい背景の色をタップしてください', 3000); }
+    set('key', k);
+  });
+  chips('vHoloChips', { '#46d7ff': '🔵 シアン', '#4a7dff': '🔷 青', '#4dff9a': '🟢 緑', '#ffb347': '🟠 オレンジ', '#ff6ad5': '🩷 ピンク' }, S.holo ? S.holoColor : '', k => { S.holo = true; set('holoColor', k); });
+  $('vHoloBtn').textContent = S.holo ? '✨ ホログラム風：オン' : '✨ ホログラム風：オフ';
+  $('vHoloBtn').classList.toggle('on', S.holo);
+  for (const [id, key] of [['vSim', 'sim'], ['vSmooth', 'smooth'], ['vSpill', 'spill'], ['vScan', 'scan'], ['vFlick', 'flicker'], ['vBright', 'bright'], ['vVol', 'vol']]) $(id).value = S[key];
+  $('vLoop').checked = S.loop; $('vShadow').checked = S.shadow;
+  $('vKeyColor').style.background = S.key === 'off' ? 'transparent' : (S.key === 'pick' ? S.keyColor : VKEY[S.key]);
+  $('vKeyRows').style.display = S.key === 'off' ? 'none' : '';
+  $('vHoloRows').style.display = S.holo ? '' : 'none';
+}
+let videoOpen = false, videoPicking = false;
+// 背景の色をタップで選ぶ（動画のその場所の色を読む）
+const _vc = document.createElement('canvas'); _vc.width = _vc.height = 1;
+function pickVideoColor(x, y) {
+  const m = sel; if (!m || !m.video) return false;
+  ndc.set(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hit = raycaster.intersectObject(m.video.mesh, false)[0];
+  if (!hit || !hit.uv) { toast('動画の上をタップしてください', 1500); return true; }
+  const V = m.video, t = V.tex, uv = hit.uv.clone();
+  uv.multiply(t.repeat).add(t.offset);
+  try {
+    const g = _vc.getContext('2d', { willReadFrequently: true });
+    g.drawImage(V.el, uv.x * V.el.videoWidth, (1 - uv.y) * V.el.videoHeight, 1, 1, 0, 0, 1, 1);
+    const [r, gg, b] = g.getImageData(0, 0, 1, 1).data;
+    m.vset.keyColor = '#' + [r, gg, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    m.vset.key = 'pick';
+    applyVideoSettings(m);
+    toast(`背景の色を ${m.vset.keyColor} にしました`, 1800);
+  } catch (e) { toast('色を読み取れませんでした: ' + e.message); }
+  videoPicking = false;
+  videoOpen = true; syncPanels(); syncVideoUI();
+  return true;
 }
 
 // ---------- 登場・退場エフェクト ----------
@@ -4038,6 +4364,7 @@ function setAudioSession() {
 }
 // 中断された音を復帰させる（iPhone: 電話・他のアプリ・音の設定変更などで 'interrupted' や 'suspended' になる）
 function resumeAudio() {
+  if (pickerPaused) return;   // iPhoneのカメラで撮影中は音を止めたままにする
   if (actx && fx.sfx && actx.state !== 'running' && actx.state !== 'closed') actx.resume().catch(() => {});
 }
 // 画面に触れた時は確実に復帰できる（iPhoneは操作の中での復帰が一番確実）
@@ -4378,6 +4705,7 @@ function updateFXInner(dt) {
   updateLightning(Math.min(dt, 0.1));
   updateBoomLights(Math.min(dt, 0.1));
   updateEntr(dt);
+  updateVideos(performance.now() / 1000);
   updateFires(Math.min(dt, 0.1));
   updateTrails(Math.min(dt, 0.1));
   if (qBatch) {
@@ -4471,7 +4799,7 @@ function makeResizable(panel) {
   grip.addEventListener('pointerup', end);
   grip.addEventListener('pointercancel', end);
 }
-['fxPanel', 'lightPanel', 'posePanel', 'mocapPanel', 'scenePanel'].forEach(id => makeResizable($(id)));
+['fxPanel', 'lightPanel', 'posePanel', 'mocapPanel', 'scenePanel', 'videoPanel'].forEach(id => makeResizable($(id)));
 
 // ---------- エフェクトのパネル ----------
 function initFXPanel() {
@@ -4860,7 +5188,7 @@ async function saveScene(name, id) {
       let bones = null;
       if (!m.playing || clip < 0) { bones = []; m.holder.traverse(o => { if (o.isBone) bones.push(o.quaternion.toArray().map(v => +v.toFixed(5))); }); }
       ms.push({ name: m.name, files, p: p.toArray(), q: q.toArray(), s: sc.toArray(), clip, speedIdx: m.speedIdx, playing: m.playing,
-        time: m.action ? m.action.time : 0, visible: m.pivot.visible, bones });
+        time: m.action ? m.action.time : 0, visible: m.pivot.visible, bones, vset: m.vset ? { ...m.vset } : undefined });
     }
     const f2 = { ...fx }; delete f2.compat; if (f2.grade === 'lut') f2.grade = 'none';
     const sc = { id: id || Date.now().toString(36), name: name || `シーン ${new Date().toLocaleString('ja-JP')}`, date: Date.now(),
@@ -4906,6 +5234,7 @@ async function loadScene(id) {
     if (d.clip >= 0 && m.clips[d.clip]) { playClip(d.clip, m); m.action.time = d.time || 0; m.mixer.update(0); }
     m.playing = d.playing !== false;
     if (d.bones) { let i = 0; m.holder.traverse(o => { if (o.isBone && d.bones[i]) o.quaternion.fromArray(d.bones[i]); if (o.isBone) i++; }); }
+    if (d.vset && m.video) { Object.assign(m.vset, d.vset, { sound: false }); applyVideoSettings(m); }
     if (d.visible === false) { for (const r of entrRuns.slice()) if (r.m === m) stopEntr(r, false); m.pivot.visible = false; }
   }
   $('loading').style.display = 'none';
