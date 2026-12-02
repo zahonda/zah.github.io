@@ -200,8 +200,15 @@
 <div id="fxPanel" class="mpanel" hidden>
   <h4>🧍 人物の前後関係</h4>
   <div class="chips"><button class="chip" id="occBtn">🧍 人をモデルより手前に表示</button></div>
+  <div class="prow"><span>前後の判定</span>
+    <select id="occMode">
+      <option value="depth">距離で判定（奥にいる人は隠さない）</option>
+      <option value="front">常に人を手前にする</option>
+    </select>
+  </div>
+  <div class="prow"><span>モデルの実寸</span><input type="range" id="fxModelH" min="0.2" max="4" step="0.05"><output id="oModelH"></output></div>
   <div class="prow"><span>境界</span><input type="range" id="fxOccEdge" min="0.02" max="0.3" step="0.01"><output id="oOccEdge"></output></div>
-  <div class="pnote" id="occStatus">カメラに映った人を切り抜いて、モデルより手前に重ねます。人がモデルの前を横切ると、モデルが人の後ろに隠れます（奥行きは測れないため、人は常に手前として扱います）。</div>
+  <div class="pnote" id="occStatus">カメラに映った人を切り抜いて、モデルとの前後関係を表現します。「距離で判定」では、人の骨格の大きさからカメラとの距離を推定し、モデルより手前の人だけがモデルを隠します。「モデルの実寸」には、選択中のモデルが実物なら何mかを入れてください（人との距離の比較に使います）。</div>
 
   <h4>🌟 ブルーム（モデルとパーティクルだけ光らせる）</h4>
   <div class="prow"><label><input type="checkbox" id="fxBloom"> オン</label><span id="fxState" style="margin-left:auto;color:#9aa6b8"></span></div>
@@ -1576,8 +1583,152 @@ function ensureOccMesh() {
   scene.add(occMesh);
 }
 
+// ---- 距離で判定: 姿勢推定（人ごとの骨格＋人ごとの切り抜き）で人の距離を推定する ----
+let poseOcc = null, poseOccLoading = null, poTs = 0, poLast = 0, poFps = 0, poFrames = 0, poFpsT = 0;
+const personPlanes = [], personDist = [];
+let poCanvas = null, poCtx = null;
+
+async function ensurePoseOcc() {
+  if (poseOcc) return poseOcc;
+  if (!poseOccLoading) poseOccLoading = (async () => {
+    occSetStatus('人の骨格と切り抜きのモデルを読み込み中…（初回は数秒）');
+    const { FilesetResolver, PoseLandmarker } = await import(`${MP_BASE}/vision_bundle.mjs`);
+    const files = await FilesetResolver.forVisionTasks(`${MP_BASE}/wasm`);
+    const opts = delegate => ({ baseOptions: { modelAssetPath: MP_MODELS.lite, delegate },
+      runningMode: 'VIDEO', numPoses: 3, outputSegmentationMasks: true,
+      minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    let used = 'GPU';
+    try { poseOcc = await PoseLandmarker.createFromOptions(files, opts('GPU')); }
+    catch (e) { used = 'CPU'; poseOcc = await PoseLandmarker.createFromOptions(files, opts('CPU')); }
+    occSetStatus(`人の距離を推定しています（${used}）`);
+    return poseOcc;
+  })().catch(err => {
+    poseOccLoading = null;
+    occSetStatus('⚠️ 人の骨格モデルを読み込めませんでした');
+    window.__showErr('人の骨格モデルを読み込めませんでした: ' + (err.message || err));
+    throw err;
+  });
+  return poseOccLoading;
+}
+function ensureOccEngine() { return fx.occMode === 'depth' ? ensurePoseOcc() : ensureSegmenter(); }
+
+// 人の距離（m）を骨格から推定する。
+// 骨の実際の長さ（MediaPipeのワールド座標, m）÷ 画面上の長さ（画面の高さに対する割合）で距離が分かる。
+// 体の向きで画面上の骨が短く見える（遠く見える）ので、いくつかの骨のうち一番近い値を使う。
+const SEGS = [[11, 12], [11, 23], [12, 24], [23, 24], [11, 13], [12, 14], [23, 25], [24, 26], [25, 27], [26, 28], [13, 15], [14, 16]];
+function estimatePersonDistance(lm, wl) {
+  const f = fitState, aspect = window.innerWidth / window.innerHeight;
+  const twoTan = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  let best = Infinity;
+  for (const [i, j] of SEGS) {
+    const a = lm[i], b = lm[j];
+    if ((a.visibility ?? 1) < 0.5 || (b.visibility ?? 1) < 0.5) continue;
+    const real = Math.hypot(wl[i].x - wl[j].x, wl[i].y - wl[j].y, wl[i].z - wl[j].z);
+    if (real < 0.15) continue;
+    const sx = (a.x - b.x) / f.rx * aspect, sy = (a.y - b.y) / f.ry;   // 画面の高さを1とした長さ
+    const scr = Math.hypot(sx, sy);
+    if (scr < 0.01) continue;
+    best = Math.min(best, real / (twoTan * scr));
+  }
+  return isFinite(best) ? best : null;
+}
+
+// 世界の縮尺: 選択中（なければ最初）のモデルの実寸から、1単位が何mかを決める
+function worldScale() {
+  const m = (sel && sel.pivot.visible) ? sel : models.find(x => x.pivot.visible);
+  if (!m) return null;
+  _box.setFromObject(m.holder);
+  const h = _box.getSize(_sz).y;
+  if (h < 1e-4) return null;
+  _box.getCenter(_c);
+  return { k: fx.modelH / h, modelDist: -_c.z * fx.modelH / h, model: m };
+}
+
+function personPlane(i) {
+  if (personPlanes[i]) return personPlanes[i];
+  const tex = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
+    map: videoTex, alphaMap: tex, transparent: true, alphaTest: 0.25, depthTest: true, depthWrite: true, toneMapped: false }));
+  mesh.renderOrder = 5; mesh.frustumCulled = false; mesh.visible = false;
+  mesh.userData = { tex, data: null, noBloom: true };
+  scene.add(mesh);
+  return (personPlanes[i] = mesh);
+}
+function fillMask(mesh, mask) {
+  const w = mask.width, h = mask.height, a = mask.getAsFloat32Array(), u = mesh.userData;
+  if (!u.data || u.data.length !== w * h * 4) {
+    u.data = new Uint8Array(w * h * 4);
+    u.tex.dispose();
+    u.tex = new THREE.DataTexture(u.data, w, h, THREE.RGBAFormat);
+    u.tex.magFilter = u.tex.minFilter = THREE.LinearFilter;
+    mesh.material.alphaMap = u.tex; mesh.material.needsUpdate = true;
+  }
+  const lo = 0.5 - fx.occEdge, hi = 0.5 + fx.occEdge, d = u.data;
+  for (let y = 0; y < h; y++) {
+    const src = (h - 1 - y) * w, dst = y * w;
+    for (let x = 0; x < w; x++) {
+      const v = a[src + x], s = v <= lo ? 0 : v >= hi ? 255 : ((v - lo) / (hi - lo)) * 255, k = (dst + x) * 4;
+      d[k] = d[k + 1] = d[k + 2] = d[k + 3] = s;
+    }
+  }
+  u.tex.needsUpdate = true;
+}
+
+function updateOcclusionDepth(now) {
+  if (occMesh) occMesh.visible = false;
+  const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  // 板の位置合わせは毎フレーム（推定は間引く）
+  personPlanes.forEach((pl, i) => {
+    if (!pl.visible) return;
+    const dUnits = pl.userData.dUnits;
+    pl.position.set(0, 0, -dUnits);
+    pl.scale.set(2 * dUnits * tanH * camera.aspect, 2 * dUnits * tanH, 1);
+    pl.material.map = videoTex;
+    pl.userData.tex.repeat.copy(videoTex.repeat); pl.userData.tex.offset.copy(videoTex.offset);
+  });
+  if (!poseOcc || video.readyState < 2 || now - poLast < 60) return;
+  poLast = now;
+  // 縮小した映像で推定（切り抜きマスクが小さくなり速い）
+  if (!poCanvas) { poCanvas = document.createElement('canvas'); poCtx = poCanvas.getContext('2d'); }
+  const W = 256, H = Math.max(16, Math.round(256 * video.videoHeight / video.videoWidth));
+  if (poCanvas.width !== W || poCanvas.height !== H) { poCanvas.width = W; poCanvas.height = H; }
+  poCtx.drawImage(video, 0, 0, W, H);
+  const ts = Math.max(Math.round(now), poTs + 1); poTs = ts;
+  let res;
+  try { res = poseOcc.detectForVideo(poCanvas, ts); }
+  catch (err) { fx.occ = false; occSetStatus('⚠️ 推定でエラーが出たため停止しました'); window.__showErr('人の距離推定エラー: ' + err.message); return; }
+  const n = res.landmarks ? res.landmarks.length : 0;
+  const ws = worldScale();
+  const parts = [];
+  for (let i = 0; i < Math.max(n, personPlanes.length); i++) {
+    const pl = i < n ? personPlane(i) : personPlanes[i];
+    if (i >= n || !res.segmentationMasks || !res.segmentationMasks[i]) { pl.visible = false; personDist[i] = null; continue; }
+    let d = estimatePersonDistance(res.landmarks[i], res.worldLandmarks[i]);
+    if (d == null) d = personDist[i] ?? 2;
+    personDist[i] = personDist[i] == null ? d : personDist[i] + (d - personDist[i]) * 0.4;   // なめらかに
+    fillMask(pl, res.segmentationMasks[i]);
+    // 人を、推定した距離の奥行きに置く（モデルが無ければ常に手前）
+    pl.userData.dUnits = ws ? Math.max(0.05, personDist[i] / ws.k) : 0.3;
+    pl.visible = true;
+    if (ws) parts.push(`人${i + 1}: 約${personDist[i].toFixed(1)}m（${personDist[i] < ws.modelDist ? '手前' : '奥'}）`);
+  }
+  if (res.close) res.close();
+  poFrames++;
+  if (now - poFpsT > 700) {
+    poFps = poFrames * 1000 / (now - poFpsT); poFrames = 0; poFpsT = now;
+    occSetStatus(n ? `${parts.join(' ／ ')}${ws ? ` ／ モデル: 約${ws.modelDist.toFixed(1)}m` : ''}（${poFps.toFixed(0)}回/秒）`
+                   : `人が見つかりません（${poFps.toFixed(0)}回/秒）`);
+  }
+}
+
 function updateOcclusion(now) {
-  if (!fx.occ || !videoTex) { if (occMesh) occMesh.visible = false; return; }
+  if (!fx.occ || !videoTex) {
+    if (occMesh) occMesh.visible = false;
+    personPlanes.forEach(p => p.visible = false);
+    return;
+  }
+  if (fx.occMode === 'depth') return updateOcclusionDepth(now);
+  personPlanes.forEach(p => p.visible = false);
   ensureOccMesh();
   // 板の位置と大きさ（背景と同じ映り方になるよう、映像の切り出し・反転・ズームを共有）
   const d = 0.3, hh = d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -1913,7 +2064,7 @@ const FX_DEFAULT = {
   particles: [], ptAmt: 1, boomSize: 1, boltPow: 1, storm: false,
   rainAmt: 1, rainWind: 0.2, stormFreq: 1, sfx: true, sfxVol: 0.8,
   sfxRain: true, sfxSparkle: true, wind: false, windAmt: 0.5,
-  occ: false, occEdge: 0.1,
+  occ: false, occEdge: 0.1, occMode: 'depth', modelH: 1.7,
   boltTarget: 'head', boltLen: 1, boltTilt: 0, boltTiltRand: true, boltTime: 1,
   // iPhone/iPad では、エフェクト用の高品質バッファ（半精度浮動小数＋マルチサンプル）で表示が崩れることがあるため既定でオン
   compat: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
@@ -3205,11 +3356,17 @@ function initFXPanel() {
   const drawOcc = () => { $('occBtn').textContent = fx.occ ? '🧍 人を手前に表示中（押すと解除）' : '🧍 人をモデルより手前に表示'; $('occBtn').classList.toggle('on', fx.occ); };
   $('occBtn').addEventListener('click', async () => {
     fx.occ = !fx.occ; saveFX(); drawOcc();
-    if (fx.occ) { try { await ensureSegmenter(); } catch (e) { fx.occ = false; saveFX(); drawOcc(); } }
+    if (fx.occ) { try { await ensureOccEngine(); } catch (e) { fx.occ = false; saveFX(); drawOcc(); } }
     else occSetStatus('カメラに映った人を切り抜いて、モデルより手前に重ねます。');
   });
   drawOcc();
-  if (fx.occ) ensureSegmenter().catch(() => { fx.occ = false; drawOcc(); });
+  if (fx.occ) ensureOccEngine().catch(() => { fx.occ = false; drawOcc(); });
+  $('occMode').value = fx.occMode;
+  $('occMode').addEventListener('change', async e => {
+    fx.occMode = e.target.value; saveFX();
+    if (fx.occ) { try { await ensureOccEngine(); } catch (err) {} }
+  });
+  bind('fxModelH', 'modelH', v => `身長 ${(+v).toFixed(2)}m`, () => {});
   bind('fxOccEdge', 'occEdge', v => (v < 0.07 ? 'くっきり ' : v > 0.18 ? 'なめらか ' : '') + (+v).toFixed(2), () => {});
   $('sfxRain').checked = fx.sfxRain;
   $('sfxRain').addEventListener('change', e => { fx.sfxRain = e.target.checked; saveFX(); updateAmbient(); });
