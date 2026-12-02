@@ -17,13 +17,21 @@
     padding:8px 10px;z-index:5;pointer-events:none}
   .bar > *{pointer-events:auto}
   #top{top:0;padding-top:calc(env(safe-area-inset-top) + 8px);flex-direction:column;gap:6px}
-  .tb{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;pointer-events:none}
+  .tb{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;pointer-events:none}
   .tb > *{pointer-events:auto}
   .btn,select{background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.35);
     border-radius:18px;height:36px;padding:0 12px;font-size:14px;line-height:34px;
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;
     -webkit-appearance:none;appearance:none}
   select{max-width:42vw;text-overflow:ellipsis}
+  /* 上のバー: アイコン＋小さな文字の四角いボタン */
+  .btn.ib{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;height:44px;min-width:52px;
+    padding:0 6px;border-radius:12px;font-size:18px;line-height:1.05;box-sizing:border-box}
+  .btn.ib small{font-size:10px;color:#dfe6f0;margin-top:2px;white-space:nowrap}
+  .btn.ib.on small{color:#fff}
+  #moreRow{background:rgba(0,0,0,.35);border-radius:16px;padding:6px;max-width:96vw;box-sizing:border-box;pointer-events:auto}
+  #moreRow .btn,#moreRow select{height:32px;line-height:30px;font-size:13px;padding:0 10px}
+  #moreRow select{max-width:34vw}
   select:disabled{opacity:.4}
   #bottom{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom) + 18px);gap:22px}
   .round{width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.5);
@@ -35,9 +43,9 @@
   #recBtn span{display:block;width:58px;height:58px;border-radius:50%;background:#ff3b30;transition:all .2s}
   #recBtn.rec span{width:28px;height:28px;border-radius:6px}
   #timer{position:fixed;left:50%;transform:translateX(-50%);
-    top:calc(env(safe-area-inset-top) + 104px);background:#ff3b30;padding:3px 12px;border-radius:12px;
+    top:calc(env(safe-area-inset-top) + 62px);background:#ff3b30;padding:3px 12px;border-radius:12px;
     font-variant-numeric:tabular-nums;font-size:15px;z-index:5;display:none}
-  #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 190px);
+  #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 240px);
     background:rgba(0,0,0,.55);padding:6px 12px;border-radius:12px;font-size:12px;width:max-content;max-width:88vw;text-align:center;box-sizing:border-box;
     z-index:4;transition:opacity .6s;pointer-events:none}
   #toast{white-space:pre-line;position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);
@@ -88,6 +96,18 @@
     width:min(84vw,340px);box-sizing:border-box;font-size:13px}
   #zoom{flex:1;min-width:0;accent-color:#ffcc33}
   #zoomVal{width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
+  #anchorRow{display:flex;align-items:center;gap:8px}
+  #anchorRow[hidden],#anchorRow2[hidden],#moreRow[hidden]{display:none}
+  #anchorRow button{font-size:12px;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:13px;height:26px;padding:0 10px}
+  #anchorRow #recenterBtn{background:rgba(106,162,255,.35);border-color:#6aa2ff}
+  #anchorRow #anchorOpt.on{background:rgba(255,255,255,.25)}
+  #anchorRow2{display:flex;flex-direction:column;gap:3px;background:rgba(0,0,0,.55);padding:5px 10px;border-radius:12px;
+    width:min(92vw,380px);box-sizing:border-box;font-size:12px;color:#cfd8e6}
+  #anchorRow2 .arow{display:flex;align-items:center;gap:8px}
+  #anchorRow2 input{flex:1;min-width:0;accent-color:#6aa2ff}
+  #anchorRow2 select{height:26px;line-height:24px;font-size:12px;padding:0 8px;max-width:none}
+  #anchorDiag{font-variant-numeric:tabular-nums;white-space:pre-wrap;line-height:1.3;font-size:10px;color:#9aa6b8}
+  #anchorDiag:empty{display:none}
   #zoomMode{font-size:11px;color:#cfd8e6;background:none;border:1px solid rgba(255,255,255,.3);border-radius:10px;
     padding:2px 7px;height:auto;flex:none}
   .mpanel{position:fixed;left:10px;right:10px;z-index:6;bottom:calc(env(safe-area-inset-bottom) + 108px);
@@ -118,6 +138,56 @@
   @keyframes blink{50%{opacity:.6}}
   #mpOverlay{position:fixed;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none}
   .pnote{color:#9aa6b8;font-size:11px;margin-top:2px}
+  /* 撮影モード（iPhoneのカメラのように左右にスライド／タップで切替） */
+  #modeStrip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 98px);height:34px;z-index:5;overflow:hidden;
+    touch-action:none;-webkit-user-select:none;user-select:none}
+  #modeTrack{position:absolute;left:50%;top:0;height:100%;display:flex;align-items:center;gap:18px;white-space:nowrap;
+    transition:transform .25s ease}
+  #modeTrack span{font-size:13px;font-weight:600;color:rgba(255,255,255,.85);letter-spacing:.05em;padding:6px 2px;
+    text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  #modeTrack span.on{color:#ffcc33}
+  #timerBtn{position:relative;font-size:18px}
+  #timerBtn b{position:absolute;right:-2px;top:-4px;font-size:11px;background:#ffcc33;color:#1a1a1a;border-radius:8px;padding:0 4px;line-height:16px}
+  #timerBtn b:empty{display:none}
+  /* シャッター: 写真＝白い丸、ビデオ＝赤い丸、録画中＝赤い四角 */
+  #recBtn.photo span{background:#fff}
+  #recBtn.photo:active span{transform:scale(.9)}
+  #camCtl{bottom:calc(env(safe-area-inset-bottom) + 136px)}
+  #countdown{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;font-size:120px;
+    font-weight:700;color:#fff;text-shadow:0 0 24px rgba(0,0,0,.6);pointer-events:auto;font-variant-numeric:tabular-nums}
+  #placeBadge{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:8;
+    background:#ff7a1a;color:#fff;border:none;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;
+    box-shadow:0 2px 10px rgba(0,0,0,.4)}
+  #placeBadge[hidden]{display:none}
+  #shotFlash{position:fixed;inset:0;z-index:14;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+  #proc{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:22;background:rgba(0,0,0,.82);padding:14px 18px;
+    border-radius:12px;display:none;flex-direction:column;gap:8px;width:min(80vw,300px);font-size:14px;text-align:center}
+  #procBar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+  #procBar span{display:block;height:100%;width:0;background:#2f7cf6}
+  #resGrid{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;display:none;grid-template-columns:repeat(3,1fr);gap:4px;align-content:start}
+  #resGrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#111}
+  #sceneList{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+  .scene{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.06);border-radius:10px;padding:6px}
+  .scene img{width:54px;height:54px;object-fit:cover;border-radius:6px;background:#111;flex:none}
+  .scene .si{flex:1;min-width:0;font-size:12px;color:#cfd8e6}
+  .scene .si b{display:block;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scene button{height:30px;padding:0 10px;border-radius:15px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:12px;flex:none}
+  .scene button.go{background:#2f7cf6;border-color:#2f7cf6}
+  /* 横持ち: 撮影ボタンを右端に縦に並べ、映像を広く見せる */
+  @media (orientation: landscape) and (max-height: 560px){
+    #bottom{left:auto;right:0;top:0;bottom:0;flex-direction:column;justify-content:center;gap:12px;
+      padding:0 calc(env(safe-area-inset-right) + 10px) 0 0}
+    #bottom .round{width:42px;height:42px;font-size:18px}
+    #recBtn{width:62px;height:62px} #recBtn span{width:48px;height:48px}
+    #top{right:84px;padding-top:calc(env(safe-area-inset-top) + 6px)}
+    #camCtl{right:84px;bottom:calc(env(safe-area-inset-bottom) + 8px)}
+    .mpanel,#lightPanel{right:84px;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:calc(100vh - 66px)}
+    #fxPanel{height:60vh}
+    #hint{bottom:calc(env(safe-area-inset-bottom) + 60px)}
+    #modeStrip{left:auto;right:84px;top:calc(50% - 115px);width:130px;height:230px}
+    #modeTrack{left:0;right:0;top:50%;height:auto;flex-direction:column;align-items:flex-end;gap:12px;padding-right:8px}
+    #timer{top:calc(env(safe-area-inset-top) + 56px)}
+  }
 </style>
 <script>
   // 診断用: エラーを画面に表示する（ホーム画面のWebアプリではコンソールが見えないため）
@@ -151,20 +221,21 @@
 
 <div id="top" class="bar">
   <div class="tb">
-    <label class="btn" id="loadBtn">📂 追加<input type="file" id="file" multiple hidden></label>
+    <label class="btn ib" id="loadBtn">📂<small>追加</small><input type="file" id="file" multiple hidden></label>
+    <button class="btn ib" id="lightBtn">💡<small>光と影</small></button>
+    <button class="btn ib" id="fxBtn">✨<small>効果</small></button>
+    <button class="btn ib" id="anchorBtn">🧭<small>固定</small></button>
+    <button class="btn ib" id="sceneBtn">💾<small>シーン</small></button>
+    <button class="btn ib" id="moreBtn">⋯<small>その他</small></button>
+  </div>
+  <div class="tb" id="moreRow" hidden>
     <select id="modelSel"></select>
     <button class="btn" id="delBtn">🗑</button>
-    <button class="btn" id="lightBtn">💡 光と影</button>
-    <button class="btn" id="fxBtn">✨ エフェクト</button>
-  </div>
-  <div class="tb">
     <select id="modeSel">
-      <option value="normal">▶ 通常（アニメ再生）</option>
+      <option value="normal">▶ 通常</option>
       <option value="pose">🦴 ポーズ編集</option>
-      <option value="mocap">🏃 モーションキャプチャ</option>
+      <option value="mocap">🏃 モーキャプ</option>
     </select>
-  </div>
-  <div class="tb">
     <select id="clipSel"></select>
     <button class="btn" id="playBtn">❚❚</button>
     <button class="btn" id="speedBtn">1×</button>
@@ -235,6 +306,15 @@
     <button class="chip" id="ptAllOffBtn">すべてのパーティクルを消す</button>
   </div>
 
+  <h4>🎬 登場・退場（選択中のモデル）</h4>
+  <div class="chips" id="entrChips"></div>
+  <div class="chips">
+    <button class="chip" id="entrInBtn">▶ 登場させる</button>
+    <button class="chip" id="entrOutBtn">◀ 退場させる</button>
+  </div>
+  <div class="prow"><span>時間</span><input type="range" id="fxEntrTime" min="0.6" max="4" step="0.1"><output id="oEntrTime"></output></div>
+  <div class="prow"><label><input type="checkbox" id="entrAuto"> モデルを追加した時に登場させる</label></div>
+  <div class="pnote">退場させたモデルは非表示になります（もう一度「登場させる」か、下の👁で表示）。効果音は「効果音を鳴らす」がオンの時に鳴ります。</div>
   <h4>💥 爆発（1回だけ）</h4>
   <div class="chips">
     <button class="chip" id="boomBtn">💥 爆発</button>
@@ -242,6 +322,31 @@
   </div>
   <div class="prow"><span>大きさ</span><input type="range" id="fxBoomSize" min="0.4" max="3" step="0.1"><output id="oBoomSize"></output></div>
 
+  <h4>🔥 炎</h4>
+  <div class="chips">
+    <button class="chip" id="fireBtn">🔥 タップで炎を置く</button>
+    <button class="chip" id="fireUndoBtn">最後の炎を消す</button>
+    <button class="chip" id="fireClearBtn">炎をすべて消す</button>
+  </div>
+  <div class="prow"><span>大きさ</span><input type="range" id="fxFireSize" min="0.3" max="3" step="0.1"><output id="oFireSize"></output></div>
+  <div class="prow"><span>勢い</span><input type="range" id="fxFirePow" min="0.3" max="2" step="0.1"><output id="oFirePow"></output></div>
+  <div class="prow"><label><input type="checkbox" id="sfxFire"> 炎の音（パチパチ・ゴーッ）</label></div>
+  <div class="pnote">「タップで炎を置く」を押してから画面をタップ。何もない所は床に、モデルに当てるとその部分が燃えて、腕や頭が動いても炎がついていきます。大きさ・勢いは次に置く炎から変わります。</div>
+  <h4>🌌 スタートレイル（星の軌跡）</h4>
+  <div class="chips">
+    <button class="chip" id="trailBtn">🌌 スタートレイル</button>
+    <button class="chip" id="trailResetBtn">↺ 最初から</button>
+  </div>
+  <div class="prow"><span>速さ</span><input type="range" id="fxTrailSpeed" min="1" max="30" step="0.5"><output id="oTrailSpeed"></output></div>
+  <div class="prow"><span>筋の長さ</span><input type="range" id="fxTrailLen" min="10" max="360" step="5"><output id="oTrailLen"></output></div>
+  <div class="prow"><span>星の数</span><input type="range" id="fxTrailN" min="200" max="2500" step="100"><output id="oTrailN"></output></div>
+  <div class="prow"><span>明るさ</span><input type="range" id="fxTrailBright" min="0.3" max="2.5" step="0.1"><output id="oTrailBright"></output></div>
+  <div class="prow"><span>線の太さ</span><input type="range" id="fxTrailWidth" min="0.5" max="3" step="0.1"><output id="oTrailWidth"></output></div>
+  <div class="prow"><span>極の高さ</span><input type="range" id="fxTrailAlt" min="0" max="90" step="1"><output id="oTrailAlt"></output></div>
+  <div class="prow"><span>極の向き</span><input type="range" id="fxTrailAz" min="-90" max="90" step="1"><output id="oTrailAz"></output></div>
+  <div class="prow"><label><input type="checkbox" id="trailReal"> 本物の天の北極に合わせる</label></div>
+  <div class="prow"><label><input type="checkbox" id="trailHorizon"> 地平線より下の星は描かない</label></div>
+  <div class="pnote" id="trailNote"></div>
   <h4>⚡ 稲妻</h4>
   <div class="chips">
     <button class="chip" id="boltBtn">⚡ 落雷</button>
@@ -270,12 +375,31 @@
   <div class="prow"><label><input type="checkbox" id="sfxSparkle"> キラキラ音（キラキラがオンの時）</label></div>
   <div class="chips"><button class="chip" id="windBtn">🌬 風の音</button></div>
   <div class="prow"><span>風の強さ</span><input type="range" id="fxWindAmt" min="0.1" max="1" step="0.05"><output id="oWindAmt"></output></div>
+  <h4>🎵 BGM</h4>
+  <div class="chips">
+    <button class="chip" id="bgmLoadBtn">📂 BGMを読み込む</button><input type="file" id="bgmFile" accept="audio/*,.mp3,.m4a,.aac,.wav" hidden>
+    <button class="chip" id="bgmPlayBtn">▶ 再生</button>
+  </div>
+  <div class="prow"><span>BGM音量</span><input type="range" id="fxBgmVol" min="0" max="1" step="0.05"><output id="oBgmVol"></output></div>
+  <div class="prow"><label><input type="checkbox" id="bgmLoop"> くり返し再生</label></div>
+  <div class="prow"><label><input type="checkbox" id="bgmWithRec"> 録画の開始と同時に最初から再生（録画を止めると停止）</label></div>
+  <div class="pnote" id="bgmName">BGM: なし（端末の音楽ファイル mp3 / m4a などを選べます。録画に入ります）</div>
   <div class="pnote">効果音は録画にも入ります（マイクがオンなら声と混ぜて記録）。遠くの雷ほど光ってから音が届くまで遅れます（音速 約340m/s）。マナーモードでは鳴らない機種があります。</div>
 
   <h4>🛠 表示がおかしい時</h4>
   <div class="prow"><label><input type="checkbox" id="fxCompat"> 互換モード（iPhone向けの軽い描画方式）</label></div>
   <div class="prow"><button class="chip" id="diagBtn">🩺 診断情報を表示</button></div>
   <div class="pnote">プリセット（雪・桜など）はボタンをもう一度押すとオフ。爆発は選択中のモデルの位置で起き、落雷は選択中のモデルの頭上に落ちます（モデルが無ければ画面中央）。「雷（ランダム）」は背景のあちこちに雷が落ち続けます。雨と組み合わせると雷雨になります。キラキラ・自作パーティクルは選択中のモデルに付きます（モデルが無い時は画面中央）。エフェクトはiPhoneの処理が重くなるので、録画がカクつく時は数を減らしてください。設定は端末に保存されます。</div>
+</div>
+
+<div id="scenePanel" class="mpanel" hidden>
+  <h4>💾 シーンを保存</h4>
+  <div class="pnote">モデル（ファイルごと）・置き場所・向き・大きさ・アニメ・ポーズ・エフェクト・光と影・BGMをまとめて端末に保存します。</div>
+  <div class="prow"><input type="text" id="sceneName" placeholder="シーンの名前" style="flex:1;min-width:0;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;padding:0 8px;font-size:14px"><button class="chip" id="sceneSaveBtn">保存</button></div>
+  <h4>📂 保存したシーン</h4>
+  <div class="prow"><label><input type="checkbox" id="sceneReplace" checked> 呼び出す時に今のモデルを消す</label></div>
+  <div id="sceneList"></div>
+  <div class="pnote" id="sceneUsage"></div>
 </div>
 
 <div id="posePanel" class="mpanel" hidden>
@@ -316,12 +440,34 @@
     <button id="zoomMode" title="ズーム方式の切替">デジタル</button>
   </div>
   <div id="lensRow"></div>
+  <div id="anchorRow" hidden>
+    <button id="recenterBtn">🎯 正面に戻す</button>
+    <button id="anchorOpt">⚙ 調整</button>
+  </div>
+  <div id="anchorRow2" hidden>
+    <div class="arow"><span id="fovKLbl">画角</span><input type="range" id="fovK" min="0.7" max="1.3" step="0.01"><span id="fovKVal">100%</span></div>
+    <div class="arow">
+      <select id="anchorMode">
+        <option value="gyro">方式: ジャイロの回転速度</option>
+        <option value="euler">方式: 向きの角度</option>
+      </select>
+    </div>
+    <span id="anchorDiag"></span>
+  </div>
 </div>
+
+<div id="modeStrip"><div id="modeTrack">
+  <span data-m="tl">タイムラプス</span><span data-m="slow">スロー</span><span data-m="video">ビデオ</span><span data-m="photo">写真</span><span data-m="burst">連写</span>
+</div></div>
+<div id="countdown"></div>
+<button id="placeBadge" hidden>🔥 タップした所に炎を置きます（ここを押すと終了）</button>
+<div id="shotFlash"></div>
+<div id="proc"><div id="procText"></div><div id="procBar"><span></span></div></div>
 
 <div id="bottom" class="bar">
   <button class="round" id="flipBtn" title="カメラ切替">🔄</button>
-  <button class="round" id="photoBtn" title="写真">📷</button>
-  <button id="recBtn" title="録画"><span></span></button>
+  <button class="round" id="timerBtn" title="セルフタイマー">⏱<b id="timerVal"></b></button>
+  <button id="recBtn" title="シャッター"><span></span></button>
   <button class="round off" id="micBtn" title="マイク">🎙️</button>
   <button class="round" id="hideBtn" title="選択中のモデルを表示／非表示">👁️</button>
 </div>
@@ -338,6 +484,7 @@
   <div class="sheet">
     <video id="resVideo" controls playsinline muted></video>
     <img id="resImg" alt="">
+    <div id="resGrid"></div>
     <div class="row">
       <button id="saveBtn">保存・共有</button>
       <button id="closeBtn">閉じる</button>
@@ -388,6 +535,7 @@ let PP = null, composer = null, effectPass = null, bloomFx = null, usePP = false
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111418);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 200);
+scene.add(camera);   // 子に付けた板（閃光・人物の切り抜き）を描くため
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -415,11 +563,14 @@ scene.add(selHelper);
 let selFlashUntil = 0;
 
 const light = { az: 35, el: 50, int: 1.6, opacity: 0.45, tilt: 35, on: true };
-let panelOpen = false, fxOpen = false, capturing = false;
+let panelOpen = false, fxOpen = false, sceneOpen = false, capturing = false;
 function syncPanels() {
-  const other = panelOpen || fxOpen;
+  const other = panelOpen || fxOpen || sceneOpen;
   $('lightPanel').hidden = !panelOpen;
   $('fxPanel').hidden = !fxOpen;
+  $('scenePanel').hidden = !sceneOpen;
+  $('sceneBtn').classList.toggle('on', sceneOpen);
+  $('modeStrip').style.visibility = other ? 'hidden' : '';
   $('posePanel').hidden = other || mode !== 'pose';
   $('mocapPanel').hidden = other || mode !== 'mocap';
   $('camCtl').hidden = other || mode !== 'normal';
@@ -449,7 +600,7 @@ function disposeObject(obj) {
 function resetTransform(m = sel) {
   if (!m) return;
   m.pivot.position.copy(m.home);
-  m.pivot.quaternion.identity();
+  m.pivot.quaternion.copy(m.homeQ || tq.identity());
   m.pivot.scale.setScalar(1);
 }
 
@@ -477,14 +628,16 @@ function addModel(obj, animations, name) {
 
   // 影だけを受ける透明な面（モデルごと）
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-    new THREE.ShadowMaterial({ color: 0x000000, opacity: light.opacity }));
+    new THREE.ShadowMaterial({ color: 0x000000, opacity: light.opacity, depthWrite: false }));   // 床の面で炎などの粒が欠けないように
   ground.receiveShadow = true;
   scene.add(ground);
 
   // 2体目以降は左右に少しずらして置く
   const hw = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * -BASE_Z * camera.aspect;
   const slots = [0, 0.55, -0.55, 0.3, -0.3];
-  const home = new THREE.Vector3(slots[addCount % slots.length] * hw, 0, BASE_Z);
+  camera.updateMatrixWorld();
+  const home = camera.localToWorld(new THREE.Vector3(slots[addCount % slots.length] * hw, 0, BASE_Z));
+  const homeQ = yawQuat(camera.quaternion, new THREE.Quaternion());   // カメラの方を向く
   addCount++;
 
   // 骨の初期姿勢（ポーズ初期化・モーキャプの基準）をアニメ再生前に記録
@@ -494,9 +647,10 @@ function addModel(obj, animations, name) {
   const mixer = new THREE.AnimationMixer(obj);
   const m = {
     rest, rig: null,
-    name: name || `モデル${addCount}`, pivot, holder, ground, home, mixer,
+    name: name || `モデル${addCount}`, pivot, holder, ground, home, homeQ, mixer,
     clips: (animations || []).filter(c => c.tracks.length > 0),
     action: null, playing: true, speedIdx: 1,
+    src: pendingSrc,   // シーン保存用: 読み込んだファイル一式
   };
   mixer.timeScale = SPEEDS[m.speedIdx];
   models.push(m);
@@ -504,6 +658,7 @@ function addModel(obj, animations, name) {
   if (m.clips.length) playClip(0, m);
   selectModel(m);
   bloomDirty = true;
+  if (fx.entrAuto) startEntr(m, 1);   // 登場エフェクト
 }
 
 function removeModel(m) {
@@ -638,7 +793,7 @@ const dirOf = p => { p = p.replace(/\\/g, '/'); return p.includes('/') ? p.slice
 const stem = p => baseName(p.replace(/\\/g, '/')).replace(/\.[^.]+$/, '');
 
 // FBX: メッシュを含む1つを本体にし、他のFBX（Mixamoの Without Skin など）はアニメーションだけ追加
-function loadFBX(fbxs) {
+function loadFBX(fbxs, quiet = false) {
   const parsed = [], failed = [];
   for (const x of fbxs) {
     mainDir = dirOf(x.path);
@@ -667,13 +822,19 @@ function loadFBX(fbxs) {
   let msg = `${baseName(body.path)} を読み込みました` + (anims.length ? `（アニメ ${anims.length}件）` : '');
   if (failed.length) msg += `\n読めなかったファイル: ${failed.join(', ')}`;
   if (missing.size) msg += `\n不足ファイル: ${[...missing].join(', ')}`;
-  toast(msg, failed.length || missing.size ? 6000 : 2500);
+  if (!quiet || failed.length || missing.size) toast(msg, failed.length || missing.size ? 6000 : 2500);
 }
 
-$('file').addEventListener('change', async e => {
+$('file').addEventListener('change', e => {
   const files = [...e.target.files];
   e.target.value = '';
-  if (!files.length) return;
+  if (files.length) loadModelFiles(files);
+});
+// ファイル一式を読み込んでモデルを追加する。追加したモデルを返す（失敗時は null）
+let pendingSrc = null;
+function loadModelFiles(files, quiet = false) {
+  return new Promise(async resolve => {
+  const before = models.length;
   $('loading').style.display = 'flex';
   prevURLs.forEach(u => URL.revokeObjectURL(u));
   prevURLs = [];
@@ -681,8 +842,12 @@ $('file').addEventListener('change', async e => {
     $('loading').style.display = 'none';
     prevURLs = [...fileMap.values()];
     fileMap = new Map(); baseMap = new Map();
+    pendingSrc = null;
+    resolve(models.length > before ? models[models.length - 1] : null);
   };
+  const say = (msg, ms) => { if (!quiet) toast(msg, ms); };
   try {
+    pendingSrc = files;
     const entries = await collectEntries(files);
     const main = entries.find(x => /\.glb$/i.test(x.path)) || entries.find(x => /\.gltf$/i.test(x.path));
     const fbxs = entries.filter(x => /\.fbx$/i.test(x.path));
@@ -698,16 +863,16 @@ $('file').addEventListener('change', async e => {
       if (!baseMap.has(b)) baseMap.set(b, url);
     }
     missing = new Set();
-    if (!main) { loadFBX(fbxs); done(); return; }
+    if (!main) { loadFBX(fbxs, quiet); done(); return; }
     mainDir = dirOf(main.path);
     const name = baseName(main.path);
 
     loader.parse(toArrayBuffer(main.data), '', gltf => {
       addModel(gltf.scene, gltf.animations, stem(main.path));
-      done();
       let msg = `${name} を読み込みました` + (gltf.animations.length ? `（アニメ ${gltf.animations.length}件）` : '');
       if (missing.size) msg += `\n不足ファイル: ${[...missing].join(', ')}`;
-      toast(msg, missing.size ? 6000 : 2500);
+      say(msg, missing.size ? 6000 : 2500);
+      done();
     }, err => {
       done();
       let msg = '読み込みに失敗しました: ' + (err.message || err);
@@ -718,7 +883,8 @@ $('file').addEventListener('change', async e => {
     done();
     toast('読み込みに失敗しました: ' + err.message, 5000);
   }
-});
+  });
+}
 
 $('clipSel').addEventListener('change', e => { if (mode !== 'normal') setMode('normal'); playClip(+e.target.value); });
 $('modelSel').addEventListener('change', e => selectModel(models[+e.target.value] || null));
@@ -968,6 +1134,7 @@ $('startBtn').addEventListener('click', async () => {
 });
 
 $('flipBtn').addEventListener('click', async () => {
+  if (anchor.on) { stopAnchor(); syncAnchorUI(); toast('前面カメラでは空間に固定できないため、解除しました'); }
   if (recorder) return toast('録画中は切り替えできません');
   facing = facing === 'environment' ? 'user' : 'environment';
   try { await startCamera(); } catch (err) { toast('切り替え失敗: ' + err.message); }
@@ -1000,6 +1167,300 @@ document.addEventListener('visibilitychange', async () => {
     else if (video.paused) await video.play();
   } catch (err) { window.__showErr('カメラ再開に失敗: ' + err.message); }
   resize();
+});
+
+// ---------- 空間に固定（ジャイロで向きに追従） ----------
+const anchor = { on: false, ori: null, yawFix: new THREE.Quaternion(), fovK: 1,
+  mode: 'gyro', qDev: new THREE.Quaternion(), devInit: false, lastMotion: 0, rate: null, startT: 0,
+  g: null, gSign: 0,                 // 重力（加速度センサー）と、その符号の向き（端末ごとに自動判定）
+  aSign: 1, aCorr: 0, aEvid: 0, aW2: 0, aLocked: false, upPrev: null,   // 画面に垂直な軸まわりの回転の符号（自動判定・端末に保存）
+  fovKs: { p: 1, l: 1 },             // 画角の補正（縦持ち・横持ちで別々に保存）
+  orient: 0, oLand: null };
+try { anchor.mode = localStorage.getItem('arcam_anchormode') || 'gyro'; } catch (e) {}
+try {
+  const old = +(localStorage.getItem('arcam_fovk') || 1) || 1;
+  anchor.fovKs.p = +(localStorage.getItem('arcam_fovk_p') || old) || 1;
+  anchor.fovKs.l = +(localStorage.getItem('arcam_fovk_l') || old) || 1;
+} catch (e) {}
+const isLand = () => window.innerWidth > window.innerHeight;
+const fovKNow = () => anchor.fovKs[isLand() ? 'l' : 'p'];
+function loadASign() {
+  anchor.aCorr = 0; anchor.aEvid = 0; anchor.aW2 = 0; anchor.upPrev = null;
+  let v = 0; try { v = +localStorage.getItem('arcam_asign'); } catch (e) {}
+  if (v === 1 || v === -1) { anchor.aSign = v; anchor.aLocked = true; } else { anchor.aSign = 1; anchor.aLocked = false; }
+}
+function onAnchorOrient(e) { if (e.alpha != null && e.beta != null) anchor.ori = { a: e.alpha, b: e.beta, g: e.gamma || 0 }; }
+
+// 端末の向き → カメラの向きの変換（three.js の DeviceOrientationControls と同じ座標の取り方）
+//   端末X（右辺方向）→ 3DのX、端末Z（画面の法線）→ 3DのY、端末Y（上辺方向）→ 3Dの−Z
+const _eu = new THREE.Euler(), _qx = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), _qz = new THREE.Quaternion();
+const ZAXIS = new THREE.Vector3(0, 0, 1);
+function devQuatFromEuler(out) {
+  const o = anchor.ori, rad = Math.PI / 180;
+  _eu.set(o.b * rad, o.a * rad, -o.g * rad, 'YXZ');
+  return out.setFromEuler(_eu);
+}
+
+// 本物の上方向を端末の座標で（端末X=右辺, Y=上辺, Z=画面の法線）。加速度センサーの重力から求める。
+// 加速度の符号の付け方は端末によって逆のことがあるので、最初に「上下の傾き（β）」と照らして判定する
+// （βは縦持ちでも横持ちでも安定している値）
+const _upv = new THREE.Vector3();
+function calibGravitySign() {
+  if (anchor.gSign || !anchor.ori || !anchor.g) return;
+  const b = anchor.ori.b * D2R, g = anchor.ori.g * D2R;
+  const ex = -Math.cos(b) * Math.sin(g), ey = Math.sin(b), ez = Math.cos(b) * Math.cos(g);   // 規格どおりなら上方向
+  const n = anchor.g.length();
+  if (n < 5) return;
+  const d = (anchor.g.x * ex + anchor.g.y * ey + anchor.g.z * ez) / n;
+  if (Math.abs(d) > 0.8) anchor.gSign = Math.sign(d);
+}
+function upDev() {
+  if (!anchor.gSign || !anchor.g) return null;
+  return _upv.copy(anchor.g).normalize().multiplyScalar(anchor.gSign);
+}
+
+// ジャイロ方式: 回転の速さを積み重ねて向きを求め、傾き（上下・左右）は重力で少しずつ補正する
+const _dqm = new THREE.Quaternion(), _wv = new THREE.Vector3(), _tv = new THREE.Vector3();
+const _pred = new THREE.Vector3(), _meas = new THREE.Vector3(), _qcor = new THREE.Quaternion(), _qid = new THREE.Quaternion();
+const angD = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+function onAnchorMotion(e) {
+  const now = performance.now();
+  const dt = Math.min(0.2, Math.max(0, (now - (anchor.lastMotion || now)) / 1000));
+  anchor.lastMotion = now;
+  const ag = e.accelerationIncludingGravity;
+  if (ag && ag.x != null) {
+    if (!anchor.g) anchor.g = new THREE.Vector3(ag.x, ag.y, ag.z);
+    else anchor.g.lerp(_tv.set(ag.x, ag.y, ag.z), 1 - Math.exp(-dt / 0.04));   // 手の細かい揺れを抑える（ごく短く）
+    calibGravitySign();
+  }
+  const r = e.rotationRate;
+  if (!r || r.alpha == null) return;
+  anchor.rate = r;
+  const up = upDev();
+  // 画面に垂直な軸まわりの回転の符号を、重力の見え方の変化と照らして判定（端末を傾けた・持ち替えた時）。
+  // 一度決まった符号は端末に保存し、次回からは最初から正しい向きで動く（その後も見張って、明らかに逆なら直す）
+  if (up) {
+    if (Math.hypot(up.x, up.y) > 0.7 && anchor.upPrev) {
+      const dphi = angD(Math.atan2(up.x, up.y), Math.atan2(anchor.upPrev.x, anchor.upPrev.y));
+      const w = r.alpha * D2R * dt;
+      anchor.aCorr += w * dphi; anchor.aEvid += Math.abs(w); anchor.aW2 += w * w;
+      const need = anchor.aLocked ? 0.8 : 0.2;     // 未判定なら約12°分の傾きで決める
+      if (anchor.aEvid > need) {
+        const k = anchor.aCorr / Math.max(anchor.aW2, 1e-9);   // 正しければ ±1 付近
+        if (Math.abs(k) > 0.5) {
+          const sg = Math.sign(k);
+          if (!anchor.aLocked || sg !== anchor.aSign) {
+            anchor.aSign = sg; anchor.aLocked = true;
+            try { localStorage.setItem('arcam_asign', sg); } catch (e) {}
+          }
+        }
+        anchor.aCorr = 0; anchor.aEvid = 0; anchor.aW2 = 0;
+      }
+    }
+    anchor.upPrev = (anchor.upPrev || new THREE.Vector3()).copy(up);
+  }
+  if (!anchor.devInit || anchor.mode !== 'gyro') return;
+  // 符号が決まるまでは画面軸まわりの回転は使わず、その分は重力の補正に任せる（逆向きに大きく揺れないように）
+  _wv.set(r.beta, anchor.aLocked ? r.alpha * anchor.aSign : 0, -r.gamma).multiplyScalar(dt * D2R);
+  const ang = _wv.length();
+  if (ang > 1e-7) anchor.qDev.multiply(_dqm.setFromAxisAngle(_wv.divideScalar(ang), ang));   // 端末から見た回転なので右から掛ける
+  // 重力で傾きを補正（ジャイロの誤差がたまらないように）。
+  // 速く振っている最中や、手で揺らして加速している時は重力が正しく測れないので補正しない
+  const gn = anchor.g ? anchor.g.length() : 0;
+  if (up && (!anchor.aLocked || ang / Math.max(dt, 1e-3) < 1.0) && Math.abs(gn - 9.81) < 1.2) {
+    _pred.set(0, 1, 0).applyQuaternion(_qcor.copy(anchor.qDev).invert());
+    _meas.set(up.x, up.z, -up.y);
+    _qcor.setFromUnitVectors(_meas, _pred);
+    _qcor.slerp(_qid, Math.exp(-dt / (anchor.aLocked ? 0.6 : 0.12)));   // 約0.6秒かけてなじませる（符号の判定前は速く）
+    anchor.qDev.multiply(_qcor);
+  }
+}
+
+// 画面が端末に対して何度回っているか（0 / 90 / -90 / 180）。
+// 画面が縦長か横長か（＝ブラウザが画面を回したか）と、重力から見て端末のどの辺が上かで決める。
+// （iPhoneでは画面の向きを知らせる値の符号が食い違うことがあるため、それには頼らない）
+function screenAngle() {
+  const land = window.innerWidth > window.innerHeight;
+  const up = upDev();
+  if (up) {
+    // 縦横が変わった時はすぐ、同じ縦横のまま逆さに持ち替えた時ははっきり傾いてから切り替える
+    const th = land !== anchor.oLand ? 0.3 : 0.6;
+    if (land && Math.abs(up.x) > th) { anchor.orient = up.x >= 0 ? 90 : -90; anchor.oLand = land; }
+    else if (!land && Math.abs(up.y) > th) { anchor.orient = up.y >= 0 ? 0 : 180; anchor.oLand = land; }
+    return anchor.orient;
+  }
+  if (typeof window.orientation === 'number') return window.orientation;
+  return (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : 0;
+}
+function deviceQuat(out) {
+  const orient = screenAngle() * D2R;
+  if (anchor.mode === 'gyro' && anchor.devInit) out.copy(anchor.qDev);
+  else devQuatFromEuler(out);
+  out.multiply(_qx);                                   // 端末の背面（カメラ）方向を向く
+  out.multiply(_qz.setFromAxisAngle(ZAXIS, -orient));   // 画面の縦横
+  return out;
+}
+// ジャイロ方式の出発点: 傾きは重力から（取れなければ角度のβ・γから）、水平の向きは任意
+function initDevQuat() {
+  const up = upDev();
+  if (up) anchor.qDev.setFromUnitVectors(_meas.set(up.x, up.z, -up.y), YAXIS);
+  else { const a = anchor.ori.a; anchor.ori.a = 0; devQuatFromEuler(anchor.qDev); anchor.ori.a = a; }
+}
+// 水平方向の向き（上から見て左回りの角度, ラジアン）と、その回転だけのクォータニオン
+const _fwv = new THREE.Vector3(), YAXIS = new THREE.Vector3(0, 1, 0);
+function yawOf(q) { _fwv.set(0, 0, -1).applyQuaternion(q); return Math.atan2(-_fwv.x, -_fwv.z); }
+function yawQuat(q, out) { return out.setFromAxisAngle(YAXIS, yawOf(q)); }
+
+// 実際のカメラ映像が画面の縦方向に写している角度（レンズ・ズーム・画面への切り出しを考慮）
+const LENS_FOV = { ultra: 106, wide: 69.4, tele: 26.4, other: 69.4 };   // 長辺の画角（35mm換算 13 / 26 / 77mm）
+function screenFov() {
+  if (!video.videoWidth) return camera.fov;
+  const id = currentTrack()?.getSettings().deviceId;
+  const L = lenses.find(x => x.id === id);
+  let tLong = Math.tan((LENS_FOV[L ? L.kind : 'wide'] || 69.4) / 2 * D2R) * 0.93;   // 手ぶれ補正で少し狭くなる分
+  if (useNative && nativeZoom) tLong /= Math.max(1, zoomVal / nativeZoom.min);
+  const tV = video.videoHeight >= video.videoWidth ? tLong : tLong * video.videoHeight / video.videoWidth;
+  return 2 * Math.atan(tV * fitState.ry * fovKNow()) / D2R;
+}
+function setFovKeepingSize(newFov) {
+  // 画角を変えても見た目の大きさが変わらないよう、モデルとカメラの距離を同じ比率で変える
+  const r = Math.tan(camera.fov / 2 * D2R) / Math.tan(newFov / 2 * D2R);
+  for (const m of models) { m.pivot.position.multiplyScalar(r); m.home.multiplyScalar(r); }
+  camera.fov = newFov;
+  camera.updateProjectionMatrix();
+}
+// 全モデルを、カメラの位置を中心に q だけ回す（見た目を変えずに座標系を切り替えるため）
+function rotateWorldContent(q) {
+  for (const m of models) {
+    m.pivot.position.applyQuaternion(q); m.home.applyQuaternion(q);
+    m.pivot.quaternion.premultiply(q); m.homeQ.premultiply(q);
+  }
+}
+
+async function startAnchor() {
+  if (facing === 'user') throw new Error('前面カメラでは使えません');
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    const r = await DeviceOrientationEvent.requestPermission();
+    if (r !== 'granted') throw new Error('「動作と方向」の使用が許可されませんでした');
+  }
+  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+    try { await DeviceMotionEvent.requestPermission(); } catch (e) {}
+  }
+  window.addEventListener('deviceorientation', onAnchorOrient);
+  window.addEventListener('devicemotion', onAnchorMotion);
+  for (let i = 0; i < 30 && !anchor.ori; i++) await new Promise(r => setTimeout(r, 50));
+  if (!anchor.ori) {
+    window.removeEventListener('deviceorientation', onAnchorOrient); window.removeEventListener('devicemotion', onAnchorMotion);
+    throw new Error('この端末では向きのセンサーが使えません');
+  }
+  loadASign();
+  for (let i = 0; i < 20 && !anchor.gSign; i++) await new Promise(r => setTimeout(r, 50));   // 重力の符号の判定を少し待つ
+  initDevQuat();
+  anchor.devInit = true;
+  anchor.oLand = null;
+  // 今の向きを基準にする: 水平の向きは0に、上下の傾きはそのまま（世界の上＝本物の上）
+  const q = deviceQuat(new THREE.Quaternion());
+  anchor.yawFix.setFromAxisAngle(YAXIS, -yawOf(q));
+  const qc = anchor.yawFix.clone().multiply(q);
+  // これまで「カメラから見た座標」に置いていたモデルを、世界の座標に移す（見た目は変わらない）
+  rotateWorldContent(qc);
+  camera.quaternion.copy(qc);
+  setFovKeepingSize(screenFov());
+  anchor.startT = performance.now();
+  anchor.on = true;
+}
+function stopAnchor() {
+  window.removeEventListener('deviceorientation', onAnchorOrient);
+  window.removeEventListener('devicemotion', onAnchorMotion);
+  anchor.devInit = false;
+  anchor.gSign = 0; anchor.g = null; loadASign();
+  anchor.on = false;
+  // 今の見た目のまま、カメラを回転なし・画角50°に戻す
+  rotateWorldContent(camera.quaternion.clone().invert());
+  camera.quaternion.identity();
+  setFovKeepingSize(50);
+}
+let anchorDiagT = 0;
+function updateAnchor() {
+  if (!anchor.on || !anchor.ori) return;
+  // センサーの値を表示（原因調査用）
+  const now = performance.now();
+  if (fovUiLand !== isLand()) syncFovUI();
+  if (anchorOptOpen && now - anchorDiagT > 250) {
+    anchorDiagT = now;
+    const o = anchor.ori, r = anchor.rate, so = screen.orientation;
+    const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+    $('anchorDiag').textContent =
+      `α${o.a.toFixed(0)} β${o.b.toFixed(0)} γ${o.g.toFixed(0)} 画面回転${screenAngle()}°（参考: screen ${so ? so.angle : '-'} / window ${typeof window.orientation === 'number' ? window.orientation : '-'}）\n` +
+      `回転速度 ${r ? `${(+r.alpha).toFixed(0)},${(+r.beta).toFixed(0)},${(+r.gamma).toFixed(0)}` : 'なし'} / 向き 左右${(e.y / D2R).toFixed(0)}° 上下${(e.x / D2R).toFixed(0)}° 傾き${(e.z / D2R).toFixed(0)}°\n` +
+      `重力の符号${anchor.gSign || '未判定'} / 画面軸の回転の符号${anchor.aSign}${anchor.aLocked ? '(判定済)' : '(仮)'} / 上方向 ${upDev() ? [upDev().x, upDev().y, upDev().z].map(v => v.toFixed(2)).join(',') : '-'}`;
+  }
+  // ジャイロ方式で回転の速さが届かない端末は、角度の方式に切り替える
+  if (anchor.mode === 'gyro' && !anchor.rate && now - anchor.startT > 1500) {
+    anchor.mode = 'euler'; $('anchorMode').value = 'euler';
+    toast('この端末では回転速度が取れないため、「向きの角度」方式に切り替えました');
+  }
+  camera.quaternion.copy(anchor.yawFix).multiply(deviceQuat(_qd3));
+  const f = screenFov();
+  if (Math.abs(f - camera.fov) > 0.05) { camera.fov = f; camera.updateProjectionMatrix(); }   // レンズ・ズームの変更に追従
+}
+const _qd3 = new THREE.Quaternion();
+let anchorOptOpen = false;   // 「⚙ 調整」（画角・方式・センサーの値）を開いているか
+$('anchorOpt').addEventListener('click', () => { anchorOptOpen = !anchorOptOpen; syncAnchorUI(); });
+// 「⋯ その他」: モデル選択・モード・アニメの操作などの行を開閉（状態は端末に保存）
+function syncMore(open) {
+  $('moreRow').hidden = !open; $('moreBtn').classList.toggle('on', open);
+  try { localStorage.setItem('arcam_more', open ? '1' : ''); } catch (e) {}
+}
+$('moreBtn').addEventListener('click', () => syncMore($('moreRow').hidden));
+try { syncMore(!!localStorage.getItem('arcam_more')); } catch (e) {}
+function syncAnchorUI() {
+  $('anchorBtn').innerHTML = anchor.on ? '🧭<small>固定中</small>' : '🧭<small>固定</small>';
+  $('anchorBtn').classList.toggle('on', anchor.on);
+  $('anchorRow').hidden = !anchor.on;
+  $('anchorRow2').hidden = !anchor.on || !anchorOptOpen;
+  $('anchorOpt').classList.toggle('on', anchorOptOpen);
+  if (!anchor.on || !anchorOptOpen) $('anchorDiag').textContent = '';
+  $('lTilt').disabled = anchor.on || (solar.on && solar.followTilt);
+}
+$('anchorBtn').addEventListener('click', async () => {
+  if (anchor.on) { stopAnchor(); syncAnchorUI(); toast('空間への固定を解除しました'); return; }
+  try { await startAnchor(); syncAnchorUI(); toast('空間に固定しました。スマホを左右に振ってもモデルはその場に留まります', 3500); }
+  catch (err) { syncAnchorUI(); toast('空間に固定できません: ' + err.message, 4000); }
+});
+$('anchorMode').value = anchor.mode;
+$('anchorMode').addEventListener('change', e => {
+  // 方式を切り替えても見た目が飛ばないよう、今のカメラの向きを保つように基準を取り直す
+  const before = camera.quaternion.clone();
+  anchor.mode = e.target.value;
+  try { localStorage.setItem('arcam_anchormode', anchor.mode); } catch (err) {}
+  if (anchor.mode === 'gyro' && anchor.ori) { initDevQuat(); anchor.devInit = true; }
+  if (anchor.on && anchor.ori) {
+    const q = deviceQuat(new THREE.Quaternion());
+    anchor.yawFix.copy(before).multiply(q.invert());          // yawFix × 新しい向き = 今のカメラ
+  }
+});
+// 画角の補正スライダー: 今の持ち方（縦／横）の値を表示・変更する
+let fovUiLand = null;
+function syncFovUI() {
+  const L = isLand(); fovUiLand = L;
+  $('fovK').value = fovKNow();
+  $('fovKLbl').textContent = L ? '画角（横）' : '画角（縦）';
+  $('fovKVal').textContent = Math.round(fovKNow() * 100) + '%';
+}
+syncFovUI();
+$('fovK').addEventListener('input', e => {
+  const k = isLand() ? 'l' : 'p';
+  anchor.fovKs[k] = +e.target.value;
+  $('fovKVal').textContent = Math.round(anchor.fovKs[k] * 100) + '%';
+  try { localStorage.setItem('arcam_fovk_' + k, anchor.fovKs[k]); } catch (err) {}
+});
+// 正面に戻す: 今向いている方向の正面にモデルを持ってくる
+$('recenterBtn').addEventListener('click', () => {
+  const qy = yawQuat(camera.quaternion, new THREE.Quaternion());
+  const cur = yawQuat(models[0] ? models[0].homeQ : tq.identity(), new THREE.Quaternion());
+  rotateWorldContent(qy.multiply(cur.invert()));
+  toast('モデルを正面に移動しました');
 });
 
 // ---------- カメラ映像の停止検知と復帰 ----------
@@ -1073,16 +1534,25 @@ let last2 = null, lastTap = { t: 0, x: 0, y: 0 };
 const AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1);
 const tq = new THREE.Quaternion();
 
+// 画面の横・縦・手前方向（カメラが回っていても、画面から見た向きで操作するため）
+const _cr = new THREE.Vector3(), _cu = new THREE.Vector3(), _cb = new THREE.Vector3();
+function camAxes() {
+  _cr.set(1, 0, 0).applyQuaternion(camera.quaternion);
+  _cu.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  _cb.set(0, 0, 1).applyQuaternion(camera.quaternion);
+}
 function rotateBy(dx, dy) {
   if (!sel) return;
   const pivot = sel.pivot, k = 0.008;
-  pivot.quaternion.premultiply(tq.setFromAxisAngle(AY, dx * k));
-  pivot.quaternion.premultiply(tq.setFromAxisAngle(AX, dy * k));
+  camAxes();
+  pivot.quaternion.premultiply(tq.setFromAxisAngle(_cu, dx * k));
+  pivot.quaternion.premultiply(tq.setFromAxisAngle(_cr, dy * k));
 }
 function twistBy(da) {
   if (da > Math.PI) da -= 2 * Math.PI;
   if (da < -Math.PI) da += 2 * Math.PI;
-  if (sel) sel.pivot.quaternion.premultiply(tq.setFromAxisAngle(AZ, -da));
+  camAxes();
+  if (sel) sel.pivot.quaternion.premultiply(tq.setFromAxisAngle(_cb, -da));
 }
 function scaleBy(f) {
   if (!isFinite(f) || f <= 0 || !sel) return;
@@ -1092,10 +1562,10 @@ function scaleBy(f) {
 function panBy(dx, dy) {
   if (!sel) return;
   const pivot = sel.pivot;
-  const dist = -pivot.position.z;
+  camAxes();
+  const dist = -pivot.position.dot(_cb);     // カメラの正面方向の奥行き
   const wpp = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / window.innerHeight;
-  pivot.position.x += dx * wpp;
-  pivot.position.y -= dy * wpp;
+  pivot.position.addScaledVector(_cr, dx * wpp).addScaledVector(_cu, -dy * wpp);
 }
 
 const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -1121,6 +1591,11 @@ canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   last2 = null;
+  if (pts.size === 1 && firePlacing) {
+    placeFire(e.clientX, e.clientY);
+    pts.delete(e.pointerId);
+    return;
+  }
   if (pts.size === 1 && boltPicking) {
     boltPicking = false;
     boltTapPoint = screenToWorld(e.clientX, e.clientY);
@@ -1320,9 +1795,10 @@ function rotateBone(dx, dy, dz) {
   if (dz > Math.PI) dz -= 2 * Math.PI;
   if (dz < -Math.PI) dz += 2 * Math.PI;
   const k = 0.01;
-  _dq.setFromAxisAngle(AY, dx * k);
-  _dq.premultiply(tq.setFromAxisAngle(AX, dy * k));
-  _dq.premultiply(tq.setFromAxisAngle(AZ, -dz));
+  camAxes();
+  _dq.setFromAxisAngle(_cu, dx * k);
+  _dq.premultiply(tq.setFromAxisAngle(_cr, dy * k));
+  _dq.premultiply(tq.setFromAxisAngle(_cb, -dz));
   setBoneWorldRotation(b, b.getWorldQuaternion(_wq).premultiply(_dq));
 }
 function setBoneWorldRotation(b, worldQ) {
@@ -1580,7 +2056,7 @@ function ensureOccMesh() {
   occMesh.frustumCulled = false;
   occMesh.visible = false;
   occMesh.userData.noBloom = true;
-  scene.add(occMesh);
+  camera.add(occMesh);
 }
 
 // ---- 距離で判定: 姿勢推定（人ごとの骨格＋人ごとの切り抜き）で人の距離を推定する ----
@@ -1641,7 +2117,9 @@ function worldScale() {
   const h = _box.getSize(_sz).y;
   if (h < 1e-4) return null;
   _box.getCenter(_c);
-  return { k: fx.modelH / h, modelDist: -_c.z * fx.modelH / h, model: m };
+  camera.updateMatrixWorld();
+  const depth = -_c.applyMatrix4(camera.matrixWorldInverse).z;   // カメラの正面方向の奥行き
+  return { k: fx.modelH / h, modelDist: depth * fx.modelH / h, model: m };
 }
 
 function personPlane(i) {
@@ -1651,7 +2129,7 @@ function personPlane(i) {
     map: videoTex, alphaMap: tex, transparent: true, alphaTest: 0.25, depthTest: true, depthWrite: true, toneMapped: false }));
   mesh.renderOrder = 5; mesh.frustumCulled = false; mesh.visible = false;
   mesh.userData = { tex, data: null, noBloom: true };
-  scene.add(mesh);
+  camera.add(mesh);
   return (personPlanes[i] = mesh);
 }
 function fillMask(mesh, mask) {
@@ -1786,13 +2264,13 @@ function updateLightAndShadow() {
   sun.castShadow = light.on && !night;
 
   // 影を受ける面: 法線 n（tilt=0で真上、90°でカメラ方向）、f は面内でカメラ側を向く軸
-  const t = light.tilt * D2R;
+  const t = (anchor.on ? 0 : light.tilt) * D2R;   // 空間に固定中は世界の上方向が本物の上（床は水平）
   _n.set(0, Math.cos(t), Math.sin(t));
   _f.set(0, -Math.sin(t), Math.cos(t));
 
   _u.makeEmpty();
   for (const m of models) {
-    m.ground.material.opacity = light.opacity;
+    m.ground.material.opacity = light.opacity * (m.shadowK ?? 1);   // 登場・退場中は影も薄く
     m.ground.visible = false;
     if (!m.pivot.visible) continue;
     _box.setFromObject(m.holder);
@@ -1989,7 +2467,11 @@ function updateSolar(now) {
     return;
   }
   const p = solar.sun = sunPosition(new Date(), solar.lat, solar.lon);
-  const camH = cameraTrueHeading();
+  let camH = cameraTrueHeading();
+  if (anchor.on) {
+    // 世界の基準方向（-Z）の方位 = カメラの方位 + カメラが基準から左に回った角度
+    camH = ((camH + yawOf(camera.quaternion) / D2R) % 360 + 360) % 360;
+  }
   let pitch = facing === 'user' ? -solar.pitch : solar.pitch;
   // 太陽がカメラの向きから右に何度か → アプリの光の方位（0°=手前から, 90°=右から, 180°=奥から＝逆光）
   const rel = angDiff(p.az, camH);
@@ -1999,7 +2481,7 @@ function updateSolar(now) {
   // なめらかに追従
   light.az = ((light.az + angDiff(az, light.az) * 0.35) % 360 + 360) % 360;
   light.el = light.el + (Math.max(p.el, 3) - light.el) * 0.35;
-  if (solar.followTilt) light.tilt = light.tilt + (Math.min(90, Math.max(0, pitch)) - light.tilt) * 0.35;
+  if (solar.followTilt && !anchor.on) light.tilt = light.tilt + (Math.min(90, Math.max(0, pitch)) - light.tilt) * 0.35;
   // スライダーの表示も合わせる
   for (const [id, key] of [['lAz', 'az'], ['lEl', 'el'], ['lTilt', 'tilt']]) {
     const v = Math.round(light[key]);
@@ -2053,8 +2535,9 @@ $('solarTilt').addEventListener('change', e => {
   syncSolarUI();
 });
 syncSolarUI();
-$('lightBtn').addEventListener('click', () => { panelOpen = !panelOpen; if (panelOpen) fxOpen = false; syncPanels(); });
-$('fxBtn').addEventListener('click', () => { fxOpen = !fxOpen; if (fxOpen) panelOpen = false; syncPanels(); });
+$('lightBtn').addEventListener('click', () => { panelOpen = !panelOpen; if (panelOpen) fxOpen = sceneOpen = false; syncPanels(); });
+$('fxBtn').addEventListener('click', () => { fxOpen = !fxOpen; if (fxOpen) panelOpen = sceneOpen = false; syncPanels(); });
+$('sceneBtn').addEventListener('click', () => { sceneOpen = !sceneOpen; if (sceneOpen) { panelOpen = fxOpen = false; drawScenes(); } syncPanels(); });
 
 // ---------- エフェクト（postprocessing / three.quarks） ----------
 const FX_DEFAULT = {
@@ -2065,6 +2548,10 @@ const FX_DEFAULT = {
   rainAmt: 1, rainWind: 0.2, stormFreq: 1, sfx: true, sfxVol: 0.8,
   sfxRain: true, sfxSparkle: true, wind: false, windAmt: 0.5,
   occ: false, occEdge: 0.1, occMode: 'depth', modelH: 1.7,
+  entrType: 'beam', entrTime: 1.8, entrAuto: true,
+  bgmVol: 0.6, bgmLoop: true, bgmWithRec: true,
+  fireSize: 1, firePow: 1, sfxFire: true,
+  trail: false, trailSpeed: 6, trailLen: 180, trailN: 900, trailBright: 1, trailWidth: 1, trailAlt: 35, trailAz: 0, trailReal: true, trailHorizon: true,
   boltTarget: 'head', boltLen: 1, boltTilt: 0, boltTiltRand: true, boltTime: 1,
   // iPhone/iPad では、エフェクト用の高品質バッファ（半精度浮動小数＋マルチサンプル）で表示が崩れることがあるため既定でオン
   compat: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
@@ -2206,6 +2693,8 @@ function updateBloomSelection() {
   for (const m of models) m.holder.traverse(o => { if (o.isMesh) selc.add(o); });
   if (qBatch) qBatch.traverse(o => { if (o.isMesh && o.material && o.material.blending === THREE.AdditiveBlending) selc.add(o); });
   for (const st of strikes) st.group.traverse(o => { if (o.isMesh) selc.add(o); });
+  if (trail.mesh && trail.mesh.visible) selc.add(trail.mesh);
+  for (const r of entrRuns) r.group.traverse(o => { if ((o.isMesh || o.isPoints) && o.material.blending === THREE.AdditiveBlending) selc.add(o); });
 }
 
 // ---------- パーティクル ----------
@@ -2395,6 +2884,7 @@ function makePreset(kind) {
   }
   const sys = new Q.ParticleSystem(p);
   place(sys.emitter);
+  if (kind !== 'sparkle') sys.emitter.userData.base = { p: sys.emitter.position.clone(), q: sys.emitter.quaternion.clone() };
   scene.add(sys.emitter);
   qBatch.addSystem(sys);
   return sys;
@@ -2434,7 +2924,8 @@ async function spawnExplosion() {
   const V3 = Q.Vector3, V4 = Q.Vector4, C = v => new Q.ConstantValue(v), I = (a, b) => new Q.IntervalValue(a, b);
   const B = (a, b, c, d) => new Q.PiecewiseBezier([[new Q.Bezier(a, b, c, d), 0]]);
   // 位置と大きさ: 選択中のモデルの中心・大きさに合わせる
-  const pos = new THREE.Vector3(0, 0, BASE_Z);
+  camera.updateMatrixWorld();
+  const pos = camera.localToWorld(new THREE.Vector3(0, 0, BASE_Z));
   let s = 1;
   if (sel && sel.pivot.visible) {
     _box.setFromObject(sel.holder);
@@ -2533,6 +3024,764 @@ function updateBoomLights(dt) {
   }
 }
 
+// ---------- 登場・退場エフェクト ----------
+// モデルの材質に「溶けるように消える／現れる」処理を後から足す（境目が光る）。
+//   mode 0: 床から上へ（または上から）走査線のように / mode 1: ノイズ模様でまだらに
+const ENTR = {
+  beam:     { name: '✨ 光の転送',   edge: 0x73e6ff, mode: 0 },
+  dissolve: { name: '🌀 粒子に分解', edge: 0xff9a30, mode: 1 },
+  magic:    { name: '🔮 魔法陣',     edge: 0xd77bff, mode: 0 },
+  smoke:    { name: '💨 煙でドロン', edge: 0x000000, mode: -1 },
+};
+const DIS_GLSL = `
+uniform float uDisOn, uDisT, uDisMode, uDisMin, uDisMax, uDisW, uDisScale;
+uniform vec3 uDisUp, uDisEdge;
+varying vec3 vDisP;
+float disH(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float disN(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(disH(i), disH(i + vec3(1,0,0)), f.x), mix(disH(i + vec3(0,1,0)), disH(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(disH(i + vec3(0,0,1)), disH(i + vec3(1,0,1)), f.x), mix(disH(i + vec3(0,1,1)), disH(i + vec3(1,1,1)), f.x), f.y), f.z); }
+`;
+function patchDissolve(m) {
+  if (m.dis) return m.dis;
+  const u = {
+    uDisOn: { value: 0 }, uDisT: { value: 0 }, uDisMode: { value: 0 }, uDisMin: { value: 0 }, uDisMax: { value: 1 },
+    uDisW: { value: 0.07 }, uDisScale: { value: 6 }, uDisUp: { value: new THREE.Vector3(0, 1, 0) }, uDisEdge: { value: new THREE.Color() },
+  };
+  m.holder.traverse(o => {
+    if (!o.isMesh) return;
+    for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!mat || mat.userData.disPatched) continue;
+      mat.userData.disPatched = true;
+      const prev = mat.onBeforeCompile;
+      mat.onBeforeCompile = (sh, r) => {
+        if (prev) prev.call(mat, sh, r);
+        Object.assign(sh.uniforms, u);
+        sh.vertexShader = 'varying vec3 vDisP;\n' + sh.vertexShader.replace('#include <project_vertex>',
+          '#include <project_vertex>\n  vDisP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        sh.fragmentShader = DIS_GLSL + sh.fragmentShader
+          .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  float disE = 0.0;
+  if (uDisOn > 0.5) {
+    float h = clamp((dot(vDisP, uDisUp) - uDisMin) / max(uDisMax - uDisMin, 1e-4), 0.0, 1.0);
+    float v = 1.0 - h;
+    if (uDisMode > 0.5) { float n = 0.65 * disN(vDisP * uDisScale) + 0.35 * disN(vDisP * uDisScale * 2.7);
+      v = mix(clamp((n - 0.22) / 0.56, 0.0, 1.0), v, 0.2); }
+    float d = v - (uDisT * (1.0 + uDisW) - uDisW);
+    if (d < 0.0) discard;
+    disE = 1.0 - smoothstep(0.0, uDisW, d);
+  }`)
+          .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.rgb += uDisEdge * disE * 2.5;');
+      };
+      const prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : () => '';
+      mat.customProgramCacheKey = () => prevKey() + '|dis1';
+      mat.needsUpdate = true;
+    }
+  });
+  return (m.dis = u);
+}
+
+// 効果の部品（光の柱・床の輪・魔法陣・粒・煙）
+const entrTexCache = {};
+function entrTex(kind) {
+  if (entrTexCache[kind]) return entrTexCache[kind];
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  if (kind === 'beam') {
+    // 光の柱: 下が明るく上へ消える＋縦の筋
+    c.width = 128; c.height = 256;
+    const lg = g.createLinearGradient(0, 256, 0, 0);
+    lg.addColorStop(0, 'rgba(255,255,255,1)'); lg.addColorStop(0.35, 'rgba(255,255,255,.55)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = lg; g.fillRect(0, 0, 128, 256);
+    g.globalCompositeOperation = 'destination-in';
+    for (let x = 0; x < 128; x++) { g.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(x * 0.37) * Math.sin(x * 0.11 + 1)); g.fillRect(x, 0, 1, 256); }
+  } else {
+    // 魔法陣
+    const S = 512, h = S / 2; c.width = c.height = S;
+    g.translate(h, h); g.strokeStyle = '#fff'; g.fillStyle = '#fff';
+    g.shadowColor = '#fff'; g.shadowBlur = 10;
+    const circ = (r, w) => { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); };
+    circ(h * 0.96, 5); circ(h * 0.88, 2); circ(h * 0.66, 3); circ(h * 0.6, 1.5); circ(h * 0.2, 2);
+    // 外周の文字のような刻み
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 36; i++) {
+      g.save(); g.rotate(i / 36 * Math.PI * 2); g.translate(0, -h * 0.92); g.lineWidth = 2; g.beginPath();
+      const k = Math.floor(rnd() * 4);
+      if (k === 0) { g.moveTo(-6, -6); g.lineTo(6, 6); g.moveTo(6, -6); g.lineTo(-6, 6); }
+      else if (k === 1) { g.arc(0, 0, 5, 0, Math.PI * 1.5); }
+      else if (k === 2) { g.moveTo(0, -8); g.lineTo(0, 8); g.moveTo(-5, -2); g.lineTo(5, -2); }
+      else { g.moveTo(-6, 6); g.lineTo(0, -7); g.lineTo(6, 6); }
+      g.stroke(); g.restore();
+    }
+    // 六芒星と小円
+    g.lineWidth = 3;
+    for (const off of [0, Math.PI / 3]) {
+      g.beginPath();
+      for (let i = 0; i <= 3; i++) { const a = off + i * Math.PI * 2 / 3 - Math.PI / 2; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * h * 0.66, Math.sin(a) * h * 0.66); }
+      g.stroke();
+    }
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2; g.lineWidth = 2; g.beginPath(); g.arc(Math.cos(a) * h * 0.77, Math.sin(a) * h * 0.77, h * 0.07, 0, Math.PI * 2); g.stroke(); }
+    // 中心のぼんやりした光
+    g.shadowBlur = 0;
+    const rg = g.createRadialGradient(0, 0, 0, 0, 0, h * 0.6);
+    rg.addColorStop(0, 'rgba(255,255,255,.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.fillRect(-h, -h, S, S);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return (entrTexCache[kind] = t);
+}
+const addMat = (map, color) => new THREE.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false,
+  blending: THREE.AdditiveBlending, side: THREE.DoubleSide, opacity: 0 });
+// 光の粒（加算合成・1粒ずつ寿命で暗くなる）
+function makeSparks(n, color, size) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.PointsMaterial({ map: particleTex('star'), size, vertexColors: true, transparent: true,
+    depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  return { pts, pos, col, vel: new Float32Array(n * 3), life: new Float32Array(n), max: new Float32Array(n), n, next: 0,
+    color: new THREE.Color(color) };
+}
+function sparkEmit(sp, p, v, life) {
+  const i = sp.next; sp.next = (sp.next + 1) % sp.n;
+  sp.pos.set([p.x, p.y, p.z], i * 3); sp.vel.set([v.x, v.y, v.z], i * 3); sp.life[i] = sp.max[i] = life;
+}
+function sparkUpdate(sp, dt, up, drag = 0.6) {
+  for (let i = 0; i < sp.n; i++) {
+    let k = 0;
+    if (sp.life[i] > 0) {
+      sp.life[i] -= dt;
+      for (let j = 0; j < 3; j++) { sp.vel[i * 3 + j] *= Math.exp(-drag * dt); sp.pos[i * 3 + j] += sp.vel[i * 3 + j] * dt; }
+      k = Math.max(0, sp.life[i] / sp.max[i]); k = k * (2 - k);
+    }
+    sp.col[i * 3] = sp.color.r * k; sp.col[i * 3 + 1] = sp.color.g * k; sp.col[i * 3 + 2] = sp.color.b * k;
+  }
+  sp.pts.geometry.attributes.position.needsUpdate = true;
+  sp.pts.geometry.attributes.color.needsUpdate = true;
+}
+
+const entrRuns = [];
+const _eUp = new THREE.Vector3(), _eC = new THREE.Vector3(), _eP = new THREE.Vector3(), _eV = new THREE.Vector3(), _eQ = new THREE.Quaternion();
+const ZUP = new THREE.Vector3(0, 0, 1);
+const ease = x => x * x * (3 - 2 * x);
+// 床の向き（影の面と同じ）と、モデルの床からの高さの範囲を測る
+function entrMeasure(m, out) {
+  const t = (anchor.on ? 0 : light.tilt) * D2R;
+  _eUp.set(0, Math.cos(t), Math.sin(t));
+  _box.setFromObject(m.holder);
+  if (_box.isEmpty()) return false;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    _v.set(i & 1 ? _box.max.x : _box.min.x, i & 2 ? _box.max.y : _box.min.y, i & 4 ? _box.max.z : _box.min.z);
+    const d = _v.dot(_eUp); lo = Math.min(lo, d); hi = Math.max(hi, d);
+  }
+  _box.getCenter(_eC);
+  const sz = _box.getSize(_sz);
+  out.lo = lo; out.hi = hi; out.H = Math.max(hi - lo, 0.05);
+  out.r = Math.max(Math.hypot(sz.x, sz.z, sz.y) * 0.5 - out.H * 0.35, out.H * 0.22);   // 横方向のおおよその半径
+  out.foot = _eC.clone().addScaledVector(_eUp, lo - _eC.dot(_eUp));                     // 足元の床の点
+  out.up = _eUp.clone();
+  return true;
+}
+
+function stopEntr(run, finish = true) {
+  const i = entrRuns.indexOf(run);
+  if (i >= 0) entrRuns.splice(i, 1);
+  scene.remove(run.group);
+  run.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  const m = run.m;
+  if (m.dis) m.dis.uDisOn.value = 0;
+  m.shadowK = 1;
+  if (run.hs) { m.holder.scale.copy(run.hs); m.holder.position.copy(run.hp); }
+  if (finish && run.dir < 0) { m.pivot.visible = false; if (m === sel) $('hideBtn').classList.add('off'); }
+  bloomDirty = true;
+}
+
+function startEntr(m, dir, type = fx.entrType) {
+  if (!m || !models.includes(m)) return;
+  for (const r of entrRuns.slice()) if (r.m === m) stopEntr(r, false);
+  if (dir < 0 && !m.pivot.visible) { toast('このモデルは非表示になっています'); return; }
+  const def = ENTR[type] || ENTR.beam;
+  m.pivot.visible = true;
+  if (m === sel) $('hideBtn').classList.remove('off');
+  const run = { m, dir, type, t: 0, dur: fx.entrTime, group: new THREE.Group(), g: {}, sfxDone: false, smokeDone: false };
+  run.group.renderOrder = 5;
+  scene.add(run.group);
+  const meas = {};
+  if (!entrMeasure(m, meas)) { scene.remove(run.group); return; }
+  const s = meas.H;
+  if (def.mode >= 0) {
+    const u = patchDissolve(m);
+    u.uDisOn.value = 1; u.uDisMode.value = def.mode; u.uDisEdge.value.setHex(def.edge);
+    u.uDisW.value = def.mode ? 0.09 : 0.05;
+    u.uDisScale.value = 7 / s;
+    u.uDisT.value = dir > 0 ? 1 : 0;
+  }
+  if (type === 'beam') {
+    const cyl = new THREE.CylinderGeometry(1, 1, 1, 48, 1, true); cyl.translate(0, 0.5, 0);
+    run.g.beam = new THREE.Mesh(cyl, addMat(entrTex('beam'), 0x8fe9ff));
+    run.g.core = new THREE.Mesh(cyl.clone(), addMat(entrTex('beam'), 0xffffff));
+    run.g.disc = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), addMat(particleTex('glow'), 0x73e6ff));
+    run.g.ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), addMat(particleTex('ring'), 0xbff4ff));
+    run.sp = makeSparks(260, 0x9ff0ff, 0.035 * s);
+  } else if (type === 'dissolve') {
+    run.sp = makeSparks(600, 0xffc870, 0.045 * s);
+    run.meshes = []; let tot = 0;
+    m.holder.traverse(o => { const pa = o.isMesh && o.geometry && o.geometry.attributes.position; if (pa) { tot += pa.count; run.meshes.push({ o, n: pa.count, acc: tot }); } });
+    run.vtot = tot;
+  } else if (type === 'magic') {
+    run.g.circle = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), addMat(entrTex('magic'), 0xc77dff));
+    run.g.circle2 = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), addMat(entrTex('magic'), 0x7d5cff));
+    run.g.ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), addMat(particleTex('ring'), 0xf0c0ff));
+    run.sp = makeSparks(260, 0xe6a8ff, 0.035 * s);
+  } else if (type === 'smoke') {
+    run.hs = m.holder.scale.clone(); run.hp = m.holder.position.clone();
+    run.meas0 = meas;   // 縮む前の大きさで煙を出す
+    run.puffs = [];
+    for (let i = 0; i < 22; i++) {
+      const sm = new THREE.Sprite(new THREE.SpriteMaterial({ map: particleTex('smoke'), color: 0xeeeeee, transparent: true, depthWrite: false, opacity: 0 }));
+      const a = Math.random() * Math.PI * 2, e = Math.random() * 2 - 1;
+      sm.userData = { dir: new THREE.Vector3(Math.cos(a) * Math.sqrt(1 - e * e), e * 0.6 + 0.3, Math.sin(a) * Math.sqrt(1 - e * e)),
+        sp: 0.45 + Math.random() * 0.7, sz: 0.25 + Math.random() * 0.25, rot: (Math.random() - 0.5) * 2, delay: Math.random() * 0.06 };
+      run.group.add(sm); run.puffs.push(sm);
+    }
+    run.sp = makeSparks(80, 0xffffff, 0.03 * s);
+  }
+  for (const k in run.g) run.group.add(run.g[k]);
+  if (run.sp) run.group.add(run.sp.pts);
+  entrRuns.push(run);
+  if (fx.sfx && ensureAudio()) playEntrSfx(type, dir, run.dur);
+  bloomDirty = true;
+  updateEntrRun(run, 0);
+}
+
+function updateEntrRun(run, dt) {
+  const m = run.m;
+  if (!models.includes(m)) { stopEntr(run, false); return; }
+  run.t += dt;
+  const p = Math.min(1, run.t / run.dur), D = run.dur;
+  let meas = {};
+  if (run.meas0) meas = run.meas0;
+  else if (!entrMeasure(m, meas)) return;
+  const { up, foot, H, r } = meas, s = H;
+  const u = m.dis;
+  // 走査の進み具合 → 材質のしきい値（登場: 1→0 で下から現れる / 退場: 0→1 で上から消える）
+  const sweep = (a, b) => ease(THREE.MathUtils.clamp((p - a) / (b - a), 0, 1));
+  let k = 0;   // 見えている割合
+  if (u && u.uDisOn.value) {
+    u.uDisUp.value.copy(up); u.uDisMin.value = meas.lo; u.uDisMax.value = meas.hi;
+    const w = run.type === 'dissolve' ? sweep(0.05, 0.9) : run.type === 'magic' ? sweep(0.25, 0.85) : sweep(0.18, 0.82);
+    u.uDisT.value = run.dir > 0 ? 1 - w : w;
+    k = 1 - u.uDisT.value;
+  }
+  const fade = (a, b, c, d) => THREE.MathUtils.clamp(Math.min((p - a) / (b - a), (d - p) / (d - c)), 0, 1);
+  _eQ.setFromUnitVectors(ZUP, up);
+  const cutH = u ? (1 - u.uDisT.value) * H : 0;   // 境目の高さ（床から）
+  if (run.type === 'beam') {
+    const f = fade(0, 0.15, 0.8, 1);
+    for (const [mesh, rr, op] of [[run.g.beam, 1, 0.55], [run.g.core, 0.45, 0.6]]) {
+      mesh.position.copy(foot);
+      mesh.quaternion.setFromUnitVectors(YAXIS, up);
+      mesh.scale.set(r * rr * (1 + 0.04 * Math.sin(run.t * 30)), H * 1.6, r * rr);
+      mesh.material.opacity = op * f;
+    }
+    run.g.disc.position.copy(foot).addScaledVector(up, 0.002 * s); run.g.disc.quaternion.copy(_eQ);
+    run.g.disc.scale.setScalar(r * 3.2); run.g.disc.material.opacity = 0.9 * f;
+    const cf = fade(0.12, 0.2, 0.78, 0.86);
+    run.g.ring.position.copy(foot).addScaledVector(up, run.dir > 0 ? cutH : cutH);
+    run.g.ring.quaternion.copy(_eQ); run.g.ring.scale.setScalar(r * 2.6); run.g.ring.material.opacity = cf;
+    // 境目から光の粒が立ちのぼる
+    const rate = 260 * cf;
+    run.acc = (run.acc || 0) + rate * dt;
+    while (run.acc >= 1) {
+      run.acc--;
+      const a = Math.random() * Math.PI * 2, rr = r * (0.3 + Math.random() * 0.8);
+      _eP.set(Math.cos(a) * rr, Math.sin(a) * rr, 0).applyQuaternion(_eQ).add(foot).addScaledVector(up, cutH);
+      _eV.copy(up).multiplyScalar(s * (0.3 + Math.random() * 0.9));
+      sparkEmit(run.sp, _eP, _eV, 0.5 + Math.random() * 0.7);
+    }
+    sparkUpdate(run.sp, dt, up, 0.4);
+  } else if (run.type === 'dissolve') {
+    // ちょうど溶けている境目の表面から粒が舞い上がる（登場の時は周りから集まってくる）
+    const rate = 700 * fade(0.03, 0.1, 0.85, 0.95);
+    run.acc = Math.min((run.acc || 0) + rate * dt, 120);
+    const te = u.uDisT.value * (1 + u.uDisW.value) - u.uDisW.value, W = u.uDisW.value * 1.6, sc = u.uDisScale.value;
+    let tries = 0;
+    while (run.acc >= 1 && tries < 600 && run.vtot) {
+      tries++;
+      const vi = Math.floor(Math.random() * run.vtot);
+      let mm = run.meshes[0]; for (const x of run.meshes) { if (vi < x.acc) { mm = x; break; } }
+      const idx = vi - (mm.acc - mm.n);
+      if (mm.o.isSkinnedMesh && mm.o.getVertexPosition) mm.o.getVertexPosition(idx, _eP);
+      else _eP.fromBufferAttribute(mm.o.geometry.attributes.position, idx);
+      _eP.applyMatrix4(mm.o.matrixWorld);
+      const h = THREE.MathUtils.clamp((_eP.dot(up) - meas.lo) / H, 0, 1);
+      const n = 0.65 * disNoiseJS(_eP.x * sc, _eP.y * sc, _eP.z * sc) + 0.35 * disNoiseJS(_eP.x * sc * 2.7, _eP.y * sc * 2.7, _eP.z * sc * 2.7);
+      const v = THREE.MathUtils.lerp(THREE.MathUtils.clamp((n - 0.22) / 0.56, 0, 1), 1 - h, 0.2);
+      const d = v - te;
+      if (d < -W * 0.3 || d > W) continue;
+      run.acc--;
+      _eV.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(s * 0.35).addScaledVector(up, s * (0.2 + Math.random() * 0.5));
+      if (run.dir > 0) { _eP.addScaledVector(_eV, 1.2); _eV.multiplyScalar(-1.5); }   // 登場: 外から集まってくる
+      sparkEmit(run.sp, _eP, _eV, 0.5 + Math.random() * 0.7);
+    }
+    sparkUpdate(run.sp, dt, up, run.dir > 0 ? 0.2 : 0.7);
+  } else if (run.type === 'magic') {
+    const f = fade(0, 0.2, 0.82, 1), grow = ease(Math.min(1, p / 0.22));
+    const rot = run.t * 0.9;
+    for (const [mesh, sc, sgn, op] of [[run.g.circle, 3.4, 1, 1], [run.g.circle2, 2.3, -1.6, 0.8]]) {
+      mesh.position.copy(foot).addScaledVector(up, 0.003 * s);
+      mesh.quaternion.copy(_eQ).multiply(_qz.setFromAxisAngle(ZAXIS, rot * sgn));
+      mesh.scale.setScalar(r * sc * (0.3 + 0.7 * grow));
+      mesh.material.opacity = op * f * (0.85 + 0.15 * Math.sin(run.t * 9));
+    }
+    const cf = fade(0.22, 0.3, 0.8, 0.88);
+    run.g.ring.position.copy(foot).addScaledVector(up, cutH);
+    run.g.ring.quaternion.copy(_eQ); run.g.ring.scale.setScalar(r * 2.4); run.g.ring.material.opacity = cf * 0.9;
+    const rate = 180 * f;
+    run.acc = (run.acc || 0) + rate * dt;
+    while (run.acc >= 1) {
+      run.acc--;
+      const a = Math.random() * Math.PI * 2, rr = r * 1.6 * Math.sqrt(Math.random()) * grow;
+      _eP.set(Math.cos(a) * rr, Math.sin(a) * rr, 0).applyQuaternion(_eQ).add(foot);
+      _eV.copy(up).multiplyScalar(s * (0.2 + Math.random() * 0.7));
+      sparkEmit(run.sp, _eP, _eV, 0.7 + Math.random() * 0.9);
+    }
+    sparkUpdate(run.sp, dt, up, 0.3);
+  } else if (run.type === 'smoke') {
+    // 煙がボンと広がり、その陰でモデルが現れる／消える
+    const tp = run.t;   // 秒
+    for (const sm of run.puffs) {
+      const d = sm.userData, tt = Math.max(0, tp - d.delay), q = 1 - Math.exp(-tt * 5);
+      sm.position.copy(foot).addScaledVector(up, H * 0.45).addScaledVector(d.dir.clone().applyQuaternion(_eQ.setFromUnitVectors(YAXIS, up)), r * 1.3 * q * d.sp)
+        .addScaledVector(up, tt * s * 0.12);
+      sm.scale.setScalar(s * d.sz * (0.5 + q * 1.1));
+      sm.material.rotation = d.rot * tt;
+      sm.material.opacity = tt > 0 ? Math.min(1, tt / 0.05) * Math.max(0, 1 - tt / Math.max(D, 0.8)) * 0.85 : 0;
+    }
+    if (!run.sparked) {
+      run.sparked = true;
+      for (let i = 0; i < 60; i++) {
+        _eV.set(Math.random() - 0.5, Math.random() - 0.3, Math.random() - 0.5).normalize().multiplyScalar(s * (0.8 + Math.random() * 1.2));
+        sparkEmit(run.sp, _eP.copy(foot).addScaledVector(up, H * 0.45), _eV, 0.3 + Math.random() * 0.4);
+      }
+    }
+    sparkUpdate(run.sp, dt, up, 2.5);
+    // モデルの大きさ: 登場は煙の中からポンと出る（少し大きくなって戻る）、退場は一瞬ふくらんで消える
+    let sc;
+    if (run.dir > 0) { const x = THREE.MathUtils.clamp((tp - 0.08) / 0.3, 0, 1); sc = x <= 0 ? 0 : 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2); }
+    else { const x = THREE.MathUtils.clamp(tp / 0.22, 0, 1); sc = x < 0.4 ? 1 + 0.15 * (x / 0.4) : 1.15 * (1 - (x - 0.4) / 0.6); }
+    sc = Math.max(sc, 0.0001);
+    m.holder.scale.copy(run.hs).multiplyScalar(sc); m.holder.position.copy(run.hp).multiplyScalar(sc);
+    k = sc >= 0.999 ? 1 : Math.min(1, sc);
+  }
+  m.shadowK = Math.min(1, Math.max(0, k));
+  if (p >= 1) stopEntr(run, true);
+}
+// 材質側と同じノイズ（溶けている境目を探すため）
+function disHJS(x, y, z) {
+  const fr = v => v - Math.floor(v);
+  x = fr(x * 0.3183099 + 0.1) * 17; y = fr(y * 0.3183099 + 0.1) * 17; z = fr(z * 0.3183099 + 0.1) * 17;
+  return fr(x * y * z * (x + y + z));
+}
+function disNoiseJS(x, y, z) {
+  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+  let fx = x - ix, fy = y - iy, fz = z - iz;
+  fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz);
+  const L = (a, b, t) => a + (b - a) * t, H = (a, b, c) => disHJS(ix + a, iy + b, iz + c);
+  return L(L(L(H(0, 0, 0), H(1, 0, 0), fx), L(H(0, 1, 0), H(1, 1, 0), fx), fy),
+           L(L(H(0, 0, 1), H(1, 0, 1), fx), L(H(0, 1, 1), H(1, 1, 1), fx), fy), fz);
+}
+function updateEntr(dt) { for (const r of entrRuns.slice()) updateEntrRun(r, Math.min(dt, 0.1)); }
+
+// 効果音
+function playEntrSfx(type, dir, D) {
+  const t0 = actx.currentTime, out = sfxEvent();
+  setTimeout(() => out.disconnect(), (D + 3) * 1000);
+  const osc = (type_, f0, f1, a0, at, len, st = t0) => {
+    const o = actx.createOscillator(); o.type = type_;
+    o.frequency.setValueAtTime(f0, st); o.frequency.exponentialRampToValueAtTime(f1, st + len);
+    o.connect(envGain(st, a0, at, len)).connect(out); o.start(st); o.stop(st + at + len + 0.05);
+  };
+  const up_ = dir > 0;
+  if (type === 'beam') {
+    // シュワーンと上がる（退場は下がる）音＋きらめき
+    const bp = filt('bandpass', up_ ? 500 : 3000, 3);
+    bp.frequency.setValueAtTime(up_ ? 500 : 3000, t0); bp.frequency.exponentialRampToValueAtTime(up_ ? 3500 : 400, t0 + D * 0.85);
+    noiseSrc(t0, D + 0.3).connect(bp).connect(envGain(t0, 0.5, D * 0.3, D * 0.7)).connect(out);
+    for (const m_ of [1, 1.5, 2]) osc('sine', (up_ ? 330 : 990) * m_, (up_ ? 990 : 330) * m_, 0.06, D * 0.25, D * 0.75);
+    for (let i = 0; i < 10; i++) setTimeout(() => { if (actx) playChime(); }, (0.15 + Math.random() * 0.75) * D * 1000);
+  } else if (type === 'dissolve') {
+    // サラサラと砂が流れるような音
+    const hp = filt('highpass', 2500, 0.7);
+    noiseSrc(t0, D + 0.4).connect(hp).connect(envGain(t0, 0.35, D * 0.4, D * 0.7)).connect(out);
+    for (let i = 0; i < 40; i++) {
+      const st = t0 + Math.random() * D * 0.9;
+      noiseSrc(st, 0.03).connect(filt('bandpass', 3000 + Math.random() * 5000, 4)).connect(envGain(st, 0.25 * Math.random(), 0.001, 0.025)).connect(out);
+    }
+    osc('sine', up_ ? 220 : 440, up_ ? 440 : 220, 0.05, D * 0.4, D * 0.6);
+  } else if (type === 'magic') {
+    // 神秘的な和音がふわっと鳴る
+    for (const f of [220, 277.2, 329.6, 440]) osc('sine', f, f * 1.002, 0.07, D * 0.3, D * 0.9);
+    osc('triangle', 110, 110, 0.08, D * 0.2, D);
+    const bp = filt('bandpass', 800, 2);
+    bp.frequency.setValueAtTime(800, t0); bp.frequency.exponentialRampToValueAtTime(2400, t0 + D);
+    noiseSrc(t0, D + 0.3).connect(bp).connect(envGain(t0, 0.2, D * 0.4, D * 0.6)).connect(out);
+    for (let i = 0; i < 6; i++) setTimeout(() => { if (actx) playChime(); }, (0.2 + Math.random() * 0.7) * D * 1000);
+  } else {
+    // ボフッ（ポン）
+    osc('sine', up_ ? 500 : 260, up_ ? 140 : 90, 0.7, 0.005, 0.25);
+    noiseSrc(t0, 0.8).connect(filt('lowpass', 900, 0.7)).connect(envGain(t0, 0.7, 0.01, 0.6)).connect(out);
+    noiseSrc(t0, 0.3).connect(filt('highpass', 3000)).connect(envGain(t0, 0.2, 0.002, 0.15)).connect(out);
+  }
+}
+
+// ---------- 炎（タップした所に置く・モデルに当てると体の部位について動く） ----------
+const fires = [];
+let firePlacing = false;
+const fireLight = new THREE.PointLight(0xff7a2a, 0, 3, 2);   // 炎の照り返し（常に置いて明るさだけ変える）
+scene.add(fireLight);
+function flameTex() {
+  if (texCache.flame) return texCache.flame;
+  // 炎の舌: 下が丸く上がとがった、中心の明るいしずく形
+  const W = 128, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  for (let i = 0; i < 3; i++) {
+    const sx = 1 - i * 0.22;
+    g.save(); g.translate(W / 2, H * 0.68); g.scale(sx, 1);
+    const rg = g.createRadialGradient(0, 0, 0, 0, 0, W * 0.32);
+    rg.addColorStop(0, `rgba(255,255,255,${0.35 + i * 0.2})`); rg.addColorStop(0.5, `rgba(255,255,255,${0.18 + i * 0.1})`); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg;
+    g.beginPath();
+    g.moveTo(0, -H * 0.62);
+    g.bezierCurveTo(W * 0.12, -H * 0.3, W * 0.34, -H * 0.05, W * 0.3, H * 0.12);
+    g.bezierCurveTo(W * 0.26, H * 0.32, -W * 0.26, H * 0.32, -W * 0.3, H * 0.12);
+    g.bezierCurveTo(-W * 0.34, -H * 0.05, -W * 0.12, -H * 0.3, 0, -H * 0.62);
+    g.fill(); g.restore();
+  }
+  // ふちをぼかす
+  const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+  const tg = tmp.getContext('2d'); tg.filter = 'blur(4px)'; tg.drawImage(c, 0, 0);
+  const t = new THREE.CanvasTexture(tg.filter === 'blur(4px)' ? tmp : c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return (texCache.flame = t);
+}
+// 進む向きに引き伸ばす炎の舌（左端＝先端がとがり、右端＝根元が丸い）
+function flameTexH() {
+  if (texCache.flameH) return texCache.flameH;
+  const W = 128, H = 64, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  for (let i = 0; i < 4; i++) {
+    const k = 1 - i * 0.2;
+    g.save(); g.translate(W * 0.7, H / 2); g.scale(1, k);
+    const rg = g.createRadialGradient(0, 0, 0, 0, 0, W * 0.35);
+    rg.addColorStop(0, `rgba(255,255,255,${0.28 + i * 0.12})`); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg;
+    g.beginPath();
+    g.moveTo(-W * 0.68, 0);
+    g.bezierCurveTo(-W * 0.35, -H * 0.12, -W * 0.15, -H * 0.42, W * 0.12, -H * 0.4);
+    g.bezierCurveTo(W * 0.32, -H * 0.36, W * 0.32, H * 0.36, W * 0.12, H * 0.4);
+    g.bezierCurveTo(-W * 0.15, H * 0.42, -W * 0.35, H * 0.12, -W * 0.68, 0);
+    g.fill(); g.restore();
+  }
+  const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+  const tg = tmp.getContext('2d'); tg.filter = 'blur(3px)'; tg.drawImage(c, 0, 0);
+  const t = new THREE.CanvasTexture(tg.filter === 'blur(3px)' ? tmp : c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return (texCache.flameH = t);
+}
+// タップ位置 → 炎を置く点と、ついていく物（モデルの骨／モデル全体／なし）
+function fireTarget(x, y) {
+  ndc.set(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const vis = models.filter(m => m.pivot.visible);
+  const hit = vis.length ? raycaster.intersectObjects(vis.map(m => m.holder), true)[0] : null;
+  if (hit) {
+    let follow = vis.find(m => { let o = hit.object; while (o) { if (o === m.holder) return true; o = o.parent; } return false; }).pivot;
+    // スキンメッシュなら、当たった面に一番効いている骨について動く（腕や頭が動いても炎がついていく）
+    const o = hit.object, geo = o.geometry;
+    if (o.isSkinnedMesh && hit.face && geo.attributes.skinIndex) {
+      let best = -1, bw = 0;
+      for (const vi of [hit.face.a, hit.face.b, hit.face.c]) for (let k = 0; k < 4; k++) {
+        const w = geo.attributes.skinWeight.getComponent(vi, k);
+        if (w > bw) { bw = w; best = geo.attributes.skinIndex.getComponent(vi, k); }
+      }
+      if (best >= 0 && o.skeleton.bones[best]) follow = o.skeleton.bones[best];
+    }
+    follow.updateMatrixWorld();
+    return { point: hit.point.clone(), follow, local: follow.worldToLocal(hit.point.clone()), onModel: true };
+  }
+  // モデル以外: 床（影の面）に置く。床が見つからなければ選択中モデルと同じ奥行き
+  if (sel && sel.ground.visible) {
+    const nn = _n.clone();
+    const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(nn, sel.ground.position);
+    const p = raycaster.ray.intersectPlane(pl, new THREE.Vector3());
+    if (p && p.distanceTo(camera.position) < 30) return { point: p, follow: null };
+  }
+  return { point: screenToWorld(x, y), follow: null };
+}
+async function placeFire(x, y) {
+  try { await ensureQuarks(); } catch (e) { return; }
+  const t = fireTarget(x, y);
+  // 大きさ: モデルについた時はモデルの大きさに、床なら選択中モデルの大きさに合わせる
+  let s = 0.5;
+  const ref = sel || models[0];
+  if (ref) { _box.setFromObject(ref.holder); s = THREE.MathUtils.clamp(_box.getSize(_sz).length() * 0.28, 0.12, 2); }
+  if (t.onModel) s *= 0.6;
+  s *= fx.fireSize;
+  const V3 = Q.Vector3, V4 = Q.Vector4, C = v => new Q.ConstantValue(v), I = (a, b) => new Q.IntervalValue(a, b);
+  const B = (a, b, c, d) => new Q.PiecewiseBezier([[new Q.Bezier(a, b, c, d), 0]]);
+  const k = fx.firePow;
+  const mat = (tex, add) => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    blending: add ? THREE.AdditiveBlending : THREE.NormalBlending });
+  const up = new V3(0, 1, 0);
+  const common = { duration: 1, looping: true, prewarm: true, worldSpace: true };
+  const defs = [
+    // 1) 根元の明るい光
+    { ...common, shape: new Q.SphereEmitter({ radius: 0.05 * s, thickness: 1 }), emissionOverTime: C(10 * k),
+      startLife: I(0.25, 0.45), startSpeed: C(0), startSize: I(0.8 * s, 1.0 * s), startColor: new Q.ConstantColor(new V4(1, 0.55, 0.18, 0.3)),
+      behaviors: [new Q.SizeOverLife(B(0.8, 1, 1, 0.8)), new Q.ColorOverLife(new Q.Gradient([[new V3(1, 0.6, 0.2), 0], [new V3(1, 0.4, 0.1), 1]], [[0, 0], [1, 0.3], [0, 1]]))],
+      material: mat(particleTex('glow'), true), renderMode: Q.RenderMode.BillBoard },
+    // 2) 外側の赤い炎
+    { ...common, shape: new Q.ConeEmitter({ radius: 0.08 * s, angle: 0.22, thickness: 1 }), emissionOverTime: C(65 * k), cone: true,
+      startLife: I(0.5, 0.9), startSpeed: I(0.2 * s, 0.4 * s), startSize: I(0.24 * s, 0.36 * s),
+      startColor: new Q.ConstantColor(new V4(1, 1, 1, 1)),
+      behaviors: [
+        new Q.ApplyForce(up, C(3.2 * s)), new Q.Noise(C(2.2), C(0.45 * s)),
+        new Q.SizeOverLife(B(0.7, 1, 0.75, 0.2)),
+        new Q.ColorOverLife(new Q.Gradient([[new V3(1, 0.42, 0.08), 0], [new V3(0.9, 0.18, 0.03), 0.5], [new V3(0.35, 0.05, 0.02), 1]], [[0, 0], [0.55, 0.15], [0.35, 0.6], [0, 1]])),
+      ],
+      material: mat(flameTexH(), true), renderMode: Q.RenderMode.StretchedBillBoard, rendererEmitterSettings: { speedFactor: 0.45, lengthFactor: 1.4 } },
+    // 3) 芯の黄色〜白い炎（上へ伸びながら細くなって消える）
+    { ...common, shape: new Q.ConeEmitter({ radius: 0.045 * s, angle: 0.18, thickness: 1 }), emissionOverTime: C(120 * k), cone: true,
+      startLife: I(0.35, 0.7), startSpeed: I(0.25 * s, 0.45 * s), startSize: I(0.17 * s, 0.26 * s),
+      startColor: new Q.ConstantColor(new V4(1, 1, 1, 1)),
+      behaviors: [
+        new Q.ApplyForce(up, C(4.2 * s)), new Q.Noise(C(3), C(0.35 * s)),
+        new Q.SizeOverLife(B(0.8, 1, 0.6, 0.1)),
+        new Q.ColorOverLife(new Q.Gradient([[new V3(1, 0.95, 0.75), 0], [new V3(1, 0.75, 0.3), 0.3], [new V3(1, 0.4, 0.08), 0.65], [new V3(0.6, 0.1, 0.02), 1]], [[0, 0], [0.9, 0.12], [0.7, 0.55], [0, 1]])),
+      ],
+      material: mat(flameTexH(), true), renderMode: Q.RenderMode.StretchedBillBoard, rendererEmitterSettings: { speedFactor: 0.5, lengthFactor: 1.5 } },
+    // 4) 火の粉（ゆらゆら舞い上がる）
+    { ...common, shape: new Q.SphereEmitter({ radius: 0.1 * s, thickness: 1 }), emissionOverTime: C(14 * k),
+      startLife: I(0.9, 1.8), startSpeed: I(0.1 * s, 0.4 * s), startSize: I(0.02 * s, 0.04 * s), startColor: new Q.ConstantColor(new V4(1, 1, 1, 1)),
+      behaviors: [
+        new Q.ApplyForce(up, C(0.9 * s)), new Q.Noise(C(1.5), C(0.6 * s)),
+        new Q.ColorOverLife(new Q.Gradient([[new V3(1, 0.9, 0.5), 0], [new V3(1, 0.45, 0.1), 0.6], [new V3(0.7, 0.1, 0.02), 1]], [[1, 0], [1, 0.7], [0, 1]])),
+      ],
+      material: mat(particleTex('glow'), true), renderMode: Q.RenderMode.BillBoard },
+    // 5) 煙（炎の上にうっすら）
+    { ...common, shape: new Q.SphereEmitter({ radius: 0.08 * s, thickness: 1 }), emissionOverTime: C(6 * k),
+      startLife: I(1.8, 2.8), startSpeed: I(0.05 * s, 0.12 * s), startSize: I(0.5 * s, 0.8 * s),
+      startRotation: I(0, Math.PI * 2), startColor: new Q.ConstantColor(new V4(1, 1, 1, 1)),
+      behaviors: [
+        new Q.ApplyForce(up, C(0.35 * s)), new Q.Noise(C(0.8), C(0.15 * s)), new Q.RotationOverLife(I(-0.4, 0.4)),
+        new Q.SizeOverLife(B(0.6, 1.2, 1.8, 2.4)),
+        new Q.ColorOverLife(new Q.Gradient([[new V3(0.18, 0.15, 0.13), 0], [new V3(0.25, 0.25, 0.25), 1]], [[0, 0], [0.3, 0.2], [0.15, 0.6], [0, 1]])),
+      ],
+      material: mat(particleTex('smoke'), false), renderMode: Q.RenderMode.BillBoard, renderOrder: -1, smoke: true },
+  ];
+  const group = new THREE.Group();
+  if (!t.onModel) t.point.addScaledVector(_n, 0.12 * s);   // 床の面に下半分が隠れないよう少し浮かせる
+  group.position.copy(t.point);
+  scene.add(group);
+  const systems = [];
+  for (const d of defs) {
+    try {
+      const smoke = d.smoke, cone = d.cone; delete d.smoke; delete d.cone;
+      const sys = new Q.ParticleSystem(d);
+      if (smoke) sys.emitter.position.set(0, 0.9 * s, 0);
+      if (cone) sys.emitter.rotation.x = -Math.PI / 2;   // 円すいの向きを上へ
+      group.add(sys.emitter);
+      qBatch.addSystem(sys);
+      systems.push(sys);
+    } catch (err) { window.__showErr('炎の作成エラー: ' + err.message); }
+  }
+  fires.push({ group, systems, follow: t.follow, local: t.local, s, seed: Math.random() * 100 });
+  bloomDirty = true;
+  if (fx.sfx) ensureAudio();
+  updateFireSound();
+}
+function removeFire(f) {
+  for (const sys of f.systems) { try { qBatch.deleteSystem(sys); } catch (e) {} sys.emitter.parent && sys.emitter.parent.remove(sys.emitter); }
+  scene.remove(f.group);
+  fires.splice(fires.indexOf(f), 1);
+  updateFireSound();
+}
+function clearFires() { while (fires.length) removeFire(fires[fires.length - 1]); }
+const _fp = new THREE.Vector3();
+function updateFires(dt) {
+  let li = 0;
+  for (const f of fires.slice()) {
+    if (f.follow) {
+      // ついていく物が消えた（モデル削除）ら炎も消す
+      let o = f.follow; while (o && o !== scene) o = o.parent;
+      if (!o) { removeFire(f); continue; }
+      f.group.position.copy(f.follow.localToWorld(_fp.copy(f.local)));
+      // モデルが非表示なら炎も止める
+      let vis = true; o = f.follow; while (o) { if (!o.visible) vis = false; o = o.parent; }
+      f.group.visible = vis;
+    }
+  }
+  // 照り返し: 一番手前の炎の位置で、ゆらめかせる
+  const f0 = fires.find(f => f.group.visible);
+  if (f0) {
+    const t = performance.now() / 1000 + f0.seed;
+    const flick = 0.75 + 0.15 * Math.sin(t * 13) + 0.1 * Math.sin(t * 29.7) + 0.08 * Math.sin(t * 7.3);
+    fireLight.position.copy(f0.group.position).addScaledVector(YAXIS, 0.3 * f0.s);
+    fireLight.distance = 5 * f0.s + 1;
+    li = 3.2 * f0.s * f0.s * flick * fx.firePow + 0.6 * flick;
+  }
+  fireLight.intensity = li;
+  tickFireSound(dt);
+}
+// 炎の音: 低いゴーッという音＋パチパチ
+const fireSnd = { on: false, g: null, src: null, next: 0 };
+function updateFireSound() {
+  const want = fires.length > 0 && fx.sfx && fx.sfxFire && actx;
+  if (want && !fireSnd.on) {
+    fireSnd.on = true;
+    fireSnd.g = actx.createGain(); fireSnd.g.gain.value = 0; fireSnd.g.connect(sfxMaster);
+    fireSnd.g.gain.setTargetAtTime(0.5, actx.currentTime, 0.3);
+    fireSnd.src = actx.createBufferSource(); fireSnd.src.buffer = noiseBuf; fireSnd.src.loop = true;
+    const lp = filt('lowpass', 380, 0.8), bp = filt('bandpass', 900, 0.6), g2 = actx.createGain(); g2.gain.value = 0.25;
+    fireSnd.src.connect(lp).connect(fireSnd.g);
+    fireSnd.src.connect(bp).connect(g2).connect(fireSnd.g);
+    fireSnd.src.start();
+  } else if (!want && fireSnd.on) {
+    fireSnd.on = false;
+    const g = fireSnd.g, src = fireSnd.src;
+    g.gain.setTargetAtTime(0, actx.currentTime, 0.2);
+    setTimeout(() => { try { src.stop(); } catch (e) {} g.disconnect(); }, 800);
+  }
+}
+function tickFireSound(dt) {
+  if (!fireSnd.on || !actx || actx.state !== 'running') return;
+  fireSnd.next -= dt;
+  if (fireSnd.next > 0) return;
+  const n = Math.min(3, fires.length);
+  fireSnd.next = (0.03 + Math.random() * 0.18) / n;
+  const t = actx.currentTime, a = 0.12 + Math.random() * 0.35;
+  noiseSrc(t, 0.05).connect(filt('highpass', 1500 + Math.random() * 3000)).connect(envGain(t, a, 0.001, 0.015 + Math.random() * 0.03)).connect(fireSnd.g);
+}
+function setFirePlacing(on) {
+  firePlacing = on;
+  $('placeBadge').hidden = !on;
+  if (on) { fxOpen = panelOpen = sceneOpen = false; syncPanels(); toast('画面をタップした所に炎を置きます\nモデルをタップするとモデルが燃えます', 2500); }
+  updateFxButtons(true);
+}
+
+// ---------- スタートレイル（星の軌跡） ----------
+// 天の北極を軸に星が回る長時間露光の写真のように、星の光の筋が伸びていく。
+// 星の位置は空の球面上に作り、筋は描画の時に回転させて作る（毎フレームの計算はGPUで）
+const trail = { mesh: null, t: 0, el: 0, startYaw: 0, axis: new THREE.Vector3(), n: 0 };
+const TRAIL_SEG = 72, SKY_R = 80;
+function buildTrails() {
+  if (trail.mesh) { scene.remove(trail.mesh); trail.mesh.geometry.dispose(); trail.mesh.material.dispose(); trail.mesh = null; }
+  const N = Math.round(fx.trailN);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const V = N * (TRAIL_SEG + 1) * 2;
+  const star = new Float32Array(V * 3), phi = new Float32Array(V), side = new Float32Array(V), col = new Float32Array(V * 3), w = new Float32Array(V);
+  const idx = new Uint32Array(N * TRAIL_SEG * 6);
+  const COLS = [[0.72, 0.82, 1], [0.85, 0.9, 1], [1, 1, 1], [1, 0.95, 0.82], [1, 0.85, 0.65], [1, 0.72, 0.55]];
+  let v = 0, ii = 0;
+  for (let i = 0; i < N; i++) {
+    // 球面上に一様に（天の極に近い星ほど小さな円を描く）
+    const z = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - z * z);
+    const sx = r * Math.cos(a), sy = r * Math.sin(a), sz = z;
+    const m = rnd(), bright = 0.18 + 1.3 * Math.pow(m, 7) + 0.25 * Math.pow(m, 2), width = 0.55 + 2.2 * Math.pow(m, 6);
+    const c = COLS[Math.floor(rnd() * COLS.length)];
+    for (let k = 0; k <= TRAIL_SEG; k++) for (const sd of [-1, 1]) {
+      star.set([sx, sy, sz], v * 3); phi[v] = k / TRAIL_SEG; side[v] = sd;
+      col.set([c[0] * bright, c[1] * bright, c[2] * bright], v * 3); w[v] = width; v++;
+    }
+    const base = i * (TRAIL_SEG + 1) * 2;
+    for (let k = 0; k < TRAIL_SEG; k++) {
+      const a0 = base + k * 2;
+      idx.set([a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2], ii); ii += 6;
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(star, 3));   // aStar として使う（本当の位置はシェーダーで決める）
+  geo.setAttribute('aPhi', new THREE.BufferAttribute(phi, 1));
+  geo.setAttribute('aSide', new THREE.BufferAttribute(side, 1));
+  geo.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('aW', new THREE.BufferAttribute(w, 1));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uT: { value: 0 }, uLen: { value: 0.001 }, uAxis: { value: new THREE.Vector3(0, 1, 0) }, uRef: { value: new THREE.Quaternion() },
+      uCenter: { value: new THREE.Vector3() }, uR: { value: SKY_R }, uWidth: { value: 0.0011 }, uBright: { value: 1 }, uHor: { value: 1 } },
+    vertexShader: `
+      attribute float aPhi, aSide, aW; attribute vec3 aCol;
+      uniform float uT, uLen, uR, uWidth; uniform vec3 uAxis, uCenter; uniform vec4 uRef;
+      varying vec3 vCol; varying float vSide, vAlt, vHead;
+      vec3 qrot(vec4 q, vec3 v){ vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }
+      vec3 rot(vec3 v, vec3 k, float a){ float c = cos(a), s = sin(a); return v * c + cross(k, v) * s + k * dot(k, v) * (1.0 - c); }
+      void main(){
+        vec3 s0 = qrot(uRef, position);                 // 星の最初の位置（極の向きに合わせた球面）
+        float ph = aPhi * uLen;                          // 光の筋の先頭からどれだけ前か（角度）
+        vec3 p = rot(s0, uAxis, -(uT - ph));             // 天の北極のまわりを日周運動の向きに回す
+        vec3 tg = cross(uAxis, p); float tl = length(tg);
+        tg = tl > 1e-5 ? tg / tl : normalize(cross(vec3(0.0, 1.0, 0.0), p) + 1e-4);
+        vec3 nm = normalize(cross(tg, p));
+        vec3 wp = uCenter + p * uR + nm * aSide * aW * uWidth * uR;
+        vCol = aCol; vSide = aSide; vAlt = p.y; vHead = aPhi * uLen;
+        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+      }`,
+    fragmentShader: `
+      uniform float uBright, uHor; varying vec3 vCol; varying float vSide, vAlt, vHead;
+      void main(){
+        float a = 1.0 - vSide * vSide;
+        a *= mix(1.0, smoothstep(-0.01, 0.05, vAlt), uHor);   // 地平線の下は描かない
+        a *= 1.0 + 0.6 * smoothstep(0.012, 0.0, vHead);       // 先頭（今の星の位置）を少し明るく
+        gl_FragColor = vec4(vCol * a * uBright, 1.0);
+      }`,
+    transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  });
+  trail.mesh = new THREE.Mesh(geo, mat);
+  trail.mesh.frustumCulled = false;
+  trail.mesh.renderOrder = -5;
+  scene.add(trail.mesh);
+  trail.n = N;
+  bloomDirty = true;
+}
+function resetTrails() {
+  trail.t = 0; trail.el = 0;
+  camera.updateMatrixWorld();
+  trail.startYaw = yawOf(camera.quaternion);   // 本物の北が分からない時は、始めた時のカメラの正面を北とみなす
+  // 星の並びは毎回少し変える
+  if (trail.mesh) trail.mesh.material.uniforms.uRef.value.setFromAxisAngle(YAXIS, Math.random() * Math.PI * 2);
+}
+function trailPole() {
+  // 本物の天の北極: 方位=真北、高さ=緯度（「太陽に合わせる」の現在地とコンパス、空間に固定が必要）
+  let alt = fx.trailAlt, yaw = trail.startYaw + fx.trailAz * D2R, real = false;
+  if (fx.trailReal && solar.lat != null && solar.heading != null && anchor.on) {
+    const H0 = (cameraTrueHeading() + yawOf(camera.quaternion) / D2R) * D2R;   // 世界の -Z 方向の方位
+    yaw = H0; alt = solar.lat; real = true;
+  }
+  const a = alt * D2R;
+  trail.axis.set(-Math.sin(yaw) * Math.cos(a), Math.sin(a), -Math.cos(yaw) * Math.cos(a));
+  return real;
+}
+function updateTrails(dt) {
+  if (!fx.trail) { if (trail.mesh) trail.mesh.visible = false; return; }
+  if (!trail.mesh || trail.n !== Math.round(fx.trailN)) { const keep = trail.mesh ? trail.mesh.material.uniforms.uRef.value.clone() : null; buildTrails(); if (keep) trail.mesh.material.uniforms.uRef.value.copy(keep); else resetTrails(); }
+  trail.mesh.visible = true;
+  const sp = fx.trailSpeed * D2R;
+  trail.t += dt * sp;
+  trail.el = Math.min(trail.el + dt * sp, fx.trailLen * D2R);
+  trailPole();
+  const u = trail.mesh.material.uniforms;
+  u.uT.value = trail.t; u.uLen.value = Math.max(trail.el, 0.002);
+  u.uAxis.value.copy(trail.axis);
+  u.uCenter.value.copy(camera.position);
+  u.uWidth.value = 0.0011 * fx.trailWidth * Math.tan(camera.fov / 2 * D2R) / Math.tan(25 * D2R);   // ズームしても線の太さが同じに見えるように
+  u.uBright.value = fx.trailBright;
+  u.uHor.value = fx.trailHorizon ? 1 : 0;
+}
+
 // ---------- 稲妻 ----------
 // 光の筋の断面（中心が明るく端が透明）
 let boltTex = null;
@@ -2626,7 +3875,7 @@ const flashMat = new THREE.MeshBasicMaterial({ color: 0xc8d8ff, transparent: tru
 const flashQuad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flashMat);
 flashQuad.renderOrder = 999; flashQuad.frustumCulled = false; flashQuad.visible = false;
 flashQuad.userData.noBloom = true;
-scene.add(flashQuad);
+camera.add(flashQuad);   // カメラに付けて、カメラが回っても常に画面全体を覆う
 
 // 明滅のパターン（時間[秒], 明るさ）— 本物の落雷のように数回光り直す
 const BOLT_ENV = [[0, 0], [0.015, 1], [0.07, 0.2], [0.12, 1], [0.19, 0.12], [0.27, 0.75], [0.4, 0.08], [0.7, 0]];
@@ -2645,6 +3894,8 @@ function spawnBolt(near = true, target = null) {
   if (near && fx.boltTarget === 'tap' && !target) target = boltTapPoint;
   let a, b, s;
   const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  camera.updateMatrixWorld();
+  const toView = v => v.applyMatrix4(camera.matrixWorldInverse);   // 世界 → カメラから見た空間
   if (near) {
     const c = new THREE.Vector3(0, -0.6, BASE_Z);
     s = 1;
@@ -2653,8 +3904,9 @@ function spawnBolt(near = true, target = null) {
       _box.getCenter(c);
       c.y = fx.boltTarget === 'feet' ? _box.min.y : _box.max.y;   // 頭上 or 足元
       s = THREE.MathUtils.clamp(_box.getSize(_sz).length() / 2 / 0.8, 0.4, 4);
+      toView(c);
     }
-    if (fx.boltTarget === 'tap' && target) c.copy(target);        // タップした場所
+    if (fx.boltTarget === 'tap' && target) toView(c.copy(target));  // タップした場所
     b = c;
     // 始点: 同じ奥行きの「画面上端の少し外」から、長さの割合だけ落ちた所
     const depth = -b.z;
@@ -2670,14 +3922,15 @@ function spawnBolt(near = true, target = null) {
     b = new THREE.Vector3(x + (Math.random() - 0.5) * depth * 0.3, -depth * tanH * (0.1 + Math.random() * 0.5), -depth);
     s = depth / 3;
   }
+  const km0 = near ? 0 : 0.5 + (-a.z - 6) / 4 * 2.5;
+  a.applyMatrix4(camera.matrixWorld); b.applyMatrix4(camera.matrixWorld);   // 世界の座標へ
   const group = buildBolt(a, b, s);
   scene.add(group);
   const st = { group, a, b, s, t: 0, near, regen: false, sfx: null };
   if (fx.sfx && ensureAudio()) {
     st.sfx = sfxEvent();
     // 背景の雷: 奥行き6〜10 を 0.5〜3km とみなす（光ってから約1.5〜9秒後に音が届く）
-    const km = near ? 0 : 0.5 + (-a.z - 6) / 4 * 2.5;
-    playThunder(km, st.sfx);
+    playThunder(km0, st.sfx);
     if (!near) { farThunder.push(st.sfx); if (farThunder.length > 12) farThunder.shift(); }
   }
   strikes.push(st);
@@ -2697,10 +3950,11 @@ function screenToWorld(x, y) {
   const vis = models.filter(m => m.pivot.visible).map(m => m.holder);
   const hit = vis.length ? raycaster.intersectObjects(vis, true)[0] : null;
   if (hit) return hit.point.clone();
-  let z = BASE_Z;
-  if (sel) { _box.setFromObject(sel.holder); z = _box.getCenter(_c).z; }
-  const d = raycaster.ray.direction;
-  return raycaster.ray.origin.clone().addScaledVector(d, (z - raycaster.ray.origin.z) / d.z);
+  camAxes();
+  let depth = -BASE_Z;
+  if (sel) { _box.setFromObject(sel.holder); depth = -_box.getCenter(_c).dot(_cb); }
+  const d = raycaster.ray.direction, along = -d.dot(_cb);
+  return raycaster.ray.origin.clone().addScaledVector(d, depth / Math.max(along, 1e-3));
 }
 
 let stormNext = 0;
@@ -2750,6 +4004,7 @@ function updateLightning(dt) {
 // ---------- 効果音（Web Audio でその場で合成。著作権の心配なし） ----------
 let actx = null, sfxMaster = null, recDest = null, noiseBuf = null;
 const farThunder = [];   // 遠雷の音（雷を止めた時に消すため）
+let audioOut = null;   // 効果音・BGMの出口（スピーカーと録画の両方へ）
 function ensureAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
@@ -2761,6 +4016,7 @@ function ensureAudio() {
     comp.threshold.value = -12; comp.ratio.value = 4;
     sfxMaster.connect(comp);
     comp.connect(actx.destination);
+    audioOut = comp;
     recDest = actx.createMediaStreamDestination();   // 録画用の出口
     comp.connect(recDest);
     const len = actx.sampleRate * 4;
@@ -3016,6 +4272,15 @@ function updateFxButtons(force) {
   else setBtn('boltBtn', '⚡ 落雷', '');
   setBtn('boltDelayBtn', countdowns.bolt ? `⏱ あと${countdowns.bolt.n}秒（押すと取消）` : '⏱ 3秒後に落雷', countdowns.bolt ? 'wait' : '');
   setBtn('windBtn', fx.wind ? '🌬 風の音オン（押すと停止）' : '🌬 風の音', fx.wind ? 'on' : '');
+  setBtn('fireBtn', firePlacing ? '🔥 タップで置く（押すと終了）' : '🔥 タップで炎を置く', firePlacing ? 'wait' : '');
+  setBtn('trailBtn', fx.trail ? '🌌 スタートレイル表示中（押すと消す）' : '🌌 スタートレイル', fx.trail ? 'on' : '');
+  {
+    const real = fx.trail && trail.axis && fx.trailReal && solar.lat != null && solar.heading != null && anchor.on;
+    const tn = $('trailNote'), msg = !fx.trailReal ? '極の位置は「極の高さ」「極の向き」で決めます（始めた時のカメラの正面が基準）。'
+      : real ? `本物の天の北極（真北・高度${solar.lat.toFixed(1)}°）に合わせています。北の空に向けると、北極星のまわりを回る軌跡になります。`
+      : '本物に合わせるには「💡光と影」の「☀️太陽に合わせる」（現在地・コンパス）と「🧭固定」をオンにしてください。今は「極の高さ」「極の向き」で表示しています。';
+    if (tn.textContent !== msg) tn.textContent = msg;
+  }
   setBtn('stormBtn', fx.storm ? '🌩 雷オン（押すと停止）' : '🌩 雷（ランダム）', fx.storm ? 'on' : '');
   const rs = fx.storm && fx.particles.includes('rain');
   setBtn('rainstormBtn', rs ? '⛈ 雷雨中（押すと停止）' : '⛈ 雷雨セット（雨＋雷）', rs ? 'on' : '');
@@ -3097,12 +4362,24 @@ function updateFX(dt) {
   }
 }
 let ambFrame = 0;
+const _wy = new THREE.Quaternion();
 function updateFXInner(dt) {
+  // 雪・雨などは、カメラが向いている水平方向に降らせる（空間に固定中もカメラの周りに降る）
+  yawQuat(camera.quaternion, _wy);
+  for (const k in ptSystems) {
+    const e = ptSystems[k].emitter, b = e.userData.base;
+    if (!b) continue;
+    e.position.copy(b.p).applyQuaternion(_wy);
+    e.quaternion.copy(_wy).multiply(b.q);
+  }
   updateFxButtons();
   tickAmbient(Math.min(dt, 0.1));
-  if (++ambFrame % 30 === 0) updateAmbient();   // 音の準備が後からできた時なども拾う
+  if (++ambFrame % 30 === 0) { updateAmbient(); updateFireSound(); }   // 音の準備が後からできた時なども拾う
   updateLightning(Math.min(dt, 0.1));
   updateBoomLights(Math.min(dt, 0.1));
+  updateEntr(dt);
+  updateFires(Math.min(dt, 0.1));
+  updateTrails(Math.min(dt, 0.1));
   if (qBatch) {
     const sp = ptSystems.sparkle;
     if (sp) {
@@ -3114,7 +4391,8 @@ function updateFXInner(dt) {
         sp.emitter.position.copy(_fc);
         sp.emitter.scale.setScalar(Math.max(_box.getSize(_sz).length() / 2, 0.05));
       } else {
-        sp.emitter.position.set(0, 0, BASE_Z);
+        camera.updateMatrixWorld();
+        sp.emitter.position.copy(camera.localToWorld(_fc.set(0, 0, BASE_Z)));
         sp.emitter.scale.setScalar(0.9);
       }
       if (sp.userData_paused) { sp.play(); sp.userData_paused = false; }
@@ -3193,7 +4471,7 @@ function makeResizable(panel) {
   grip.addEventListener('pointerup', end);
   grip.addEventListener('pointercancel', end);
 }
-['fxPanel', 'lightPanel', 'posePanel', 'mocapPanel'].forEach(id => makeResizable($(id)));
+['fxPanel', 'lightPanel', 'posePanel', 'mocapPanel', 'scenePanel'].forEach(id => makeResizable($(id)));
 
 // ---------- エフェクトのパネル ----------
 function initFXPanel() {
@@ -3201,6 +4479,7 @@ function initFXPanel() {
     const el = $(id), out = $('o' + id.replace(/^fx/, ''));
     el.value = fx[key];
     if (out) out.textContent = fmt(fx[key]);
+    fxRefreshers.push(() => { el.value = fx[key]; if (out) out.textContent = fmt(fx[key]); });
     el.addEventListener('input', () => {
       fx[key] = +el.value; if (out) out.textContent = fmt(fx[key]);
       after(); saveFX();
@@ -3284,6 +4563,48 @@ function initFXPanel() {
   $('vfxClearBtn').addEventListener('click', () => { if (Q) clearCustomVFX(); else toast('自作パーティクルは読み込まれていません'); });
   $('ptAllOffBtn').addEventListener('click', () => { clearAllParticles(); drawPt(); updateAmbient(); toast('すべてのパーティクルを消しました'); });
   bind('fxBoomSize', 'boomSize', v => (+v).toFixed(1) + '×', () => {});
+  // ---- 登場・退場 ----
+  const ec = $('entrChips');
+  const drawEntr = () => {
+    ec.innerHTML = '';
+    for (const [k, d] of Object.entries(ENTR)) {
+      const b = document.createElement('button');
+      b.className = 'chip' + (fx.entrType === k ? ' on' : '');
+      b.textContent = d.name;
+      b.addEventListener('click', () => { fx.entrType = k; saveFX(); drawEntr(); });
+      ec.appendChild(b);
+    }
+  };
+  drawEntr();
+  bind('fxEntrTime', 'entrTime', v => (+v).toFixed(1) + '秒', () => {});
+  $('entrAuto').checked = fx.entrAuto;
+  $('entrAuto').addEventListener('change', e => { fx.entrAuto = e.target.checked; saveFX(); });
+  $('entrInBtn').addEventListener('click', () => { if (!sel) return toast('モデルがありません'); if (fx.sfx) ensureAudio(); startEntr(sel, 1); });
+  $('entrOutBtn').addEventListener('click', () => { if (!sel) return toast('モデルがありません'); if (fx.sfx) ensureAudio(); startEntr(sel, -1); });
+  // ---- 炎 ----
+  bind('fxFireSize', 'fireSize', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxFirePow', 'firePow', v => (+v).toFixed(1) + '×', () => {});
+  $('sfxFire').checked = fx.sfxFire;
+  $('sfxFire').addEventListener('change', e => { fx.sfxFire = e.target.checked; saveFX(); if (fx.sfxFire) ensureAudio(); updateFireSound(); });
+  $('fireBtn').addEventListener('click', () => { if (fx.sfx) ensureAudio(); setFirePlacing(!firePlacing); });
+  $('placeBadge').addEventListener('click', () => setFirePlacing(false));
+  $('fireUndoBtn').addEventListener('click', () => { if (fires.length) removeFire(fires[fires.length - 1]); else toast('炎はありません'); });
+  $('fireClearBtn').addEventListener('click', () => { clearFires(); toast('炎をすべて消しました'); });
+  // ---- スタートレイル ----
+  const REAL_RATE = 360 / 86164;   // 本物の日周運動（度/秒）
+  bind('fxTrailSpeed', 'trailSpeed', v => `${(+v).toFixed(1)}°/秒（約${Math.round(v / REAL_RATE).toLocaleString()}倍速）`, () => {});
+  bind('fxTrailLen', 'trailLen', v => `${v}°（${(v / 15).toFixed(1)}時間分）`, () => {});
+  bind('fxTrailN', 'trailN', v => `${v}個`, () => {});
+  bind('fxTrailBright', 'trailBright', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxTrailWidth', 'trailWidth', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxTrailAlt', 'trailAlt', v => `${v}°`, () => {});
+  bind('fxTrailAz', 'trailAz', v => (v > 0 ? '左' : v < 0 ? '右' : '正面') + (v ? Math.abs(v) + '°' : ''), () => {});
+  for (const [id, key] of [['trailReal', 'trailReal'], ['trailHorizon', 'trailHorizon']]) {
+    $(id).checked = fx[key];
+    $(id).addEventListener('change', e => { fx[key] = e.target.checked; saveFX(); });
+  }
+  $('trailBtn').addEventListener('click', () => { fx.trail = !fx.trail; saveFX(); if (fx.trail) { if (!trail.mesh) buildTrails(); resetTrails(); } updateFxButtons(true); });
+  $('trailResetBtn').addEventListener('click', () => { resetTrails(); toast('星の軌跡を最初からにしました'); });
   $('fxCompat').checked = fx.compat;
   $('fxCompat').addEventListener('change', e => { fx.compat = e.target.checked; saveFX(); rebuildEffects(); });
   $('diagBtn').addEventListener('click', showDiagnostics);
@@ -3376,10 +4697,38 @@ function initFXPanel() {
   bind('fxWindAmt', 'windAmt', v => Math.round(v * 100) + '%', () => updateAmbient());
   updateFxButtons(true);
 
+  // ---- BGM ----
+  bind('fxBgmVol', 'bgmVol', v => Math.round(v * 100) + '%', () => { if (bgm.gain) bgm.gain.gain.value = fx.bgmVol; });
+  $('bgmLoop').checked = fx.bgmLoop;
+  $('bgmLoop').addEventListener('change', e => { fx.bgmLoop = e.target.checked; saveFX(); if (bgm.el) bgm.el.loop = fx.bgmLoop; });
+  $('bgmWithRec').checked = fx.bgmWithRec;
+  $('bgmWithRec').addEventListener('change', e => { fx.bgmWithRec = e.target.checked; saveFX(); });
+  $('bgmLoadBtn').addEventListener('click', () => $('bgmFile').click());
+  $('bgmFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadBGM(f, true); });
+  $('bgmPlayBtn').addEventListener('click', () => {
+    if (!bgm.el) return toast('先に「BGMを読み込む」で音楽ファイルを選んでください');
+    if (bgm.el.paused) bgmPlay(false); else bgmStop();
+  });
+
+  // シーンの呼び出し後に、パネルの表示を今の設定に合わせる
+  refreshFXPanel = () => {
+    fxRefreshers.forEach(f => f());
+    for (const [id, key] of [['fxBloom', 'bloom'], ['fxGrain', 'grain'], ['fxVig', 'vig'], ['sfxOn', 'sfx'], ['sfxRain', 'sfxRain'],
+      ['sfxSparkle', 'sfxSparkle'], ['boltTiltRand', 'boltTiltRand'], ['entrAuto', 'entrAuto'], ['bgmLoop', 'bgmLoop'], ['bgmWithRec', 'bgmWithRec'],
+      ['sfxFire', 'sfxFire'], ['trailReal', 'trailReal'], ['trailHorizon', 'trailHorizon']]) $(id).checked = !!fx[key];
+    $('occMode').value = fx.occMode; $('boltTarget').value = fx.boltTarget; $('fxBoltTilt').disabled = fx.boltTiltRand;
+    if (sfxMaster) sfxMaster.gain.value = fx.sfxVol;
+    if (bgm.gain) bgm.gain.gain.value = fx.bgmVol;
+    if (bgm.el) bgm.el.loop = fx.bgmLoop;
+    drawGrades(); drawPt(); drawEntr(); drawOcc(); updateFxButtons(true);
+  };
+
   // 保存してあった設定で起動
   rebuildEffects();
   rebuildParticles();
 }
+const fxRefreshers = [];
+let refreshFXPanel = () => {};
 initFXPanel();
 
 // ---------- 描画ループ ----------
@@ -3392,6 +4741,7 @@ renderer.setAnimationLoop(() => {
   }
   const dt = clock.getDelta();
   for (const m of models) if (m.playing) m.mixer.update(dt);
+  updateAnchor();
   runMocap(performance.now());
   updateOcclusion(performance.now());
   updateSolar(performance.now());
@@ -3402,6 +4752,335 @@ renderer.setAnimationLoop(() => {
   renderFrame(dt);
 });
 
+// ---------- BGM ----------
+const bgm = { el: null, node: null, gain: null, url: null, file: null, byRec: false };
+function loadBGM(file, announce) {
+  if (!ensureAudio()) return toast('この端末では音を再生できません');
+  if (!bgm.el) {
+    bgm.el = new Audio();
+    bgm.el.preload = 'auto';
+    bgm.el.setAttribute('playsinline', '');
+    bgm.node = actx.createMediaElementSource(bgm.el);   // 効果音と同じ出口へ（録画にも入る）
+    bgm.gain = actx.createGain();
+    bgm.node.connect(bgm.gain).connect(audioOut);
+    bgm.el.addEventListener('play', syncBgmUI); bgm.el.addEventListener('pause', syncBgmUI); bgm.el.addEventListener('ended', syncBgmUI);
+  }
+  bgmStop();
+  if (bgm.url) URL.revokeObjectURL(bgm.url);
+  bgm.url = URL.createObjectURL(file);
+  bgm.file = file;
+  bgm.el.src = bgm.url;
+  bgm.el.loop = fx.bgmLoop;
+  bgm.gain.gain.value = fx.bgmVol;
+  syncBgmUI();
+  if (announce) toast(`BGM「${file.name}」を読み込みました`);
+}
+function bgmPlay(fromStart) {
+  if (!bgm.el) return;
+  ensureAudio();
+  bgm.gain.gain.value = fx.bgmVol;
+  if (fromStart) bgm.el.currentTime = 0;
+  bgm.el.play().catch(err => toast('BGMを再生できません: ' + err.message));
+}
+function bgmStop() { if (bgm.el && !bgm.el.paused) bgm.el.pause(); bgm.byRec = false; }
+// iPhoneは画面操作の中でないと再生を始められないので、タイマー待ちの前に一度だけ無音で鳴らしておく
+function bgmPrime() {
+  if (!bgm.el || !bgm.el.paused) return;
+  ensureAudio();
+  bgm.gain.gain.value = 0;
+  bgm.el.play().then(() => { if (!bgm.byRec) bgm.el.pause(); bgm.gain.gain.value = fx.bgmVol; }).catch(() => { bgm.gain.gain.value = fx.bgmVol; });
+}
+function syncBgmUI() {
+  const playing = bgm.el && !bgm.el.paused;
+  $('bgmPlayBtn').textContent = playing ? '■ 停止' : '▶ 再生';
+  $('bgmPlayBtn').classList.toggle('on', !!playing);
+  $('bgmName').textContent = bgm.file ? `BGM: ${bgm.file.name}` : 'BGM: なし（端末の音楽ファイル mp3 / m4a などを選べます。録画に入ります）';
+}
+
+// ---------- シーン保存（IndexedDB にモデルのファイルごと保存） ----------
+let idbP = null;
+function idb() {
+  if (!idbP) idbP = new Promise((res, rej) => {
+    const r = indexedDB.open('arcam', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('files'); d.createObjectStore('scenes', { keyPath: 'id' }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => { idbP = null; rej(r.error); };
+  });
+  return idbP;
+}
+function idbDo(store, mode, fn) {
+  return idb().then(d => new Promise((res, rej) => {
+    const tx = d.transaction(store, mode), rq = fn(tx.objectStore(store));
+    tx.oncomplete = () => res(rq ? rq.result : undefined);
+    tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('保存できませんでした'));
+  }));
+}
+const fileKey = f => `${f.name}|${f.size}|${f.lastModified || 0}`;
+async function storeFile(f) {
+  const k = fileKey(f);
+  const has = await idbDo('files', 'readonly', st => st.getKey(k));
+  if (has === undefined) {
+    const buf = await f.arrayBuffer();   // iPhoneでは Blob より ArrayBuffer の方が確実に保存できる
+    await idbDo('files', 'readwrite', st => st.put({ name: f.name, type: f.type, lastModified: f.lastModified || 0, buf }, k));
+  }
+  return k;
+}
+async function loadFile(k) {
+  const r = await idbDo('files', 'readonly', st => st.get(k));
+  if (!r) throw new Error('保存したファイルが見つかりません: ' + k.split('|')[0]);
+  return new File([r.buf], r.name, { type: r.type || '', lastModified: r.lastModified });
+}
+function makeThumb() {
+  capturing = true; updateLightAndShadow(); renderFrame(0); capturing = false;
+  const c = document.createElement('canvas'), S = 160, k = S / Math.min(canvas.width, canvas.height);
+  c.width = c.height = S;
+  c.getContext('2d').drawImage(canvas, (S - canvas.width * k) / 2, (S - canvas.height * k) / 2, canvas.width * k, canvas.height * k);
+  return c.toDataURL('image/jpeg', 0.7);
+}
+const _sm = new THREE.Matrix4(), _sm2 = new THREE.Matrix4(), _sq = new THREE.Quaternion(), ONE3 = new THREE.Vector3(1, 1, 1);
+// カメラの位置と水平の向きを基準にした置き場所（呼び出した時は、その時のカメラの正面を基準に置く）
+const camBase = out => out.compose(camera.position, yawQuat(camera.quaternion, _sq), ONE3);
+
+async function saveScene(name, id) {
+  if (!models.length && !confirm('モデルがありません。エフェクトなどの設定だけ保存しますか？')) return;
+  $('loading').style.display = 'flex'; $('loading').textContent = 'シーンを保存中…';
+  try {
+    camera.updateMatrixWorld();
+    const inv = camBase(_sm).invert();
+    const ms = [];
+    for (const m of models) {
+      if (!m.src) continue;
+      const files = [];
+      for (const f of m.src) files.push(await storeFile(f));
+      m.pivot.updateMatrixWorld();
+      const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+      _sm2.multiplyMatrices(inv, m.pivot.matrixWorld).decompose(p, q, sc);
+      const clip = m.action ? m.clips.indexOf(m.action.getClip()) : -1;
+      // アニメを止めている時はポーズ（骨の向き）も保存
+      let bones = null;
+      if (!m.playing || clip < 0) { bones = []; m.holder.traverse(o => { if (o.isBone) bones.push(o.quaternion.toArray().map(v => +v.toFixed(5))); }); }
+      ms.push({ name: m.name, files, p: p.toArray(), q: q.toArray(), s: sc.toArray(), clip, speedIdx: m.speedIdx, playing: m.playing,
+        time: m.action ? m.action.time : 0, visible: m.pivot.visible, bones });
+    }
+    const f2 = { ...fx }; delete f2.compat; if (f2.grade === 'lut') f2.grade = 'none';
+    const sc = { id: id || Date.now().toString(36), name: name || `シーン ${new Date().toLocaleString('ja-JP')}`, date: Date.now(),
+      thumb: makeThumb(), fx: f2, light: { ...light }, models: ms, bgm: bgm.file ? await storeFile(bgm.file) : null };
+    await idbDo('scenes', 'readwrite', st => st.put(sc));
+    toast(`「${sc.name}」を保存しました`);
+    drawScenes();
+  } catch (err) {
+    toast('保存できませんでした: ' + (err.message || err) + '\n（端末の空き容量が足りない可能性があります）', 6000);
+  } finally { $('loading').style.display = 'none'; $('loading').textContent = '読み込み中…'; }
+}
+
+async function loadScene(id) {
+  const sc = await idbDo('scenes', 'readonly', st => st.get(id));
+  if (!sc) return toast('シーンが見つかりません');
+  if ($('sceneReplace').checked) for (const m of models.slice()) removeModel(m);
+  // エフェクト・光と影
+  const compat = fx.compat;
+  Object.assign(fx, JSON.parse(JSON.stringify(FX_DEFAULT)), sc.fx, { compat });
+  saveFX(); refreshFXPanel();
+  Object.assign(light, sc.light);
+  for (const [id_, [key, fmt]] of Object.entries(sliders)) { $(id_).value = light[key]; $('o' + id_.slice(1)).textContent = fmt(light[key]); }
+  $('shadowOn').checked = light.on;
+  rebuildEffects(); rebuildParticles(); updateAmbient();
+  if (fx.occ) ensureOccEngine().catch(() => {});
+  // モデル
+  camera.updateMatrixWorld();
+  const base = camBase(new THREE.Matrix4());
+  let failed = 0;
+  for (const d of sc.models) {
+    let m = null;
+    try {
+      const files = [];
+      for (const k of d.files) files.push(await loadFile(k));
+      $('loading').style.display = 'flex';
+      m = await loadModelFiles(files, true);
+    } catch (err) { console.error(err); }
+    if (!m) { failed++; continue; }
+    m.name = d.name;
+    _sm2.compose(new THREE.Vector3().fromArray(d.p), new THREE.Quaternion().fromArray(d.q), new THREE.Vector3().fromArray(d.s));
+    _sm.multiplyMatrices(base, _sm2).decompose(m.pivot.position, m.pivot.quaternion, m.pivot.scale);
+    m.speedIdx = d.speedIdx ?? 1; m.mixer.timeScale = SPEEDS[m.speedIdx];
+    if (d.clip >= 0 && m.clips[d.clip]) { playClip(d.clip, m); m.action.time = d.time || 0; m.mixer.update(0); }
+    m.playing = d.playing !== false;
+    if (d.bones) { let i = 0; m.holder.traverse(o => { if (o.isBone && d.bones[i]) o.quaternion.fromArray(d.bones[i]); if (o.isBone) i++; }); }
+    if (d.visible === false) { for (const r of entrRuns.slice()) if (r.m === m) stopEntr(r, false); m.pivot.visible = false; }
+  }
+  $('loading').style.display = 'none';
+  if (sc.bgm) { try { loadBGM(await loadFile(sc.bgm), false); } catch (e) { failed++; } }
+  refreshUI();
+  toast(`「${sc.name}」を呼び出しました` + (failed ? `\n（${failed}件のファイルを読み込めませんでした）` : ''), failed ? 5000 : 2500);
+}
+
+async function deleteScene(id) {
+  await idbDo('scenes', 'readwrite', st => st.delete(id));
+  // どのシーンからも使われなくなったファイルを消す
+  const all = await idbDo('scenes', 'readonly', st => st.getAll());
+  const used = new Set(); for (const sc of all) { sc.models.forEach(m => m.files.forEach(k => used.add(k))); if (sc.bgm) used.add(sc.bgm); }
+  const keys = await idbDo('files', 'readonly', st => st.getAllKeys());
+  for (const k of keys) if (!used.has(k)) await idbDo('files', 'readwrite', st => st.delete(k));
+  drawScenes();
+}
+
+async function drawScenes() {
+  const box = $('sceneList');
+  let list = [];
+  try { list = await idbDo('scenes', 'readonly', st => st.getAll()); }
+  catch (e) { box.textContent = 'この端末ではシーンを保存できません（プライベートブラウズでは使えないことがあります）'; return; }
+  list.sort((a, b) => b.date - a.date);
+  box.innerHTML = list.length ? '' : '<div class="pnote">まだ保存したシーンはありません</div>';
+  for (const sc of list) {
+    const row = document.createElement('div'); row.className = 'scene';
+    const img = document.createElement('img'); img.src = sc.thumb || '';
+    const info = document.createElement('div'); info.className = 'si';
+    const b = document.createElement('b'); b.textContent = sc.name;
+    info.append(b, `${new Date(sc.date).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} ・ モデル${sc.models.length}体` + (sc.bgm ? ' ・ BGM' : ''));
+    const go = document.createElement('button'); go.className = 'go'; go.textContent = '呼び出す';
+    go.addEventListener('click', () => loadScene(sc.id));
+    const ow = document.createElement('button'); ow.textContent = '上書き';
+    ow.addEventListener('click', () => { if (confirm(`「${sc.name}」を今の状態で上書きしますか？`)) saveScene(sc.name, sc.id); });
+    const del = document.createElement('button'); del.textContent = '🗑';
+    del.addEventListener('click', () => { if (confirm(`「${sc.name}」を削除しますか？`)) deleteScene(sc.id); });
+    row.append(img, info, go, ow, del);
+    box.appendChild(row);
+  }
+  try {
+    const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
+    $('sceneUsage').textContent = est ? `使用量 約${(est.usage / 1048576).toFixed(1)}MB` : '';
+  } catch (e) {}
+}
+$('sceneSaveBtn').addEventListener('click', () => {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // 勝手に消されにくくする
+  saveScene($('sceneName').value.trim()); $('sceneName').value = '';
+});
+
+// ---------- 撮影モード（タイムラプス・スロー・ビデオ・写真・連写）とセルフタイマー ----------
+const MODES = ['tl', 'slow', 'video', 'photo', 'burst'];
+const MODE_TIP = {
+  tl: s => `タイムラプス: ${s.tlSec}秒ごとに1コマ撮り、${s.tlSec * 30}倍速の動画にします（「タイムラプス」をもう一度タップで間隔を変更）`,
+  slow: s => `スロー: 録画を止めた後、${s.slowRate === 0.5 ? '1/2' : '1/4'}の速さの動画に変換します・音なし（「スロー」をもう一度タップで切替）`,
+  video: () => 'ビデオ', photo: () => '写真', burst: () => '連写: 約0.3秒おきに10枚撮ります',
+};
+const TIMERS = [0, 3, 10];
+const shoot = { mode: 'photo', timer: 0, slowRate: 0.5, tlSec: 1 };
+try { Object.assign(shoot, JSON.parse(localStorage.getItem('arcam_shoot2') || '{}')); } catch (e) {}
+if (!MODES.includes(shoot.mode)) shoot.mode = 'photo';
+const isVideoMode = () => ['tl', 'slow', 'video'].includes(shoot.mode);
+function syncShootUI() {
+  const spans = [...document.querySelectorAll('#modeTrack span')];
+  for (const sp of spans) {
+    const m = sp.dataset.m;
+    sp.classList.toggle('on', m === shoot.mode);
+    sp.textContent = m === 'tl' ? (m === shoot.mode ? `タイムラプス ${shoot.tlSec}秒` : 'タイムラプス')
+      : m === 'slow' ? (m === shoot.mode ? `スロー ${shoot.slowRate === 0.5 ? '½' : '¼'}` : 'スロー')
+      : { video: 'ビデオ', photo: '写真', burst: '連写' }[m];
+  }
+  // 選んだモードが真ん中に来るように帯をずらす（縦持ち）。横持ちは縦に並べるだけ
+  const tr = $('modeTrack'), on = spans.find(x => x.dataset.m === shoot.mode);
+  if (window.innerWidth > window.innerHeight && window.innerHeight <= 560) tr.style.transform = 'translateY(-50%)';
+  else if (on) tr.style.transform = `translateX(${-(on.offsetLeft + on.offsetWidth / 2)}px)`;
+  $('recBtn').classList.toggle('photo', !isVideoMode());
+  $('timerVal').textContent = shoot.timer ? shoot.timer : '';
+  $('timerBtn').classList.toggle('off', !shoot.timer);
+  try { localStorage.setItem('arcam_shoot2', JSON.stringify(shoot)); } catch (e) {}
+}
+function setShootMode(m, tip = true) {
+  if (recorder || tl.on || shooting) return toast('撮影中は切り替えられません', 1500);
+  if (m === shoot.mode) {   // 選択中のモードをもう一度タップ → 細かい設定を切替
+    if (m === 'slow') shoot.slowRate = shoot.slowRate === 0.5 ? 0.25 : 0.5;
+    else if (m === 'tl') shoot.tlSec = shoot.tlSec === 1 ? 3 : 1;
+    else return;
+  }
+  shoot.mode = m; syncShootUI();
+  if (tip && ['tl', 'slow', 'burst'].includes(m)) toast(MODE_TIP[m](shoot), 2600);
+}
+// 帯をタップ、または左右（横持ちは上下）にスワイプして切り替える
+{
+  const strip = $('modeStrip');
+  let st = null;
+  strip.addEventListener('pointerdown', e => { st = { x: e.clientX, y: e.clientY, t: e.target }; strip.setPointerCapture(e.pointerId); });
+  strip.addEventListener('pointerup', e => {
+    if (!st) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y, land = window.innerWidth > window.innerHeight && window.innerHeight <= 560;
+    const d = land ? dy : dx, i = MODES.indexOf(shoot.mode);
+    if (Math.abs(d) > 25) setShootMode(MODES[Math.max(0, Math.min(MODES.length - 1, i + (d < 0 ? 1 : -1)))]);
+    else { const sp = document.elementFromPoint(e.clientX, e.clientY); if (sp && sp.dataset && sp.dataset.m) setShootMode(sp.dataset.m); }
+    st = null;
+  });
+  strip.addEventListener('pointercancel', () => { st = null; });
+  window.addEventListener('resize', () => setTimeout(syncShootUI, 50));
+}
+syncShootUI();
+$('startBtn').addEventListener('click', () => setTimeout(syncShootUI, 300));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncShootUI);
+$('timerBtn').addEventListener('click', () => {
+  shoot.timer = TIMERS[(TIMERS.indexOf(shoot.timer) + 1) % TIMERS.length]; syncShootUI();
+  toast(shoot.timer ? `セルフタイマー ${shoot.timer}秒` : 'セルフタイマー オフ', 1200);
+});
+
+// セルフタイマー: 画面に大きく数字を出し、ピッと鳴らす。画面をタップすると取り消し
+let cdCancel = null;
+function beep(f, len = 0.08, vol = 0.25) {
+  if (!ensureAudio() || !audioOut) return;
+  const t = actx.currentTime, o = actx.createOscillator(); o.frequency.value = f;
+  o.connect(envGain(t, vol, 0.005, len)).connect(audioOut); o.start(t); o.stop(t + len + 0.05);
+}
+function countdown(sec) {
+  return new Promise(resolve => {
+    const el = $('countdown'); let n = sec;
+    el.style.display = 'flex'; el.textContent = n; beep(880);
+    const iv = setInterval(() => {
+      n--;
+      if (n <= 0) { clearInterval(iv); el.style.display = 'none'; cdCancel = null; beep(1320, 0.15); resolve(true); return; }
+      el.textContent = n; beep(n <= 2 ? 1100 : 880);
+    }, 1000);
+    cdCancel = () => { clearInterval(iv); el.style.display = 'none'; cdCancel = null; toast('セルフタイマーを取り消しました', 1500); resolve(false); };
+  });
+}
+$('countdown').addEventListener('click', () => cdCancel && cdCancel());
+function flashShot() { const f = $('shotFlash'); f.style.transition = 'none'; f.style.opacity = 0.7; requestAnimationFrame(() => { f.style.transition = 'opacity .25s'; f.style.opacity = 0; }); }
+function grabFrame(type = 'image/png', q) {
+  capturing = true; updateLightAndShadow(); renderFrame(0);
+  const p = new Promise(r => canvas.toBlob(r, type, q));
+  capturing = false;
+  return p;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function procShow(text, frac) {
+  $('proc').style.display = text ? 'flex' : 'none';
+  if (text) { $('procText').textContent = text; $('procBar').firstElementChild.style.width = Math.round((frac || 0) * 100) + '%'; }
+}
+
+// ---------- 写真 ----------
+let shooting = false;
+async function takePhoto() {
+  shooting = true;
+  try {
+    if (shoot.timer && !(await countdown(shoot.timer))) return;
+    if (shoot.mode === 'burst') {
+      const files = [], st = stamp();
+      for (let i = 0; i < 10; i++) {
+        const t0 = performance.now();
+        flashShot();
+        const blob = await grabFrame('image/jpeg', 0.92);
+        if (blob) files.push(new File([blob], `ar_${st}_${String(i + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' }));
+        $('timer').style.top = Math.round($('top').getBoundingClientRect().bottom + 6) + 'px';
+        $('timer').style.display = 'block'; $('timer').textContent = `連写 ${i + 1}/10`;
+        await sleep(Math.max(0, 300 - (performance.now() - t0)));
+      }
+      $('timer').style.display = 'none';
+      showResults(files);
+    } else {
+      flashShot();
+      const blob = await grabFrame('image/png');
+      if (blob) showResult(blob, 'image/png');
+    }
+  } catch (err) { toast('撮影できませんでした: ' + err.message, 5000); }
+  finally { shooting = false; $('timer').style.display = 'none'; }
+}
+
 // ---------- 録画 ----------
 let recorder = null, chunks = [], recTimer = null, recStart = 0, recMicSrc = null;
 
@@ -3409,22 +5088,33 @@ function pickMime() {
   const list = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
   return list.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
 }
+function showTimer(fmt) {
+  $('timer').style.top = Math.round($('top').getBoundingClientRect().bottom + 6) + 'px';
+  $('timer').style.display = 'block';
+  const tick = () => {
+    const s = Math.floor((performance.now() - recStart) / 1000);
+    $('timer').textContent = fmt(`${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`);
+  };
+  tick(); recTimer = setInterval(tick, 250);
+}
 
-function startRec() {
+function startRec(opts = {}) {
   if (!window.MediaRecorder) return toast('この端末は録画に対応していません');
-  const cs = canvas.captureStream(30);
+  const fps = opts.fps || 30;
+  const cs = canvas.captureStream(fps);
   recMicSrc = null;
-  if (actx && recDest && (fx.sfx || micOn)) {
-    // 効果音＋マイクを混ぜた音を録画に入れる（マイクの音はスピーカーには出さない）
+  const bgmOn = bgm.el && (fx.bgmWithRec || !bgm.el.paused);
+  if (!opts.noAudio && actx && recDest && (fx.sfx || micOn || bgmOn)) {
+    // 効果音・BGM・マイクを混ぜた音を録画に入れる（マイクの音はスピーカーには出さない）
     ensureAudio();
     const at = micOn && stream ? stream.getAudioTracks() : [];
     if (at.length) { recMicSrc = actx.createMediaStreamSource(new MediaStream(at)); recMicSrc.connect(recDest); }
     recDest.stream.getAudioTracks().forEach(t => cs.addTrack(t));
-  } else if (micOn && stream) stream.getAudioTracks().forEach(t => cs.addTrack(t));
+  } else if (!opts.noAudio && micOn && stream) stream.getAudioTracks().forEach(t => cs.addTrack(t));
   const mime = pickMime();
-  const opts = { videoBitsPerSecond: 8_000_000 };
-  if (mime) opts.mimeType = mime;
-  try { recorder = new MediaRecorder(cs, opts); }
+  const opts2 = { videoBitsPerSecond: fps > 30 ? 12_000_000 : 8_000_000 };
+  if (mime) opts2.mimeType = mime;
+  try { recorder = new MediaRecorder(cs, opts2); }
   catch (err) { return toast('録画を開始できません: ' + err.message); }
   chunks = [];
   recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
@@ -3434,73 +5124,214 @@ function startRec() {
     cs.getVideoTracks().forEach(t => t.stop());
     if (recMicSrc) { recMicSrc.disconnect(); recMicSrc = null; }
     recorder = null;
-    showResult(blob, type);
+    if (opts.onBlob) opts.onBlob(blob, type, (performance.now() - recStart) / 1000);
+    else showResult(blob, type);
   };
   recorder.start(1000);
   recStart = performance.now();
+  if (bgm.el && fx.bgmWithRec) { bgm.byRec = true; bgmPlay(true); }
   $('recBtn').classList.add('rec');
-  $('timer').style.display = 'block';
-  $('timer').textContent = '00:00';
-  recTimer = setInterval(() => {
-    const s = Math.floor((performance.now() - recStart) / 1000);
-    $('timer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-  }, 250);
+  showTimer(t => (opts.label || '') + t);
 }
 
 function stopRec() {
   if (!recorder) return;
-  recorder.stop();
+  const r = recorder;
+  try { r.stop(); } catch (e) { r.onstop && r.onstop(); }
+  // 念のため: 停止の知らせが来ない時もボタンが固まらないようにする
+  setTimeout(() => { if (recorder === r) { const f = r.onstop; r.onstop = null; f && f(); } }, 4000);
   clearInterval(recTimer);
+  if (bgm.byRec) bgmStop();
   $('recBtn').classList.remove('rec');
   $('timer').style.display = 'none';
 }
 
-$('recBtn').addEventListener('click', () => recorder ? stopRec() : startRec());
-
-// ---------- 写真 ----------
-$('photoBtn').addEventListener('click', () => {
-  capturing = true;
-  updateLightAndShadow();
-  renderFrame(0);
-  canvas.toBlob(blob => { if (blob) showResult(blob, 'image/png'); }, 'image/png');
-  capturing = false;
+// シャッター: 写真モードなら撮影、ビデオ系のモードなら録画の開始／停止
+$('recBtn').addEventListener('click', async () => {
+  try {
+    if (cdCancel) return cdCancel();
+    if (recorder) return stopRec();
+    if (tl.on) return stopTimelapse();
+    if (shooting) return;
+    if (!isVideoMode()) return takePhoto();
+    if (bgm.el && fx.bgmWithRec) bgmPrime();
+    if (shoot.timer) { shooting = true; const ok = await countdown(shoot.timer); shooting = false; if (!ok) return; }
+    if (shoot.mode === 'video') startRec();
+    else if (shoot.mode === 'slow') {
+      const rate = shoot.slowRate;
+      startRec({ fps: 60, label: '🐢 ', onBlob: async (blob, type, dur) => {
+        try { showResult(await retimeVideo(blob, rate, dur), null); }
+        catch (err) { toast('スローに変換できませんでした: ' + err.message + '\n元の速さの動画を表示します', 5000); showResult(blob, type); }
+      } });
+    } else startTimelapse(shoot.tlSec);
+  } catch (err) {
+    shooting = false;
+    toast('撮影を開始できませんでした: ' + err.message, 6000);
+  }
 });
 
+// 録画した動画を遅く再生しながら録り直して、スローモーションの動画にする
+async function retimeVideo(blob, rate, durHint) {
+  const url = URL.createObjectURL(blob);
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.setAttribute('playsinline', '');
+  v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(v);
+  const c = document.createElement('canvas');
+  c.style.cssText = v.style.cssText;
+  document.body.appendChild(c);
+  try {
+    // iPhoneは再生を始めるまで動画を読み込まないので、先に再生を始めてから大きさを調べる
+    v.src = url;
+    v.playbackRate = rate;
+    procShow('スローモーションに変換中…', 0);
+    await Promise.race([v.play(), sleep(6000).then(() => { throw new Error('動画を再生できません'); })]);
+    v.playbackRate = rate;
+    for (let i = 0; i < 60 && !v.videoWidth; i++) await sleep(50);
+    if (!v.videoWidth) throw new Error('動画の大きさが分かりません');
+    const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : durHint;
+    c.width = v.videoWidth; c.height = v.videoHeight;
+    const g = c.getContext('2d');
+    g.drawImage(v, 0, 0);
+    const cs = c.captureStream(30), mime = pickMime();
+    const rec = new MediaRecorder(cs, mime ? { mimeType: mime, videoBitsPerSecond: 8_000_000 } : { videoBitsPerSecond: 8_000_000 });
+    const ch = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
+    const stopped = new Promise(r => { rec.onstop = r; });
+    rec.start(500);
+    let alive = true;
+    const draw = () => {
+      if (!alive) return;
+      g.drawImage(v, 0, 0, c.width, c.height);
+      procShow(`スローモーションに変換中… ${Math.round(Math.min(1, v.currentTime / dur) * 100)}%`, v.currentTime / dur);
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(draw); else requestAnimationFrame(draw);
+    };
+    draw();
+    await new Promise(res => { v.onended = res; setTimeout(res, (dur / rate + 3) * 1000); });
+    alive = false;
+    rec.stop(); await stopped;
+    cs.getVideoTracks().forEach(t => t.stop());
+    const type = (rec.mimeType || mime || 'video/mp4').split(';')[0];
+    return new Blob(ch, { type });
+  } finally {
+    procShow(null);
+    v.pause(); v.remove(); c.remove(); URL.revokeObjectURL(url);
+  }
+}
+
+// タイムラプス: 一定間隔でコマを撮りため、止めたら30コマ/秒の動画にまとめる
+const tl = { on: false, frames: [], iv: null, c: null, pending: 0 };
+function startTimelapse(sec) {
+  tl.on = true; tl.frames = [];
+  const k = Math.min(1, 1280 / Math.max(canvas.width, canvas.height));
+  tl.c = document.createElement('canvas');
+  tl.c.width = Math.round(canvas.width * k / 2) * 2; tl.c.height = Math.round(canvas.height * k / 2) * 2;
+  const grab = () => {
+    if (!tl.on) return;
+    capturing = true; updateLightAndShadow(); renderFrame(0);
+    tl.c.getContext('2d').drawImage(canvas, 0, 0, tl.c.width, tl.c.height);
+    capturing = false;
+    tl.pending++;
+    tl.c.toBlob(b => { tl.pending--; if (b) tl.frames.push(b); }, 'image/jpeg', 0.88);
+  };
+  grab();
+  tl.iv = setInterval(grab, sec * 1000);
+  recStart = performance.now();
+  $('recBtn').classList.add('rec');
+  showTimer(t => `⏩ ${t}・${tl.frames.length}コマ`);
+}
+async function stopTimelapse() {
+  clearInterval(tl.iv); clearInterval(recTimer); tl.on = false;
+  $('recBtn').classList.remove('rec'); $('timer').style.display = 'none';
+  while (tl.pending > 0) await sleep(50);
+  const frames = tl.frames; tl.frames = [];
+  if (frames.length < 2) return toast('コマが足りません（少なくとも2コマ撮れるまで続けてください）', 4000);
+  const c = tl.c, g = c.getContext('2d');
+  c.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(c);
+  try {
+    const cs = c.captureStream(30), mime = pickMime();
+    const rec = new MediaRecorder(cs, mime ? { mimeType: mime, videoBitsPerSecond: 8_000_000 } : { videoBitsPerSecond: 8_000_000 });
+    const ch = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
+    const stopped = new Promise(r => { rec.onstop = r; });
+    let next = await createImageBitmap(frames[0]);
+    g.drawImage(next, 0, 0, c.width, c.height);
+    rec.start(500);
+    const t0 = performance.now();
+    for (let i = 0; i < frames.length; i++) {
+      const bm = next;
+      g.drawImage(bm, 0, 0, c.width, c.height); bm.close && bm.close();
+      next = i + 1 < frames.length ? await createImageBitmap(frames[i + 1]) : null;
+      procShow(`タイムラプスを作成中… ${i + 1}/${frames.length}コマ`, (i + 1) / frames.length);
+      const wait = t0 + (i + 1) * 1000 / 30 - performance.now();
+      if (wait > 0) await sleep(wait);
+    }
+    await sleep(200);
+    rec.stop(); await stopped;
+    cs.getVideoTracks().forEach(t => t.stop());
+    showResult(new Blob(ch, { type: (rec.mimeType || mime || 'video/mp4').split(';')[0] }), null);
+  } catch (err) {
+    toast('タイムラプスを作れませんでした: ' + err.message, 5000);
+  } finally { procShow(null); c.remove(); }
+}
+
 // ---------- 結果表示・保存 ----------
-let resultFile = null, resultURL = null;
+let resultFiles = [], resultURLs = [];
 
 function stamp() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
+function clearResults() { resultURLs.forEach(u => URL.revokeObjectURL(u)); resultURLs = []; resultFiles = []; $('resGrid').innerHTML = ''; }
 
 function showResult(blob, type) {
-  if (resultURL) URL.revokeObjectURL(resultURL);
-  resultURL = URL.createObjectURL(blob);
+  clearResults();
+  type = type || blob.type || 'video/mp4';
+  const url = URL.createObjectURL(blob); resultURLs.push(url);
   const isImg = type.startsWith('image');
-  const ext = isImg ? 'png' : (type.includes('mp4') ? 'mp4' : 'webm');
-  resultFile = new File([blob], `ar_${stamp()}.${ext}`, { type });
+  const ext = isImg ? (type.includes('png') ? 'png' : 'jpg') : (type.includes('mp4') ? 'mp4' : 'webm');
+  resultFiles = [new File([blob], `ar_${stamp()}.${ext}`, { type })];
   const v = $('resVideo'), img = $('resImg');
-  if (isImg) { v.style.display = 'none'; v.removeAttribute('src'); img.style.display = 'block'; img.src = resultURL; }
-  else { img.style.display = 'none'; v.style.display = 'block'; v.muted = true; v.src = resultURL; v.play().catch(() => {}); }
+  $('resGrid').style.display = 'none';
+  if (isImg) { v.style.display = 'none'; v.removeAttribute('src'); img.style.display = 'block'; img.src = url; }
+  else { img.style.display = 'none'; v.style.display = 'block'; v.muted = true; v.src = url; v.play().catch(() => {}); }
+  $('saveBtn').textContent = '保存・共有';
+  $('modal').hidden = false;
+}
+// 連写など複数枚
+function showResults(files) {
+  clearResults();
+  resultFiles = files;
+  const grid = $('resGrid');
+  for (const f of files) {
+    const u = URL.createObjectURL(f); resultURLs.push(u);
+    const im = document.createElement('img'); im.src = u; grid.appendChild(im);
+  }
+  $('resVideo').style.display = 'none'; $('resImg').style.display = 'none';
+  grid.style.display = 'grid';
+  $('saveBtn').textContent = `${files.length}枚を保存・共有`;
   $('modal').hidden = false;
 }
 
 $('saveBtn').addEventListener('click', async () => {
-  if (!resultFile) return;
-  if (navigator.canShare && navigator.canShare({ files: [resultFile] })) {
-    try { await navigator.share({ files: [resultFile] }); } catch (e) { /* キャンセル */ }
+  if (!resultFiles.length) return;
+  if (navigator.canShare && navigator.canShare({ files: resultFiles })) {
+    try { await navigator.share({ files: resultFiles }); } catch (e) { /* キャンセル */ }
     resumeCamera();
   } else {
-    const a = document.createElement('a');
-    a.href = resultURL; a.download = resultFile.name;
-    document.body.appendChild(a); a.click(); a.remove();
+    resultFiles.forEach((f, i) => {
+      const a = document.createElement('a');
+      a.href = resultURLs[i]; a.download = f.name;
+      document.body.appendChild(a); a.click(); a.remove();
+    });
   }
 });
 $('closeBtn').addEventListener('click', () => {
   $('modal').hidden = true;
   const v = $('resVideo');
   v.pause(); v.removeAttribute('src'); v.load();   // 結果動画を解放
+  clearResults();
   resumeCamera();
 });
 
