@@ -48,7 +48,7 @@
   #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 240px);
     background:rgba(0,0,0,.55);padding:6px 12px;border-radius:12px;font-size:12px;width:max-content;max-width:88vw;text-align:center;box-sizing:border-box;
     z-index:4;transition:opacity .6s;pointer-events:none}
-  #toast{white-space:pre-line;position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);
+  #toast{pointer-events:none;white-space:pre-line;position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);
     padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;display:none;max-width:80vw;text-align:center}
   #start{position:fixed;inset:0;z-index:30;background:#0b0f17;display:flex;flex-direction:column;
     align-items:center;justify-content:center;padding:24px;text-align:center;gap:14px}
@@ -170,6 +170,9 @@
     background:#ff7a1a;color:#fff;border:none;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;
     box-shadow:0 2px 10px rgba(0,0,0,.4)}
   #placeBadge[hidden]{display:none}
+  #bodyBadge{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:8;
+    background:#7a5cff;color:#fff;border:none;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+  #bodyBadge[hidden]{display:none}
   #shotFlash{position:fixed;inset:0;z-index:14;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
   #proc{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:22;background:rgba(0,0,0,.82);padding:14px 18px;
     border-radius:12px;display:none;flex-direction:column;gap:8px;width:min(80vw,300px);font-size:14px;text-align:center}
@@ -333,6 +336,23 @@
   </div>
   <div class="prow"><span>大きさ</span><input type="range" id="fxBoomSize" min="0.4" max="3" step="0.1"><output id="oBoomSize"></output></div>
 
+  <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
+  <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
+  <div class="pnote" id="bodyStatus"></div>
+  <div class="prow" style="margin-top:4px"><span>部位</span></div>
+  <div class="chips" id="bodyPartChips"></div>
+  <div class="prow"><span>エフェクト</span></div>
+  <div class="chips" id="bodyFxChips"></div>
+  <div class="prow"><span>色</span></div>
+  <div class="chips" id="bodyColorChips"></div>
+  <div class="chips">
+    <button class="chip" id="bodyAddBtn">＋ つける</button>
+    <button class="chip" id="bodyPickBtn">👆 画面の人をタップしてつける</button>
+  </div>
+  <div class="prow"><span>大きさ</span><input type="range" id="fxBodySize" min="0.4" max="2.5" step="0.1"><output id="oBodySize"></output></div>
+  <div class="prow"><span>つけているもの</span></div>
+  <div class="chips" id="bodyList"></div>
+  <div class="pnote">左右は本人から見た左右です。3人まで同時に追えます。手が体の後ろに隠れるなど部位が見えないと薄れて消えます。「人物の前後関係：距離で判定」と一緒に使うと、体の後ろ側のエフェクトは体で隠れます。炎の音・照り返しは「炎」の設定と共通です。</div>
   <h4>🔥 炎</h4>
   <div class="chips">
     <button class="chip" id="fireBtn">🔥 タップで炎を置く</button>
@@ -511,6 +531,7 @@
   <input type="file" id="file" multiple hidden>
 </div>
 <div id="countdown"></div>
+<button id="bodyBadge" class="pbadge" hidden>👆 人の手・頭・足などをタップ（ここを押すと終了）</button>
 <button id="placeBadge" hidden>🔥 タップした所に炎を置きます（ここを押すと終了）</button>
 <div id="shotFlash"></div>
 <div id="proc"><div id="procText"></div><div id="procBar"><span></span></div></div>
@@ -1702,6 +1723,11 @@ canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   last2 = null;
+  if (pts.size === 1 && bodyPicking) {
+    bodyPick(e.clientX, e.clientY);
+    pts.delete(e.pointerId);
+    return;
+  }
   if (pts.size === 1 && videoPicking) {
     pickVideoColor(e.clientX, e.clientY);
     pts.delete(e.pointerId);
@@ -2280,17 +2306,8 @@ function updateOcclusionDepth(now) {
     pl.material.map = videoTex;
     pl.userData.tex.repeat.copy(videoTex.repeat); pl.userData.tex.offset.copy(videoTex.offset);
   });
-  if (!poseOcc || video.readyState < 2 || now - poLast < 60) return;
-  poLast = now;
-  // 縮小した映像で推定（切り抜きマスクが小さくなり速い）
-  if (!poCanvas) { poCanvas = document.createElement('canvas'); poCtx = poCanvas.getContext('2d'); }
-  const W = 256, H = Math.max(16, Math.round(256 * video.videoHeight / video.videoWidth));
-  if (poCanvas.width !== W || poCanvas.height !== H) { poCanvas.width = W; poCanvas.height = H; }
-  poCtx.drawImage(video, 0, 0, W, H);
-  const ts = Math.max(Math.round(now), poTs + 1); poTs = ts;
-  let res;
-  try { res = poseOcc.detectForVideo(poCanvas, ts); }
-  catch (err) { fx.occ = false; occSetStatus('⚠️ 推定でエラーが出たため停止しました'); window.__showErr('人の距離推定エラー: ' + err.message); return; }
+  const res = poseDetect(now, 50);   // 人物エフェクトと共用の推定
+  if (!res) return;
   const n = res.landmarks ? res.landmarks.length : 0;
   const ws = worldScale();
   const parts = [];
@@ -2678,6 +2695,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmWithRec: true,
   fireSize: 1, firePow: 1, sfxFire: true,
+  bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
   trail: false, trailSpeed: 6, trailLen: 180, trailN: 900, trailBright: 1, trailWidth: 1, trailAlt: 35, trailAz: 0, trailReal: true, trailHorizon: true,
   boltTarget: 'head', boltLen: 1, boltTilt: 0, boltTiltRand: true, boltTime: 1,
   // iPhone/iPad では、エフェクト用の高品質バッファ（半精度浮動小数＋マルチサンプル）で表示が崩れることがあるため既定でオン
@@ -2821,6 +2839,7 @@ function updateBloomSelection() {
   if (qBatch) qBatch.traverse(o => { if (o.isMesh && o.material && o.material.blending === THREE.AdditiveBlending) selc.add(o); });
   for (const st of strikes) st.group.traverse(o => { if (o.isMesh) selc.add(o); });
   if (trail.mesh && trail.mesh.visible) selc.add(trail.mesh);
+  for (const v of bodyInst.values()) v.group.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite) selc.add(o); });
   for (const r of entrRuns) r.group.traverse(o => { if ((o.isMesh || o.isPoints) && o.material.blending === THREE.AdditiveBlending) selc.add(o); });
 }
 
@@ -3857,9 +3876,18 @@ async function placeFire(x, y) {
   if (ref) { _box.setFromObject(ref.holder); s = THREE.MathUtils.clamp(_box.getSize(_sz).length() * 0.28, 0.12, 2); }
   if (t.onModel) s *= 0.6;
   s *= fx.fireSize;
+  if (!t.onModel) t.point.addScaledVector(_n, 0.12 * s);   // 床の面に下半分が隠れないよう少し浮かせる
+  const { group, systems } = makeFireSystems(s, fx.firePow, true);
+  group.position.copy(t.point);
+  fires.push({ group, systems, follow: t.follow, local: t.local, s, seed: Math.random() * 100 });
+  bloomDirty = true;
+  if (fx.sfx) ensureAudio();
+  updateFireSound();
+}
+// 炎の粒（芯・外炎・根元の光・火の粉・煙）を作る。s=大きさ、k=勢い
+function makeFireSystems(s, k, withSmoke) {
   const V3 = Q.Vector3, V4 = Q.Vector4, C = v => new Q.ConstantValue(v), I = (a, b) => new Q.IntervalValue(a, b);
   const B = (a, b, c, d) => new Q.PiecewiseBezier([[new Q.Bezier(a, b, c, d), 0]]);
-  const k = fx.firePow;
   const mat = (tex, add) => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     blending: add ? THREE.AdditiveBlending : THREE.NormalBlending });
   const up = new V3(0, 1, 0);
@@ -3910,13 +3938,12 @@ async function placeFire(x, y) {
       material: mat(particleTex('smoke'), false), renderMode: Q.RenderMode.BillBoard, renderOrder: -1, smoke: true },
   ];
   const group = new THREE.Group();
-  if (!t.onModel) t.point.addScaledVector(_n, 0.12 * s);   // 床の面に下半分が隠れないよう少し浮かせる
-  group.position.copy(t.point);
   scene.add(group);
   const systems = [];
   for (const d of defs) {
     try {
       const smoke = d.smoke, cone = d.cone; delete d.smoke; delete d.cone;
+      if (smoke && !withSmoke) continue;
       const sys = new Q.ParticleSystem(d);
       if (smoke) sys.emitter.position.set(0, 0.9 * s, 0);
       if (cone) sys.emitter.rotation.x = -Math.PI / 2;   // 円すいの向きを上へ
@@ -3925,10 +3952,7 @@ async function placeFire(x, y) {
       systems.push(sys);
     } catch (err) { window.__showErr('炎の作成エラー: ' + err.message); }
   }
-  fires.push({ group, systems, follow: t.follow, local: t.local, s, seed: Math.random() * 100 });
-  bloomDirty = true;
-  if (fx.sfx) ensureAudio();
-  updateFireSound();
+  return { group, systems };
 }
 function removeFire(f) {
   for (const sys of f.systems) { try { qBatch.deleteSystem(sys); } catch (e) {} sys.emitter.parent && sys.emitter.parent.remove(sys.emitter); }
@@ -3952,7 +3976,7 @@ function updateFires(dt) {
     }
   }
   // 照り返し: 一番手前の炎の位置で、ゆらめかせる
-  const f0 = fires.find(f => f.group.visible);
+  const f0 = fires.find(f => f.group.visible) || bodyFires.find(f => f.group.visible);
   if (f0) {
     const t = performance.now() / 1000 + f0.seed;
     const flick = 0.75 + 0.15 * Math.sin(t * 13) + 0.1 * Math.sin(t * 29.7) + 0.08 * Math.sin(t * 7.3);
@@ -3966,7 +3990,7 @@ function updateFires(dt) {
 // 炎の音: 低いゴーッという音＋パチパチ
 const fireSnd = { on: false, g: null, src: null, next: 0 };
 function updateFireSound() {
-  const want = fires.length > 0 && fx.sfx && fx.sfxFire && actx;
+  const want = (fires.length > 0 || bodyFires.length > 0) && fx.sfx && fx.sfxFire && actx;
   if (want && !fireSnd.on) {
     fireSnd.on = true;
     fireSnd.g = actx.createGain(); fireSnd.g.gain.value = 0; fireSnd.g.connect(sfxMaster);
@@ -3987,7 +4011,7 @@ function tickFireSound(dt) {
   if (!fireSnd.on || !actx || actx.state !== 'running') return;
   fireSnd.next -= dt;
   if (fireSnd.next > 0) return;
-  const n = Math.min(3, fires.length);
+  const n = Math.min(3, fires.length + bodyFires.length) || 1;
   fireSnd.next = (0.03 + Math.random() * 0.18) / n;
   const t = actx.currentTime, a = 0.12 + Math.random() * 0.35;
   noiseSrc(t, 0.05).connect(filt('highpass', 1500 + Math.random() * 3000)).connect(envGain(t, a, 0.001, 0.015 + Math.random() * 0.03)).connect(fireSnd.g);
@@ -4106,6 +4130,427 @@ function updateTrails(dt) {
   u.uWidth.value = 0.0011 * fx.trailWidth * Math.tan(camera.fov / 2 * D2R) / Math.tan(25 * D2R);   // ズームしても線の太さが同じに見えるように
   u.uBright.value = fx.trailBright;
   u.uHor.value = fx.trailHorizon ? 1 : 0;
+}
+
+// ---------- 人物エフェクト（姿勢推定で体の部位を追い、そこを起点にVFXを出す） ----------
+// 部位: MediaPipe の33点（奇数=本人の左、偶数=本人の右）
+const BODY_PARTS = {
+  rhand: { name: '右手', pts: [[16, 18, 20]], axis: [[14, 16]] },
+  lhand: { name: '左手', pts: [[15, 17, 19]], axis: [[13, 15]] },
+  hands: { name: '両手', pts: [[16, 18, 20], [15, 17, 19]], axis: [[14, 16], [13, 15]] },
+  head:  { name: '頭', head: true },
+  chest: { name: '胸', chest: true },
+  feet:  { name: '両足', pts: [[28, 32], [27, 31]], axis: [[26, 28], [25, 27]] },
+  body:  { name: '全身', body: true },
+};
+const BODY_FX = { fire: '🔥 炎', trail: '✨ 光の軌跡', elec: '⚡ 電撃', halo: '😇 光の輪', aura: '🌟 オーラ' };
+const BODY_COLORS = { gold: ['金', 0xffd36b], cyan: ['青', 0x6fe3ff], purple: ['紫', 0xc58bff], red: ['赤', 0xff6a5a], rainbow: ['虹', null] };
+const LM_NAME = { 0: '鼻', 11: '左肩', 12: '右肩', 13: '左ひじ', 14: '右ひじ', 15: '左手首', 16: '右手首', 19: '左手', 20: '右手',
+  23: '左腰', 24: '右腰', 25: '左ひざ', 26: '右ひざ', 27: '左足首', 28: '右足首', 31: '左つま先', 32: '右つま先' };
+const LM_AXIS = { 13: 11, 14: 12, 15: 13, 16: 14, 19: 15, 20: 16, 25: 23, 26: 24, 27: 25, 28: 26, 31: 27, 32: 28 };
+const BODY_SEGS = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [7, 8], [0, 7], [0, 8]];
+
+let bodyPose = null;           // 最後に推定した人たち（ランドマークのコピー）
+let bodyPeople = [];           // なめらかにした人ごとの状態
+let bodyPicking = false;
+const bodyInst = new Map();    // 表示中のエフェクト（キー: 付け先と人の番号）
+const bodyFires = [];          // 炎（照り返しと音を床の炎と共有）
+let bodyStat = { n: 0, fps: 0, frames: 0, t: 0 };
+
+// 推定（「人物の前後関係: 距離で判定」と共用。同じ推定を2回しない）
+function poseDetect(now, gap) {
+  if (!poseOcc || video.readyState < 2 || now - poLast < gap || !video.videoWidth) return null;
+  poLast = now;
+  if (!poCanvas) { poCanvas = document.createElement('canvas'); poCtx = poCanvas.getContext('2d'); }
+  const W = 256, H = Math.max(16, Math.round(256 * video.videoHeight / video.videoWidth));
+  if (poCanvas.width !== W || poCanvas.height !== H) { poCanvas.width = W; poCanvas.height = H; }
+  poCtx.drawImage(video, 0, 0, W, H);
+  const ts = Math.max(Math.round(now), poTs + 1); poTs = ts;
+  let res;
+  try { res = poseOcc.detectForVideo(poCanvas, ts); }
+  catch (err) { poLast = now + 3000; window.__showErr('姿勢の推定エラー: ' + err.message); return null; }   // 続けて出る時は3秒あけて再挑戦
+  const ppl = [];
+  for (let i = 0; i < (res.landmarks ? res.landmarks.length : 0); i++) {
+    const lm = res.landmarks[i], wl = res.worldLandmarks[i];
+    ppl.push({ lm: lm.map(p => ({ x: p.x, y: p.y, v: p.visibility ?? 1 })), wz: wl.map(p => p.z),
+      dist: estimatePersonDistance(lm, wl) });
+  }
+  bodyPose = { t: now, people: ppl };
+  bodyOnDetect();
+  return res;
+}
+function bodyOnDetect() {
+  const ppl = bodyPose.people;
+  // 前回の人と画面上で近い順に対応づけ（人の番号が入れ替わってエフェクトが飛ばないように）
+  const prev = bodyPeople, next = [];
+  const used = new Set();
+  for (const p of ppl) {
+    const c = p.lm[0];
+    let best = -1, bd = 0.25;
+    prev.forEach((q, i) => { if (used.has(i)) return; const d = Math.hypot(q.lm[0].x - c.x, q.lm[0].y - c.y); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) {
+      used.add(best);
+      const q = prev[best];
+      q.tgt = p; q.seen = bodyPose.t;
+      if (p.dist != null) q.dist = q.dist == null ? p.dist : q.dist + (p.dist - q.dist) * 0.4;
+      next.push(q);
+    } else {
+      next.push({ id: (bodyPeople.nextId = (bodyPeople.nextId || 0) + 1), tgt: p, seen: bodyPose.t, dist: p.dist ?? 2,
+        lm: p.lm.map(l => ({ ...l })), wz: p.wz.slice() });
+    }
+  }
+  // しばらく見えない人は外す
+  for (let i = 0; i < prev.length; i++) if (!used.has(i) && bodyPose.t - prev[i].seen < 600) next.push(prev[i]);
+  next.nextId = prev.nextId;
+  bodyPeople = next;
+  bodyStat.frames++;
+  bodyStat.n = ppl.length;
+}
+
+// 画面上の点（映像の座標0〜1）と奥行き（単位）→ 世界の位置
+function lmToWorld(px, py, depth, out) {
+  const f = fitState;
+  let u = (px - f.ox) / f.rx; if (facing === 'user') u = 1 - u;
+  const v = (py - f.oy) / f.ry, t = Math.tan(camera.fov / 2 * D2R);
+  out.set((2 * u - 1) * t * camera.aspect * depth, (1 - 2 * v) * t * depth, -depth);
+  return camera.localToWorld(out);
+}
+function bodyUnits() { const ws = worldScale(); return ws ? ws.k : 1; }   // 1単位が何m（モデルが無ければ1m）
+
+// 人ごとに、必要なランドマークの世界の位置を求める（なめらかに）
+function bodyFrame(dt) {
+  const k = bodyUnits(), a = 1 - Math.exp(-dt / 0.05);
+  camera.updateMatrixWorld();
+  for (const P of bodyPeople) {
+    const T = P.tgt;
+    for (let i = 0; i < 33; i++) {
+      const L = P.lm[i], G = T.lm[i];
+      L.x += (G.x - L.x) * a; L.y += (G.y - L.y) * a; L.v += (G.v - L.v) * a;
+      P.wz[i] += (T.wz[i] - P.wz[i]) * a;
+    }
+    P.k = k;
+    P.w = P.w || Array.from({ length: 33 }, () => new THREE.Vector3());
+    const base = (P.dist ?? 2);
+    for (let i = 0; i < 33; i++) {
+      // 体の中心からの前後（m）を足した奥行き。人の切り抜きより少し手前に出して、体に埋もれないように
+      const d = Math.max(0.15, base + P.wz[i] - 0.12) / k;
+      lmToWorld(P.lm[i].x, P.lm[i].y, d, P.w[i]);
+    }
+    P.vis = bodyPose && bodyPose.t - P.seen < 250;
+  }
+}
+const _bv = new THREE.Vector3(), _bv2 = new THREE.Vector3(), _bv3 = new THREE.Vector3();
+const avgW = (P, ids, out) => { out.set(0, 0, 0); for (const i of ids) out.add(P.w[i]); return out.divideScalar(ids.length); };
+const visOf = (P, ids) => ids.reduce((s, i) => s + P.lm[i].v, 0) / ids.length;
+// 付け先 → 点のリスト（位置・向き・見えている度合い）
+function bodyPoints(P, part, lmIdx) {
+  const out = [];
+  if (part === 'lm') {
+    const ax = LM_AXIS[lmIdx];
+    out.push({ p: P.w[lmIdx].clone(), axis: ax != null ? _bv.subVectors(P.w[lmIdx], P.w[ax]).normalize().clone() : camUp(), vis: P.lm[lmIdx].v });
+    return out;
+  }
+  const def = BODY_PARTS[part];
+  if (def.head) {
+    const ears = avgW(P, [7, 8], new THREE.Vector3()), sh = avgW(P, [11, 12], new THREE.Vector3());
+    const up = ears.clone().sub(sh);
+    const len = up.length() || 0.25 / P.k; up.normalize();
+    out.push({ p: ears.clone().addScaledVector(up, len * 0.4), axis: up, vis: Math.min(visOf(P, [7, 8]), visOf(P, [11, 12]) + 0.3), head: true, len });
+  } else if (def.chest) {
+    const sh = avgW(P, [11, 12], new THREE.Vector3()), hp = avgW(P, [23, 24], new THREE.Vector3());
+    out.push({ p: sh.clone().lerp(hp, 0.3), axis: sh.clone().sub(hp).normalize(), vis: visOf(P, [11, 12, 23, 24]) });
+  } else if (def.pts) {
+    def.pts.forEach((ids, j) => {
+      const [e, w] = def.axis[j];
+      // 手は手首から少し先（指の付け根あたり）
+      const p = avgW(P, ids, new THREE.Vector3());
+      const axis = _bv.subVectors(P.w[w], P.w[e]).normalize().clone();
+      out.push({ p, axis, vis: visOf(P, ids) });
+    });
+  }
+  return out;
+}
+const camUp = () => new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+function bodyColor(t) {
+  const c = BODY_COLORS[fx.bodyColor] || BODY_COLORS.gold;
+  return c[1] != null ? new THREE.Color(c[1]) : new THREE.Color().setHSL((t * 0.15) % 1, 0.85, 0.65);
+}
+
+// 帯（カメラの方を向いた細長い面）: 光の軌跡・電撃に使う
+let ribbonTex = null;
+function makeRibbon(max, add = true) {
+  if (!ribbonTex) {
+    const c = document.createElement('canvas'); c.width = 4; c.height = 64;
+    const g = c.getContext('2d'), lg = g.createLinearGradient(0, 0, 0, 64);
+    lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.35, 'rgba(255,255,255,.35)'); lg.addColorStop(0.5, 'rgba(255,255,255,1)');
+    lg.addColorStop(0.65, 'rgba(255,255,255,.35)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = lg; g.fillRect(0, 0, 4, 64);
+    ribbonTex = new THREE.CanvasTexture(c); ribbonTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(max * 6), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(max * 6), 3));
+  const uv = new Float32Array(max * 4);
+  for (let i = 0; i < max; i++) uv.set([i / (max - 1), 0, i / (max - 1), 1], i * 4);
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  const idx = [];
+  for (let i = 0; i < max - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  geo.setIndex(idx);
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);   // 毎回の計算を省く（画面外判定はしない）
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: ribbonTex, vertexColors: true, transparent: true, depthWrite: false,
+    blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, side: THREE.DoubleSide, toneMapped: false }));
+  mesh.frustumCulled = false; mesh.renderOrder = 7;
+  return { mesh, max };
+}
+function setRibbon(rb, pts, widthAt, colorAt) {
+  const n = Math.min(pts.length, rb.max), pos = rb.mesh.geometry.attributes.position, col = rb.mesh.geometry.attributes.color;
+  if (n < 2) { rb.mesh.geometry.setDrawRange(0, 0); return; }
+  const cp = camera.position;
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    _bv.subVectors(b, a); _bv2.subVectors(pts[i], cp);
+    _bv3.crossVectors(_bv, _bv2);
+    if (_bv3.lengthSq() < 1e-12) _bv3.set(0, 1, 0);
+    _bv3.normalize().multiplyScalar(widthAt(i, n) / 2);
+    pos.setXYZ(i * 2, pts[i].x + _bv3.x, pts[i].y + _bv3.y, pts[i].z + _bv3.z);
+    pos.setXYZ(i * 2 + 1, pts[i].x - _bv3.x, pts[i].y - _bv3.y, pts[i].z - _bv3.z);
+    const c = colorAt(i, n);
+    col.setXYZ(i * 2, c.r, c.g, c.b); col.setXYZ(i * 2 + 1, c.r, c.g, c.b);
+  }
+  pos.needsUpdate = true; col.needsUpdate = true;
+  rb.mesh.geometry.setDrawRange(0, Math.max(0, n - 1) * 6);
+}
+
+// エフェクト1つ分（付け先1点・1人分）
+function makeBodyFx(effect, s) {
+  const inst = { effect, s, a: 0, group: new THREE.Group(), hist: [], t: 0, gone: 0 };
+  scene.add(inst.group);
+  const g = inst.group;
+  if (effect === 'fire') {
+    inst.fireReady = ensureQuarks().then(() => {
+      if (inst.dead) return;
+      const f = makeFireSystems(s, fx.firePow * 0.9, false);
+      inst.fire = f; inst.fireRates = f.systems.map(sys => sys.emissionOverTime);
+      const bf = { group: f.group, s, seed: Math.random() * 100 };
+      inst.bf = bf; bodyFires.push(bf); updateFireSound(); bloomDirty = true;
+    }).catch(() => {});
+  } else if (effect === 'trail') {
+    inst.rb = makeRibbon(48); inst.rb2 = makeRibbon(48);
+    g.add(inst.rb.mesh, inst.rb2.mesh);
+    inst.sp = makeSparks(240, 0xffffff, 0.06 * s); g.add(inst.sp.pts);
+  } else if (effect === 'elec') {
+    inst.bolts = [];
+    for (let i = 0; i < 5; i++) { const glow = makeRibbon(12), core = makeRibbon(12); g.add(glow.mesh, core.mesh); inst.bolts.push({ glow, core }); }
+    inst.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: particleTex('glow'), color: 0x9fd8ff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+    g.add(inst.glow);
+    inst.sp = makeSparks(120, 0xcfeaff, 0.035 * s); g.add(inst.sp.pts);
+    inst.next = 0;
+  } else if (effect === 'halo') {
+    inst.ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.07, 12, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    inst.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: particleTex('ring'), color: 0xffffff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+    g.add(inst.ring, inst.glow);
+    inst.sp = makeSparks(80, 0xffffff, 0.03 * s); g.add(inst.sp.pts);
+  } else if (effect === 'aura') {
+    inst.sp = makeSparks(900, 0xffffff, 0.065 * s);
+    inst.sp.pts.material.map = particleTex('glow');
+    inst.sp2 = makeSparks(300, 0xffffff, 0.035 * s);
+    g.add(inst.sp.pts, inst.sp2.pts);
+  }
+  g.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite) o.renderOrder = 7; });
+  bloomDirty = true;
+  return inst;
+}
+function disposeBodyFx(inst) {
+  inst.dead = true;
+  scene.remove(inst.group);
+  inst.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map !== ribbonTex) o.material.dispose(); });
+  if (inst.fire) {
+    for (const sys of inst.fire.systems) { try { qBatch.deleteSystem(sys); } catch (e) {} }
+    scene.remove(inst.fire.group);
+    bodyFires.splice(bodyFires.indexOf(inst.bf), 1); updateFireSound();
+  }
+  bloomDirty = true;
+}
+// 毎フレーム: pts=付け先の点（1つ、または全身の時は人）, a=見えている度合い(0〜1)
+function updateBodyFx(inst, pt, P, dt, all) {
+  inst.t += dt;
+  const s = inst.s, a = inst.a, col = bodyColor(performance.now() / 1000);
+  if (inst.effect === 'fire') {
+    if (!inst.fire) return;
+    inst.fire.group.position.copy(pt.p);
+    const on = a > 0.4;
+    if (on !== inst.fireOn) {
+      inst.fireOn = on;
+      inst.fire.systems.forEach((sys, i) => { sys.emissionOverTime = on ? inst.fireRates[i] : new Q.ConstantValue(0); });
+    }
+    inst.fire.group.visible = true;
+  } else if (inst.effect === 'trail') {
+    // 0.45秒分の位置をためて、だんだん細く暗くなる光の帯にする
+    const now = inst.t;
+    inst.hist.push({ p: pt.p.clone(), t: now });
+    while (inst.hist.length > 2 && now - inst.hist[0].t > 0.45) inst.hist.shift();
+    if (inst.hist.length > 48) inst.hist.splice(0, inst.hist.length - 48);
+    const pts = inst.hist.map(h => h.p);
+    const W = 0.09 * s;
+    setRibbon(inst.rb, pts, (i, n) => W * (i / (n - 1)) * a, (i, n) => { const k = Math.pow(i / (n - 1), 1.5) * a; return _cTmp.copy(col).multiplyScalar(k * 1.2); });
+    setRibbon(inst.rb2, pts, (i, n) => W * 0.35 * (i / (n - 1)) * a, (i, n) => { const k = Math.pow(i / (n - 1), 2) * a; return _cTmp.setRGB(k, k, k); });
+    // 速く動くほどキラキラを多く
+    const spd = inst.hist.length > 2 ? inst.hist[inst.hist.length - 1].p.distanceTo(inst.hist[inst.hist.length - 3].p) / Math.max(dt * 2, 1e-3) : 0;
+    inst.sp.color.copy(col);
+    inst.acc = (inst.acc || 0) + dt * a * (25 + Math.min(220, spd / s * 60));
+    while (inst.acc >= 1) { inst.acc--; _eV.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(s * 0.5); sparkEmit(inst.sp, pt.p, _eV, 0.4 + Math.random() * 0.6); }
+    sparkUpdate(inst.sp, dt, null, 1.5);
+    if (fx.sfx && actx && spd / s > 6 && a > 0.5 && performance.now() - (inst.lastChime || 0) > 220) { inst.lastChime = performance.now(); playChime(); }
+  } else if (inst.effect === 'elec') {
+    // 枝分かれした電撃を、短い間隔で作り直してバチバチさせる
+    inst.next -= dt;
+    if (inst.next <= 0) {
+      inst.next = 0.05 + Math.random() * 0.05;
+      inst.bolts.forEach((b, i) => {
+        const on = a > 0.3 && Math.random() < 0.75;
+        b.on = on; if (!on) return;
+        const L = s * (0.25 + Math.random() * 0.35);
+        const dir = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().addScaledVector(pt.axis, 0.6).normalize();
+        let end = pt.p.clone().addScaledVector(dir, L);
+        // 両手の間に橋をかける
+        if (i === 0 && all && all.length > 1 && all[0].p.distanceTo(all[1].p) < s * 3) end = (pt === all[0] ? all[1] : all[0]).p.clone();
+        b.pts = jag(pt.p, end, 3);
+      });
+      if (fx.sfx && actx && a > 0.5 && Math.random() < 0.5) zap();
+    }
+    for (const b of inst.bolts) {
+      if (!b.on || !b.pts) { b.glow.mesh.visible = b.core.mesh.visible = false; continue; }
+      b.glow.mesh.visible = b.core.mesh.visible = true;
+      setRibbon(b.glow, b.pts, () => 0.05 * s * a, () => _cTmp.copy(col).lerp(_cW, 0.2).multiplyScalar(0.7 * a));
+      setRibbon(b.core, b.pts, () => 0.014 * s * a, () => _cTmp.setRGB(a, a, a));
+    }
+    inst.glow.position.copy(pt.p); inst.glow.scale.setScalar(s * (0.35 + Math.random() * 0.15));
+    inst.glow.material.color.copy(col); inst.glow.material.opacity = 0.8 * a;
+    if (Math.random() < 0.6 * a) { _eV.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(s * 2); sparkEmit(inst.sp, pt.p, _eV, 0.15 + Math.random() * 0.2); }
+    sparkUpdate(inst.sp, dt, null, 3);
+  } else if (inst.effect === 'halo') {
+    // 頭は頭上に水平な輪、それ以外は腕や脚に巻きつく輪
+    const r = (pt.head ? 0.11 : 0.07) / P.k * fx.bodySize;
+    const pos = pt.head ? pt.p.clone().addScaledVector(pt.axis, pt.len * 0.12) : pt.p;
+    inst.ring.position.copy(pos);
+    inst.ring.quaternion.setFromUnitVectors(ZUP, pt.axis);
+    inst.ring.scale.setScalar(r * (1 + 0.04 * Math.sin(inst.t * 4)));
+    inst.ring.material.color.copy(col).multiplyScalar(1.3 * a);
+    inst.glow.position.copy(pos); inst.glow.scale.setScalar(r * 3.2); inst.glow.material.color.copy(col); inst.glow.material.opacity = 0.55 * a;
+    inst.sp.color.copy(col);
+    if (Math.random() < 0.5 * a) {
+      const ang = Math.random() * Math.PI * 2;
+      _eP.set(Math.cos(ang) * r, Math.sin(ang) * r, 0).applyQuaternion(inst.ring.quaternion).add(pos);
+      _eV.copy(pt.axis).multiplyScalar(-r * 0.8); sparkEmit(inst.sp, _eP, _eV, 0.5 + Math.random() * 0.5);
+    }
+    sparkUpdate(inst.sp, dt, null, 0.8);
+  } else if (inst.effect === 'aura') {
+    // 骨格の線にそって光の粒を出し、上へ立ちのぼらせる（全身を包むオーラ）
+    const up = camUp(), rate = 420 * a * fx.bodySize;
+    inst.sp.color.copy(col).multiplyScalar(0.55); inst.sp2.color.copy(col).lerp(_cW, 0.5);
+    inst.acc = Math.min((inst.acc || 0) + rate * dt, 60);
+    while (inst.acc >= 1) {
+      inst.acc--;
+      const [i, j] = BODY_SEGS[Math.floor(Math.random() * BODY_SEGS.length)];
+      if (P.lm[i].v < 0.4 || P.lm[j].v < 0.4) continue;
+      _eP.lerpVectors(P.w[i], P.w[j], Math.random());
+      _eV.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(0.12 / P.k).addScaledVector(up, (0.25 + Math.random() * 0.35) / P.k);
+      _eP.addScaledVector(_eV, 0.15);
+      sparkEmit(Math.random() < 0.8 ? inst.sp : inst.sp2, _eP, _eV, 0.5 + Math.random() * 0.6);
+    }
+    sparkUpdate(inst.sp, dt, null, 0.6); sparkUpdate(inst.sp2, dt, null, 0.6);
+  }
+}
+const _cTmp = new THREE.Color(), _cW = new THREE.Color(1, 1, 1);
+function jag(a, b, lv) {
+  let pts = [a.clone(), b.clone()];
+  const L = a.distanceTo(b);
+  for (let l = 0; l < lv; l++) {
+    const np = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const m = pts[i - 1].clone().lerp(pts[i], 0.5);
+      m.add(new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(L * 0.35 / (l + 1)));
+      np.push(m, pts[i]);
+    }
+    pts = np;
+  }
+  return pts;
+}
+function zap() {
+  const t = actx.currentTime;
+  noiseSrc(t, 0.06).connect(filt('highpass', 2500 + Math.random() * 2500)).connect(envGain(t, 0.1 + Math.random() * 0.08, 0.002, 0.04)).connect(sfxMaster);
+}
+
+// 毎フレーム
+function updateBody(now, dt) {
+  if (!fx.bodyOn) { if (bodyInst.size) { for (const v of bodyInst.values()) disposeBodyFx(v); bodyInst.clear(); } return; }
+  if (!poseOcc) { ensurePoseOcc().catch(() => {}); return; }
+  // 前後関係（距離で判定）が動いていればその推定を使い、なければここで推定する
+  if (!(fx.occ && fx.occMode === 'depth')) { const r = poseDetect(now, 50); if (r && r.close) r.close(); }
+  if (now - bodyStat.t > 800) {
+    bodyStat.fps = bodyStat.frames * 1000 / (now - bodyStat.t); bodyStat.frames = 0; bodyStat.t = now;
+    const st = $('bodyStatus');
+    const msg = !bodyPose ? '人を探しています…' : bodyStat.n ? `${bodyStat.n}人を追跡中（${bodyStat.fps.toFixed(0)}回/秒）` : `人が見つかりません（${bodyStat.fps.toFixed(0)}回/秒）`;
+    if (st.textContent !== msg) st.textContent = msg;
+  }
+  if (!bodyPeople.length && !bodyInst.size) return;
+  bodyFrame(Math.min(dt, 0.1));
+  const live = new Set();
+  const people = bodyPeople.slice(0, 3);
+  fx.bodyList.forEach((att, ai) => {
+    for (const P of people) {
+      const pts = att.effect === 'aura' || att.part === 'body' ? [{ p: avgW(P, [11, 12, 23, 24], new THREE.Vector3()), axis: camUp(), vis: visOf(P, [11, 12, 23, 24]) }]
+        : bodyPoints(P, att.part, att.lm);
+      pts.forEach((pt, j) => {
+        const key = `${ai}:${att.part}:${att.lm ?? ''}:${att.effect}:${P.id}:${j}`;
+        let inst = bodyInst.get(key);
+        const sz = (att.effect === 'fire' ? 0.32 : att.effect === 'aura' ? 0.9 : 0.5) / P.k * fx.bodySize;
+        if (!inst) { inst = makeBodyFx(att.effect === 'aura' || att.part === 'body' ? 'aura' : att.effect, sz); bodyInst.set(key, inst); }
+        const want = P.vis && pt.vis > 0.5 ? 1 : 0;
+        inst.a += (want - inst.a) * (1 - Math.exp(-dt / 0.12));
+        live.add(key);
+        updateBodyFx(inst, pt, P, Math.min(dt, 0.1), pts);
+      });
+    }
+  });
+  // もう使わないエフェクトは片付ける
+  for (const [k, v] of bodyInst) if (!live.has(k)) { v.gone += dt; if (v.gone > 0.6 || !fx.bodyList.length) { disposeBodyFx(v); bodyInst.delete(k); } }
+}
+// 画面の人をタップ → 一番近い部位にエフェクトをつける
+function bodyPick(x, y) {
+  let best = null, bd = 70;
+  for (const P of bodyPeople) for (const i of Object.keys(LM_NAME).map(Number)) {
+    if (P.lm[i].v < 0.5) continue;
+    _bv.copy(P.w[i]).project(camera);
+    const sx = (_bv.x + 1) / 2 * window.innerWidth, sy = (1 - _bv.y) / 2 * window.innerHeight;
+    const d = Math.hypot(sx - x, sy - y);
+    if (d < bd) { bd = d; best = i; }
+  }
+  if (best == null) { toast('人の体（手・頭・足など）の上をタップしてください', 1800); return; }
+  addBodyAtt({ part: 'lm', lm: best, effect: fx.bodyEffect });
+  toast(`${LM_NAME[best]}に${BODY_FX[fx.bodyEffect]}をつけました`, 1800);
+}
+function addBodyAtt(att) {
+  fx.bodyList.push(att);
+  if (fx.bodyList.length > 8) fx.bodyList.shift();
+  saveFX(); drawBodyList();
+}
+function bodyAttName(a) { return `${a.part === 'lm' ? LM_NAME[a.lm] : BODY_PARTS[a.part].name}：${a.effect === 'aura' || a.part === 'body' ? BODY_FX.aura : BODY_FX[a.effect]}`; }
+function drawBodyList() {
+  const box = $('bodyList'); box.innerHTML = '';
+  if (!fx.bodyList.length) { box.innerHTML = '<div class="pnote">まだありません。部位とエフェクトを選んで「＋ つける」</div>'; return; }
+  fx.bodyList.forEach((a, i) => {
+    const b = document.createElement('button'); b.className = 'chip on'; b.textContent = bodyAttName(a) + '  ✕';
+    b.addEventListener('click', () => { fx.bodyList.splice(i, 1); saveFX(); drawBodyList(); });
+    box.appendChild(b);
+  });
+}
+function setBodyPicking(on) {
+  bodyPicking = on;
+  $('bodyBadge').hidden = !on;
+  if (on) { fxOpen = panelOpen = sceneOpen = false; syncPanels(); toast(`画面の人の手・頭・足などをタップすると${BODY_FX[fx.bodyEffect]}がつきます`, 2500); }
+  updateFxButtons(true);
 }
 
 // ---------- 稲妻 ----------
@@ -4599,6 +5044,8 @@ function updateFxButtons(force) {
   else setBtn('boltBtn', '⚡ 落雷', '');
   setBtn('boltDelayBtn', countdowns.bolt ? `⏱ あと${countdowns.bolt.n}秒（押すと取消）` : '⏱ 3秒後に落雷', countdowns.bolt ? 'wait' : '');
   setBtn('windBtn', fx.wind ? '🌬 風の音オン（押すと停止）' : '🌬 風の音', fx.wind ? 'on' : '');
+  setBtn('bodyBtn', fx.bodyOn ? '🧍 人物エフェクト：オン（押すと止める）' : '🧍 人物エフェクト：オフ', fx.bodyOn ? 'on' : '');
+  setBtn('bodyPickBtn', bodyPicking ? '👆 タップでつける（押すと終了）' : '👆 画面の人をタップしてつける', bodyPicking ? 'wait' : '');
   setBtn('fireBtn', firePlacing ? '🔥 タップで置く（押すと終了）' : '🔥 タップで炎を置く', firePlacing ? 'wait' : '');
   setBtn('trailBtn', fx.trail ? '🌌 スタートレイル表示中（押すと消す）' : '🌌 スタートレイル', fx.trail ? 'on' : '');
   {
@@ -4706,6 +5153,7 @@ function updateFXInner(dt) {
   updateBoomLights(Math.min(dt, 0.1));
   updateEntr(dt);
   updateVideos(performance.now() / 1000);
+  updateBody(performance.now(), dt);
   updateFires(Math.min(dt, 0.1));
   updateTrails(Math.min(dt, 0.1));
   if (qBatch) {
@@ -4909,6 +5357,43 @@ function initFXPanel() {
   $('entrAuto').addEventListener('change', e => { fx.entrAuto = e.target.checked; saveFX(); });
   $('entrInBtn').addEventListener('click', () => { if (!sel) return toast('モデルがありません'); if (fx.sfx) ensureAudio(); startEntr(sel, 1); });
   $('entrOutBtn').addEventListener('click', () => { if (!sel) return toast('モデルがありません'); if (fx.sfx) ensureAudio(); startEntr(sel, -1); });
+  // ---- 人物エフェクト ----
+  const chipRow = (id, list, key, label = v => v) => {
+    const box = $(id), draw = () => {
+      box.innerHTML = '';
+      for (const [k, v] of Object.entries(list)) {
+        const b = document.createElement('button'); b.className = 'chip' + (fx[key] === k ? ' on' : ''); b.textContent = label(v);
+        b.addEventListener('click', () => { fx[key] = k; saveFX(); draw(); });
+        box.appendChild(b);
+      }
+    };
+    draw(); fxRefreshers.push(draw);
+  };
+  chipRow('bodyPartChips', BODY_PARTS, 'bodyPart', v => v.name);
+  chipRow('bodyFxChips', BODY_FX, 'bodyEffect');
+  chipRow('bodyColorChips', BODY_COLORS, 'bodyColor', v => v[0]);
+  bind('fxBodySize', 'bodySize', v => (+v).toFixed(1) + '×', () => { for (const v of bodyInst.values()) disposeBodyFx(v); bodyInst.clear(); });
+  drawBodyList(); fxRefreshers.push(drawBodyList);
+  $('bodyBtn').addEventListener('click', () => {
+    fx.bodyOn = !fx.bodyOn;
+    if (fx.bodyOn) {
+      if (!fx.bodyList.length) addBodyAtt({ part: fx.bodyPart, effect: fx.bodyEffect });
+      if (fx.sfx) ensureAudio();
+      ensurePoseOcc().catch(() => {});
+      $('bodyStatus').textContent = '人の骨格モデルを読み込み中…（初回は数秒）';
+    } else { setBodyPicking(false); $('bodyStatus').textContent = ''; }
+    saveFX(); updateFxButtons(true);
+  });
+  $('bodyAddBtn').addEventListener('click', () => {
+    addBodyAtt({ part: fx.bodyPart, effect: fx.bodyEffect });
+    if (!fx.bodyOn) $('bodyBtn').click();
+    toast(`${bodyAttName(fx.bodyList[fx.bodyList.length - 1])} をつけました`, 1500);
+  });
+  $('bodyPickBtn').addEventListener('click', () => {
+    if (!fx.bodyOn) $('bodyBtn').click();
+    setBodyPicking(!bodyPicking);
+  });
+  $('bodyBadge').addEventListener('click', () => setBodyPicking(false));
   // ---- 炎 ----
   bind('fxFireSize', 'fireSize', v => (+v).toFixed(1) + '×', () => {});
   bind('fxFirePow', 'firePow', v => (+v).toFixed(1) + '×', () => {});
