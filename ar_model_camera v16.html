@@ -299,7 +299,7 @@
   <div class="prow"><span>大きさ</span><input type="range" id="fxBodySize" min="0.4" max="2.5" step="0.1"><output id="oBodySize"></output></div>
   <div class="prow"><span>つけているもの</span></div>
   <div class="chips" id="bodyList"></div>
-  <div class="pnote">左右は本人から見た左右です。3人まで同時に追えます。手が体の後ろに隠れるなど部位が見えないと薄れて消えます。「人物の前後関係：距離で判定」と一緒に使うと、体の後ろ側のエフェクトは体で隠れます。炎の音・照り返しは「炎」の設定と共通です。</div>
+  <div class="pnote">人の動きは自動で追います。部位を選んで「＋ つける」だけで、その部位に付いて動きます（タップは部位を画面で指したい時の別の方法です）。左右は本人から見た左右です。3人まで同時に追えます。手が体の後ろに隠れるなど部位が見えないと薄れて消えます。「人物の前後関係：距離で判定」と一緒に使うと、体の後ろ側のエフェクトは体で隠れます。炎の音・照り返しは「炎」の設定と共通です。</div>
   <h4>🧍 人物の前後関係</h4>
   <div class="chips"><button class="chip" id="occBtn">🧍 人をモデルより手前に表示</button></div>
   <div class="prow"><span>前後の判定</span>
@@ -4517,19 +4517,37 @@ function updateBody(now, dt) {
   // もう使わないエフェクトは片付ける
   for (const [k, v] of bodyInst) if (!live.has(k)) { v.gone += dt; if (v.gone > 0.6 || !fx.bodyList.length) { disposeBodyFx(v); bodyInst.delete(k); } }
 }
-// 画面の人をタップ → 一番近い部位にエフェクトをつける
+// 画面の人をタップ → 一番近い部位にエフェクトをつける。
+// 頭・手は「頭全体」「手のひら」としてつける（鼻や手首の1点ではなく）
+const TAP_TARGETS = [
+  { label: '頭', part: 'head', pt: P => avgW(P, [0, 7, 8], new THREE.Vector3()), ids: [0, 7, 8], r: 1.6 },
+  { label: '右手', part: 'rhand', pt: P => avgW(P, [16, 18, 20], new THREE.Vector3()), ids: [16, 18, 20], r: 1.2 },
+  { label: '左手', part: 'lhand', pt: P => avgW(P, [15, 17, 19], new THREE.Vector3()), ids: [15, 17, 19], r: 1.2 },
+  { label: '胸', part: 'chest', pt: P => avgW(P, [11, 12], new THREE.Vector3()).lerp(avgW(P, [23, 24], new THREE.Vector3()), 0.3), ids: [11, 12, 23, 24], r: 1 },
+  ...[11, 12, 13, 14, 23, 24, 25, 26, 27, 28, 31, 32].map(i => ({ label: LM_NAME[i], part: 'lm', lm: i, pt: P => P.w[i].clone(), ids: [i], r: 1 })),
+];
 function bodyPick(x, y) {
-  let best = null, bd = 70;
-  for (const P of bodyPeople) for (const i of Object.keys(LM_NAME).map(Number)) {
-    if (P.lm[i].v < 0.5) continue;
-    _bv.copy(P.w[i]).project(camera);
-    const sx = (_bv.x + 1) / 2 * window.innerWidth, sy = (1 - _bv.y) / 2 * window.innerHeight;
-    const d = Math.hypot(sx - x, sy - y);
-    if (d < bd) { bd = d; best = i; }
+  let best = null, bd = Infinity;
+  for (const P of bodyPeople) {
+    // 頭の大きさ（耳と肩の間の画面上の長さ）を基準に、どこまでを「その部位」とみなすか決める
+    const scr = v => { _bv.copy(v).project(camera); return [(_bv.x + 1) / 2 * window.innerWidth, (1 - _bv.y) / 2 * window.innerHeight]; };
+    const [ex, ey] = scr(avgW(P, [7, 8], _bv2)), [sx, sy] = scr(avgW(P, [11, 12], _bv3));
+    const unit = Math.max(35, Math.hypot(ex - sx, ey - sy));
+    for (const T of TAP_TARGETS) {
+      if (visOf(P, T.ids) < 0.5) continue;
+      const [tx, ty] = scr(T.pt(P));
+      // 頭は顔の中心より上（頭のてっぺん・髪）をタップしても頭とみなす
+      let dy = ty - y;
+      if (T.part === 'head' && dy > 0) dy = Math.max(0, dy - unit * 0.6);
+      const d = Math.hypot(tx - x, dy);
+      const lim = unit * 0.55 * T.r;
+      if (d < lim && d / T.r < bd) { bd = d / T.r; best = T; }
+    }
   }
-  if (best == null) { toast('人の体（手・頭・足など）の上をタップしてください', 1800); return; }
-  addBodyAtt({ part: 'lm', lm: best, effect: fx.bodyEffect });
-  toast(`${LM_NAME[best]}に${BODY_FX[fx.bodyEffect]}をつけました`, 1800);
+  if (!best) { toast('人の体（頭・手・ひじ・ひざ・足など）の上をタップしてください', 1800); return; }
+  const att = best.part === 'lm' ? { part: 'lm', lm: best.lm, effect: fx.bodyEffect } : { part: best.part, effect: fx.bodyEffect };
+  addBodyAtt(att);
+  toast(`${best.label}に${BODY_FX[fx.bodyEffect]}をつけました`, 1800);
 }
 function addBodyAtt(att) {
   fx.bodyList.push(att);
