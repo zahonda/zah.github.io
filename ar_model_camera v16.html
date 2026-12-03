@@ -185,6 +185,9 @@
   #splashBadge{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:8;
     background:#1e8ce0;color:#fff;border:none;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)}
   #splashBadge[hidden]{display:none}
+  #wballBadge{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:8;
+    background:#2aa6c8;color:#fff;border:none;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+  #wballBadge[hidden]{display:none}
   #shotFlash{position:fixed;inset:0;z-index:14;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
   #proc{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:22;background:rgba(0,0,0,.82);padding:14px 18px;
     border-radius:12px;display:none;flex-direction:column;gap:8px;width:min(80vw,300px);font-size:14px;text-align:center}
@@ -318,6 +321,19 @@
     <button class="chip" id="splashBtn">💦 水しぶき（タップした所に）</button>
     <button class="chip" id="uwBtn">🌊 水中モード</button>
   </div>
+  <div class="chips">
+    <button class="chip" id="lensBtn">💦 レンズの水滴</button>
+    <button class="chip" id="tornadoBtn">🌀 水の竜巻</button>
+    <button class="chip" id="puddleBtn">🪞 水たまりの映り込み</button>
+    <button class="chip" id="wballBtn">🫧 水の玉（タップした所に）</button>
+    <button class="chip" id="wballClearBtn">水の玉をすべて消す</button>
+  </div>
+  <div class="prow"><span>竜巻の対象</span></div>
+  <div class="chips" id="wtTargetChips"></div>
+  <div class="prow"><span>水滴の量</span><input type="range" id="fxLensAmt" min="0.3" max="3" step="0.1"><output id="oLensAmt"></output></div>
+  <div class="prow"><span>竜巻の強さ</span><input type="range" id="fxTornadoPow" min="0.4" max="2" step="0.1"><output id="oTornadoPow"></output></div>
+  <div class="prow"><span>水たまりの大きさ</span><input type="range" id="fxPuddleSize" min="0.5" max="3" step="0.1"><output id="oPuddleSize"></output></div>
+  <div class="prow"><span>水の玉の大きさ</span><input type="range" id="fxWballSize" min="0.3" max="3" step="0.1"><output id="oWballSize"></output></div>
   <div class="prow"><span>シャボン玉の量</span><input type="range" id="fxBubbleRate" min="0.3" max="5" step="0.1"><output id="oBubbleRate"></output></div>
   <div class="prow"><span>シャボン玉の大きさ</span><input type="range" id="fxBubbleSize" min="0.4" max="3" step="0.1"><output id="oBubbleSize"></output></div>
   <div class="prow"><span>しぶきの大きさ</span><input type="range" id="fxSplashSize" min="0.4" max="3" step="0.1"><output id="oSplashSize"></output></div>
@@ -595,6 +611,7 @@
   <input type="file" id="file" multiple hidden>
 </div>
 <div id="countdown"></div>
+<button id="wballBadge" hidden>🫧 タップした所に水の玉（ここを押すと終了）</button>
 <button id="splashBadge" hidden>💦 タップした所で水しぶき（ここを押すと終了）</button>
 <button id="beamStop" hidden>■ エネルギー波を止める</button>
 <button id="beamBadge" hidden>👆 光線を出す場所をタップ（ここを押すと終了）</button>
@@ -650,6 +667,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { TGALoader } from 'three/addons/loaders/TGALoader.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -1791,6 +1809,11 @@ canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   last2 = null;
+  if (pts.size === 1 && wballPlacing) {
+    placeWball(e.clientX, e.clientY);
+    pts.delete(e.pointerId);
+    return;
+  }
   if (pts.size === 1 && splashPlacing) {
     spawnSplash(e.clientX, e.clientY);
     pts.delete(e.pointerId);
@@ -2779,6 +2802,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmWithRec: true,
   fireSize: 1, firePow: 1, sfxFire: true,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
@@ -2807,6 +2831,7 @@ function renderFrame(dt) {
     renderer.autoClear = true;
     renderer.render(scene, camera);
   }
+  renderLensOverlay();   // レンズの水滴は、描き終わった画面の上に重ねる
 }
 
 async function ensurePP() {
@@ -5132,7 +5157,7 @@ function kiTargets() {
   const m = sel && sel.pivot.visible ? sel : models.find(x => x.pivot.visible);
   return m ? [{ m }] : [];
 }
-const kiWantsPose = () => fx.kiTarget === 'person' && (fx.kiAura || !!beamRun);
+const kiWantsPose = () => (fx.kiTarget === 'person' && (fx.kiAura || !!beamRun)) || (fx.tornado && fx.wtTarget === 'person');
 function kiMeshes(m) {
   if (m._kiMeshes) return m._kiMeshes;
   const list = []; let tot = 0;
@@ -5892,6 +5917,352 @@ function updateWater(dt) {
   updateUnderwater(dt);
 }
 
+// ---------- 水のエフェクト その2（レンズの水滴・水の竜巻・水たまりの映り込み・水の玉） ----------
+
+// ---- 💦 レンズの水滴 ----
+// 描き終わった画面を写し取り、その上にしずくの形でゆがめて重ねる（モデルも背景もしずくの中で屈折する）。
+// しずくの形と傾き（法線）は小さな2Dキャンバスに描いておき、それを使って画面の読み取り位置をずらす。
+const lens = { cv: null, g: null, tex: null, fb: null, drops: [], sprite: null, scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad: null, acc: 0 };
+function lensSprite() {
+  // しずく1粒の「傾き」の絵: R=横の傾き, G=縦の傾き, A=しずくの形
+  const S = 64, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const img = g.createImageData(S, S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const nx = (x + 0.5) / S * 2 - 1, ny = (y + 0.5) / S * 2 - 1, r = Math.hypot(nx, ny * 1.05);
+    const k = (y * S + x) * 4;
+    if (r >= 1) { img.data[k + 3] = 0; continue; }
+    const h = Math.sqrt(1 - r * r);
+    img.data[k] = Math.round((0.5 + nx * 0.5) * 255); img.data[k + 1] = Math.round((0.5 - ny * 0.5) * 255); img.data[k + 2] = Math.round(h * 255);
+    img.data[k + 3] = Math.round(Math.min(1, (1 - r) * 6) * 255);
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+function initLens() {
+  if (lens.cv) return;
+  lens.cv = document.createElement('canvas'); lens.g = lens.cv.getContext('2d');
+  lens.tex = new THREE.CanvasTexture(lens.cv);
+  lens.sprite = lensSprite();
+  lens.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { uFb: { value: null }, uDrops: { value: lens.tex } },
+    depthTest: false, depthWrite: false, transparent: true,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `uniform sampler2D uFb, uDrops; varying vec2 vUv;
+      void main(){
+        vec4 d = texture2D(uDrops, vUv);
+        if (d.a < 0.05) discard;
+        vec2 n = d.rg * 2.0 - 1.0;
+        // しずくはレンズのように景色を逆さに縮めて映す（中心ほど強く）
+        vec2 uv = vUv - n * 0.06 * (0.4 + d.b);
+        vec3 c = texture2D(uFb, clamp(uv, 0.001, 0.999)).rgb;
+        c *= 0.82 + 0.25 * d.b;                                   // ふちは少し暗く
+        float hl = pow(max(0.0, dot(normalize(vec3(n, d.b + 0.2)), normalize(vec3(-0.5, 0.6, 0.8)))), 24.0);
+        c += vec3(1.0) * hl * 0.8;                                // 光の点
+        gl_FragColor = vec4(c, d.a);
+      }`,
+  }));
+  lens.quad.frustumCulled = false;
+  lens.scene.add(lens.quad);
+}
+function updateLens(dt) {
+  if (!fx.lensDrops) { if (lens.drops.length) lens.drops = []; return; }
+  initLens();
+  const W = 180, H = Math.round(180 * window.innerHeight / window.innerWidth);
+  if (lens.cv.width !== W || lens.cv.height !== H) { lens.cv.width = W; lens.cv.height = H; lens.tex.dispose(); lens.tex = new THREE.CanvasTexture(lens.cv); lens.quad.material.uniforms.uDrops.value = lens.tex; }
+  // 新しいしずく（雨が降っていると多め）
+  const rain = fx.particles.includes('rain');
+  lens.acc += dt * fx.lensAmt * (rain ? 9 : 2.5);
+  while (lens.acc >= 1 && lens.drops.length < 160) {
+    lens.acc--;
+    const r = W * (0.012 + Math.pow(Math.random(), 2.2) * 0.06);
+    lens.drops.push({ x: Math.random() * W, y: Math.random() * H, r, vy: 0, slide: false, last: 0 });
+  }
+  // 大きなしずくは、ときどき下へ流れ落ち、通った跡に小さなしずくを残す
+  for (const d of lens.drops.slice()) {
+    if (!d.slide && d.r > W * 0.03 && Math.random() < dt * 0.25) d.slide = true;
+    if (d.slide) {
+      d.vy = Math.min(H * 0.5, d.vy + H * 0.9 * dt); d.y += d.vy * dt; d.x += (Math.random() - 0.5) * d.r * 0.4;
+      d.last += d.vy * dt;
+      if (d.last > d.r * 1.2) { d.last = 0; lens.drops.push({ x: d.x + (Math.random() - 0.5) * d.r * 0.5, y: d.y - d.r * 1.3, r: d.r * (0.2 + Math.random() * 0.25), vy: 0, slide: false, last: 0, small: true }); d.r *= 0.985; }
+      // 途中のしずくを吸い込む
+      for (const o of lens.drops) if (o !== d && !o.slide && Math.hypot(o.x - d.x, o.y - d.y) < d.r * 0.9 && !o.small) { d.r = Math.min(W * 0.07, Math.hypot(d.r, o.r)); o.dead = true; }
+      if (d.y - d.r > H) d.dead = true;
+    }
+  }
+  lens.drops = lens.drops.filter(d => !d.dead);
+  if (lens.drops.length > 160) lens.drops.splice(0, lens.drops.length - 160);
+  const g = lens.g; g.clearRect(0, 0, W, H);
+  for (const d of lens.drops) {
+    const sy = d.slide ? 1.25 : 1;   // 流れているしずくは縦長に
+    g.drawImage(lens.sprite, d.x - d.r, d.y - d.r * sy, d.r * 2, d.r * 2 * sy);
+  }
+  lens.tex.needsUpdate = true;
+}
+// 画面を描いた後に重ねる（renderFrame から呼ぶ）
+function renderLensOverlay() {
+  if (!fx.lensDrops || !lens.quad || !lens.drops.length) return;
+  const w = renderer.domElement.width, h = renderer.domElement.height;
+  if (!lens.fb || lens.fb.image.width !== w || lens.fb.image.height !== h) {
+    if (lens.fb) lens.fb.dispose();
+    lens.fb = new THREE.FramebufferTexture(w, h);
+  }
+  renderer.setRenderTarget(null);
+  renderer.copyFramebufferToTexture(lens.fb);
+  lens.quad.material.uniforms.uFb.value = lens.fb;
+  const ac = renderer.autoClear; renderer.autoClear = false;
+  renderer.render(lens.scene, lens.cam);
+  renderer.autoClear = ac;
+}
+
+// ---- 共通: 対象（選択中のモデル／画面の人） ----
+function waterTarget() {
+  if (fx.wtTarget === 'person') {
+    const P = bodyPeople.find(p => p.vis && p.w);
+    if (!P) return null;
+    const hp = avgW(P, [23, 24], new THREE.Vector3()), sh = avgW(P, [11, 12], new THREE.Vector3());
+    const foot = avgW(P, [27, 28], new THREE.Vector3()), H = Math.max(sh.distanceTo(hp) * 3, 0.5 / P.k);
+    return { c: hp.clone().lerp(sh, 0.3), foot, H, up: camUp() };
+  }
+  const m = sel && sel.pivot.visible ? sel : models.find(x => x.pivot.visible);
+  if (!m) return null;
+  _box.setFromObject(m.holder);
+  const c = _box.getCenter(new THREE.Vector3()), H = _box.getSize(_sz).y;
+  const up = anchor.on ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, Math.cos(light.tilt * D2R), Math.sin(light.tilt * D2R));
+  return { c, foot: c.clone().addScaledVector(up, -H / 2), H, up };
+}
+
+// ---- 🌀 水の竜巻 ----
+// らせん状の水の流れ（背景が透けてゆがむ水＋白い泡の筋）が、対象のまわりを回りながら巻き上がる
+const WT_FRAG = NOISE2 + `
+  uniform sampler2D uVid; uniform vec4 uXf; uniform vec2 uRes; uniform float uT, uSeed; varying vec2 vUv;
+  void main(){
+    float a = abs(vUv.y * 2.0 - 1.0);
+    float n = fbm2(vec2(vUv.x * 9.0 - uT * 2.6 + uSeed, vUv.y * 3.0));
+    float body = smoothstep(1.0, 0.55 - n * 0.3, a);                 // 流れの太さ（ふちはちぎれる）
+    if (body < 0.03) discard;
+    float tail = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+    vec2 su = gl_FragCoord.xy / uRes + vec2(n - 0.5, 0.5 - n) * 0.05;
+    vec3 bg = texture2D(uVid, uXf.zw + su * uXf.xy).rgb;
+    vec3 col = mix(bg, vec3(0.55, 0.82, 1.0), 0.35);
+    float foam = smoothstep(0.62, 0.8, fbm2(vec2(vUv.x * 22.0 - uT * 5.0 + uSeed * 3.0, vUv.y * 5.0)));
+    col = mix(col, vec3(1.0), foam * 0.9);
+    col += vec3(0.8, 0.95, 1.0) * pow(1.0 - a, 6.0) * 0.4;
+    gl_FragColor = vec4(col, body * tail * (0.55 + foam * 0.4));
+    #include <colorspace_fragment>
+  }`;
+const wt = { ribbons: [], t: 0, snd: null, acc: 0 };
+function updateTornado(dt) {
+  const on = fx.tornado, T = on ? waterTarget() : null;
+  if (!on || !T) { for (const r of wt.ribbons) r.mesh.visible = false; wtSound(false); return; }
+  if (!wt.ribbons.length) {
+    for (let i = 0; i < 4; i++) {
+      const rb = makeRibbon(64, false);
+      rb.mesh.material = new THREE.ShaderMaterial({ uniforms: { uVid: { value: null }, uXf: { value: new THREE.Vector4() }, uRes: { value: new THREE.Vector2() }, uT: { value: 0 }, uSeed: { value: i * 7.3 } },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: WT_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      rb.mesh.renderOrder = 6; scene.add(rb.mesh); wt.ribbons.push(rb);
+    }
+  }
+  wt.t += dt * fx.tornadoPow;
+  const up = T.up, H = T.H * 1.25, s = T.H;
+  const side = new THREE.Vector3().crossVectors(up, new THREE.Vector3(0.3, 0.1, 1).normalize()).normalize(), side2 = new THREE.Vector3().crossVectors(up, side);
+  const base = T.foot.clone().addScaledVector(up, -T.H * 0.05);
+  const vx = vidXf(new THREE.Vector4()), res = new THREE.Vector2(canvas.width, canvas.height);
+  wt.ribbons.forEach((rb, i) => {
+    rb.mesh.visible = true;
+    const pts = [], ph = i * Math.PI * 2 / wt.ribbons.length + wt.t * 3.2, turns = 1.6;
+    for (let k = 0; k < 64; k++) {
+      const q = k / 63, h = q * H;
+      const r = s * (0.28 + 0.45 * Math.pow(q, 1.4)) * (1 + 0.06 * Math.sin(wt.t * 5 + i + q * 8));   // 上ほど広がるじょうご形
+      const a = ph + q * turns * Math.PI * 2;
+      pts.push(base.clone().addScaledVector(up, h).addScaledVector(side, Math.cos(a) * r).addScaledVector(side2, Math.sin(a) * r));
+    }
+    setRibbon(rb, pts, (k) => s * (0.07 + 0.1 * (k / 63)) * fx.tornadoPow ** 0.5, () => _cTmp.setRGB(1, 1, 1));
+    const u = rb.mesh.material.uniforms; u.uVid.value = videoTex; u.uXf.value.copy(vx); u.uRes.value.copy(res); u.uT.value = wt.t;
+  });
+  // 飛び散るしぶきと、足元の波紋
+  wt.acc += dt * 60 * fx.tornadoPow;
+  while (wt.acc >= 1) {
+    wt.acc--;
+    const q = Math.random(), a = Math.random() * Math.PI * 2, r = s * (0.3 + 0.45 * q);
+    const p = base.clone().addScaledVector(up, q * H).addScaledVector(side, Math.cos(a) * r).addScaledVector(side2, Math.sin(a) * r);
+    const tang = side.clone().multiplyScalar(-Math.sin(a)).addScaledVector(side2, Math.cos(a));
+    waterDrop(p, tang.multiplyScalar(s * (1 + Math.random())).addScaledVector(up, s * 0.6 * Math.random()), s * (0.015 + Math.random() * 0.02), 0.5 + Math.random() * 0.5, 0.7);
+  }
+  if (fx.wtTarget !== 'person' && Math.random() < dt * 2.5) spawnRipple(base.clone().addScaledVector(up, T.H * 0.05), s * (0.5 + Math.random() * 0.3), false);
+  wtSound(fx.sfx);
+}
+function wtSound(on) {
+  if (on && actx && !wt.snd) {
+    const g = actx.createGain(); g.gain.value = 0; g.connect(sfxMaster);
+    const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const bp = filt('bandpass', 900, 0.7); src.connect(bp).connect(g); src.start();
+    const lfo = actx.createOscillator(), lg = actx.createGain(); lfo.frequency.value = 0.6; lg.gain.value = 500; lfo.connect(lg).connect(bp.frequency); lfo.start();
+    g.gain.setTargetAtTime(0.4, actx.currentTime, 0.4);
+    wt.snd = { g, src, lfo };
+  }
+  if (!on && wt.snd) {
+    const s = wt.snd; wt.snd = null;
+    s.g.gain.setTargetAtTime(0, actx.currentTime, 0.3);
+    setTimeout(() => { try { s.src.stop(); s.lfo.stop(); } catch (e) {} s.g.disconnect(); }, 1200);
+  }
+}
+
+// ---- 🪞 水たまりの映り込み ----
+const puddle = { mesh: null };
+const PUDDLE_SHADER = {
+  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uT: { value: 0 }, uSeed: { value: 3.7 } },
+  vertexShader: `uniform mat4 textureMatrix; varying vec4 vUvR; varying vec2 vUv;
+    void main(){ vUv = uv; vUvR = textureMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: NOISE2 + `uniform sampler2D tDiffuse; uniform float uT, uSeed; varying vec4 vUvR; varying vec2 vUv;
+    void main(){
+      vec2 p = vUv * 2.0 - 1.0;
+      // 水たまりの形: ふちが不規則な、だ円
+      float edge = length(p * vec2(1.0, 1.25)) + (fbm2(p * 1.6 + uSeed) - 0.5) * 0.55;
+      if (edge > 0.92) discard;
+      float fadeE = smoothstep(0.92, 0.7, edge);
+      // さざ波で映り込みを揺らす
+      vec2 w = vec2(fbm2(p * 6.0 + vec2(uT * 0.6, 0.0)), fbm2(p * 6.0 + vec2(0.0, uT * 0.5) + 4.0)) - 0.5;
+      vec4 uvr = vUvR; uvr.xy += w * 0.025 * uvr.w;
+      vec3 refl = texture2DProj(tDiffuse, uvr).rgb;
+      float has = texture2DProj(tDiffuse, uvr).a;
+      vec3 water = vec3(0.1, 0.14, 0.18);
+      vec3 col = mix(water, refl * 1.1, 0.9 * has);
+      float a = fadeE * (0.22 + 0.68 * has);
+      gl_FragColor = vec4(col, a);
+      #include <colorspace_fragment>
+    }`,
+};
+function updatePuddle(dt) {
+  const on = fx.puddle;
+  const m = sel && sel.pivot.visible ? sel : models.find(x => x.pivot.visible);
+  if (!on || !m) { if (puddle.mesh) puddle.mesh.visible = false; return; }
+  if (!puddle.mesh) {
+    const W = Math.round(window.innerWidth * Math.min(2, window.devicePixelRatio || 1) * 0.5), H = Math.round(window.innerHeight * Math.min(2, window.devicePixelRatio || 1) * 0.5);
+    puddle.mesh = new Reflector(new THREE.PlaneGeometry(1, 1), { textureWidth: W, textureHeight: H, clipBias: 0.003, shader: PUDDLE_SHADER });
+    puddle.mesh.material.transparent = true; puddle.mesh.material.depthWrite = false;
+    puddle.mesh.renderOrder = 2;
+    // 映り込みを描く時は、背景（カメラ映像）と画面に貼り付けた板は映さない
+    const orig = puddle.mesh.onBeforeRender;
+    puddle.mesh.onBeforeRender = function (r, sc, cam) {
+      const bg = sc.background, hidden = [];
+      sc.background = null;
+      for (const ch of camera.children) if (ch.visible) { ch.visible = false; hidden.push(ch); }
+      const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(); r.setClearColor(0x000000, 0);
+      orig.call(this, r, sc, cam);
+      r.setClearColor(cc, ca);
+      sc.background = bg; for (const ch of hidden) ch.visible = true;
+    };
+    scene.add(puddle.mesh);
+  }
+  const P = puddle.mesh;
+  P.visible = true;
+  _box.setFromObject(m.holder);
+  const S = _box.getSize(_sz).length() * 1.1 * fx.puddleSize;
+  P.position.copy(m.ground.position).addScaledVector(_n, 0.002);
+  P.quaternion.setFromUnitVectors(ZUP, _n);
+  P.scale.set(S, S, 1);
+  P.material.uniforms.uT.value = performance.now() / 1000;
+}
+
+// ---- 🫧 水の玉（タップした所に浮かぶ、景色がレンズのように逆さに映る水の球）----
+const wballs = [];
+let wballPlacing = false;
+function wballMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: { uVid: { value: null }, uXf: { value: new THREE.Vector4() }, uRes: { value: new THREE.Vector2() }, uC: { value: new THREE.Vector2() }, uR: { value: 0.1 }, uT: { value: 0 } },
+    transparent: true, depthWrite: true, toneMapped: false,
+    vertexShader: NOISE2.replace(/vec2/g, 'vec2') + `
+      uniform float uT; varying vec3 vN, vV;
+      void main(){
+        vec3 p = position;
+        p *= 1.0 + 0.04 * sin(uT * 3.0 + position.y * 6.0) + 0.03 * sin(uT * 4.3 + position.x * 7.0);   // ぷるぷる揺れる表面
+        vec4 wp = modelMatrix * vec4(p, 1.0);
+        vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: `uniform sampler2D uVid; uniform vec4 uXf; uniform vec2 uRes, uC; uniform float uR, uT; varying vec3 vN, vV;
+      void main(){
+        vec2 su = gl_FragCoord.xy / uRes;
+        float ndv = clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0);
+        // 球の中心をはさんで景色を逆さ・縮小して映す（水の玉のレンズ）
+        vec2 d = su - uC;
+        vec2 ru = uC - d * (0.55 + 0.35 * (1.0 - ndv)) + normalize(vN).xy * 0.02;
+        vec3 bg = texture2D(uVid, uXf.zw + clamp(ru, 0.0, 1.0) * uXf.xy).rgb;
+        vec3 col = bg * vec3(0.85, 0.95, 1.05);
+        float fr = pow(1.0 - ndv, 3.0);
+        col = mix(col, vec3(0.75, 0.9, 1.0), fr * 0.6);
+        vec3 L = normalize(vec3(-0.4, 0.7, 0.6));
+        float sp = pow(max(dot(reflect(-normalize(vV), normalize(vN)), L), 0.0), 80.0);
+        col += vec3(1.0) * sp * 1.6;
+        // 下側に集まる明るい光（水を通った光）
+        col += vec3(0.6, 0.85, 1.0) * smoothstep(0.55, 0.95, -normalize(vN).y) * smoothstep(0.2, 0.8, ndv) * 0.35;
+        gl_FragColor = vec4(col, 0.92);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+const wballGeo = new THREE.SphereGeometry(1, 48, 32);
+function placeWball(x, y) {
+  // 既にある水の玉をタップしたら、はじけさせる
+  ndc.set(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  for (const b of wballs) if (raycaster.ray.intersectsSphere(new THREE.Sphere(b.position, b.userData.r))) { burstWball(b); return; }
+  const t = fireTarget(x, y);
+  let s = 0.5; const ref = sel || models[0];
+  if (ref) { _box.setFromObject(ref.holder); s = THREE.MathUtils.clamp(_box.getSize(_sz).length() * 0.3, 0.12, 2); }
+  const r = s * 0.45 * fx.wballSize;
+  const m = new THREE.Mesh(wballGeo, wballMaterial());
+  m.position.copy(t.point).addScaledVector(t.onModel ? camera.getWorldDirection(new THREE.Vector3()).negate() : _n, r * 1.4);
+  m.userData = { r, base: m.position.clone(), age: 0, seed: Math.random() * 10 };
+  m.renderOrder = 5; scene.add(m); wballs.push(m);
+  if (fx.sfx && ensureAudio()) {
+    const t0 = actx.currentTime, out = sfxEvent(); setTimeout(() => out.disconnect(), 1000);
+    const o = actx.createOscillator(); o.frequency.setValueAtTime(220, t0); o.frequency.exponentialRampToValueAtTime(520, t0 + 0.18);
+    o.connect(envGain(t0, 0.25, 0.01, 0.2)).connect(out); o.start(t0); o.stop(t0 + 0.3);
+  }
+}
+function burstWball(b) {
+  const r = b.userData.r;
+  for (let k = 0; k < 90; k++) {
+    _kv.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+    waterDrop(b.position.clone().addScaledVector(_kv, r * 0.9), _kv.clone().multiplyScalar(r * (2 + Math.random() * 3)), r * (0.06 + Math.random() * 0.08), 0.6 + Math.random() * 0.5, 1);
+  }
+  scene.remove(b); b.material.dispose(); wballs.splice(wballs.indexOf(b), 1);
+  if (fx.sfx && ensureAudio()) {
+    const t0 = actx.currentTime, out = sfxEvent(); setTimeout(() => out.disconnect(), 1500);
+    noiseSrc(t0, 0.4).connect(filt('bandpass', 1200, 0.9)).connect(envGain(t0, 0.6, 0.003, 0.3)).connect(out);
+    const o = actx.createOscillator(); o.frequency.setValueAtTime(600, t0); o.frequency.exponentialRampToValueAtTime(150, t0 + 0.12);
+    o.connect(envGain(t0, 0.35, 0.002, 0.12)).connect(out); o.start(t0); o.stop(t0 + 0.2);
+  }
+}
+function updateWballs(dt) {
+  if (!wballs.length) return;
+  const vx = vidXf(new THREE.Vector4()), res = new THREE.Vector2(canvas.width, canvas.height), now = performance.now() / 1000;
+  for (const b of wballs) {
+    const d = b.userData; d.age += dt;
+    const born = Math.min(1, d.age / 0.35), k = born < 1 ? born * (1.15 - 0.15 * born) : 1;
+    b.position.copy(d.base).addScaledVector(camUp(), Math.sin(now * 1.4 + d.seed) * d.r * 0.15);   // ふわふわ上下
+    b.scale.setScalar(d.r * k);
+    b.rotation.y = now * 0.3;
+    const u = b.material.uniforms; u.uVid.value = videoTex; u.uXf.value.copy(vx); u.uRes.value.copy(res); u.uT.value = now;
+    _kp.copy(b.position).project(camera); u.uC.value.set((_kp.x + 1) / 2, (_kp.y + 1) / 2);
+  }
+}
+function setWballPlacing(on) {
+  wballPlacing = on;
+  if (on) { if (splashPlacing) setSplashPlacing(false); if (firePlacing) setFirePlacing(false); if (animePlacing) setAnimePlacing(false); }
+  $('wballBadge').hidden = !on;
+  if (on) { fxOpen = panelOpen = sceneOpen = false; syncPanels(); toast('タップした所に水の玉が浮かびます（水の玉をタップするとはじけます）', 2500); }
+  updateFxButtons(true);
+}
+function updateWater2(dt) {
+  updateLens(dt);
+  updateTornado(dt);
+  updatePuddle(dt);
+  updateWballs(dt);
+}
+
 // ---------- 稲妻 ----------
 // 光の筋の断面（中心が明るく端が透明）
 let boltTex = null;
@@ -6385,6 +6756,10 @@ function updateFxButtons(force) {
   setBtn('windBtn', fx.wind ? '🌬 風の音オン（押すと停止）' : '🌬 風の音', fx.wind ? 'on' : '');
   setBtn('bubbleBtn', fx.bubbles ? '🫧 シャボン玉：オン' : '🫧 シャボン玉', fx.bubbles ? 'on' : '');
   setBtn('splashBtn', splashPlacing ? '💦 タップで水しぶき（押すと終了）' : '💦 水しぶき（タップした所に）', splashPlacing ? 'wait' : '');
+  setBtn('lensBtn', fx.lensDrops ? '💦 レンズの水滴：オン' : '💦 レンズの水滴', fx.lensDrops ? 'on' : '');
+  setBtn('tornadoBtn', fx.tornado ? '🌀 水の竜巻：オン' : '🌀 水の竜巻', fx.tornado ? 'on' : '');
+  setBtn('puddleBtn', fx.puddle ? '🪞 水たまり：オン' : '🪞 水たまりの映り込み', fx.puddle ? 'on' : '');
+  setBtn('wballBtn', wballPlacing ? '🫧 タップで水の玉（押すと終了）' : '🫧 水の玉（タップした所に）', wballPlacing ? 'wait' : '');
   setBtn('uwBtn', fx.underwater ? '🌊 水中モード：オン' : '🌊 水中モード', fx.underwater ? 'on' : '');
   setBtn('kiAuraBtn', fx.kiAura ? '🔆 気のオーラ：オン（押すと消す）' : '🔆 気のオーラ', fx.kiAura ? 'on' : '');
   setBtn('beamBtn', beamRun ? (fx.beamMode !== 'once' ? (beamStopReq ? '🌊 止めています…' : '■ 止める（' + BEAM_MODES[fx.beamMode] + '中）') : beamRun.phase === 'charge' ? '🌊 ためています…' : '🌊 発射中！') : '🌊 エネルギー波（ためて発射）', beamRun ? 'wait' : '');
@@ -6501,6 +6876,7 @@ function updateFXInner(dt) {
   updateVideos(performance.now() / 1000);
   updateBody(performance.now(), dt);
   updateWater(Math.min(dt, 0.1));
+  updateWater2(Math.min(dt, 0.1));
   updateKi(Math.min(dt, 0.1));
   updateAnime(Math.min(dt, 0.1));
   updateFires(Math.min(dt, 0.1));
@@ -6706,6 +7082,17 @@ function initFXPanel() {
   $('entrAuto').addEventListener('change', e => { fx.entrAuto = e.target.checked; saveFX(); });
   $('entrInBtn').addEventListener('click', () => { if (!sel) return toast('モデルがありません'); if (fx.sfx) ensureAudio(); startEntr(sel, 1); });
   $('entrOutBtn').addEventListener('click', () => { if (!sel) return toast('モデルがありません'); if (fx.sfx) ensureAudio(); startEntr(sel, -1); });
+  const chipRow2 = (id, list, key) => {
+    const box = $(id), draw = () => {
+      box.innerHTML = '';
+      for (const [k, v] of Object.entries(list)) {
+        const b = document.createElement('button'); b.className = 'chip' + (fx[key] === k ? ' on' : ''); b.textContent = v;
+        b.addEventListener('click', () => { fx[key] = k; saveFX(); draw(); });
+        box.appendChild(b);
+      }
+    };
+    draw(); fxRefreshers.push(draw);
+  };
   // ---- 水 ----
   bind('fxBubbleRate', 'bubbleRate', v => (+v).toFixed(1) + '個/秒', () => {});
   bind('fxBubbleSize', 'bubbleSize', v => (+v).toFixed(1) + '×', () => {});
@@ -6721,19 +7108,23 @@ function initFXPanel() {
   });
   $('splashBtn').addEventListener('click', () => { if (fx.sfx) ensureAudio(); setSplashPlacing(!splashPlacing); });
   $('splashBadge').addEventListener('click', () => setSplashPlacing(false));
+  chipRow2('wtTargetChips', { model: '🧊 選択中のモデル', person: '🧍 画面の人' }, 'wtTarget');
+  bind('fxLensAmt', 'lensAmt', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxTornadoPow', 'tornadoPow', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxPuddleSize', 'puddleSize', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxWballSize', 'wballSize', v => (+v).toFixed(1) + '×', () => {});
+  $('lensBtn').addEventListener('click', () => { fx.lensDrops = !fx.lensDrops; saveFX(); updateFxButtons(true); });
+  $('tornadoBtn').addEventListener('click', () => {
+    fx.tornado = !fx.tornado; saveFX();
+    if (fx.tornado) { if (fx.sfx) ensureAudio(); if (fx.wtTarget === 'person') ensurePoseOcc().catch(() => {}); }
+    updateFxButtons(true);
+  });
+  $('puddleBtn').addEventListener('click', () => { fx.puddle = !fx.puddle; saveFX(); if (fx.puddle && !models.length) toast('モデルを読み込むと、足元に水たまりができます'); updateFxButtons(true); });
+  $('wballBtn').addEventListener('click', () => { if (fx.sfx) ensureAudio(); setWballPlacing(!wballPlacing); });
+  $('wballBadge').addEventListener('click', () => setWballPlacing(false));
+  $('wballClearBtn').addEventListener('click', () => { for (const b of wballs.slice()) burstWball(b); });
   $('uwBtn').addEventListener('click', () => { fx.underwater = !fx.underwater; saveFX(); if (fx.underwater && fx.sfx) ensureAudio(); updateFxButtons(true); });
   // ---- アニメ調 ----
-  const chipRow2 = (id, list, key) => {
-    const box = $(id), draw = () => {
-      box.innerHTML = '';
-      for (const [k, v] of Object.entries(list)) {
-        const b = document.createElement('button'); b.className = 'chip' + (fx[key] === k ? ' on' : ''); b.textContent = v;
-        b.addEventListener('click', () => { fx[key] = k; saveFX(); draw(); });
-        box.appendChild(b);
-      }
-    };
-    draw(); fxRefreshers.push(draw);
-  };
   chipRow2('animePalChips', Object.fromEntries(Object.entries(ANIME_PAL).map(([k, v]) => [k, v.name])), 'animePal');
   chipRow2('animeTextChips', { auto: 'おまかせ', 'ドーン！': 'ドーン', 'ドカーン！': 'ドカーン', 'バーン！': 'バーン', 'ズドン！': 'ズドン', 'ゴゴゴゴ…': 'ゴゴゴ' }, 'animeText');
   chipRow2('animeLinesColorChips', { black: '⚫ 黒', white: '⚪ 白' }, 'animeLinesColor');
