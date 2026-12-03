@@ -173,6 +173,15 @@
   #bodyBadge{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:8;
     background:#7a5cff;color:#fff;border:none;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)}
   #bodyBadge[hidden]{display:none}
+  #animeBadge{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:8;
+    background:#ff3d6e;color:#fff;border:none;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+  #animeBadge[hidden]{display:none}
+  #beamBadge{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:8;
+    background:#ff9f1a;color:#fff;border:none;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+  #beamBadge[hidden]{display:none}
+  #beamStop{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 64px);z-index:8;
+    background:#d62d2d;color:#fff;border:none;border-radius:16px;padding:8px 14px;font-size:13px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+  #beamStop[hidden]{display:none}
   #shotFlash{position:fixed;inset:0;z-index:14;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
   #proc{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:22;background:rgba(0,0,0,.82);padding:14px 18px;
     border-radius:12px;display:none;flex-direction:column;gap:8px;width:min(80vw,300px);font-size:14px;text-align:center}
@@ -300,6 +309,45 @@
   <div class="prow"><span>つけているもの</span></div>
   <div class="chips" id="bodyList"></div>
   <div class="pnote">人の動きは自動で追います。部位を選んで「＋ つける」だけで、その部位に付いて動きます（タップは部位を画面で指したい時の別の方法です）。左右は本人から見た左右です。3人まで同時に追えます。手が体の後ろに隠れるなど部位が見えないと薄れて消えます。「人物の前後関係：距離で判定」と一緒に使うと、体の後ろ側のエフェクトは体で隠れます。炎の音・照り返しは「炎」の設定と共通です。</div>
+  <h4>💢 アニメ調</h4>
+  <div class="chips">
+    <button class="chip" id="animeBtn">💥 アニメ爆発（タップした所に）</button>
+    <button class="chip" id="animeImpactBtn">⚡ インパクトだけ</button>
+    <button class="chip" id="animeLinesBtn">💨 集中線を出しっぱなし</button>
+  </div>
+  <div class="prow"><span>色</span></div>
+  <div class="chips" id="animePalChips"></div>
+  <div class="prow"><span>擬音</span></div>
+  <div class="chips" id="animeTextChips"></div>
+  <div class="prow"><span>大きさ</span><input type="range" id="fxAnimeSize" min="0.4" max="2.5" step="0.1"><output id="oAnimeSize"></output></div>
+  <div class="prow"><label><input type="checkbox" id="animeOno"> 擬音文字</label></div>
+  <div class="prow"><label><input type="checkbox" id="animeImpact"> インパクトフレーム（一瞬の白黒反転）</label></div>
+  <div class="prow"><label><input type="checkbox" id="animeShake"> 画面の揺れ</label></div>
+  <div class="prow"><label><input type="checkbox" id="animeLines"> 集中線</label></div>
+  <div class="prow"><span>集中線の色</span></div>
+  <div class="chips" id="animeLinesColorChips"></div>
+  <div class="pnote">「アニメ爆発」を押してから画面をタップ。モデルに当てるとそこで、何もない所なら床で爆発します。インパクトフレームは画面が一瞬ちらつくので、光に敏感な方はオフにしてください。どれも写真・動画に写ります。</div>
+  <h4>🔆 気のオーラ・エネルギー波</h4>
+  <div class="prow"><span>対象</span></div>
+  <div class="chips" id="kiTargetChips"></div>
+  <div class="prow"><span>色</span></div>
+  <div class="chips" id="kiPalChips"></div>
+  <div class="chips"><button class="chip" id="kiAuraBtn">🔆 気のオーラ</button></div>
+  <div class="prow"><span>オーラの強さ</span><input type="range" id="fxKiPow" min="0.4" max="2" step="0.1"><output id="oKiPow"></output></div>
+  <div class="prow"><label><input type="checkbox" id="kiBolt"> 稲妻をまとう</label></div>
+  <div class="chips"><button class="chip" id="beamBtn">🌊 エネルギー波（ためて発射）</button></div>
+  <div class="prow"><span>撃ち方</span></div>
+  <div class="chips" id="beamModeChips"></div>
+  <div class="prow"><span>放出点</span></div>
+  <div class="chips" id="beamFromChips"></div>
+  <div class="prow"><span>上下の調整</span><input type="range" id="fxBeamOffY" min="-0.5" max="0.5" step="0.01"><output id="oBeamOffY"></output></div>
+  <div class="prow"><span>左右の調整</span><input type="range" id="fxBeamOffX" min="-0.5" max="0.5" step="0.01"><output id="oBeamOffX"></output></div>
+  <div class="prow"><span>撃つ向き</span></div>
+  <div class="chips" id="beamDirChips"></div>
+  <div class="prow"><span>ためる時間</span><input type="range" id="fxBeamCharge" min="0.5" max="4" step="0.1"><output id="oBeamCharge"></output></div>
+  <div class="prow"><span>波の太さ</span><input type="range" id="fxBeamWidth" min="0.4" max="2.5" step="0.1"><output id="oBeamWidth"></output></div>
+  <div class="prow"><label><input type="checkbox" id="beamBoom"> 当たった所で 💥</label></div>
+  <div class="pnote" id="kiNote">「画面の人」を選ぶと、カメラに映った人の体のまわりにオーラが出て、エネルギー波は手のひら（両手を近づけると両手の間）から撃ちます。「自動」の向きは、モデルなら正面、人なら肩から手の方向です。集中線・揺れ・インパクトフレームは「💢アニメ調」の設定に従います。</div>
   <h4>🧍 人物の前後関係</h4>
   <div class="chips"><button class="chip" id="occBtn">🧍 人をモデルより手前に表示</button></div>
   <div class="prow"><span>前後の判定</span>
@@ -531,6 +579,9 @@
   <input type="file" id="file" multiple hidden>
 </div>
 <div id="countdown"></div>
+<button id="beamStop" hidden>■ エネルギー波を止める</button>
+<button id="beamBadge" hidden>👆 光線を出す場所をタップ（ここを押すと終了）</button>
+<button id="animeBadge" hidden>💥 タップした所で爆発（ここを押すと終了）</button>
 <button id="bodyBadge" class="pbadge" hidden>👆 人の手・頭・足などをタップ（ここを押すと終了）</button>
 <button id="placeBadge" hidden>🔥 タップした所に炎を置きます（ここを押すと終了）</button>
 <div id="shotFlash"></div>
@@ -1723,6 +1774,16 @@ canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   last2 = null;
+  if (pts.size === 1 && beamPicking) {
+    beamPickAt(e.clientX, e.clientY);
+    pts.delete(e.pointerId);
+    return;
+  }
+  if (pts.size === 1 && animePlacing) {
+    spawnAnimeBoom(fireTarget(e.clientX, e.clientY).point);
+    pts.delete(e.pointerId);
+    return;
+  }
   if (pts.size === 1 && bodyPicking) {
     bodyPick(e.clientX, e.clientY);
     pts.delete(e.pointerId);
@@ -2695,6 +2756,9 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmWithRec: true,
   fireSize: 1, firePow: 1, sfxFire: true,
+  kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamCharge: 1.5, beamWidth: 1, beamBoom: true,
+  beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0,
+  animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
   trail: false, trailSpeed: 6, trailLen: 180, trailN: 900, trailBright: 1, trailWidth: 1, trailAlt: 35, trailAz: 0, trailReal: true, trailHorizon: true,
   boltTarget: 'head', boltLen: 1, boltTilt: 0, boltTiltRand: true, boltTime: 1,
@@ -2839,6 +2903,9 @@ function updateBloomSelection() {
   if (qBatch) qBatch.traverse(o => { if (o.isMesh && o.material && o.material.blending === THREE.AdditiveBlending) selc.add(o); });
   for (const st of strikes) st.group.traverse(o => { if (o.isMesh) selc.add(o); });
   if (trail.mesh && trail.mesh.visible) selc.add(trail.mesh);
+  if (ki.bb) selc.add(ki.bb.mesh);
+  if (beamRun) selc.add(beamRun.rb.mesh);
+  for (const r of animeRuns) { if (r.star) selc.add(r.star); r.streaks.forEach(rb => selc.add(rb.mesh)); }
   for (const v of bodyInst.values()) v.group.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite) selc.add(o); });
   for (const r of entrRuns) r.group.traverse(o => { if ((o.isMesh || o.isPoints) && o.material.blending === THREE.AdditiveBlending) selc.add(o); });
 }
@@ -4018,6 +4085,7 @@ function tickFireSound(dt) {
 }
 function setFirePlacing(on) {
   firePlacing = on;
+  if (on && animePlacing) setAnimePlacing(false);
   $('placeBadge').hidden = !on;
   if (on) { fxOpen = panelOpen = sceneOpen = false; syncPanels(); toast('画面をタップした所に炎を置きます\nモデルをタップするとモデルが燃えます', 2500); }
   updateFxButtons(true);
@@ -4177,6 +4245,7 @@ function poseDetect(now, gap) {
   }
   bodyPose = { t: now, people: ppl };
   bodyOnDetect();
+  if (fx.kiAura && fx.kiTarget === 'person') kiStorePersonMask(res);
   return res;
 }
 function bodyOnDetect() {
@@ -4484,7 +4553,9 @@ function zap() {
 
 // 毎フレーム
 function updateBody(now, dt) {
-  if (!fx.bodyOn) { if (bodyInst.size) { for (const v of bodyInst.values()) disposeBodyFx(v); bodyInst.clear(); } return; }
+  const needPose = fx.bodyOn || kiWantsPose();   // 気のオーラ・エネルギー波で「画面の人」を選んだ時も推定する
+  if (!fx.bodyOn && bodyInst.size) { for (const v of bodyInst.values()) disposeBodyFx(v); bodyInst.clear(); }
+  if (!needPose) return;
   if (!poseOcc) { ensurePoseOcc().catch(() => {}); return; }
   // 前後関係（距離で判定）が動いていればその推定を使い、なければここで推定する
   if (!(fx.occ && fx.occMode === 'depth')) { const r = poseDetect(now, 50); if (r && r.close) r.close(); }
@@ -4496,6 +4567,7 @@ function updateBody(now, dt) {
   }
   if (!bodyPeople.length && !bodyInst.size) return;
   bodyFrame(Math.min(dt, 0.1));
+  if (!fx.bodyOn) return;
   const live = new Set();
   const people = bodyPeople.slice(0, 3);
   fx.bodyList.forEach((att, ai) => {
@@ -4569,6 +4641,851 @@ function setBodyPicking(on) {
   $('bodyBadge').hidden = !on;
   if (on) { fxOpen = panelOpen = sceneOpen = false; syncPanels(); toast(`画面の人の手・頭・足などをタップすると${BODY_FX[fx.bodyEffect]}がつきます`, 2500); }
   updateFxButtons(true);
+}
+
+// ---------- アニメ調エフェクト（セル塗りの爆発・集中線・インパクトフレーム・画面の揺れ・擬音文字） ----------
+const ANIME_TEXTS = ['ドーン！', 'ドカーン！', 'バーン！', 'ズドン！', 'ボカーン！'];
+const ANIME_PAL = {
+  fire:   { name: '🔥 炎', c: [0xfffbe0, 0xffb21a, 0xe8401a, 0x4a0d05], spark: 0xfff2a0, b: ['#e8221a', '#ff8a00', '#ffe23a', '#fffbe8'] },
+  blue:   { name: '🔵 青い炎', c: [0xf0fbff, 0x5fd0ff, 0x1f5fe0, 0x0a1a4a], spark: 0xc8f4ff, b: ['#1f4fe0', '#2fa8ff', '#8fe6ff', '#f4fdff'] },
+  purple: { name: '🟣 妖気', c: [0xfbeaff, 0xd07dff, 0x7a2bd6, 0x220a40], spark: 0xf0d0ff, b: ['#6a1fc8', '#b04dff', '#e6a8ff', '#fff4ff'] },
+};
+const SMOKE_C = [0xe6e6ea, 0x9a9aa4, 0x55555f, 0x1c1c22];
+const NOISE2 = `
+float hh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hh(i), hh(i + vec2(1, 0)), f.x), mix(hh(i + vec2(0, 1)), hh(i + vec2(1, 1)), f.x), f.y); }
+float fbm2(vec2 p){ return 0.6 * vn(p) + 0.3 * vn(p * 2.1 + 3.1) + 0.1 * vn(p * 4.3 + 7.7); }
+`;
+// セル塗りの煙・炎のかたまり（3段の塗り分け＋ふち取り。だんだん炎→煙に変わり、穴があいて消える）
+function celBlobMaterial(pal) {
+  const u = { uHeat: { value: 1 }, uDis: { value: 0 }, uSeed: { value: Math.random() * 50 }, uOut: { value: 0.07 }, uRot: { value: 0 } };
+  ['uF1', 'uF2', 'uF3', 'uFL'].forEach((k, i) => u[k] = { value: new THREE.Color(pal.c[i]) });
+  ['uS1', 'uS2', 'uS3', 'uSL'].forEach((k, i) => u[k] = { value: new THREE.Color(SMOKE_C[i]) });
+  return new THREE.ShaderMaterial({
+    uniforms: u, toneMapped: false, side: THREE.DoubleSide,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: NOISE2 + `
+      uniform float uHeat, uDis, uSeed, uOut, uRot; uniform vec3 uF1, uF2, uF3, uFL, uS1, uS2, uS3, uSL; varying vec2 vUv;
+      void main(){
+        vec2 p = vUv * 2.0 - 1.0;
+        float n = fbm2(p * 2.0 + uSeed);
+        float r = length(p) + (n - 0.5) * 0.5;
+        float E = 0.82;
+        if (r > E) discard;
+        if (fbm2(p * 2.6 + uSeed * 2.3) < uDis * 1.15 - 0.05) discard;        // 消える時はまだらに穴があく
+        vec2 L = normalize(vec2(-0.55 + 0.3 * sin(uRot), 0.85));
+        float sh = dot(p, L) * 0.55 + (1.0 - r / E) * 0.75 + (n - 0.5) * 0.35;
+        vec3 c1 = mix(uS1, uF1, uHeat), c2 = mix(uS2, uF2, uHeat), c3 = mix(uS3, uF3, uHeat), cl = mix(uSL, uFL, uHeat);
+        vec3 col = sh > 0.62 ? c1 : sh > 0.25 ? c2 : c3;
+        if (r > E - uOut) col = cl;                                             // ふち取り
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+const animeTex = {};
+function starTex() {
+  if (animeTex.star) return animeTex.star;
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.translate(S / 2, S / 2);
+  const spikes = (n, R, r, col, rot) => {
+    g.beginPath();
+    for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = i % 2 ? r : R * (0.75 + 0.25 * ((i * 7) % 5) / 4); g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+    g.closePath(); g.fillStyle = col; g.fill();
+  };
+  spikes(12, S * 0.5, S * 0.16, '#ffb300', 0.1);
+  spikes(12, S * 0.4, S * 0.12, '#fff3a0', 0.35);
+  g.beginPath(); g.arc(0, 0, S * 0.13, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return (animeTex.star = t);
+}
+// 💥 のような、ギザギザに弾けた形（外から 赤→橙→黄→白 の重ね塗り＋黒いふち）
+function burstTex(palKey, v) {
+  const key = `burst:${palKey}:${v}`;
+  if (animeTex[key]) return animeTex[key];
+  const pal = ANIME_PAL[palKey] || ANIME_PAL.fire;
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  let seed = 101 + v * 977; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const n = 11 + Math.floor(rnd() * 4), pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i + rnd() * 0.35) / n * Math.PI * 2;
+    pts.push([a, 0.72 + rnd() * 0.28]);                                     // とがった先
+    const a2 = (i + 0.5 + (rnd() - 0.5) * 0.3) / n * Math.PI * 2;
+    pts.push([a2, 0.36 + rnd() * 0.14]);                                    // くぼみ
+  }
+  const poly = (k, rot) => {
+    g.beginPath();
+    pts.forEach(([a, r], i) => { const x = Math.cos(a + rot) * r * k * S * 0.48, y = Math.sin(a + rot) * r * k * S * 0.48; g[i ? 'lineTo' : 'moveTo'](S / 2 + x, S / 2 + y); });
+    g.closePath();
+  };
+  g.lineJoin = 'miter';
+  poly(1, 0); g.fillStyle = pal.b[0]; g.fill(); g.lineWidth = S * 0.022; g.strokeStyle = '#141414'; g.stroke();
+  poly(0.76, 0.06); g.fillStyle = pal.b[1]; g.fill();
+  poly(0.52, -0.05); g.fillStyle = pal.b[2]; g.fill();
+  poly(0.27, 0.12); g.fillStyle = pal.b[3]; g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return (animeTex[key] = t);
+}
+function ringTexA() {
+  if (animeTex.ring) return animeTex.ring;
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.lineWidth = S * 0.05; g.strokeStyle = '#ffffff'; g.beginPath(); g.arc(S / 2, S / 2, S * 0.44, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = S * 0.015; g.strokeStyle = '#bfe8ff'; g.beginPath(); g.arc(S / 2, S / 2, S * 0.38, 0, Math.PI * 2); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return (animeTex.ring = t);
+}
+// 擬音文字（太い黒ふち＋白ふち＋黄〜赤の塗り。斜めに傾ける）
+function onoTex(text) {
+  const key = 'ono:' + text;
+  if (animeTex[key]) return animeTex[key];
+  const W = 1024, H = 384, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.translate(W / 2, H / 2); g.transform(1, -0.08, -0.18, 1, 0, 0);
+  let fs = 210;
+  g.font = `900 ${fs}px "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif`;
+  const w = g.measureText(text).width;
+  if (w > W * 0.86) { fs *= W * 0.86 / w; g.font = `900 ${fs}px "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif`; }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = fs * 0.32; g.strokeStyle = '#ffffff'; g.strokeText(text, 0, 0);
+  g.lineWidth = fs * 0.17; g.strokeStyle = '#111111'; g.strokeText(text, 0, 0);
+  const lg = g.createLinearGradient(0, -fs / 2, 0, fs / 2);
+  lg.addColorStop(0, '#fff36a'); lg.addColorStop(0.5, '#ffb000'); lg.addColorStop(1, '#ff3d00');
+  g.fillStyle = lg; g.fillText(text, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return (animeTex[key] = { t, a: W / H });
+}
+
+// 画面全体にかぶせる板（集中線・インパクトフレーム）。カメラに付けて常に画面を覆う
+function screenQuad(mat, order) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+  m.renderOrder = order; m.frustumCulled = false; m.visible = false; m.userData.noBloom = true;
+  camera.add(m);
+  return m;
+}
+function fitScreenQuad(m, d = 0.2) {
+  const hh = d * Math.tan(camera.fov / 2 * D2R);
+  m.position.set(0, 0, -d); m.scale.set(hh * 2 * camera.aspect, hh * 2, 1);
+}
+const speedLines = screenQuad(new THREE.ShaderMaterial({
+  uniforms: { uC: { value: new THREE.Vector2(0.5, 0.5) }, uT: { value: 0 }, uA: { value: 0 }, uAsp: { value: 1 }, uIn: { value: 0.28 }, uCol: { value: new THREE.Color(0x111111) } },
+  transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform vec2 uC; uniform float uT, uA, uAsp, uIn; uniform vec3 uCol; varying vec2 vUv;
+    float h1(float n){ return fract(sin(n) * 43758.5453); }
+    void main(){
+      vec2 p = vUv - uC; p.x *= uAsp;
+      float ang = atan(p.y, p.x), r = length(p);
+      float N = 150.0, a = (ang / 6.2831853 + 0.5) * N, id = floor(a), f = fract(a);
+      float sd = floor(uT * 20.0);                                   // 1秒に20回、線を描き直す（ちらつかせる）
+      float on = step(0.45, h1(id * 13.1 + sd * 7.7));
+      float w = 0.18 + 0.55 * h1(id * 3.3 + sd * 1.9);
+      float st = uIn + 0.3 * h1(id * 5.7 + sd * 2.3);
+      float m = on * step(abs(f - 0.5), w * 0.5) * smoothstep(st, st + 0.12, r);
+      gl_FragColor = vec4(uCol, m * uA);
+      #include <colorspace_fragment>
+    }`,
+}), 997);
+// 描かれた画面の色を反転させる（白×差し引き）＝インパクトフレーム
+const impactQuad = screenQuad(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneMinusDstColorFactor, blendDst: THREE.ZeroFactor }), 998);
+const impactWhite = screenQuad(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }), 998);
+
+const animeRuns = [];
+const anime = { lines: 0, linesHold: false, linesC: new THREE.Vector2(0.5, 0.5), impactT: -1, shake: 0, shakeT: 0, shook: false };
+let animePlacing = false;
+const toScreenUV = (p, out) => { _bv.copy(p).project(camera); return out.set((_bv.x + 1) / 2, (_bv.y + 1) / 2); };
+
+function animeImpact(center) {
+  if (fx.animeImpact) anime.impactT = 0;
+  if (fx.animeShake) { anime.shake = 1; anime.shakeT = 0; }
+  if (fx.animeLines) { anime.lines = 1; if (center) anime.linesC.copy(center); else anime.linesC.set(0.5, 0.5); }
+}
+function spawnAnimeBoom(point) {
+  const s = 0.45 * fx.animeSize * (sel ? THREE.MathUtils.clamp(_box.setFromObject(sel.holder).getSize(_sz).length() / 1.8, 0.4, 2.5) : 1);
+  const pal = ANIME_PAL[fx.animePal] || ANIME_PAL.fire;
+  const g = new THREE.Group(); g.position.copy(point); scene.add(g);
+  const run = { g, t: 0, s, blobs: [], streaks: [] };
+  // 💥 の本体（ギザギザの弾けた形。数コマごとに形を変えて、ぐつぐつ動いて見せる）
+  const pk = ANIME_PAL[fx.animePal] ? fx.animePal : 'fire';
+  run.pk = pk;
+  run.burst = new THREE.Sprite(new THREE.SpriteMaterial({ map: burstTex(pk, 0), transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  run.burst.renderOrder = 9; run.burst.material.rotation = Math.random() * Math.PI * 2;
+  g.add(run.burst);
+  // 飛び散る小さな 💥 のかけら
+  run.shards = [];
+  for (let i = 0; i < 7; i++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: burstTex(pk, 3 + (i % 3)), transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+    const a = (i / 7 + Math.random() * 0.1) * Math.PI * 2;
+    sp.userData = { dir: new THREE.Vector3(Math.cos(a), Math.sin(a), 0), d: s * (1.1 + Math.random() * 0.6), sz: s * (0.22 + Math.random() * 0.15), spin: (Math.random() - 0.5) * 8 };
+    sp.renderOrder = 9; g.add(sp); run.shards.push(sp);
+  }
+  // 弾けた後に残る、ふち取りのある小さな煙
+  for (let i = 0; i < 7; i++) {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), celBlobMaterial(pal));
+    const dir = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.8 - 0.2, Math.random() - 0.5).normalize();
+    mesh.userData = { dir, d: s * (0.35 + Math.random() * 0.5), sz: s * (0.35 + Math.random() * 0.3), delay: 0.38 + Math.random() * 0.08,
+      life: 1.0 + Math.random() * 0.4, rise: s * (0.2 + Math.random() * 0.25), spin: (Math.random() - 0.5) * 2, heat0: 0.2 };
+    mesh.renderOrder = 6; g.add(mesh); run.blobs.push(mesh);
+  }
+  // 中心の星形の閃光と、広がる輪
+  run.star = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex(), transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+  run.star.material.color.set(pal.spark); run.star.renderOrder = 8;
+  run.ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTexA(), transparent: true, depthWrite: false, toneMapped: false }));
+  run.ring.renderOrder = 8;
+  g.add(run.star, run.ring);
+  // 飛び散る線（光の筋）
+  for (let i = 0; i < 14; i++) {
+    const rb = makeRibbon(2, true);
+    rb.dir = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.3, Math.random() - 0.5).normalize();
+    rb.len = s * (0.8 + Math.random() * 1.0); rb.v = 2.2 + Math.random() * 1.5;
+    scene.add(rb.mesh); run.streaks.push(rb);
+  }
+  // 擬音文字
+  const txt = fx.animeText === 'auto' ? ANIME_TEXTS[Math.floor(Math.random() * ANIME_TEXTS.length)] : fx.animeText;
+  if (fx.animeOno) {
+    const ot = onoTex(txt);
+    run.ono = new THREE.Sprite(new THREE.SpriteMaterial({ map: ot.t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+    run.ono.renderOrder = 9; run.ono.userData.a = ot.a;
+    run.ono.material.rotation = (Math.random() - 0.5) * 0.35;
+    scene.add(run.ono);
+  }
+  animeRuns.push(run);
+  animeImpact(toScreenUV(point, new THREE.Vector2()));
+  // 音: 腹に響く「ドン」＋爆発
+  if (fx.sfx && ensureAudio()) {
+    const out = sfxEvent(); setTimeout(() => out.disconnect(), 4000);
+    playExplosion(Math.min(2.5, s / 0.4), out);
+    const t0 = actx.currentTime, o = actx.createOscillator();
+    o.frequency.setValueAtTime(160, t0); o.frequency.exponentialRampToValueAtTime(38, t0 + 0.25);
+    o.connect(envGain(t0, 1.2, 0.002, 0.35)).connect(out); o.start(t0); o.stop(t0 + 0.5);
+  }
+  bloomDirty = true;
+}
+function updateAnime(dt) {
+  const cp = camera.position;
+  for (const run of animeRuns.slice()) {
+    run.t += dt;
+    const t = run.t, s = run.s;
+    for (const b of run.blobs) {
+      const d = b.userData, tt = Math.max(0, t - d.delay), q = tt / d.life;
+      if (tt <= 0) { b.visible = false; continue; }
+      b.visible = q < 1;
+      const out = 1 - Math.pow(1 - Math.min(1, tt / 0.35), 3);           // 一気に広がって止まる
+      b.position.copy(d.dir).multiplyScalar(d.d * out).addScaledVector(camUp(), d.rise * Math.max(0, tt - 0.3));
+      b.quaternion.copy(camera.quaternion);
+      b.scale.setScalar(d.sz * (0.35 + 0.75 * out + 0.25 * q));
+      const u = b.material.uniforms;
+      u.uHeat.value = (d.heat0 ?? 1) * (1 - THREE.MathUtils.smoothstep(q, 0.05, 0.45));
+      u.uDis.value = THREE.MathUtils.smoothstep(q, 0.55, 1.0);
+      u.uRot.value = d.spin * tt;
+    }
+    // 💥 本体: ポンと大きく弾けて（少し行き過ぎて戻る）、しばらく震えてから一気にしぼんで消える
+    {
+      const B = run.burst;
+      let k;
+      if (t < 0.07) k = t / 0.07 * 1.3;
+      else if (t < 0.14) k = 1.3 - (t - 0.07) / 0.07 * 0.3;
+      else if (t < 0.42) k = 1 + 0.04 * Math.sin(t * 60);
+      else k = Math.max(0, 1 - (t - 0.42) / 0.12) * (1 + (t - 0.42) * 2);
+      B.visible = k > 0.01;
+      B.scale.setScalar(s * 2.4 * k);
+      const fr = Math.floor(t / 0.07) % 3;                                  // 0.07秒ごとに形を切り替える
+      if (B.userData.fr !== fr) { B.userData.fr = fr; B.material.map = burstTex(run.pk, fr); B.material.rotation += (Math.random() - 0.5) * 0.25; }
+      for (const sp of run.shards) {
+        const d = sp.userData, q = Math.max(0, (t - 0.06) / 0.5);
+        sp.visible = t > 0.06 && q < 1;
+        const out = 1 - Math.pow(1 - Math.min(1, q), 2.5);
+        sp.position.copy(d.dir).multiplyScalar(d.d * out).applyQuaternion(camera.quaternion);
+        sp.scale.setScalar(d.sz * (q < 0.15 ? q / 0.15 : 1 - (q - 0.15) / 0.85));
+        sp.material.rotation = d.spin * t;
+      }
+    }
+    // 閃光と輪
+    run.star.visible = t < 0.22;
+    run.star.scale.setScalar(s * 1.4 * Math.min(1, t / 0.04) * (1 - Math.max(0, t - 0.06) / 0.16));
+    run.star.material.rotation = t * 2;
+    run.ring.visible = t < 0.45;
+    run.ring.scale.setScalar(s * (0.6 + 4.5 * Math.pow(Math.min(1, t / 0.45), 0.6)));
+    run.ring.material.opacity = 1 - t / 0.45;
+    // 光の筋: 根元から伸びて、先へ抜けて消える
+    for (const rb of run.streaks) {
+      const a = Math.min(1, t * rb.v), b = Math.min(1, Math.max(0, t * rb.v - 0.35));
+      if (a >= 1 && b >= 1) { rb.mesh.visible = false; continue; }
+      rb.mesh.visible = true;
+      const p0 = run.g.position.clone().addScaledVector(rb.dir, rb.len * b), p1 = run.g.position.clone().addScaledVector(rb.dir, rb.len * a);
+      setRibbon(rb, [p0, p1], (i) => s * 0.07 * (i ? 0.3 : 1), () => _cTmp.setRGB(1.6, 1.4, 0.9));
+    }
+    // 擬音文字: ポンと大きく出て少し震え、最後に消える
+    if (run.ono) {
+      const k = t < 0.1 ? 0 : t < 0.22 ? (t - 0.1) / 0.12 * 1.25 : t < 0.32 ? 1.25 - (t - 0.22) / 0.1 * 0.25 : 1;
+      const H = s * 0.75, Wt = H * run.ono.userData.a;
+      run.ono.scale.set(Wt * k, H * k, 1);
+      // 爆発の上に出す。画面の端からはみ出す時は内側へ寄せる
+      const p = run.g.position.clone().addScaledVector(camUp(), s * 1.35);
+      _bv.copy(p).applyMatrix4(camera.matrixWorldInverse);
+      const depth = Math.max(0.05, -_bv.z), th = Math.tan(camera.fov / 2 * D2R);
+      const hw = Wt * 1.25 / 2 / (depth * th * camera.aspect), hh = H * 1.25 / 2 / (depth * th);
+      _bv.copy(p).project(camera);
+      _bv.x = THREE.MathUtils.clamp(_bv.x, -1 + hw + 0.03, 1 - hw - 0.03);
+      _bv.y = THREE.MathUtils.clamp(_bv.y, -1 + hh + 0.12, 1 - hh - 0.2);
+      run.ono.position.copy(_bv.unproject(camera));
+      if (t < 0.6) run.ono.position.addScaledVector(camUp(), (Math.random() - 0.5) * s * 0.04);
+      run.ono.material.opacity = t > 1.3 ? Math.max(0, 1 - (t - 1.3) / 0.35) : 1;
+    }
+    if (t > 2.2) {
+      scene.remove(run.g); run.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+      for (const rb of run.streaks) { scene.remove(rb.mesh); rb.mesh.geometry.dispose(); rb.mesh.material.dispose(); }
+      if (run.ono) { scene.remove(run.ono); run.ono.material.dispose(); }
+      animeRuns.splice(animeRuns.indexOf(run), 1);
+      bloomDirty = true;
+    }
+  }
+  // 集中線
+  const lt = fx.animeLinesHold ? 1 : anime.lines;
+  if (!fx.animeLinesHold && anime.lines > 0) anime.lines = Math.max(0, anime.lines - dt / 0.55);
+  speedLines.visible = lt > 0.01;
+  if (speedLines.visible) {
+    fitScreenQuad(speedLines, 0.2);
+    const u = speedLines.material.uniforms;
+    u.uT.value = performance.now() / 1000; u.uA.value = Math.min(1, lt * 1.5); u.uAsp.value = camera.aspect;
+    u.uC.value.copy(fx.animeLinesHold && anime.lines <= 0 ? new THREE.Vector2(0.5, 0.5) : anime.linesC);
+    u.uCol.value.set(fx.animeLinesColor === 'white' ? 0xffffff : 0x111111);
+  }
+  // インパクトフレーム: 反転 → 白 → 反転 → 元に戻る（それぞれ1〜2コマ）
+  if (anime.impactT >= 0) {
+    anime.impactT += dt;
+    const it = anime.impactT;
+    fitScreenQuad(impactQuad, 0.21); fitScreenQuad(impactWhite, 0.21);
+    impactQuad.visible = it < 0.045 || (it > 0.075 && it < 0.12);
+    impactWhite.visible = it >= 0.045 && it <= 0.075;
+    if (it > 0.12) { anime.impactT = -1; impactQuad.visible = impactWhite.visible = false; }
+  }
+  // 画面の揺れ（映像と3Dを同じだけずらす）
+  if (anime.shake > 0) {
+    anime.shakeT += dt;
+    anime.shake = Math.max(0, 1 - anime.shakeT / 0.45);
+    const A = 10 * anime.shake * anime.shake * Math.min(window.innerWidth, window.innerHeight) / 390;
+    const sx = (Math.random() * 2 - 1) * A, sy = (Math.random() * 2 - 1) * A;
+    const W = window.innerWidth, H = window.innerHeight;
+    camera.setViewOffset(W, H, -sx, -sy, W, H);
+    if (videoTex) { fitBackground(); videoTex.offset.x -= sx / W * videoTex.repeat.x; videoTex.offset.y += sy / H * videoTex.repeat.y; }
+    anime.shook = true;
+  } else if (anime.shook) {
+    anime.shook = false; camera.clearViewOffset(); fitBackground();
+  }
+}
+function setAnimePlacing(on) {
+  animePlacing = on;
+  if (on && firePlacing) setFirePlacing(false);
+  $('animeBadge').hidden = !on;
+  if (on) { fxOpen = panelOpen = sceneOpen = false; syncPanels(); toast('画面をタップした所でアニメ調の爆発が起きます', 2200); }
+  updateFxButtons(true);
+}
+
+// ---------- 気のオーラ・エネルギー波（アニメ調） ----------
+const KI_PAL = {
+  gold:   { name: '金', c: ['#ffae00', '#ffe45c', '#fffbe0'] },
+  blue:   { name: '青', c: ['#1e78ff', '#6fd0ff', '#f0fcff'] },
+  red:    { name: '赤', c: ['#e01e1e', '#ff7a3a', '#fff0d8'] },
+  purple: { name: '紫', c: ['#7a2bd6', '#c27dff', '#fbeaff'] },
+  white:  { name: '白', c: ['#8fb4ff', '#dfeaff', '#ffffff'] },
+};
+const kiCols = () => (KI_PAL[fx.kiPal] || KI_PAL.gold).c.map(h => new THREE.Color(h));
+const BB_VERT = `
+  attribute vec3 iPos; attribute vec2 iSize; attribute float iLife, iSeed, iKind;
+  varying vec2 vUv; varying float vLife, vSeed, vKind;
+  void main(){
+    vec4 mv = modelViewMatrix * vec4(iPos, 1.0);
+    mv.xy += vec2(position.x * iSize.x, (position.y + 0.5) * iSize.y);   // 根元を基準に上へ伸ばす
+    vUv = uv; vLife = iLife; vSeed = iSeed; vKind = iKind;
+    gl_Position = projectionMatrix * mv;
+  }`;
+// オーラの炎の舌（下が太く上がとがる。中心ほど明るい3段のベタ塗り）と、立ちのぼる光の線
+function kiBillboards(max) {
+  const geo = new THREE.InstancedBufferGeometry();
+  const base = new THREE.PlaneGeometry(1, 1);
+  geo.index = base.index; geo.attributes.position = base.attributes.position; geo.attributes.uv = base.attributes.uv;
+  const A = (n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * k), k); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, a); return a; };
+  const bb = { geo, max, pos: A('iPos', 3), size: A('iSize', 2), life: A('iLife', 1), seed: A('iSeed', 1), kind: A('iKind', 1),
+    vel: new Float32Array(max * 3), age: new Float32Array(max), dur: new Float32Array(max), h0: new Float32Array(max), next: 0 };
+  geo.instanceCount = max;
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
+  bb.mat = new THREE.ShaderMaterial({
+    uniforms: { uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uT: { value: 0 } },
+    vertexShader: BB_VERT, transparent: true, depthWrite: false, toneMapped: false,
+    fragmentShader: NOISE2 + `
+      uniform vec3 uC1, uC2, uC3; uniform float uT; varying vec2 vUv; varying float vLife, vSeed, vKind;
+      void main(){
+        if (vLife <= 0.0) discard;
+        float x = vUv.x * 2.0 - 1.0, y = vUv.y;
+        if (vKind > 0.5) {                                   // 光の線
+          float w = 0.22 * (1.0 - abs(y * 2.0 - 1.0));
+          if (abs(x) > w) discard;
+          gl_FragColor = vec4(mix(uC2, uC3, 0.7), 0.9 * min(1.0, vLife * 3.0));
+          #include <colorspace_fragment>
+          return;
+        }
+        float n = vn(vec2(y * 3.0 - uT * 5.0 + vSeed * 13.0, vSeed * 7.0));
+        float xx = x - (n - 0.5) * 0.5 * y;
+        float w = pow(1.0 - y, 0.85) * min(1.0, y * 4.0 + 0.45);
+        if (abs(xx) > w) discard;
+        float e = 1.0 - abs(xx) / max(w, 1e-3);
+        vec3 col = (e > 0.62 && y < 0.5) ? uC3 : e > 0.3 ? uC2 : uC1;
+        gl_FragColor = vec4(col, 0.93);
+        #include <colorspace_fragment>
+      }`,
+  });
+  bb.mesh = new THREE.Mesh(geo, bb.mat);
+  bb.mesh.frustumCulled = false; bb.mesh.renderOrder = 6;
+  return bb;
+}
+function bbEmit(bb, p, v, w, h, dur, kind) {
+  const i = bb.next; bb.next = (bb.next + 1) % bb.max;
+  bb.pos.setXYZ(i, p.x, p.y, p.z); bb.vel.set([v.x, v.y, v.z], i * 3);
+  bb.size.setXY(i, w, h); bb.h0[i] = h; bb.age[i] = 0; bb.dur[i] = dur; bb.life.setX(i, 1); bb.seed.setX(i, Math.random()); bb.kind.setX(i, kind);
+}
+function bbUpdate(bb, dt) {
+  for (let i = 0; i < bb.max; i++) {
+    if (bb.life.getX(i) <= 0) continue;
+    bb.age[i] += dt;
+    const q = bb.age[i] / bb.dur[i];
+    if (q >= 1) { bb.life.setX(i, 0); continue; }
+    bb.life.setX(i, 1 - q);
+    bb.pos.setXYZ(i, bb.pos.getX(i) + bb.vel[i * 3] * dt, bb.pos.getY(i) + bb.vel[i * 3 + 1] * dt, bb.pos.getZ(i) + bb.vel[i * 3 + 2] * dt);
+    if (bb.kind.getX(i) < 0.5) bb.size.setY(i, bb.h0[i] * (q < 0.2 ? 0.5 + q * 2.5 : 1 - (q - 0.2) * 0.9));   // 伸びてから縮む
+  }
+  for (const a of [bb.pos, bb.size, bb.life, bb.seed, bb.kind]) a.needsUpdate = true;
+}
+// セル塗りの光の玉（ためている気・波の先端）
+function celOrbMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: { uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uT: { value: 0 }, uSeed: { value: Math.random() * 10 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
+    fragmentShader: `
+      uniform vec3 uC1, uC2, uC3; uniform float uT, uSeed; varying vec2 vUv;
+      void main(){
+        vec2 p = vUv * 2.0 - 1.0; float ang = atan(p.y, p.x), r = length(p);
+        float R = 0.76 + 0.09 * sin(ang * 9.0 + uT * 14.0) + 0.06 * sin(ang * 5.0 - uT * 9.0 + uSeed);
+        if (r > R) discard;
+        float k = r / R;
+        vec3 col = k < 0.45 ? uC3 : k < 0.74 ? uC2 : uC1;
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+const KI_BEAM_FRAG = NOISE2 + `
+  uniform vec3 uC1, uC2, uC3; uniform float uT, uLen; varying vec2 vUv;
+  void main(){
+    float a = abs(vUv.y * 2.0 - 1.0);
+    float n = vn(vec2(vUv.x * uLen * 5.0 - uT * 16.0, vUv.y * 4.0));
+    float st = smoothstep(0.0, 0.08, vUv.x);                          // 根元は細く丸く（体の一点から出て見えるように）
+    float e = 1.0 - a / max(0.25 + 0.75 * sqrt(st), 0.01) + (n - 0.5) * 0.24;
+    if (e < 0.08) discard;
+    vec3 col = e > 0.7 ? uC3 : e > 0.4 ? uC2 : uC1;
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+  }`;
+
+// 気の対象: 選択中のモデル、または画面の人（人物エフェクトと同じ推定）
+function kiTargets() {
+  if (fx.kiTarget === 'person') return bodyPeople.slice(0, 3).filter(P => P.vis && P.w).map(P => ({ P }));
+  const m = sel && sel.pivot.visible ? sel : models.find(x => x.pivot.visible);
+  return m ? [{ m }] : [];
+}
+const kiWantsPose = () => fx.kiTarget === 'person' && (fx.kiAura || !!beamRun);
+function kiMeshes(m) {
+  if (m._kiMeshes) return m._kiMeshes;
+  const list = []; let tot = 0;
+  m.holder.traverse(o => { const pa = o.isMesh && o.geometry && o.geometry.attributes.position; if (pa && !(m.video && o === m.video.mesh && false)) { tot += pa.count; list.push({ o, n: pa.count, acc: tot }); } });
+  return (m._kiMeshes = { list, tot });
+}
+function randSurface(m, out) {
+  const K = kiMeshes(m); if (!K.tot) return false;
+  const vi = Math.floor(Math.random() * K.tot);
+  let mm = K.list[0]; for (const x of K.list) if (vi < x.acc) { mm = x; break; }
+  const idx = vi - (mm.acc - mm.n);
+  if (mm.o.isSkinnedMesh && mm.o.getVertexPosition) mm.o.getVertexPosition(idx, out); else out.fromBufferAttribute(mm.o.geometry.attributes.position, idx);
+  out.applyMatrix4(mm.o.matrixWorld);
+  return true;
+}
+// 対象の大きさ・中心・オーラを出す点
+function kiInfo(T) {
+  if (T.m) {
+    _box.setFromObject(T.m.holder);
+    const c = _box.getCenter(new THREE.Vector3()), s = _box.getSize(_sz).length() * 0.5;
+    return { c, s, pt: out => randSurface(T.m, out) };
+  }
+  const P = T.P, c = avgW(P, [11, 12, 23, 24], new THREE.Vector3());
+  return { c, s: 0.9 / P.k, pt: out => {
+    const [i, j] = BODY_SEGS[Math.floor(Math.random() * BODY_SEGS.length)];
+    if (P.lm[i].v < 0.4 || P.lm[j].v < 0.4) return false;
+    out.lerpVectors(P.w[i], P.w[j], Math.random());
+    return true;
+  } };
+}
+
+const ki = { bb: null, glows: [], acc: 0, sacc: 0, arcs: null, arcNext: 0, snd: null };
+// ---- 輪郭に沿って何重にも広がるオーラ ----
+// 対象の「形（シルエット）」を小さな画像に描き、それをぼかした濃さで輪郭からの距離を測って、
+// 距離ごとに塗り分けた帯を描く。帯は炎のように上へ揺らぎ、外側へ広がっていく波が次々に生まれる。
+const kiMask = { rt: null, white: new THREE.MeshBasicMaterial({ color: 0xffffff }), pTex: null, pData: null, src: 'model', have: false };
+const auraQuad = screenQuad(new THREE.ShaderMaterial({
+  uniforms: { uMask: { value: null }, uXf: { value: new THREE.Vector4(1, 1, 0, 0) }, uT: { value: 0 }, uPow: { value: 1 },
+    uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uAsp: { value: 1 } },
+  transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: NOISE2 + `
+    uniform sampler2D uMask; uniform vec4 uXf; uniform float uT, uPow, uAsp; uniform vec3 uC1, uC2, uC3; varying vec2 vUv;
+    float M(vec2 uv, float l){ return textureLod(uMask, uXf.zw + uv * uXf.xy, l).r; }
+    void main(){
+      vec2 uv = vUv;
+      if (M(uv, 0.7) > 0.5) discard;                                    // 体の内側には描かない
+      // 炎のように上へ流れる揺らぎ（帯のふちをゆらゆら、上向きにとがらせる）
+      float n1 = vn(vec2(uv.x * 16.0 * uAsp, uv.y * 10.0 - uT * 3.2));
+      float n2 = vn(vec2(uv.x * 34.0 * uAsp + 5.0, uv.y * 22.0 - uT * 7.0));
+      vec2 q = uv + vec2((n1 - 0.5) * 0.02, -(n2 * 0.03 + n1 * 0.018)) * uPow;
+      float f = 0.45 * M(q, 2.6) + 0.35 * M(q, 4.0) + 0.2 * M(q, 5.4);
+      float D = clamp(1.0 - f / (0.42 * uPow), 0.0, 1.0);              // 0=輪郭のすぐ外 … 1=遠い
+      vec4 col = vec4(0.0);
+      if (D < 0.11) col = vec4(uC3, 0.95);
+      else if (D < 0.3) col = vec4(uC2, 0.9);
+      else if (D < 0.52) col = vec4(uC1, 0.72);
+      // 外へ広がっていく輪郭の波（3本が順番に生まれて消える）
+      for (int i = 0; i < 3; i++) {
+        float r = fract(uT * 0.85 + float(i) / 3.0);
+        float rr = 0.32 + r * 0.68, wd = 0.04 * (1.0 - r * 0.4);
+        if (abs(D - rr) < wd) col = vec4(mix(uC2, uC1, r), 0.85 * (1.0 - r));
+      }
+      if (col.a < 0.01) discard;
+      gl_FragColor = col;
+      #include <colorspace_fragment>
+    }`,
+}), 4);
+// モデルの形を描く
+function kiRenderModelMask(m) {
+  const W = Math.max(64, Math.round(window.innerWidth / 3)), H = Math.max(64, Math.round(window.innerHeight / 3));
+  if (!kiMask.rt || kiMask.rt.width !== W || kiMask.rt.height !== H) {
+    if (kiMask.rt) kiMask.rt.dispose();
+    kiMask.rt = new THREE.WebGLRenderTarget(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+  }
+  m.holder.traverse(o => { if (o.isMesh) o.layers.enable(5); });
+  const keepMask = camera.layers.mask, bg = scene.background, ov = scene.overrideMaterial, au = renderer.shadowMap.autoUpdate, ac = renderer.autoClear;
+  const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
+  camera.layers.set(5); scene.background = null; scene.overrideMaterial = kiMask.white; renderer.shadowMap.autoUpdate = false;
+  renderer.setRenderTarget(kiMask.rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  camera.layers.mask = keepMask; scene.background = bg; scene.overrideMaterial = ov; renderer.shadowMap.autoUpdate = au; renderer.autoClear = ac;
+  renderer.setClearColor(cc, ca);
+  return kiMask.rt.texture;
+}
+// 人の形（姿勢推定の切り抜き。何人いてもまとめる）
+function kiStorePersonMask(res) {
+  const ms = res.segmentationMasks; if (!ms || !ms.length) return;
+  const w = ms[0].width, h = ms[0].height;
+  if (!kiMask.pData || kiMask.pData.length !== w * h * 4) {
+    kiMask.pData = new Uint8Array(w * h * 4);
+    if (kiMask.pTex) kiMask.pTex.dispose();
+    kiMask.pTex = new THREE.DataTexture(kiMask.pData, w, h, THREE.RGBAFormat);
+    kiMask.pTex.generateMipmaps = true; kiMask.pTex.minFilter = THREE.LinearMipmapLinearFilter; kiMask.pTex.magFilter = THREE.LinearFilter;
+  }
+  const d = kiMask.pData; d.fill(0);
+  for (const mk of ms) {
+    const a = mk.getAsFloat32Array();
+    for (let y = 0; y < h; y++) {
+      const src = (h - 1 - y) * w, dst = y * w;
+      for (let x = 0; x < w; x++) { const v = a[src + x] * 255, k = (dst + x) * 4; if (v > d[k]) d[k] = d[k + 1] = d[k + 2] = d[k + 3] = v; }
+    }
+  }
+  kiMask.pTex.needsUpdate = true;
+  kiMask.have = true;
+}
+const _kp = new THREE.Vector3(), _kv = new THREE.Vector3(), _kr = new THREE.Vector3();
+function kiArcsInit() {
+  if (ki.arcs) return;
+  ki.arcs = [];
+  for (let i = 0; i < 4; i++) { const glow = makeRibbon(12), core = makeRibbon(12); scene.add(glow.mesh, core.mesh); ki.arcs.push({ glow, core, on: false }); }
+}
+function kiArcs(list, cols, dt, prob) {
+  kiArcsInit();
+  ki.arcNext -= dt;
+  if (ki.arcNext <= 0) {
+    ki.arcNext = 0.06 + Math.random() * 0.08;
+    for (const a of ki.arcs) {
+      a.on = list.length && Math.random() < prob;
+      if (!a.on) continue;
+      const L = list[Math.floor(Math.random() * list.length)];
+      const p0 = L.c.clone().add(new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(L.s * 1.1));
+      const p1 = p0.clone().add(new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(L.s * 0.6));
+      a.pts = jag(p0, p1, 3); a.s = L.s;
+    }
+    if (fx.sfx && actx && ki.arcs.some(a => a.on) && Math.random() < 0.4) zap();
+  }
+  for (const a of ki.arcs) {
+    a.glow.mesh.visible = a.core.mesh.visible = !!(a.on && a.pts);
+    if (!a.glow.mesh.visible) continue;
+    setRibbon(a.glow, a.pts, () => a.s * 0.05, () => _cTmp.copy(cols[1]).multiplyScalar(0.8));
+    setRibbon(a.core, a.pts, () => a.s * 0.014, () => _cTmp.setRGB(1, 1, 1));
+  }
+}
+// 気のオーラの音: やわらかく包むような和音（ふわっと強弱がゆれる）と、ほのかな風のような音
+function kiRumble(on, vol = 0.5) {
+  if (on && fx.sfx && actx && !ki.snd) {
+    const t0 = actx.currentTime;
+    const g = actx.createGain(); g.gain.value = 0; g.connect(sfxMaster);
+    const lp = filt('lowpass', 1400, 0.5); lp.connect(g);
+    const oscs = [];
+    // ラ・ド#・ミ・ラ（明るく穏やかな和音）。少しずつ音程をずらして、ゆったりうねらせる
+    [[220, 'sine', 0.22], [277.2, 'sine', 0.16], [329.6, 'triangle', 0.1], [440, 'sine', 0.08], [221.2, 'sine', 0.12]].forEach(([f, type, v]) => {
+      const o = actx.createOscillator(); o.type = type; o.frequency.value = f;
+      const og = actx.createGain(); og.gain.value = v; o.connect(og).connect(lp); o.start(t0); oscs.push(o);
+    });
+    // ほのかな風（高い音域の、ごく小さなさーっという音）
+    const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const bp = filt('bandpass', 5000, 0.6), ng = actx.createGain(); ng.gain.value = 0.05;
+    src.connect(bp).connect(ng).connect(g); src.start(t0);
+    // ゆっくりした強弱（約4秒で1回）
+    const lfo = actx.createOscillator(), lg = actx.createGain(); lfo.frequency.value = 0.25; lg.gain.value = 0.12; lfo.connect(lg).connect(g.gain); lfo.start(t0);
+    ki.snd = { g, src, lfo, oscs, chimeT: 0 };
+  }
+  if (ki.snd) {
+    const want = on && fx.sfx ? vol * 0.55 : 0;
+    if (ki.snd.want !== want) { ki.snd.want = want; ki.snd.g.gain.setTargetAtTime(want, actx.currentTime, 0.6); }   // ふわっと入って、ふわっと消える
+    if (on && fx.sfx && performance.now() > ki.snd.chimeT) { ki.snd.chimeT = performance.now() + 1500 + Math.random() * 2500; playChime(); }   // ときどきキラッと
+    if (!on || !fx.sfx) {
+      const s = ki.snd; ki.snd = null;
+      setTimeout(() => { try { s.src.stop(); s.lfo.stop(); s.oscs.forEach(o => o.stop()); } catch (e) {} s.g.disconnect(); }, 2500);
+    }
+  }
+}
+function updateKiAura(dt) {
+  const on = fx.kiAura;
+  const T = on ? kiTargets() : [];
+  if (!ki.bb) { ki.bb = kiBillboards(900); scene.add(ki.bb.mesh); }
+  const cols = kiCols();
+  const u = ki.bb.mat.uniforms; u.uC1.value.copy(cols[0]); u.uC2.value.copy(cols[1]); u.uC3.value.copy(cols[2]); u.uT.value = performance.now() / 1000;
+  const up = camUp(), right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+  const infos = T.map(kiInfo);
+  // 輪郭のオーラ
+  let tex = null, xf = null;
+  if (on && fx.kiTarget !== 'person' && T[0]) { tex = kiRenderModelMask(T[0].m); xf = [1, 1, 0, 0]; }
+  else if (on && fx.kiTarget === 'person' && kiMask.have && T.length && videoTex) { tex = kiMask.pTex; xf = [videoTex.repeat.x, videoTex.repeat.y, videoTex.offset.x, videoTex.offset.y]; }
+  auraQuad.visible = !!tex;
+  if (tex) {
+    fitScreenQuad(auraQuad, 0.19);
+    const au = auraQuad.material.uniforms;
+    au.uMask.value = tex; au.uXf.value.set(...xf); au.uT.value = u.uT.value; au.uPow.value = fx.kiPow; au.uAsp.value = camera.aspect;
+    au.uC1.value.copy(cols[0]); au.uC2.value.copy(cols[1]); au.uC3.value.copy(cols[2]);
+  }
+  infos.forEach((L, ti) => {
+    // 立ちのぼる光の線（オーラのまわりを下から上へ）
+    ki.sacc += 26 * fx.kiPow * dt;
+    while (ki.sacc >= 1) {
+      ki.sacc--;
+      _kp.copy(L.c).addScaledVector(right, (Math.random() - 0.5) * L.s * 1.5).addScaledVector(up, -L.s * 0.7);
+      _kv.copy(up).multiplyScalar(L.s * (2.5 + Math.random() * 2));
+      bbEmit(ki.bb, _kp, _kv, L.s * 0.035, L.s * (0.35 + Math.random() * 0.45), 0.35 + Math.random() * 0.2, 1);
+    }
+  });
+  for (let i = infos.length; i < ki.glows.length; i++) ki.glows[i].visible = false;
+  bbUpdate(ki.bb, dt);
+  if (fx.kiBolt && on) kiArcs(infos, cols, dt, 0.5); else if (ki.arcs) ki.arcs.forEach(a => { a.glow.mesh.visible = a.core.mesh.visible = false; });
+  ki.aura = { infos, cols };
+}
+
+// ---- エネルギー波: ためる → 発射 → （当たった所で爆発） ----
+let beamRun = null, beamStopReq = false, beamPick = null, beamPicking = false;
+const FIRE_DUR = 1.8;
+const BEAM_FROM = { belly: 'お腹', chest: '胸', hands: '両手', rhand: '右手', lhand: '左手', head: 'おでこ', tap: '👆 タップで指定' };
+const BEAM_MODES = { once: '1回', repeat: '連射', hold: '放ちっぱなし' };
+// モデルの骨を名前で探す（Mixamoなどの「mixamorig:Spine」のような名前に対応）
+function findBone(m, re) {
+  let hit = null;
+  m.holder.traverse(o => { if (!hit && o.isBone && re.test(o.name.replace(/^.*[:_|]/, ''))) hit = o; });
+  return hit;
+}
+// 放出点（世界の位置）と、体の正面の向き
+function beamSource() {
+  const T = kiTargets()[0];
+  if (!T) return null;
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion), fwd = camera.getWorldDirection(new THREE.Vector3());
+  const from = fx.beamFrom;
+  let src, dir, s, H;
+  if (T.P) {
+    const P = T.P;
+    const sh = avgW(P, [11, 12], new THREE.Vector3()), hp = avgW(P, [23, 24], new THREE.Vector3());
+    const rh = avgW(P, [16, 18, 20], new THREE.Vector3()), lh = avgW(P, [15, 17, 19], new THREE.Vector3());
+    H = sh.distanceTo(hp) * 2.2;
+    s = 0.6 / P.k;
+    if (from === 'tap' && beamPick && beamPick.person) {
+      const pts = bodyPoints(P, beamPick.part, beamPick.lm); src = pts[0] ? pts[0].p : sh.clone().lerp(hp, 0.6);
+    } else if (from === 'chest') src = sh.clone().lerp(hp, 0.25);
+    else if (from === 'head') src = avgW(P, [0, 7, 8], new THREE.Vector3());
+    else if (from === 'rhand') src = rh;
+    else if (from === 'lhand') src = lh;
+    else if (from === 'hands') src = rh.clone().lerp(lh, 0.5);
+    else src = sh.clone().lerp(hp, 0.62);                                  // お腹
+    // 人の「正面」はカメラの方（画面の手前）
+    dir = fwd.clone().negate();
+  } else {
+    const m = T.m;
+    _box.setFromObject(m.holder);
+    const size = _box.getSize(_sz); s = size.length() * 0.3; H = size.y;
+    const ctr = _box.getCenter(new THREE.Vector3());
+    const at = (re, frac) => { const b = findBone(m, re); return b ? b.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(ctr.x, _box.min.y + size.y * frac, ctr.z); };
+    if (from === 'tap' && beamPick && beamPick.follow) src = beamPick.follow.localToWorld(beamPick.local.clone());
+    else if (from === 'chest') src = at(/^spine2$/i, 0.68);
+    else if (from === 'head') src = at(/^head$/i, 0.9);
+    else if (from === 'rhand') src = at(/^righthand$/i, 0.6);
+    else if (from === 'lhand') src = at(/^lefthand$/i, 0.6);
+    else if (from === 'hands') { const r = findBone(m, /^righthand$/i), l = findBone(m, /^lefthand$/i);
+      src = r && l ? r.getWorldPosition(new THREE.Vector3()).lerp(l.getWorldPosition(new THREE.Vector3()), 0.5) : at(/^spine$/i, 0.5); }
+    else {                                                                 // お腹: 腰と背骨の間
+      const hb = findBone(m, /^hips$/i), sb = findBone(m, /^spine1?$/i);
+      src = hb && sb ? hb.getWorldPosition(new THREE.Vector3()).lerp(sb.getWorldPosition(new THREE.Vector3()), 0.6) : at(/^spine$/i, 0.52);
+    }
+    dir = new THREE.Vector3(0, 0, 1).applyQuaternion(m.pivot.getWorldQuaternion(new THREE.Quaternion()));   // モデルの正面
+  }
+  const body = dir.clone();   // 体の正面（放出点を体の表面まで前に出すのに使う）
+  const d = fx.beamDir;
+  if (d === 'right') dir = right.clone(); else if (d === 'left') dir = right.clone().negate();
+  else if (d === 'front') dir = fwd.clone().negate(); else if (d === 'back') dir = fwd.clone();
+  // 微調整（体の高さに対する割合）: 上下・左右
+  src.addScaledVector(camUp(), fx.beamOffY * H).addScaledVector(right, fx.beamOffX * H);
+  // 体の中から撃つと背中から突き抜けて見えるので、体の正面側の表面まで少し出す
+  if (from !== 'tap') src.addScaledVector(body.normalize(), H * 0.07);
+  return { src, dir: dir.normalize(), s: s * fx.beamWidth };
+}
+// 画面をタップして放出点を決める（モデルなら当たった所＝骨について動く、人なら近い部位）
+function beamPickAt(x, y) {
+  if (fx.kiTarget === 'person') {
+    let best = null, bd = Infinity;
+    for (const P of bodyPeople) for (const T of TAP_TARGETS) {
+      if (visOf(P, T.ids) < 0.5) continue;
+      _bv.copy(T.pt(P)).project(camera);
+      const d = Math.hypot((_bv.x + 1) / 2 * window.innerWidth - x, (1 - _bv.y) / 2 * window.innerHeight - y);
+      if (d < bd && d < 90) { bd = d; best = T; }
+    }
+    if (!best) return toast('人の体の上をタップしてください', 1600);
+    beamPick = { person: true, part: best.part, lm: best.lm };
+    toast(`放出点: ${best.label}`, 1500);
+  } else {
+    const t = fireTarget(x, y);
+    if (!t.onModel) return toast('モデルの上をタップしてください', 1600);
+    beamPick = { follow: t.follow, local: t.local };
+    toast('放出点を決めました（モデルが動いてもついていきます）', 1800);
+  }
+  fx.beamFrom = 'tap'; saveFX(); refreshFXPanel();
+  setBeamPicking(false);
+}
+function setBeamPicking(on) {
+  beamPicking = on;
+  $('beamBadge').hidden = !on;
+  if (on) { fxOpen = panelOpen = sceneOpen = false; syncPanels(); toast(fx.kiTarget === 'person' ? '光線を出したい体の場所（お腹・手など）をタップ' : '光線を出したいモデルの場所をタップ', 2200); }
+}
+
+function startBeam(quick) {
+  if (beamRun) return;
+  if (fx.kiTarget === 'person') { ensurePoseOcc().catch(() => {}); }
+  beamRun = { t: 0, phase: 'charge', boomT: 0, src: new THREE.Vector3(), dir: new THREE.Vector3(1, 0, 0), s: 0.3,
+    charge: quick ? Math.min(fx.beamCharge, 0.3) : fx.beamCharge, quick: !!quick };
+  const b = beamRun;
+  b.rb = makeRibbon(28, false);
+  b.rb.mesh.material = new THREE.ShaderMaterial({ uniforms: { uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uT: { value: 0 }, uLen: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: KI_BEAM_FRAG, side: THREE.DoubleSide, toneMapped: false });
+  b.rb.mesh.renderOrder = 8; b.rb.mesh.visible = false; scene.add(b.rb.mesh);
+  if (fx.sfx && ensureAudio()) {
+    // ためる音: だんだん高くなるうなり
+    const t0 = actx.currentTime, D = b.charge, out = sfxEvent(); setTimeout(() => out.disconnect(), (D + 1) * 1000);
+    const o = actx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(quick ? 260 : 90, t0); o.frequency.exponentialRampToValueAtTime(520, t0 + D);
+    const lp = filt('lowpass', 600, 4); lp.frequency.setValueAtTime(400, t0); lp.frequency.exponentialRampToValueAtTime(3000, t0 + D);
+    o.connect(lp).connect(envGain(t0, quick ? 0.1 : 0.18, D * 0.8, 0.25)).connect(out); o.start(t0); o.stop(t0 + D + 0.3);
+  }
+  bloomDirty = true; updateFxButtons(true);
+}
+// 発射中の音（放ちっぱなしにも対応: 止めるまで鳴り続け、止めるとすっと消える）
+function beamFireSound(b) {
+  if (!fx.sfx || !actx) return;
+  const t0 = actx.currentTime, out = sfxEvent();
+  playExplosion(b.quick ? 0.6 : 1.2, out);
+  const g = actx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 0.05); g.connect(out);
+  const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const ng = actx.createGain(); ng.gain.value = 0.7; src.connect(filt('bandpass', 700, 0.8)).connect(ng).connect(g); src.start(t0);
+  const o = actx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 200;
+  const og = actx.createGain(); og.gain.value = 0.25; o.connect(filt('lowpass', 900)).connect(og).connect(g); o.start(t0);
+  b.snd = { out, g, src, o };
+}
+function beamSoundOff(b) {
+  const sd = b.snd; if (!sd) return; b.snd = null;
+  const t = actx.currentTime;
+  sd.g.gain.cancelScheduledValues(t); sd.g.gain.setValueAtTime(sd.g.gain.value, t); sd.g.gain.linearRampToValueAtTime(0, t + 0.35);
+  setTimeout(() => { try { sd.src.stop(); sd.o.stop(); } catch (e) {} sd.out.disconnect(); }, 600);
+}
+function updateBeam(dt) {
+  const showStop = !!beamRun && fx.beamMode !== 'once' && !beamStopReq;
+  if ($('beamStop').hidden === showStop) $('beamStop').hidden = !showStop;
+  const b = beamRun; if (!b) return;
+  b.t += dt;
+  const S = beamSource();
+  if (S) { b.src.lerp(S.src, b.t < 0.05 ? 1 : 1 - Math.exp(-dt / 0.06)); b.dir.lerp(S.dir, 1 - Math.exp(-dt / 0.1)).normalize(); b.s = S.s; }
+  // 前（または横）へ撃つ時は光線を体より手前に描き、体の中から突き抜けて見えないようにする
+  b.rb.mesh.material.depthTest = fx.beamDir === 'back';
+  const cols = kiCols(), s = b.s, now = performance.now() / 1000;
+  if (b.phase === 'charge') {
+    const q = Math.min(1, b.t / b.charge);
+    if (fx.animeLines && !b.quick) { anime.lines = 0.35 + 0.65 * q; toScreenUV(b.src, anime.linesC); }
+    if (b.t >= b.charge) {
+      b.phase = 'fire'; b.ft = 0;
+      if (!b.quick) animeImpact(toScreenUV(b.src, new THREE.Vector2()));
+      else if (fx.animeShake) { anime.shake = 0.6; anime.shakeT = 0.15; }
+      beamFireSound(b);
+    }
+  } else {
+    b.ft += dt;
+    const ft = b.ft, grow = Math.min(1, ft / 0.14);
+    // 終わり方: 1回・連射は一定時間で、放ちっぱなしは「止める」まで続ける
+    const dur = fx.beamMode === 'hold' ? (b.stopAt ?? Infinity) : (fx.beamMode === 'repeat' ? 0.9 : FIRE_DUR);
+    if (fx.beamMode === 'hold' && beamStopReq && b.stopAt == null) b.stopAt = ft + 0.35;
+    const shrink = ft > dur - 0.35 ? Math.max(0, (dur - ft) / 0.35) : 1;
+    if (shrink < 1 && b.snd) beamSoundOff(b);
+    // 長さ: 手前（カメラ）に向かう時は、カメラの少し手前まで
+    let L = s * 14;
+    const fwd = camera.getWorldDirection(_kr), toward = b.dir.dot(fwd);
+    if (toward < -0.2) { const depth = _kp.subVectors(b.src, camera.position).dot(fwd); L = Math.min(L, Math.max(s, (depth - 0.15) / -toward)); }
+    const tip = b.src.clone().addScaledVector(b.dir, L * grow);
+    const pts = []; for (let i = 0; i < 28; i++) pts.push(b.src.clone().lerp(tip, i / 27));
+    b.rb.mesh.visible = true;
+    const u = b.rb.mesh.material.uniforms; u.uC1.value.copy(cols[0]); u.uC2.value.copy(cols[1]); u.uC3.value.copy(cols[2]); u.uT.value = now; u.uLen.value = L / s / 4;
+    const W = s * (fx.beamMode === 'repeat' ? 0.7 : 0.9) * shrink * (1 + 0.06 * Math.sin(ft * 45));
+    setRibbon(b.rb, pts, i => W * (0.55 + 0.45 * Math.min(1, i / 4)), () => _cTmp.setRGB(1, 1, 1));
+    // 当たった所で 💥（放ちっぱなしの時は0.7秒ごと）
+    b.boomT -= dt;
+    if (fx.beamBoom && ft > 0.16 && b.boomT <= 0 && shrink > 0.5) {
+      b.boomT = fx.beamMode === 'hold' ? 0.7 : Infinity;
+      _kp.copy(tip).project(camera);
+      if (Math.abs(_kp.x) < 1.1 && Math.abs(_kp.y) < 1.1 && _kp.z < 1) { const keep = [fx.animeImpact, fx.animeOno]; fx.animeImpact = false; if (b.quick || ft > 1) fx.animeOno = false; spawnAnimeBoom(tip); [fx.animeImpact, fx.animeOno] = keep; }
+    }
+    if (ft >= dur) endBeam();
+  }
+}
+function endBeam(force) {
+  const b = beamRun; if (!b) return;
+  beamSoundOff(b);
+  scene.remove(b.rb.mesh); b.rb.mesh.geometry.dispose(); b.rb.mesh.material.dispose();
+  beamRun = null; bloomDirty = true;
+  // 連射: 止めるまで次を撃つ
+  if (!force && fx.beamMode === 'repeat' && !beamStopReq) startBeam(true);
+  else beamStopReq = false;
+  updateFxButtons(true);
+}
+function updateKi(dt) {
+  updateKiAura(dt);
+  updateBeam(dt);
+  kiRumble(fx.kiAura && kiTargets().length > 0 || (beamRun && beamRun.phase === 'charge'), beamRun ? 0.7 : 0.4);
 }
 
 // ---------- 稲妻 ----------
@@ -5062,6 +5979,10 @@ function updateFxButtons(force) {
   else setBtn('boltBtn', '⚡ 落雷', '');
   setBtn('boltDelayBtn', countdowns.bolt ? `⏱ あと${countdowns.bolt.n}秒（押すと取消）` : '⏱ 3秒後に落雷', countdowns.bolt ? 'wait' : '');
   setBtn('windBtn', fx.wind ? '🌬 風の音オン（押すと停止）' : '🌬 風の音', fx.wind ? 'on' : '');
+  setBtn('kiAuraBtn', fx.kiAura ? '🔆 気のオーラ：オン（押すと消す）' : '🔆 気のオーラ', fx.kiAura ? 'on' : '');
+  setBtn('beamBtn', beamRun ? (fx.beamMode !== 'once' ? (beamStopReq ? '🌊 止めています…' : '■ 止める（' + BEAM_MODES[fx.beamMode] + '中）') : beamRun.phase === 'charge' ? '🌊 ためています…' : '🌊 発射中！') : '🌊 エネルギー波（ためて発射）', beamRun ? 'wait' : '');
+  setBtn('animeBtn', animePlacing ? '💥 タップで爆発（押すと終了）' : '💥 アニメ爆発（タップした所に）', animePlacing ? 'wait' : '');
+  setBtn('animeLinesBtn', fx.animeLinesHold ? '💨 集中線を出しっぱなし：オン' : '💨 集中線を出しっぱなし', fx.animeLinesHold ? 'on' : '');
   setBtn('bodyBtn', fx.bodyOn ? '🧍 人物エフェクト：オン（押すと止める）' : '🧍 人物エフェクト：オフ', fx.bodyOn ? 'on' : '');
   setBtn('bodyPickBtn', bodyPicking ? '👆 タップでつける（押すと終了）' : '👆 画面の人をタップしてつける', bodyPicking ? 'wait' : '');
   setBtn('fireBtn', firePlacing ? '🔥 タップで置く（押すと終了）' : '🔥 タップで炎を置く', firePlacing ? 'wait' : '');
@@ -5172,6 +6093,8 @@ function updateFXInner(dt) {
   updateEntr(dt);
   updateVideos(performance.now() / 1000);
   updateBody(performance.now(), dt);
+  updateKi(Math.min(dt, 0.1));
+  updateAnime(Math.min(dt, 0.1));
   updateFires(Math.min(dt, 0.1));
   updateTrails(Math.min(dt, 0.1));
   if (qBatch) {
@@ -5375,6 +6298,80 @@ function initFXPanel() {
   $('entrAuto').addEventListener('change', e => { fx.entrAuto = e.target.checked; saveFX(); });
   $('entrInBtn').addEventListener('click', () => { if (!sel) return toast('モデルがありません'); if (fx.sfx) ensureAudio(); startEntr(sel, 1); });
   $('entrOutBtn').addEventListener('click', () => { if (!sel) return toast('モデルがありません'); if (fx.sfx) ensureAudio(); startEntr(sel, -1); });
+  // ---- アニメ調 ----
+  const chipRow2 = (id, list, key) => {
+    const box = $(id), draw = () => {
+      box.innerHTML = '';
+      for (const [k, v] of Object.entries(list)) {
+        const b = document.createElement('button'); b.className = 'chip' + (fx[key] === k ? ' on' : ''); b.textContent = v;
+        b.addEventListener('click', () => { fx[key] = k; saveFX(); draw(); });
+        box.appendChild(b);
+      }
+    };
+    draw(); fxRefreshers.push(draw);
+  };
+  chipRow2('animePalChips', Object.fromEntries(Object.entries(ANIME_PAL).map(([k, v]) => [k, v.name])), 'animePal');
+  chipRow2('animeTextChips', { auto: 'おまかせ', 'ドーン！': 'ドーン', 'ドカーン！': 'ドカーン', 'バーン！': 'バーン', 'ズドン！': 'ズドン', 'ゴゴゴゴ…': 'ゴゴゴ' }, 'animeText');
+  chipRow2('animeLinesColorChips', { black: '⚫ 黒', white: '⚪ 白' }, 'animeLinesColor');
+  bind('fxAnimeSize', 'animeSize', v => (+v).toFixed(1) + '×', () => {});
+  for (const id of ['animeOno', 'animeImpact', 'animeShake', 'animeLines']) {
+    $(id).checked = fx[id];
+    $(id).addEventListener('change', e => { fx[id] = e.target.checked; saveFX(); });
+  }
+  $('animeBtn').addEventListener('click', () => { if (fx.sfx) ensureAudio(); setAnimePlacing(!animePlacing); });
+  $('animeBadge').addEventListener('click', () => setAnimePlacing(false));
+  $('animeImpactBtn').addEventListener('click', () => {
+    fxOpen = false; syncPanels();
+    setTimeout(() => {
+      animeImpact(null);
+      if (fx.sfx && ensureAudio()) { const out = sfxEvent(); setTimeout(() => out.disconnect(), 2000); const t0 = actx.currentTime, o = actx.createOscillator();
+        o.frequency.setValueAtTime(140, t0); o.frequency.exponentialRampToValueAtTime(35, t0 + 0.3); o.connect(envGain(t0, 1.1, 0.002, 0.4)).connect(out); o.start(t0); o.stop(t0 + 0.6);
+        noiseSrc(t0, 0.25).connect(filt('lowpass', 1200)).connect(envGain(t0, 0.6, 0.002, 0.2)).connect(out); }
+    }, 250);
+  });
+  $('animeLinesBtn').addEventListener('click', () => { fx.animeLinesHold = !fx.animeLinesHold; saveFX(); updateFxButtons(true); });
+  // ---- 気のオーラ・エネルギー波 ----
+  chipRow2('kiTargetChips', { model: '🧊 選択中のモデル', person: '🧍 画面の人' }, 'kiTarget');
+  chipRow2('kiPalChips', Object.fromEntries(Object.entries(KI_PAL).map(([k, v]) => [k, v.name])), 'kiPal');
+  chipRow2('beamDirChips', { auto: '自動', right: '画面の右へ', left: '画面の左へ', front: '手前（カメラ）へ', back: '奥へ' }, 'beamDir');
+  bind('fxKiPow', 'kiPow', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxBeamCharge', 'beamCharge', v => (+v).toFixed(1) + '秒', () => {});
+  bind('fxBeamWidth', 'beamWidth', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxBeamOffY', 'beamOffY', v => (v > 0 ? '上へ' : v < 0 ? '下へ' : '') + (v ? Math.round(Math.abs(v) * 100) + '%' : 'そのまま'), () => {});
+  bind('fxBeamOffX', 'beamOffX', v => (v > 0 ? '右へ' : v < 0 ? '左へ' : '') + (v ? Math.round(Math.abs(v) * 100) + '%' : 'そのまま'), () => {});
+  chipRow2('beamModeChips', BEAM_MODES, 'beamMode');
+  {
+    const box = $('beamFromChips'), draw = () => {
+      box.innerHTML = '';
+      for (const [k, v] of Object.entries(BEAM_FROM)) {
+        const b = document.createElement('button'); b.className = 'chip' + (fx.beamFrom === k ? ' on' : ''); b.textContent = v;
+        b.addEventListener('click', () => {
+          if (k === 'tap') { if (fx.kiTarget === 'person') ensurePoseOcc().catch(() => {}); setBeamPicking(true); return; }
+          fx.beamFrom = k; saveFX(); draw();
+        });
+        box.appendChild(b);
+      }
+    };
+    draw(); fxRefreshers.push(draw);
+  }
+  $('beamBadge').addEventListener('click', () => setBeamPicking(false));
+  $('beamStop').addEventListener('click', () => { if (!beamRun) return; beamStopReq = true; if (beamRun.phase === 'charge') endBeam(true); updateFxButtons(true); });
+  for (const id of ['kiBolt', 'beamBoom']) { $(id).checked = fx[id]; $(id).addEventListener('change', e => { fx[id] = e.target.checked; saveFX(); }); }
+  $('kiAuraBtn').addEventListener('click', () => {
+    fx.kiAura = !fx.kiAura; saveFX();
+    if (fx.kiAura) { if (fx.sfx) ensureAudio(); if (fx.kiTarget === 'person') ensurePoseOcc().catch(() => {}); if (!kiTargets().length && fx.kiTarget === 'model') toast('モデルを読み込むと、そのまわりにオーラが出ます'); }
+    updateFxButtons(true);
+  });
+  $('beamBtn').addEventListener('click', () => {
+    if (beamRun) { if (fx.beamMode === 'once') return; beamStopReq = true; if (beamRun.phase === 'charge') endBeam(true); updateFxButtons(true); return; }   // 連射・放ちっぱなしを止める
+    beamStopReq = false;
+    if (fx.kiTarget === 'model' && !kiTargets().length) return toast('モデルがありません（対象を「画面の人」にすると人から撃てます）');
+    if (fx.sfx) ensureAudio();
+    if (fx.kiTarget === 'person') ensurePoseOcc().catch(() => {});
+    fxOpen = false; syncPanels();
+    setTimeout(startBeam, 300);
+    updateFxButtons(true);
+  });
   // ---- 人物エフェクト ----
   const chipRow = (id, list, key, label = v => v) => {
     const box = $(id), draw = () => {
@@ -5546,7 +6543,8 @@ function initFXPanel() {
     fxRefreshers.forEach(f => f());
     for (const [id, key] of [['fxBloom', 'bloom'], ['fxGrain', 'grain'], ['fxVig', 'vig'], ['sfxOn', 'sfx'], ['sfxRain', 'sfxRain'],
       ['sfxSparkle', 'sfxSparkle'], ['boltTiltRand', 'boltTiltRand'], ['entrAuto', 'entrAuto'], ['bgmLoop', 'bgmLoop'], ['bgmWithRec', 'bgmWithRec'],
-      ['sfxFire', 'sfxFire'], ['trailReal', 'trailReal'], ['trailHorizon', 'trailHorizon']]) $(id).checked = !!fx[key];
+      ['sfxFire', 'sfxFire'], ['trailReal', 'trailReal'], ['trailHorizon', 'trailHorizon'],
+      ['animeOno', 'animeOno'], ['animeImpact', 'animeImpact'], ['animeShake', 'animeShake'], ['animeLines', 'animeLines'], ['kiBolt', 'kiBolt'], ['beamBoom', 'beamBoom']]) $(id).checked = !!fx[key];
     $('occMode').value = fx.occMode; $('boltTarget').value = fx.boltTarget; $('fxBoltTilt').disabled = fx.boltTiltRand;
     if (sfxMaster) sfxMaster.gain.value = fx.sfxVol;
     if (bgm.gain) bgm.gain.gain.value = fx.bgmVol;
