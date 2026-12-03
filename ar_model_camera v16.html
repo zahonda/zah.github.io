@@ -380,6 +380,7 @@
   <div class="prow"><span>光線の種類</span></div>
   <div class="chips" id="beamStyleChips"></div>
   <div class="chips"><button class="chip" id="beamBtn">🌊 エネルギー波（ためて発射）</button></div>
+  <div class="prow"><span>水量</span><input type="range" id="fxWaterFlow" min="0.3" max="3" step="0.1"><output id="oWaterFlow"></output></div>
   <div class="prow"><span>水の弧の曲がり</span><input type="range" id="fxWaterArc" min="0" max="2.5" step="0.1"><output id="oWaterArc"></output></div>
   <div class="prow"><span>撃ち方</span></div>
   <div class="chips" id="beamModeChips"></div>
@@ -390,6 +391,8 @@
   <div class="prow"><span>前後の調整</span><input type="range" id="fxBeamOffZ" min="-0.5" max="0.5" step="0.01"><output id="oBeamOffZ"></output></div>
   <div class="prow"><span>撃つ向き</span></div>
   <div class="chips" id="beamDirChips"></div>
+  <div class="prow"><span>向き（左右）</span><input type="range" id="fxBeamYaw" min="-180" max="180" step="5"><output id="oBeamYaw"></output></div>
+  <div class="prow"><span>向き（上下）</span><input type="range" id="fxBeamPitch" min="-60" max="80" step="5"><output id="oBeamPitch"></output></div>
   <div class="prow"><span>ためる時間</span><input type="range" id="fxBeamCharge" min="0.5" max="4" step="0.1"><output id="oBeamCharge"></output></div>
   <div class="prow"><span>波の太さ</span><input type="range" id="fxBeamWidth" min="0.4" max="2.5" step="0.1"><output id="oBeamWidth"></output></div>
   <div class="prow"><label><input type="checkbox" id="beamBoom"> 当たった所で 💥</label></div>
@@ -2846,7 +2849,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', waterArc: 1, rbShape: 'arch', rbDir: 'model', rbLen: 1, rbSpeed: 1, rbEnd: 'back',
+  beamStyle: 'energy', waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, rbShape: 'arch', rbDir: 'model', rbLen: 1, rbSpeed: 1, rbEnd: 'back',
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -5457,6 +5460,12 @@ function beamSource() {
   const d = fx.beamDir;
   if (d === 'right') dir = right.clone(); else if (d === 'left') dir = right.clone().negate();
   else if (d === 'front') dir = fwd.clone().negate(); else if (d === 'back') dir = fwd.clone();
+  // 向きの微調整: 左右（床に対して水平に回す）・上下（見上げる／見下ろす）
+  {
+    const U = anchor.on ? new THREE.Vector3(0, 1, 0) : _n.clone();
+    if (fx.beamYaw) dir.applyAxisAngle(U, fx.beamYaw * D2R);
+    if (fx.beamPitch) { const k = new THREE.Vector3().crossVectors(dir, U); if (k.lengthSq() > 1e-8) dir.applyAxisAngle(k.normalize(), fx.beamPitch * D2R); }
+  }
   // 微調整（体の高さに対する割合）: 上下・左右・前後（前後は体の正面の向き）
   src.addScaledVector(camUp(), fx.beamOffY * H).addScaledVector(right, fx.beamOffX * H).addScaledVector(body.clone().normalize(), (fx.beamOffZ || 0) * H);
   // 体の中から撃つと背中から突き抜けて見えるので、体の正面側の表面まで少し出す
@@ -5502,10 +5511,12 @@ const WATER_BEAM_FRAG = NOISE2 + `
     if (body < 0.03) discard;
     vec2 su = gl_FragCoord.xy / uRes + vec2(n - 0.5, 0.5 - n) * 0.04;
     vec3 bg = texture2D(uVid, uXf.zw + su * uXf.xy).rgb;
-    vec3 col = mix(bg, vec3(0.6, 0.85, 1.0), 0.4);
-    float foam = smoothstep(0.5, 0.75, fbm2(vec2(vUv.x * uLen * 8.0 - uT * 16.0, vUv.y * 6.0))) * smoothstep(0.9, 0.2, a);
-    col = mix(col, vec3(1.0), clamp(foam + pow(1.0 - a, 5.0) * 0.5, 0.0, 1.0));
-    gl_FragColor = vec4(col, body * (0.7 + foam * 0.3));
+    // はっきり見えるように: 水色を濃く、まん中に白い芯、ふちに光る縁取り
+    vec3 col = mix(bg, vec3(0.28, 0.62, 1.0), 0.78);
+    float foam = smoothstep(0.45, 0.7, fbm2(vec2(vUv.x * uLen * 8.0 - uT * 16.0, vUv.y * 6.0))) * smoothstep(0.95, 0.15, a);
+    col = mix(col, vec3(1.0), clamp(foam + smoothstep(0.45, 0.0, a) * 0.75, 0.0, 1.0));
+    col += vec3(0.7, 0.9, 1.0) * smoothstep(0.55, 0.85, a) * smoothstep(1.0, 0.8, a) * 0.6;
+    gl_FragColor = vec4(col, body * (0.88 + foam * 0.12));
     #include <colorspace_fragment>
   }`;
 function startBeam(quick) {
@@ -5540,7 +5551,7 @@ function beamFireSound(b) {
   const t0 = actx.currentTime, out = sfxEvent();
   if (b.water) {
     // 放水の音: シャーッという水の噴き出す音＋低いゴーッ
-    const g = actx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 0.08); g.connect(out);
+    const g = actx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(Math.min(1.6, 0.6 + 0.4 * fx.waterFlow), t0 + 0.08); g.connect(out);
     const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
     const ng = actx.createGain(); ng.gain.value = 0.55; src.connect(filt('bandpass', 2600, 0.6)).connect(ng).connect(g);
     const ng2 = actx.createGain(); ng2.gain.value = 0.4; src.connect(filt('lowpass', 350)).connect(ng2).connect(g); src.start(t0);
@@ -5626,28 +5637,29 @@ function updateWaterBeam(b, dt, ft, grow, shrink, L, s) {
   const pts = []; for (let i = 0; i < 40; i++) pts.push(P(tEnd * i / 39));
   b.rb.mesh.visible = true;
   const u = b.rb.mesh.material.uniforms; u.uVid.value = videoTex; vidXf(u.uXf.value); u.uRes.value.set(canvas.width, canvas.height); u.uT.value = performance.now() / 1000; u.uLen.value = L / s / 4;
-  const W = s * 0.45 * shrink * (1 + 0.05 * Math.sin(ft * 50));
+  const flow = fx.waterFlow;
+  const W = s * 0.45 * Math.sqrt(flow) * shrink * (1 + 0.05 * Math.sin(ft * 50));
   setRibbon(b.rb, pts, i => W * (0.35 + 0.65 * Math.min(1, i / 6)) * (1 + i / 39 * 0.6), () => _cTmp.setRGB(1, 1, 1));
   // 流れから飛び散るしずく
-  const rate = 90 * shrink;
-  b.wacc = (b.wacc || 0) + rate * dt;
+  const rate = 160 * flow * shrink;
+  b.wacc = Math.min(200, (b.wacc || 0) + rate * dt);
   while (b.wacc >= 1) {
     b.wacc--;
     const t = Math.random() * tEnd, p = P(t), tan = P(Math.min(tEnd, t + 0.02)).sub(p).normalize();
     _kv.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(s * 0.6).addScaledVector(tan, s * 2.5);
-    waterDrop(p, _kv.clone(), s * (0.02 + Math.random() * 0.04), 0.4 + Math.random() * 0.4, 1);
+    waterDrop(p, _kv.clone(), s * (0.03 + Math.random() * 0.05) * Math.sqrt(flow), 0.4 + Math.random() * 0.4, 1);
   }
   // 当たった所: しぶきと波紋
   const tip = hit || pts[pts.length - 1];
   if (shrink > 0.3) {
-    b.hacc = (b.hacc || 0) + 70 * dt;
+    b.hacc = Math.min(200, (b.hacc || 0) + 120 * flow * dt);
     while (b.hacc >= 1) {
       b.hacc--;
       const out = new THREE.Vector3(Math.random() - 0.5, 0, Math.random() - 0.5).normalize();
       const v = (hit ? _n.clone().multiplyScalar(s * (1 + Math.random() * 1.6)) : new THREE.Vector3()).addScaledVector(out, s * (0.5 + Math.random())).addScaledVector(b.dir, s * 0.8);
-      waterDrop(tip.clone(), v, s * (0.025 + Math.random() * 0.04), 0.5 + Math.random() * 0.4, 1);
+      waterDrop(tip.clone(), v.multiplyScalar(Math.sqrt(flow)), s * (0.035 + Math.random() * 0.05), 0.5 + Math.random() * 0.4, 1);
     }
-    if (hit) { b.rT = (b.rT || 0) - dt; if (b.rT <= 0) { b.rT = 0.25; spawnRipple(hit, s * (1.2 + Math.random() * 0.6), true); } }
+    if (hit) { b.rT = (b.rT || 0) - dt; if (b.rT <= 0) { b.rT = 0.22; spawnRipple(hit, s * (1.2 + Math.random() * 0.6) * Math.sqrt(flow), true); } }
   }
 }
 function endBeam(force) {
@@ -7444,6 +7456,9 @@ function initFXPanel() {
   chipRow2('beamModeChips', BEAM_MODES, 'beamMode');
   chipRow2('beamStyleChips', { energy: '⚡ エネルギー波', water: '💧 水の光線（放水）' }, 'beamStyle');
   bind('fxWaterArc', 'waterArc', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxWaterFlow', 'waterFlow', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxBeamYaw', 'beamYaw', v => (v > 0 ? '左へ' : v < 0 ? '右へ' : '') + (v ? Math.abs(v) + '°' : 'そのまま'), () => {});
+  bind('fxBeamPitch', 'beamPitch', v => (v > 0 ? '上へ' : v < 0 ? '下へ' : '') + (v ? Math.abs(v) + '°' : 'そのまま'), () => {});
   {
     const box = $('beamFromChips'), draw = () => {
       box.innerHTML = '';
