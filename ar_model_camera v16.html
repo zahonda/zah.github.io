@@ -342,6 +342,7 @@
   <div class="chips" id="beamFromChips"></div>
   <div class="prow"><span>上下の調整</span><input type="range" id="fxBeamOffY" min="-0.5" max="0.5" step="0.01"><output id="oBeamOffY"></output></div>
   <div class="prow"><span>左右の調整</span><input type="range" id="fxBeamOffX" min="-0.5" max="0.5" step="0.01"><output id="oBeamOffX"></output></div>
+  <div class="prow"><span>前後の調整</span><input type="range" id="fxBeamOffZ" min="-0.5" max="0.5" step="0.01"><output id="oBeamOffZ"></output></div>
   <div class="prow"><span>撃つ向き</span></div>
   <div class="chips" id="beamDirChips"></div>
   <div class="prow"><span>ためる時間</span><input type="range" id="fxBeamCharge" min="0.5" max="4" step="0.1"><output id="oBeamCharge"></output></div>
@@ -2757,7 +2758,7 @@ const FX_DEFAULT = {
   bgmVol: 0.6, bgmLoop: true, bgmWithRec: true,
   fireSize: 1, firePow: 1, sfxFire: true,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0,
+  beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
   trail: false, trailSpeed: 6, trailLen: 180, trailN: 900, trailBright: 1, trailWidth: 1, trailAlt: 35, trailAz: 0, trailReal: true, trailHorizon: true,
@@ -5352,8 +5353,8 @@ function beamSource() {
   const d = fx.beamDir;
   if (d === 'right') dir = right.clone(); else if (d === 'left') dir = right.clone().negate();
   else if (d === 'front') dir = fwd.clone().negate(); else if (d === 'back') dir = fwd.clone();
-  // 微調整（体の高さに対する割合）: 上下・左右
-  src.addScaledVector(camUp(), fx.beamOffY * H).addScaledVector(right, fx.beamOffX * H);
+  // 微調整（体の高さに対する割合）: 上下・左右・前後（前後は体の正面の向き）
+  src.addScaledVector(camUp(), fx.beamOffY * H).addScaledVector(right, fx.beamOffX * H).addScaledVector(body.clone().normalize(), (fx.beamOffZ || 0) * H);
   // 体の中から撃つと背中から突き抜けて見えるので、体の正面側の表面まで少し出す
   if (from !== 'tap') src.addScaledVector(body.normalize(), H * 0.07);
   return { src, dir: dir.normalize(), s: s * fx.beamWidth };
@@ -6339,6 +6340,7 @@ function initFXPanel() {
   bind('fxBeamWidth', 'beamWidth', v => (+v).toFixed(1) + '×', () => {});
   bind('fxBeamOffY', 'beamOffY', v => (v > 0 ? '上へ' : v < 0 ? '下へ' : '') + (v ? Math.round(Math.abs(v) * 100) + '%' : 'そのまま'), () => {});
   bind('fxBeamOffX', 'beamOffX', v => (v > 0 ? '右へ' : v < 0 ? '左へ' : '') + (v ? Math.round(Math.abs(v) * 100) + '%' : 'そのまま'), () => {});
+  bind('fxBeamOffZ', 'beamOffZ', v => (v > 0 ? '前へ' : v < 0 ? '後ろへ' : '') + (v ? Math.round(Math.abs(v) * 100) + '%' : 'そのまま'), () => {});
   chipRow2('beamModeChips', BEAM_MODES, 'beamMode');
   {
     const box = $('beamFromChips'), draw = () => {
