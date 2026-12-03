@@ -283,6 +283,23 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
+  <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
+  <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
+  <div class="pnote" id="bodyStatus"></div>
+  <div class="prow" style="margin-top:4px"><span>部位</span></div>
+  <div class="chips" id="bodyPartChips"></div>
+  <div class="prow"><span>エフェクト</span></div>
+  <div class="chips" id="bodyFxChips"></div>
+  <div class="prow"><span>色</span></div>
+  <div class="chips" id="bodyColorChips"></div>
+  <div class="chips">
+    <button class="chip" id="bodyAddBtn">＋ つける</button>
+    <button class="chip" id="bodyPickBtn">👆 画面の人をタップしてつける</button>
+  </div>
+  <div class="prow"><span>大きさ</span><input type="range" id="fxBodySize" min="0.4" max="2.5" step="0.1"><output id="oBodySize"></output></div>
+  <div class="prow"><span>つけているもの</span></div>
+  <div class="chips" id="bodyList"></div>
+  <div class="pnote">左右は本人から見た左右です。3人まで同時に追えます。手が体の後ろに隠れるなど部位が見えないと薄れて消えます。「人物の前後関係：距離で判定」と一緒に使うと、体の後ろ側のエフェクトは体で隠れます。炎の音・照り返しは「炎」の設定と共通です。</div>
   <h4>🧍 人物の前後関係</h4>
   <div class="chips"><button class="chip" id="occBtn">🧍 人をモデルより手前に表示</button></div>
   <div class="prow"><span>前後の判定</span>
@@ -336,23 +353,6 @@
   </div>
   <div class="prow"><span>大きさ</span><input type="range" id="fxBoomSize" min="0.4" max="3" step="0.1"><output id="oBoomSize"></output></div>
 
-  <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
-  <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
-  <div class="pnote" id="bodyStatus"></div>
-  <div class="prow" style="margin-top:4px"><span>部位</span></div>
-  <div class="chips" id="bodyPartChips"></div>
-  <div class="prow"><span>エフェクト</span></div>
-  <div class="chips" id="bodyFxChips"></div>
-  <div class="prow"><span>色</span></div>
-  <div class="chips" id="bodyColorChips"></div>
-  <div class="chips">
-    <button class="chip" id="bodyAddBtn">＋ つける</button>
-    <button class="chip" id="bodyPickBtn">👆 画面の人をタップしてつける</button>
-  </div>
-  <div class="prow"><span>大きさ</span><input type="range" id="fxBodySize" min="0.4" max="2.5" step="0.1"><output id="oBodySize"></output></div>
-  <div class="prow"><span>つけているもの</span></div>
-  <div class="chips" id="bodyList"></div>
-  <div class="pnote">左右は本人から見た左右です。3人まで同時に追えます。手が体の後ろに隠れるなど部位が見えないと薄れて消えます。「人物の前後関係：距離で判定」と一緒に使うと、体の後ろ側のエフェクトは体で隠れます。炎の音・照り返しは「炎」の設定と共通です。</div>
   <h4>🔥 炎</h4>
   <div class="chips">
     <button class="chip" id="fireBtn">🔥 タップで炎を置く</button>
