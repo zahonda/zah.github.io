@@ -340,6 +340,17 @@
   <div class="prow"><span>水中の強さ</span><input type="range" id="fxUwAmt" min="0.3" max="2" step="0.1"><output id="oUwAmt"></output></div>
   <div class="prow"><label><input type="checkbox" id="rainRipples"> 雨の時は床に波紋を出す</label></div>
   <div class="pnote">シャボン玉はタップするとパチンと割れます。水しぶきは「水しぶき」を押してから画面をタップ（床ならしぶきと波紋、モデルならその場所でしぶき）。水中モードは背景がゆらゆら揺れ、モデルに水底の光の網目が映ります。</div>
+  <h4>🌈 虹の道</h4>
+  <div class="chips"><button class="chip" id="rbBtn">🌈 虹の道を出して歩く</button></div>
+  <div class="prow"><span>道の形</span></div>
+  <div class="chips" id="rbShapeChips"></div>
+  <div class="prow"><span>のびる向き</span></div>
+  <div class="chips" id="rbDirChips"></div>
+  <div class="prow"><span>端まで来たら</span></div>
+  <div class="chips" id="rbEndChips"></div>
+  <div class="prow"><span>道の長さ</span><input type="range" id="fxRbLen" min="0.4" max="3" step="0.1"><output id="oRbLen"></output></div>
+  <div class="prow"><span>歩く速さ</span><input type="range" id="fxRbSpeed" min="0.2" max="3" step="0.1"><output id="oRbSpeed"></output></div>
+  <div class="pnote">選択中のモデルの足元から虹がのび、モデルがその上を進みます（止めると元の場所に戻ります）。モデルのアニメはそのまま動くので、歩くアニメ（Mixamoの Walking など）を選んでおくと本当に歩いて見えます。形・向き・長さを変えたら、もう一度出し直してください。</div>
   <h4>💢 アニメ調</h4>
   <div class="chips">
     <button class="chip" id="animeBtn">💥 アニメ爆発（タップした所に）</button>
@@ -366,7 +377,10 @@
   <div class="chips"><button class="chip" id="kiAuraBtn">🔆 気のオーラ</button></div>
   <div class="prow"><span>オーラの強さ</span><input type="range" id="fxKiPow" min="0.4" max="2" step="0.1"><output id="oKiPow"></output></div>
   <div class="prow"><label><input type="checkbox" id="kiBolt"> 稲妻をまとう</label></div>
+  <div class="prow"><span>光線の種類</span></div>
+  <div class="chips" id="beamStyleChips"></div>
   <div class="chips"><button class="chip" id="beamBtn">🌊 エネルギー波（ためて発射）</button></div>
+  <div class="prow"><span>水の弧の曲がり</span><input type="range" id="fxWaterArc" min="0" max="2.5" step="0.1"><output id="oWaterArc"></output></div>
   <div class="prow"><span>撃ち方</span></div>
   <div class="chips" id="beamModeChips"></div>
   <div class="prow"><span>放出点</span></div>
@@ -613,7 +627,7 @@
 <div id="countdown"></div>
 <button id="wballBadge" hidden>🫧 タップした所に水の玉（ここを押すと終了）</button>
 <button id="splashBadge" hidden>💦 タップした所で水しぶき（ここを押すと終了）</button>
-<button id="beamStop" hidden>■ エネルギー波を止める</button>
+<button id="beamStop" hidden>■ 光線を止める</button>
 <button id="beamBadge" hidden>👆 光線を出す場所をタップ（ここを押すと終了）</button>
 <button id="animeBadge" hidden>💥 タップした所で爆発（ここを押すと終了）</button>
 <button id="bodyBadge" class="pbadge" hidden>👆 人の手・頭・足などをタップ（ここを押すと終了）</button>
@@ -2498,6 +2512,28 @@ const _n = new THREE.Vector3(), _f = new THREE.Vector3(), _d = new THREE.Vector3
 
 const _u = new THREE.Box3(), _uc = new THREE.Vector3();
 
+let groundFrame = 0;
+function lowestVertexD(m, n) {
+  const c = m._low || (m._low = { f: -99, d: null, n: new THREE.Vector3() });
+  if (groundFrame - c.f < 4 && c.n.equals(n) && c.d != null) return c.d;
+  c.f = groundFrame; c.n.copy(n);
+  let best = Infinity, budget = 6000;
+  const meshes = []; let tot = 0;
+  m.holder.updateMatrixWorld(true);
+  m.holder.traverse(o => { const pa = o.isMesh && o.visible && o.geometry && o.geometry.attributes.position; if (pa) { meshes.push(o); tot += pa.count; } });
+  if (!tot) return (c.d = null);
+  const step = Math.max(1, Math.ceil(tot / budget));
+  for (const o of meshes) {
+    const pa = o.geometry.attributes.position;
+    for (let i = 0; i < pa.count; i += step) {
+      if (o.isSkinnedMesh && o.getVertexPosition) o.getVertexPosition(i, _lv); else _lv.fromBufferAttribute(pa, i);
+      _lv.applyMatrix4(o.matrixWorld);
+      const d = _lv.dot(n); if (d < best) best = d;
+    }
+  }
+  return (c.d = isFinite(best) ? best : null);
+}
+const _lv = new THREE.Vector3();
 function updateLightAndShadow() {
   const night = solar.on && solar.below;
   sun.intensity = night ? light.int * 0.08 : light.int;
@@ -2509,6 +2545,7 @@ function updateLightAndShadow() {
   _f.set(0, -Math.sin(t), Math.cos(t));
 
   _u.makeEmpty();
+  groundFrame++;
   for (const m of models) {
     m.ground.material.opacity = light.opacity * (m.shadowK ?? 1);   // 登場・退場中は影も薄く
     m.ground.visible = false;
@@ -2524,6 +2561,10 @@ function updateLightAndShadow() {
       _v.set(i & 1 ? _box.max.x : _box.min.x, i & 2 ? _box.max.y : _box.min.y, i & 4 ? _box.max.z : _box.min.z);
       minD = Math.min(minD, _v.dot(_n));
     }
+    // 箱の角ではなく、実際の体（アニメ中の形）でいちばん低い点に床を合わせる。
+    // 床を傾けている時に、箱の角のせいで床が足より下にずれる（影や映り込みが足から離れる）のを防ぐ
+    const vd = lowestVertexD(m, _n);
+    if (vd != null) minD = vd;
     m.ground.position.copy(_c).addScaledVector(_n, minD - _c.dot(_n) - 0.001 * r);
     m.ground.rotation.set(-Math.PI / 2 + t, 0, 0);
     m.ground.scale.setScalar(r * 8);
@@ -2805,6 +2846,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamCharge: 1.5, beamWidth: 1, beamBoom: true,
+  beamStyle: 'energy', waterArc: 1, rbShape: 'arch', rbDir: 'model', rbLen: 1, rbSpeed: 1, rbEnd: 'back',
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -2954,6 +2996,7 @@ function updateBloomSelection() {
   if (trail.mesh && trail.mesh.visible) selc.add(trail.mesh);
   if (ki.bb) selc.add(ki.bb.mesh);
   if (beamRun) selc.add(beamRun.rb.mesh);
+  if (rbw.mesh) selc.add(rbw.mesh);
   for (const r of animeRuns) { if (r.star) selc.add(r.star); r.streaks.forEach(rb => selc.add(rb.mesh)); }
   for (const v of bodyInst.values()) v.group.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite) selc.add(o); });
   for (const r of entrRuns) r.group.traverse(o => { if ((o.isMesh || o.isPoints) && o.material.blending === THREE.AdditiveBlending) selc.add(o); });
@@ -5448,18 +5491,40 @@ function setBeamPicking(on) {
   if (on) { fxOpen = panelOpen = sceneOpen = false; syncPanels(); toast(fx.kiTarget === 'person' ? '光線を出したい体の場所（お腹・手など）をタップ' : '光線を出したいモデルの場所をタップ', 2200); }
 }
 
+// 水の光線: 背景が透けてゆがむ水の流れ＋まん中の白い泡の筋
+const WATER_BEAM_FRAG = NOISE2 + `
+  uniform sampler2D uVid; uniform vec4 uXf; uniform vec2 uRes; uniform float uT, uLen; varying vec2 vUv;
+  void main(){
+    float a = abs(vUv.y * 2.0 - 1.0);
+    float n = fbm2(vec2(vUv.x * uLen * 3.0 - uT * 9.0, vUv.y * 3.0));
+    float st = smoothstep(0.0, 0.06, vUv.x);
+    float body = smoothstep(1.0, 0.6 - n * 0.35, a / max(0.3 + 0.7 * st, 0.01));
+    if (body < 0.03) discard;
+    vec2 su = gl_FragCoord.xy / uRes + vec2(n - 0.5, 0.5 - n) * 0.04;
+    vec3 bg = texture2D(uVid, uXf.zw + su * uXf.xy).rgb;
+    vec3 col = mix(bg, vec3(0.6, 0.85, 1.0), 0.4);
+    float foam = smoothstep(0.5, 0.75, fbm2(vec2(vUv.x * uLen * 8.0 - uT * 16.0, vUv.y * 6.0))) * smoothstep(0.9, 0.2, a);
+    col = mix(col, vec3(1.0), clamp(foam + pow(1.0 - a, 5.0) * 0.5, 0.0, 1.0));
+    gl_FragColor = vec4(col, body * (0.7 + foam * 0.3));
+    #include <colorspace_fragment>
+  }`;
 function startBeam(quick) {
   if (beamRun) return;
+  const water = fx.beamStyle === 'water';
   if (fx.kiTarget === 'person') { ensurePoseOcc().catch(() => {}); }
   beamRun = { t: 0, phase: 'charge', boomT: 0, src: new THREE.Vector3(), dir: new THREE.Vector3(1, 0, 0), s: 0.3,
-    charge: quick ? Math.min(fx.beamCharge, 0.3) : fx.beamCharge, quick: !!quick };
+    charge: water ? 0.25 : quick ? Math.min(fx.beamCharge, 0.3) : fx.beamCharge, quick: !!quick, water };
   const b = beamRun;
-  b.rb = makeRibbon(28, false);
-  b.rb.mesh.material = new THREE.ShaderMaterial({ uniforms: { uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uT: { value: 0 }, uLen: { value: 1 } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: KI_BEAM_FRAG, side: THREE.DoubleSide, toneMapped: false });
+  b.rb = makeRibbon(40, false);
+  b.rb.mesh.material = water
+    ? new THREE.ShaderMaterial({ uniforms: { uVid: { value: null }, uXf: { value: new THREE.Vector4() }, uRes: { value: new THREE.Vector2() }, uT: { value: 0 }, uLen: { value: 1 } },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: WATER_BEAM_FRAG, side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false })
+    : new THREE.ShaderMaterial({ uniforms: { uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uT: { value: 0 }, uLen: { value: 1 } },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: KI_BEAM_FRAG, side: THREE.DoubleSide, toneMapped: false });
   b.rb.mesh.renderOrder = 8; b.rb.mesh.visible = false; scene.add(b.rb.mesh);
-  if (fx.sfx && ensureAudio()) {
+  if (fx.sfx && ensureAudio() && !water) {
     // ためる音: だんだん高くなるうなり
     const t0 = actx.currentTime, D = b.charge, out = sfxEvent(); setTimeout(() => out.disconnect(), (D + 1) * 1000);
     const o = actx.createOscillator(); o.type = 'sawtooth';
@@ -5473,6 +5538,16 @@ function startBeam(quick) {
 function beamFireSound(b) {
   if (!fx.sfx || !actx) return;
   const t0 = actx.currentTime, out = sfxEvent();
+  if (b.water) {
+    // 放水の音: シャーッという水の噴き出す音＋低いゴーッ
+    const g = actx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 0.08); g.connect(out);
+    const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const ng = actx.createGain(); ng.gain.value = 0.55; src.connect(filt('bandpass', 2600, 0.6)).connect(ng).connect(g);
+    const ng2 = actx.createGain(); ng2.gain.value = 0.4; src.connect(filt('lowpass', 350)).connect(ng2).connect(g); src.start(t0);
+    const o = actx.createOscillator(); o.frequency.value = 40; const og = actx.createGain(); og.gain.value = 0; o.connect(og).connect(g); o.start(t0);
+    b.snd = { out, g, src, o };
+    return;
+  }
   playExplosion(b.quick ? 0.6 : 1.2, out);
   const g = actx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 0.05); g.connect(out);
   const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
@@ -5499,10 +5574,11 @@ function updateBeam(dt) {
   const cols = kiCols(), s = b.s, now = performance.now() / 1000;
   if (b.phase === 'charge') {
     const q = Math.min(1, b.t / b.charge);
-    if (fx.animeLines && !b.quick) { anime.lines = 0.35 + 0.65 * q; toScreenUV(b.src, anime.linesC); }
+    if (fx.animeLines && !b.quick && !b.water) { anime.lines = 0.35 + 0.65 * q; toScreenUV(b.src, anime.linesC); }
     if (b.t >= b.charge) {
       b.phase = 'fire'; b.ft = 0;
-      if (!b.quick) animeImpact(toScreenUV(b.src, new THREE.Vector2()));
+      if (b.water) {}
+      else if (!b.quick) animeImpact(toScreenUV(b.src, new THREE.Vector2()));
       else if (fx.animeShake) { anime.shake = 0.6; anime.shakeT = 0.15; }
       beamFireSound(b);
     }
@@ -5518,8 +5594,9 @@ function updateBeam(dt) {
     let L = s * 14;
     const fwd = camera.getWorldDirection(_kr), toward = b.dir.dot(fwd);
     if (toward < -0.2) { const depth = _kp.subVectors(b.src, camera.position).dot(fwd); L = Math.min(L, Math.max(s, (depth - 0.15) / -toward)); }
+    if (b.water) { updateWaterBeam(b, dt, ft, grow, shrink, L, s); if (ft >= dur) endBeam(); return; }
     const tip = b.src.clone().addScaledVector(b.dir, L * grow);
-    const pts = []; for (let i = 0; i < 28; i++) pts.push(b.src.clone().lerp(tip, i / 27));
+    const pts = []; for (let i = 0; i < 40; i++) pts.push(b.src.clone().lerp(tip, i / 39));
     b.rb.mesh.visible = true;
     const u = b.rb.mesh.material.uniforms; u.uC1.value.copy(cols[0]); u.uC2.value.copy(cols[1]); u.uC3.value.copy(cols[2]); u.uT.value = now; u.uLen.value = L / s / 4;
     const W = s * (fx.beamMode === 'repeat' ? 0.7 : 0.9) * shrink * (1 + 0.06 * Math.sin(ft * 45));
@@ -5532,6 +5609,45 @@ function updateBeam(dt) {
       if (Math.abs(_kp.x) < 1.1 && Math.abs(_kp.y) < 1.1 && _kp.z < 1) { const keep = [fx.animeImpact, fx.animeOno]; fx.animeImpact = false; if (b.quick || ft > 1) fx.animeOno = false; spawnAnimeBoom(tip); [fx.animeImpact, fx.animeOno] = keep; }
     }
     if (ft >= dur) endBeam();
+  }
+}
+// 水の光線: 重力で弧を描いて飛び、床に当たった所で水しぶきと波紋
+function updateWaterBeam(b, dt, ft, grow, shrink, L, s) {
+  const gdir = anchor.on ? new THREE.Vector3(0, -1, 0) : _n.clone().negate();
+  const speedL = L * 0.8, drop = L * 0.28 * fx.waterArc;
+  const P = t => b.src.clone().addScaledVector(b.dir, speedL * t).addScaledVector(gdir, drop * t * t);
+  // 床（選択中モデルの影の面）に当たる所を探す
+  let tEnd = 1.4 * grow, hit = null;
+  const g = sel && sel.ground ? sel.ground.position : null;
+  if (g) {
+    const d0 = _kp.subVectors(b.src, g).dot(_n);
+    for (let i = 1; i <= 60; i++) { const t = i / 60 * 1.4; if (P(t).sub(g).dot(_n) < 0 && d0 > 0) { tEnd = Math.min(tEnd, t); hit = t <= 1.4 * grow ? P(t) : null; break; } }
+  }
+  const pts = []; for (let i = 0; i < 40; i++) pts.push(P(tEnd * i / 39));
+  b.rb.mesh.visible = true;
+  const u = b.rb.mesh.material.uniforms; u.uVid.value = videoTex; vidXf(u.uXf.value); u.uRes.value.set(canvas.width, canvas.height); u.uT.value = performance.now() / 1000; u.uLen.value = L / s / 4;
+  const W = s * 0.45 * shrink * (1 + 0.05 * Math.sin(ft * 50));
+  setRibbon(b.rb, pts, i => W * (0.35 + 0.65 * Math.min(1, i / 6)) * (1 + i / 39 * 0.6), () => _cTmp.setRGB(1, 1, 1));
+  // 流れから飛び散るしずく
+  const rate = 90 * shrink;
+  b.wacc = (b.wacc || 0) + rate * dt;
+  while (b.wacc >= 1) {
+    b.wacc--;
+    const t = Math.random() * tEnd, p = P(t), tan = P(Math.min(tEnd, t + 0.02)).sub(p).normalize();
+    _kv.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(s * 0.6).addScaledVector(tan, s * 2.5);
+    waterDrop(p, _kv.clone(), s * (0.02 + Math.random() * 0.04), 0.4 + Math.random() * 0.4, 1);
+  }
+  // 当たった所: しぶきと波紋
+  const tip = hit || pts[pts.length - 1];
+  if (shrink > 0.3) {
+    b.hacc = (b.hacc || 0) + 70 * dt;
+    while (b.hacc >= 1) {
+      b.hacc--;
+      const out = new THREE.Vector3(Math.random() - 0.5, 0, Math.random() - 0.5).normalize();
+      const v = (hit ? _n.clone().multiplyScalar(s * (1 + Math.random() * 1.6)) : new THREE.Vector3()).addScaledVector(out, s * (0.5 + Math.random())).addScaledVector(b.dir, s * 0.8);
+      waterDrop(tip.clone(), v, s * (0.025 + Math.random() * 0.04), 0.5 + Math.random() * 0.4, 1);
+    }
+    if (hit) { b.rT = (b.rT || 0) - dt; if (b.rT <= 0) { b.rT = 0.25; spawnRipple(hit, s * (1.2 + Math.random() * 0.6), true); } }
   }
 }
 function endBeam(force) {
@@ -6126,9 +6242,12 @@ const PUDDLE_SHADER = {
       vec4 uvr = vUvR; uvr.xy += w * 0.025 * uvr.w;
       vec3 refl = texture2DProj(tDiffuse, uvr).rgb;
       float has = texture2DProj(tDiffuse, uvr).a;
-      vec3 water = vec3(0.1, 0.14, 0.18);
-      vec3 col = mix(water, refl * 1.1, 0.9 * has);
-      float a = fadeE * (0.22 + 0.68 * has);
+      // 濡れた面: 暗く沈んだ水の色に、映り込みと、空を映したようなうっすらした明るさ
+      vec3 water = vec3(0.05, 0.07, 0.09) + vec3(0.12, 0.15, 0.18) * smoothstep(0.2, -0.9, p.y);
+      vec3 col = mix(water, refl * 0.92, 0.85 * has);
+      float rim = smoothstep(0.7, 0.9, edge) * 0.35;            // ふちの水の盛り上がりの光
+      col += vec3(0.8, 0.85, 0.9) * rim;
+      float a = fadeE * (0.42 + 0.5 * has) + rim * 0.3;
       gl_FragColor = vec4(col, a);
       #include <colorspace_fragment>
     }`,
@@ -6159,7 +6278,8 @@ function updatePuddle(dt) {
   P.visible = true;
   _box.setFromObject(m.holder);
   const S = _box.getSize(_sz).length() * 1.1 * fx.puddleSize;
-  P.position.copy(m.ground.position).addScaledVector(_n, 0.002);
+  // 映り込みは足元より手前（カメラ側）に伸びるので、水たまりの中心を少し手前へ
+  P.position.copy(m.ground.position).addScaledVector(_n, 0.002).addScaledVector(_f, S * 0.22);
   P.quaternion.setFromUnitVectors(ZUP, _n);
   P.scale.set(S, S, 1);
   P.material.uniforms.uT.value = performance.now() / 1000;
@@ -6261,6 +6381,161 @@ function updateWater2(dt) {
   updateTornado(dt);
   updatePuddle(dt);
   updateWballs(dt);
+}
+
+// ---------- 🌈 虹の道（モデルが虹の上を歩いていく） ----------
+// 足元から虹の帯がのび、モデルはその上を進む。帯は7色のベタ塗りに、光るふちとキラキラが流れる
+const RB_FRAG = `
+  uniform float uT, uReveal; varying vec2 vUv;
+  vec3 band(float v){
+    vec3 c[7]; c[0] = vec3(0.93, 0.16, 0.2); c[1] = vec3(1.0, 0.55, 0.1); c[2] = vec3(1.0, 0.88, 0.2); c[3] = vec3(0.3, 0.82, 0.3);
+    c[4] = vec3(0.2, 0.62, 1.0); c[5] = vec3(0.3, 0.32, 0.9); c[6] = vec3(0.62, 0.3, 0.85);
+    int i = int(clamp(floor(v * 7.0), 0.0, 6.0));
+    return c[i];
+  }
+  void main(){
+    if (vUv.x > uReveal) discard;                                  // のびていく途中
+    float v = vUv.y;
+    vec3 col = band(v);
+    float edge = min(v, 1.0 - v);
+    col = mix(vec3(1.0), col, smoothstep(0.0, 0.05, edge));          // 白く光るふち
+    float sp = pow(max(0.0, sin(vUv.x * 80.0 - uT * 6.0 + v * 9.0) * sin(vUv.x * 33.0 + uT * 3.0 - v * 17.0)), 18.0);
+    col += vec3(1.0) * sp * 0.9;                                    // 流れるキラキラ
+    float head = smoothstep(uReveal - 0.04, uReveal, vUv.x);        // のびる先端を明るく
+    col = mix(col, vec3(1.0), head * 0.7);
+    gl_FragColor = vec4(col * 1.05, 0.93);
+    #include <colorspace_fragment>
+  }`;
+const rbw = { on: false, m: null, mesh: null, glow: null, s: 0, len: 1, pts: [], t: 0, reveal: 0, dir: 1, keep: null, sp: null, chimeT: 0 };
+function rbBasis(m) {
+  const U = anchor.on ? new THREE.Vector3(0, 1, 0) : _n.clone();
+  let F;
+  const d = fx.rbDir;
+  const camF = camera.getWorldDirection(new THREE.Vector3()), camR = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+  if (d === 'back') F = camF.clone(); else if (d === 'right') F = camR.clone(); else if (d === 'left') F = camR.clone().negate();
+  else F = new THREE.Vector3(0, 0, 1).applyQuaternion(m.pivot.quaternion);   // モデルの正面
+  F.addScaledVector(U, -F.dot(U)).normalize();
+  if (F.lengthSq() < 0.5) F.copy(camR);
+  const R = new THREE.Vector3().crossVectors(F, U).normalize();
+  return { U, F, R };
+}
+function rbPoint(st, q, out) {
+  const { start, U, F, R, L, Hh } = st;
+  if (fx.rbShape === 'rise') return out.copy(start).addScaledVector(F, L * q).addScaledVector(U, Hh * 2.2 * Math.pow(q, 1.25));
+  if (fx.rbShape === 'spiral') {
+    const r = L * 0.2, a = q * Math.PI * 2 * 1.5;
+    const c = start.clone().addScaledVector(F, r);
+    return out.copy(c).addScaledVector(F, -Math.cos(a) * r).addScaledVector(R, Math.sin(a) * r).addScaledVector(U, Hh * 1.8 * q);
+  }
+  return out.copy(start).addScaledVector(F, L * q).addScaledVector(U, Hh * Math.sin(Math.PI * q));   // アーチ
+}
+function startRainbow() {
+  const m = sel && sel.pivot.visible ? sel : models.find(x => x.pivot.visible);
+  if (!m) return toast('モデルを読み込むと、そのモデルが虹の上を歩きます');
+  stopRainbow(true);
+  _box.setFromObject(m.holder);
+  const H = _box.getSize(_sz).y;
+  const { U, F, R } = rbBasis(m);
+  // 足元（いちばん低い点）を道の始まりに
+  const low = lowestVertexD(m, U) ?? _box.min.dot(U);
+  const start = m.pivot.position.clone().addScaledVector(U, low - m.pivot.position.dot(U));
+  const st = { start, U, F, R, L: H * 3.2 * fx.rbLen, Hh: H * 1.0 * fx.rbLen, W: H * 0.42, footOff: m.pivot.position.dot(U) - low };
+  // 道の形（ここから幅を持たせた帯を作る）
+  const N = 160, pos = new Float32Array(N * 2 * 3), uv = new Float32Array(N * 2 * 2), idx = [];
+  const p = new THREE.Vector3(), p2 = new THREE.Vector3(), tan = new THREE.Vector3(), side = new THREE.Vector3();
+  let len = 0; const cum = [0];
+  for (let i = 0; i < N; i++) {
+    const q = i / (N - 1);
+    rbPoint(st, q, p); rbPoint(st, Math.min(1, q + 0.002), p2);
+    tan.subVectors(p2, p).normalize();
+    side.crossVectors(tan, U).normalize();
+    if (side.lengthSq() < 0.5) side.copy(R);
+    pos.set([p.x - side.x * st.W / 2, p.y - side.y * st.W / 2, p.z - side.z * st.W / 2, p.x + side.x * st.W / 2, p.y + side.y * st.W / 2, p.z + side.z * st.W / 2], i * 6);
+    uv.set([q, 0, q, 1], i * 4);
+    if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); len += p.distanceTo(rbw._prev); cum.push(len); }
+    rbw._prev = p.clone();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+  geo.computeBoundingSphere();
+  rbw.mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uReveal: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: RB_FRAG, side: THREE.DoubleSide, transparent: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1 }));
+  rbw.mesh.renderOrder = 2;
+  scene.add(rbw.mesh);
+  rbw.sp = makeSparks(300, 0xffffff, H * 0.05); scene.add(rbw.sp.pts);
+  Object.assign(rbw, { on: true, m, st, len, cum, t: 0, reveal: 0, dir: 1, walkT: -0.6, keep: { p: m.pivot.position.clone(), q: m.pivot.quaternion.clone() } });
+  // 現れる音（ドレミファソラシの上りのきらめき）
+  if (fx.sfx && ensureAudio()) {
+    const t0 = actx.currentTime, out = sfxEvent(); setTimeout(() => out.disconnect(), 3000);
+    [523.3, 587.3, 659.3, 698.5, 784, 880, 987.8, 1046.5].forEach((f, i) => {
+      const o = actx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+      o.connect(envGain(t0 + i * 0.09, 0.12, 0.005, 0.5)).connect(out); o.start(t0 + i * 0.09); o.stop(t0 + i * 0.09 + 0.6);
+    });
+  }
+  bloomDirty = true; updateFxButtons(true);
+}
+function stopRainbow(quiet) {
+  if (!rbw.on) return;
+  if (rbw.mesh) { scene.remove(rbw.mesh); rbw.mesh.geometry.dispose(); rbw.mesh.material.dispose(); rbw.mesh = null; }
+  if (rbw.sp) { scene.remove(rbw.sp.pts); rbw.sp.pts.geometry.dispose(); rbw.sp.pts.material.dispose(); rbw.sp = null; }
+  // モデルを元の場所に戻す
+  if (rbw.m && rbw.keep && models.includes(rbw.m)) { rbw.m.pivot.position.copy(rbw.keep.p); rbw.m.pivot.quaternion.copy(rbw.keep.q); }
+  rbw.on = false; rbw.m = null;
+  bloomDirty = true;
+  if (!quiet) updateFxButtons(true);
+}
+// 道の上の距離 d → 道の割合 q
+function rbQ(d) {
+  const c = rbw.cum, n = c.length;
+  if (d <= 0) return 0; if (d >= c[n - 1]) return 1;
+  let lo = 0, hi = n - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (c[mid] < d) lo = mid; else hi = mid; }
+  return (lo + (d - c[lo]) / Math.max(1e-6, c[hi] - c[lo])) / (n - 1);
+}
+const _rp = new THREE.Vector3(), _rp2 = new THREE.Vector3(), _rq = new THREE.Quaternion();
+function updateRainbow(dt) {
+  if (!rbw.on) return;
+  const m = rbw.m;
+  if (!models.includes(m)) { stopRainbow(); return; }
+  rbw.t += dt;
+  // 道がのびる（約1.2秒）
+  rbw.reveal = Math.min(1, rbw.reveal + dt / 1.2);
+  rbw.mesh.material.uniforms.uReveal.value = rbw.reveal;
+  rbw.mesh.material.uniforms.uT.value = rbw.t;
+  const st = rbw.st, H = st.W / 0.42;
+  // 歩く: 道がのび始めて少ししてから。速さは「モデルの身長/秒」単位
+  rbw.walkT += dt;
+  if (rbw.walkT > 0) {
+    rbw.d = (rbw.d ?? 0) + rbw.dir * dt * H * 0.9 * fx.rbSpeed;
+    const total = rbw.len;
+    if (rbw.d >= total || rbw.d <= 0) {
+      if (fx.rbEnd === 'back') { rbw.dir *= -1; rbw.d = THREE.MathUtils.clamp(rbw.d, 0, total); }
+      else if (fx.rbEnd === 'loop') rbw.d = rbw.d >= total ? 0 : total;
+      else rbw.d = THREE.MathUtils.clamp(rbw.d, 0, total);
+    }
+    const d = Math.min(rbw.d, rbw.len * rbw.reveal);
+    const q = rbQ(d), q2 = rbQ(d + rbw.dir * H * 0.05);
+    rbPoint(st, q, _rp); rbPoint(st, q2, _rp2);
+    m.pivot.position.copy(_rp).addScaledVector(st.U, st.footOff + H * 0.01);
+    // 進む向きを向く（体は傾けず、水平の向きだけ回す）
+    const fwd = _rp2.sub(_rp); fwd.addScaledVector(st.U, -fwd.dot(st.U));
+    if (fwd.lengthSq() > 1e-10) {
+      fwd.normalize();
+      const f0 = new THREE.Vector3(0, 0, 1).applyQuaternion(rbw.keep.q); f0.addScaledVector(st.U, -f0.dot(st.U)).normalize();
+      _rq.setFromUnitVectors(f0, fwd);
+      m.pivot.quaternion.slerp(_rq.multiply(rbw.keep.q), 1 - Math.exp(-dt / 0.15));
+    }
+    // 足元からこぼれるキラキラ
+    rbw.acc = (rbw.acc || 0) + dt * 40;
+    while (rbw.acc >= 1) {
+      rbw.acc--;
+      _kv.set(Math.random() - 0.5, Math.random() * 0.6, Math.random() - 0.5).multiplyScalar(H * 0.4);
+      sparkEmit(rbw.sp, _rp.copy(m.pivot.position).addScaledVector(st.U, -st.footOff).addScaledVector(st.R, (Math.random() - 0.5) * st.W * 0.6), _kv.clone(), 0.5 + Math.random() * 0.6);
+    }
+    rbw.sp.color.setHSL((rbw.t * 0.3) % 1, 0.9, 0.7);
+    if (fx.sfx && actx && performance.now() > rbw.chimeT) { rbw.chimeT = performance.now() + 450 + Math.random() * 400; playChime(); }   // 歩くたびにキラン
+  }
+  sparkUpdate(rbw.sp, dt, null, 1.2);
 }
 
 // ---------- 稲妻 ----------
@@ -6762,7 +7037,8 @@ function updateFxButtons(force) {
   setBtn('wballBtn', wballPlacing ? '🫧 タップで水の玉（押すと終了）' : '🫧 水の玉（タップした所に）', wballPlacing ? 'wait' : '');
   setBtn('uwBtn', fx.underwater ? '🌊 水中モード：オン' : '🌊 水中モード', fx.underwater ? 'on' : '');
   setBtn('kiAuraBtn', fx.kiAura ? '🔆 気のオーラ：オン（押すと消す）' : '🔆 気のオーラ', fx.kiAura ? 'on' : '');
-  setBtn('beamBtn', beamRun ? (fx.beamMode !== 'once' ? (beamStopReq ? '🌊 止めています…' : '■ 止める（' + BEAM_MODES[fx.beamMode] + '中）') : beamRun.phase === 'charge' ? '🌊 ためています…' : '🌊 発射中！') : '🌊 エネルギー波（ためて発射）', beamRun ? 'wait' : '');
+  setBtn('beamBtn', beamRun ? (fx.beamMode !== 'once' ? (beamStopReq ? '🌊 止めています…' : '■ 止める（' + BEAM_MODES[fx.beamMode] + '中）') : beamRun.phase === 'charge' ? '🌊 ためています…' : '🌊 発射中！') : (fx.beamStyle === 'water' ? '💧 水の光線を放つ' : '🌊 エネルギー波（ためて発射）'), beamRun ? 'wait' : '');
+  setBtn('rbBtn', rbw.on ? '🌈 虹の道：歩いています（押すと止めて戻る）' : '🌈 虹の道を出して歩く', rbw.on ? 'on' : '');
   setBtn('animeBtn', animePlacing ? '💥 タップで爆発（押すと終了）' : '💥 アニメ爆発（タップした所に）', animePlacing ? 'wait' : '');
   setBtn('animeLinesBtn', fx.animeLinesHold ? '💨 集中線を出しっぱなし：オン' : '💨 集中線を出しっぱなし', fx.animeLinesHold ? 'on' : '');
   setBtn('bodyBtn', fx.bodyOn ? '🧍 人物エフェクト：オン（押すと止める）' : '🧍 人物エフェクト：オフ', fx.bodyOn ? 'on' : '');
@@ -6877,6 +7153,7 @@ function updateFXInner(dt) {
   updateBody(performance.now(), dt);
   updateWater(Math.min(dt, 0.1));
   updateWater2(Math.min(dt, 0.1));
+  updateRainbow(Math.min(dt, 0.1));
   updateKi(Math.min(dt, 0.1));
   updateAnime(Math.min(dt, 0.1));
   updateFires(Math.min(dt, 0.1));
@@ -7124,6 +7401,15 @@ function initFXPanel() {
   $('wballBadge').addEventListener('click', () => setWballPlacing(false));
   $('wballClearBtn').addEventListener('click', () => { for (const b of wballs.slice()) burstWball(b); });
   $('uwBtn').addEventListener('click', () => { fx.underwater = !fx.underwater; saveFX(); if (fx.underwater && fx.sfx) ensureAudio(); updateFxButtons(true); });
+  // ---- 虹の道 ----
+  chipRow2('rbShapeChips', { arch: '🌈 アーチ', rise: '☁️ 空へのぼる', spiral: '🌀 らせん' }, 'rbShape');
+  chipRow2('rbDirChips', { model: 'モデルの正面', back: '画面の奥へ', right: '画面の右へ', left: '画面の左へ' }, 'rbDir');
+  chipRow2('rbEndChips', { back: '引き返す', loop: '最初から', stop: '止まる' }, 'rbEnd');
+  bind('fxRbLen', 'rbLen', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxRbSpeed', 'rbSpeed', v => (+v).toFixed(1) + '×', () => {});
+  $('rbBtn').addEventListener('click', () => {
+    if (rbw.on) stopRainbow(); else { if (fx.sfx) ensureAudio(); startRainbow(); if (rbw.on) { fxOpen = false; syncPanels(); } }
+  });
   // ---- アニメ調 ----
   chipRow2('animePalChips', Object.fromEntries(Object.entries(ANIME_PAL).map(([k, v]) => [k, v.name])), 'animePal');
   chipRow2('animeTextChips', { auto: 'おまかせ', 'ドーン！': 'ドーン', 'ドカーン！': 'ドカーン', 'バーン！': 'バーン', 'ズドン！': 'ズドン', 'ゴゴゴゴ…': 'ゴゴゴ' }, 'animeText');
@@ -7156,6 +7442,8 @@ function initFXPanel() {
   bind('fxBeamOffX', 'beamOffX', v => (v > 0 ? '右へ' : v < 0 ? '左へ' : '') + (v ? Math.round(Math.abs(v) * 100) + '%' : 'そのまま'), () => {});
   bind('fxBeamOffZ', 'beamOffZ', v => (v > 0 ? '前へ' : v < 0 ? '後ろへ' : '') + (v ? Math.round(Math.abs(v) * 100) + '%' : 'そのまま'), () => {});
   chipRow2('beamModeChips', BEAM_MODES, 'beamMode');
+  chipRow2('beamStyleChips', { energy: '⚡ エネルギー波', water: '💧 水の光線（放水）' }, 'beamStyle');
+  bind('fxWaterArc', 'waterArc', v => (+v).toFixed(1) + '×', () => {});
   {
     const box = $('beamFromChips'), draw = () => {
       box.innerHTML = '';
