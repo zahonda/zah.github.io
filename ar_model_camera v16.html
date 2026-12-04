@@ -75,6 +75,7 @@
     border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 14px;font-size:13px}
   #lightPanel[hidden]{display:none}
   .prow{display:flex;align-items:center;gap:10px;height:34px}
+  .prow[hidden]{display:none}
   .prow > span{width:5.5em;flex:none;color:#cfd8e6}
   .prow input[type=range]{flex:1;min-width:0;accent-color:#ffcc33}
   .prow output{width:5.8em;flex:none;text-align:right;font-variant-numeric:tabular-nums}
@@ -379,12 +380,14 @@
   <div class="prow"><label><input type="checkbox" id="kiBolt"> 稲妻をまとう</label></div>
   <div class="prow"><span>光線の種類</span></div>
   <div class="chips" id="beamStyleChips"></div>
-  <div class="chips"><button class="chip" id="beamBtn">🌊 エネルギー波（ためて発射）</button></div>
-  <div class="prow"><span>水量</span><input type="range" id="fxWaterFlow" min="0.3" max="3" step="0.1"><output id="oWaterFlow"></output></div>
-  <div class="prow"><span>水の弧の曲がり</span><input type="range" id="fxWaterArc" min="0" max="2.5" step="0.1"><output id="oWaterArc"></output></div>
+  <div class="chips"><button class="chip" id="beamBtn">🌊 エネルギー波（ためて発射）</button><button class="chip" id="beamTestBtn">🎯 試し打ち（画面を開いたまま調整）</button></div>
+  <div class="prow" style="height:auto;min-height:34px"><span style="width:auto">ためて撃つ音（変えると試し打ち中にその場で鳴り直します）</span></div>
+  <div class="chips" id="beamSndChips"></div>
+  <div class="prow" id="rowWaterFlow"><span>水量</span><input type="range" id="fxWaterFlow" min="0.3" max="3" step="0.1"><output id="oWaterFlow"></output></div>
+  <div class="prow" id="rowWaterArc"><span>水の弧の曲がり</span><input type="range" id="fxWaterArc" min="0" max="2.5" step="0.1"><output id="oWaterArc"></output></div>
   <div class="prow"><span>撃ち方</span></div>
   <div class="chips" id="beamModeChips"></div>
-  <div class="prow"><span>放出点</span></div>
+  <div class="prow" id="rowBeamFrom"><span>放出点</span></div>
   <div class="chips" id="beamFromChips"></div>
   <div class="prow"><span>上下の調整</span><input type="range" id="fxBeamOffY" min="-0.5" max="0.5" step="0.01"><output id="oBeamOffY"></output></div>
   <div class="prow"><span>左右の調整</span><input type="range" id="fxBeamOffX" min="-0.5" max="0.5" step="0.01"><output id="oBeamOffX"></output></div>
@@ -2858,7 +2861,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, rbShape: 'arch', rbDir: 'model', rbLen: 1, rbSpeed: 1, rbEnd: 'back',
+  beamStyle: 'energy', beamSnd: 'auto', waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, rbShape: 'arch', rbDir: 'model', rbLen: 1, rbSpeed: 1, rbEnd: 'back',
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -5554,6 +5557,22 @@ function beamPickAt(x, y) {
   fx.beamFrom = 'tap'; saveFX(); refreshFXPanel();
   setBeamPicking(false);
 }
+// 試し打ちの間は、設定画面を低くして光線が見えるようにし、調整の項目が見える所までスクロールする
+let beamTestSave = null;
+function beamTestBegin() {
+  const pn = $('fxPanel');
+  if (!beamTestSave) beamTestSave = { h: pn.style.height };
+  const h = Math.round(window.innerHeight * 0.36);
+  if (pn.getBoundingClientRect().height > h) pn.style.height = h + 'px';
+  // 放出点・上下左右前後・向きの調整が見える所までスクロール（止める時は上の「■ 光線を止める」でも止まります）
+  const row = $('rowBeamFrom');
+  requestAnimationFrame(() => { pn.scrollTop += row.getBoundingClientRect().top - pn.getBoundingClientRect().top - 30; });
+  toast('試し打ち中: 下の項目を動かすと、その場で光線が変わります', 2600);
+}
+function beamTestEnd() {
+  if (!beamTestSave) return;
+  $('fxPanel').style.height = beamTestSave.h; beamTestSave = null;
+}
 function setBeamPicking(on) {
   beamPicking = on;
   $('beamBadge').hidden = !on;
@@ -5579,13 +5598,15 @@ const WATER_BEAM_FRAG = NOISE2 + `
     gl_FragColor = vec4(col, body * (0.88 + foam * 0.12));
     #include <colorspace_fragment>
   }`;
-function startBeam(quick) {
+function startBeam(quick, test) {
   if (beamRun) return;
   const water = fx.beamStyle === 'water';
   if (fx.kiTarget === 'person') { ensurePoseOcc().catch(() => {}); }
   beamRun = { t: 0, phase: 'charge', boomT: 0, src: new THREE.Vector3(), dir: new THREE.Vector3(1, 0, 0), s: 0.3,
     charge: water ? 0.25 : quick ? Math.min(fx.beamCharge, 0.3) : fx.beamCharge, quick: !!quick, water,
-    streak: fx.beamStyle === 'streak' || fx.beamStyle === 'bolt', bolt: fx.beamStyle === 'bolt' };
+    streak: fx.beamStyle === 'streak' || fx.beamStyle === 'bolt', bolt: fx.beamStyle === 'bolt',
+    test: !!test, styleAt: fx.beamStyle, sndAt: fx.beamSnd };
+  if (test && !water) beamRun.charge = Math.min(fx.beamCharge, 1.5);
   const b = beamRun;
   b.rb = makeRibbon(40, false);
   b.rb.mesh.material = water
@@ -5601,63 +5622,145 @@ function startBeam(quick) {
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: KI_BEAM_FRAG, side: THREE.DoubleSide, toneMapped: false });
   b.rb.mesh.renderOrder = 8; b.rb.mesh.visible = false; scene.add(b.rb.mesh);
-  if (fx.sfx && ensureAudio() && !water) {
-    // ためる音: だんだん高くなるうなり
-    const t0 = actx.currentTime, D = b.charge, out = sfxEvent(); setTimeout(() => out.disconnect(), (D + 1) * 1000);
+  if (fx.sfx && ensureAudio() && !water) beamChargeSound(beamSndType(b), b.charge, quick);
+  bloomDirty = true; updateFxButtons(true);
+}
+// ---- ためて撃つ音の種類 ----
+const BEAM_SNDS = { auto: '光線に合わせる', rise: '🔺 うなり上昇', deep: '🫀 重低音の鼓動', crystal: '✨ キラキラ', electric: '⚡ 放電バチバチ', scifi: '🛸 SFレーザー', none: '🔇 なし' };
+function beamSndType(b) {
+  if (b.water) return 'water';
+  const t = fx.beamSnd || 'auto';
+  if (t !== 'auto') return t;
+  return b.bolt ? 'electric' : b.streak ? 'crystal' : 'rise';
+}
+function oscN(type, f, t0) { const o = actx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t0); o.start(t0); return o; }
+// ためる音（D秒かけて高まる）
+function beamChargeSound(type, D, quick) {
+  if (type === 'none' || !actx) return;
+  const t0 = actx.currentTime, out = sfxEvent(); setTimeout(() => out.disconnect(), (D + 1.2) * 1000);
+  const end = t0 + D + 0.3;
+  if (type === 'deep') {
+    // 低いうなり＋だんだん速くなる鼓動（ドクン…ドクン…ドクドクドク）
+    const o = oscN('sine', 48, t0); o.frequency.exponentialRampToValueAtTime(70, t0 + D); o.stop(end);
+    const og = envGain(t0, quick ? 0.25 : 0.45, D * 0.9, 0.3); o.connect(og).connect(out);
+    let t = t0 + 0.05, gap = Math.max(0.12, D * 0.35);
+    while (t < t0 + D) {
+      for (const [dt, pk] of [[0, 0.7], [0.13, 0.45]]) {
+        const k = oscN('sine', 62, t + dt); k.frequency.exponentialRampToValueAtTime(38, t + dt + 0.15); k.stop(t + dt + 0.25);
+        k.connect(envGain(t + dt, pk, 0.01, 0.2)).connect(out);
+      }
+      t += gap; gap = Math.max(0.16, gap * 0.72);
+    }
+    const n = noiseSrc(t0, D + 0.3, 0.5); n.connect(filt('lowpass', 160)).connect(envGain(t0, 0.35, D, 0.3)).connect(out);
+  } else if (type === 'crystal') {
+    // キラキラ: 高い音の粒がだんだん速く・高くなる＋シャララと広がる音
+    let t = t0, i = 0;
+    const notes = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31];
+    while (t < t0 + D) {
+      const q = (t - t0) / D, f = 660 * Math.pow(2, notes[i % notes.length] / 12) * (1 + Math.floor(i / notes.length));
+      const o = oscN('sine', Math.min(f, 6000), t); o.stop(t + 0.5);
+      o.connect(envGain(t, 0.08 + 0.1 * q, 0.005, 0.35)).connect(out);
+      t += Math.max(0.035, 0.18 * (1 - q * 0.8)); i++;
+    }
+    const n = noiseSrc(t0, D + 0.3); const hp = filt('bandpass', 5000, 1.5); hp.frequency.setValueAtTime(3000, t0); hp.frequency.exponentialRampToValueAtTime(9000, t0 + D);
+    n.connect(hp).connect(envGain(t0, quick ? 0.12 : 0.2, D * 0.95, 0.25)).connect(out);
+  } else if (type === 'electric') {
+    // 放電: バチッという音がだんだん増える＋ブーンという電気のうなり
+    const o = oscN('sawtooth', 60, t0); o.frequency.linearRampToValueAtTime(120, t0 + D); o.stop(end);
+    o.connect(filt('lowpass', 900)).connect(envGain(t0, quick ? 0.08 : 0.14, D * 0.9, 0.3)).connect(out);
+    let t = t0 + 0.05;
+    while (t < t0 + D) {
+      const q = (t - t0) / D, n = noiseSrc(t, 0.06, 1 + Math.random());
+      n.connect(filt('highpass', 1500 + Math.random() * 3000)).connect(envGain(t, 0.25 + 0.45 * q, 0.002, 0.03 + Math.random() * 0.05)).connect(out);
+      t += (0.04 + Math.random() * 0.25) * (1 - q * 0.8);
+    }
+  } else if (type === 'scifi') {
+    // SF: ゆれながら上がっていく電子音（ピュイイイーン）
+    const o = oscN('sine', quick ? 400 : 180, t0); o.frequency.exponentialRampToValueAtTime(1500, t0 + D); o.stop(end);
+    const vib = oscN('sine', 5, t0); vib.frequency.linearRampToValueAtTime(22, t0 + D); vib.stop(end);
+    const vg = actx.createGain(); vg.gain.setValueAtTime(15, t0); vg.gain.linearRampToValueAtTime(90, t0 + D); vib.connect(vg).connect(o.frequency);
+    const o2 = oscN('square', quick ? 402 : 181, t0); o2.frequency.exponentialRampToValueAtTime(1508, t0 + D); o2.stop(end);
+    const g2 = actx.createGain(); g2.gain.value = 0.25; o2.connect(filt('lowpass', 2500)).connect(g2);
+    const eg = envGain(t0, quick ? 0.1 : 0.16, D * 0.9, 0.25); o.connect(eg); g2.connect(eg); eg.connect(out);
+  } else {
+    // うなり上昇（これまでの音）
     const o = actx.createOscillator(); o.type = 'sawtooth';
     o.frequency.setValueAtTime(quick ? 260 : 90, t0); o.frequency.exponentialRampToValueAtTime(520, t0 + D);
     const lp = filt('lowpass', 600, 4); lp.frequency.setValueAtTime(400, t0); lp.frequency.exponentialRampToValueAtTime(3000, t0 + D);
     o.connect(lp).connect(envGain(t0, quick ? 0.1 : 0.18, D * 0.8, 0.25)).connect(out); o.start(t0); o.stop(t0 + D + 0.3);
   }
-  bloomDirty = true; updateFxButtons(true);
 }
 // 発射中の音（放ちっぱなしにも対応: 止めるまで鳴り続け、止めるとすっと消える）
 function beamFireSound(b) {
   if (!fx.sfx || !actx) return;
-  const t0 = actx.currentTime, out = sfxEvent();
-  if (b.water) {
+  const type = beamSndType(b);
+  if (type === 'none') return;
+  const t0 = actx.currentTime, out = sfxEvent(), stops = [];
+  const g = actx.createGain(); g.gain.setValueAtTime(0, t0); g.connect(out);
+  const loopNoise = () => { const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true; src.start(t0); stops.push(src); return src; };
+  const osc = (tp, f) => { const o = oscN(tp, f, t0); stops.push(o); return o; };
+  const gain = v => { const x = actx.createGain(); x.gain.value = v; return x; };
+  if (type === 'water') {
     // 放水の音: シャーッという水の噴き出す音＋低いゴーッ
-    const g = actx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(Math.min(1.6, 0.6 + 0.4 * fx.waterFlow), t0 + 0.08); g.connect(out);
-    const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-    const ng = actx.createGain(); ng.gain.value = 0.55; src.connect(filt('bandpass', 2600, 0.6)).connect(ng).connect(g);
-    const ng2 = actx.createGain(); ng2.gain.value = 0.4; src.connect(filt('lowpass', 350)).connect(ng2).connect(g); src.start(t0);
-    const o = actx.createOscillator(); o.frequency.value = 40; const og = actx.createGain(); og.gain.value = 0; o.connect(og).connect(g); o.start(t0);
-    b.snd = { out, g, src, o };
-    return;
-  }
-  if (b.bolt) {
-    // 雷の光線: バチバチと鳴り続ける放電音（ノイズを速くON/OFF）＋低いうなり
+    g.gain.linearRampToValueAtTime(Math.min(1.6, 0.6 + 0.4 * fx.waterFlow), t0 + 0.08);
+    const src = loopNoise();
+    src.connect(filt('bandpass', 2600, 0.6)).connect(gain(0.55)).connect(g);
+    src.connect(filt('lowpass', 350)).connect(gain(0.4)).connect(g);
+  } else if (type === 'electric') {
+    // バチバチと鳴り続ける放電音（ノイズを速くON/OFF）＋低いうなり
     playExplosion(b.quick ? 0.5 : 0.9, out);
-    const g = actx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 0.03); g.connect(out);
-    const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-    const crack = actx.createGain(); crack.gain.value = 0.35;
-    const lfo = actx.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 19;
-    const lfoG = actx.createGain(); lfoG.gain.value = 0.35; lfo.connect(lfoG).connect(crack.gain); lfo.start(t0);
+    g.gain.linearRampToValueAtTime(1, t0 + 0.03);
+    const src = loopNoise(), crack = gain(0.35);
+    const lfo = osc('square', 19), lfoG = gain(0.35); lfo.connect(lfoG).connect(crack.gain);
     src.connect(filt('highpass', 1800)).connect(crack).connect(g);
-    const hum = actx.createGain(); hum.gain.value = 0.5; src.connect(filt('bandpass', 300, 1.2)).connect(hum).connect(g); src.start(t0);
-    const o = actx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 110;
-    const og = actx.createGain(); og.gain.value = 0.12; o.connect(filt('lowpass', 700)).connect(og).connect(g); o.start(t0);
-    b.snd = { out, g, src, o, lfo };
-    return;
+    src.connect(filt('bandpass', 300, 1.2)).connect(gain(0.5)).connect(g);
+    osc('sawtooth', 110).connect(filt('lowpass', 700)).connect(gain(0.12)).connect(g);
+  } else if (type === 'deep') {
+    // ドーン＋ゴォォォという低い轟き
+    playExplosion(b.quick ? 0.9 : 1.6, out);
+    g.gain.linearRampToValueAtTime(1, t0 + 0.06);
+    const src = loopNoise(); src.connect(filt('lowpass', 220)).connect(gain(1.1)).connect(g);
+    src.connect(filt('bandpass', 600, 0.7)).connect(gain(0.25)).connect(g);
+    osc('sine', 42).connect(gain(0.5)).connect(g);
+  } else if (type === 'crystal') {
+    // シャーンと光る音: 高い和音のきらめき＋風を切る音
+    g.gain.linearRampToValueAtTime(1, t0 + 0.04);
+    const tr = osc('sine', 9), trg = gain(0.3); tr.connect(trg);
+    for (const f of [1320, 1760, 2640]) { const o = osc('sine', f), og = gain(0.06); trg.connect(og.gain); o.connect(og).connect(g); }
+    const src = loopNoise(), bp = filt('bandpass', 4500, 0.9); src.connect(bp).connect(gain(0.45)).connect(g);
+    bp.frequency.setValueAtTime(8000, t0); bp.frequency.exponentialRampToValueAtTime(3000, t0 + 0.4);
+    const ping = oscN('sine', 2200, t0); ping.frequency.exponentialRampToValueAtTime(3300, t0 + 0.15); ping.stop(t0 + 0.8);
+    ping.connect(envGain(t0, 0.35, 0.005, 0.7)).connect(out);
+  } else if (type === 'scifi') {
+    // ピューン（高い音が急降下）＋震える電子音が続く
+    g.gain.linearRampToValueAtTime(1, t0 + 0.02);
+    const pew = oscN('square', 2400, t0); pew.frequency.exponentialRampToValueAtTime(260, t0 + 0.35); pew.stop(t0 + 0.45);
+    pew.connect(filt('lowpass', 3000)).connect(envGain(t0, 0.3, 0.005, 0.4)).connect(out);
+    const o = osc('sawtooth', 330), vib = osc('sine', 28), vg = gain(25); vib.connect(vg).connect(o.frequency);
+    o.connect(filt('lowpass', 1400, 3)).connect(gain(0.18)).connect(g);
+    loopNoise().connect(filt('bandpass', 1200, 1)).connect(gain(0.15)).connect(g);
+  } else {
+    // ドーン＋ゴーッ（これまでの音）
+    playExplosion(b.quick ? 0.6 : 1.2, out);
+    g.gain.linearRampToValueAtTime(1, t0 + 0.05);
+    loopNoise().connect(filt('bandpass', 700, 0.8)).connect(gain(0.7)).connect(g);
+    osc('sawtooth', 200).connect(filt('lowpass', 900)).connect(gain(0.25)).connect(g);
   }
-  playExplosion(b.quick ? 0.6 : 1.2, out);
-  const g = actx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 0.05); g.connect(out);
-  const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-  const ng = actx.createGain(); ng.gain.value = 0.7; src.connect(filt('bandpass', 700, 0.8)).connect(ng).connect(g); src.start(t0);
-  const o = actx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 200;
-  const og = actx.createGain(); og.gain.value = 0.25; o.connect(filt('lowpass', 900)).connect(og).connect(g); o.start(t0);
-  b.snd = { out, g, src, o };
+  b.snd = { out, g, stops };
 }
 function beamSoundOff(b) {
   const sd = b.snd; if (!sd) return; b.snd = null;
   const t = actx.currentTime;
   sd.g.gain.cancelScheduledValues(t); sd.g.gain.setValueAtTime(sd.g.gain.value, t); sd.g.gain.linearRampToValueAtTime(0, t + 0.35);
-  setTimeout(() => { try { sd.src.stop(); sd.o.stop(); sd.lfo && sd.lfo.stop(); } catch (e) {} sd.out.disconnect(); }, 600);
+  setTimeout(() => { for (const n of sd.stops) { try { n.stop(); } catch (e) {} } sd.out.disconnect(); }, 600);
 }
 function updateBeam(dt) {
-  const showStop = !!beamRun && fx.beamMode !== 'once' && !beamStopReq;
+  const showStop = !!beamRun && (beamRun.test || fx.beamMode !== 'once') && !beamStopReq;
   if ($('beamStop').hidden === showStop) $('beamStop').hidden = !showStop;
   const b = beamRun; if (!b) return;
+  // 試し打ち中に光線の種類や音を変えたら、撃ち直して反映する
+  if (b.test && (b.styleAt !== fx.beamStyle || b.sndAt !== fx.beamSnd)) { endBeam(true); startBeam(false, true); return; }
+  const mode = b.test ? 'hold' : fx.beamMode;
   b.t += dt;
   const S = beamSource();
   if (S) { b.src.lerp(S.src, b.t < 0.05 ? 1 : 1 - Math.exp(-dt / 0.06)); b.dir.lerp(S.dir, 1 - Math.exp(-dt / 0.1)).normalize(); b.s = S.s; }
@@ -5678,8 +5781,8 @@ function updateBeam(dt) {
     b.ft += dt;
     const ft = b.ft, grow = Math.min(1, ft / 0.14);
     // 終わり方: 1回・連射は一定時間で、放ちっぱなしは「止める」まで続ける
-    const dur = fx.beamMode === 'hold' ? (b.stopAt ?? Infinity) : (fx.beamMode === 'repeat' ? 0.9 : FIRE_DUR);
-    if (fx.beamMode === 'hold' && beamStopReq && b.stopAt == null) b.stopAt = ft + 0.35;
+    const dur = mode === 'hold' ? (b.stopAt ?? Infinity) : (mode === 'repeat' ? 0.9 : FIRE_DUR);
+    if (mode === 'hold' && beamStopReq && b.stopAt == null) b.stopAt = ft + 0.35;
     const shrink = ft > dur - 0.35 ? Math.max(0, (dur - ft) / 0.35) : 1;
     if (shrink < 1 && b.snd) beamSoundOff(b);
     // 長さ: 手前（カメラ）に向かう時は、カメラの少し手前まで
@@ -5694,16 +5797,16 @@ function updateBeam(dt) {
     if (b.streak) {
       // 縦幅のある帯: 先へ行くほど少し広がる。縮む時は細くなりながら薄くなる
       u.uA.value = shrink * (b.bolt ? 0.85 + 0.3 * Math.random() : 1);
-      const W = s * (fx.beamMode === 'repeat' ? 1.7 : 2.2) * (0.4 + 0.6 * shrink) * (1 + (b.bolt ? 0.04 : 0.02) * Math.sin(ft * 40));
+      const W = s * (mode === 'repeat' ? 1.7 : 2.2) * (0.4 + 0.6 * shrink) * (1 + (b.bolt ? 0.04 : 0.02) * Math.sin(ft * 40));
       setRibbon(b.rb, pts, () => W, () => _cTmp.setRGB(1, 1, 1));
     } else {
-    const W = s * (fx.beamMode === 'repeat' ? 0.7 : 0.9) * shrink * (1 + 0.06 * Math.sin(ft * 45));
+    const W = s * (mode === 'repeat' ? 0.7 : 0.9) * shrink * (1 + 0.06 * Math.sin(ft * 45));
     setRibbon(b.rb, pts, i => W * (0.55 + 0.45 * Math.min(1, i / 4)), () => _cTmp.setRGB(1, 1, 1));
     }
     // 当たった所で 💥（放ちっぱなしの時は0.7秒ごと）
     b.boomT -= dt;
     if (fx.beamBoom && ft > 0.16 && b.boomT <= 0 && shrink > 0.5) {
-      b.boomT = fx.beamMode === 'hold' ? 0.7 : Infinity;
+      b.boomT = mode === 'hold' ? 0.7 : Infinity;
       _kp.copy(tip).project(camera);
       if (Math.abs(_kp.x) < 1.1 && Math.abs(_kp.y) < 1.1 && _kp.z < 1) { const keep = [fx.animeImpact, fx.animeOno]; fx.animeImpact = false; if (b.quick || ft > 1) fx.animeOno = false; spawnAnimeBoom(tip); [fx.animeImpact, fx.animeOno] = keep; }
     }
@@ -5756,7 +5859,8 @@ function endBeam(force) {
   scene.remove(b.rb.mesh); b.rb.mesh.geometry.dispose(); b.rb.mesh.material.dispose();
   beamRun = null; bloomDirty = true;
   // 連射: 止めるまで次を撃つ
-  if (!force && fx.beamMode === 'repeat' && !beamStopReq) startBeam(true);
+  if (b.test) { beamStopReq = false; beamTestEnd(); }
+  else if (!force && fx.beamMode === 'repeat' && !beamStopReq) startBeam(true);
   else beamStopReq = false;
   updateFxButtons(true);
 }
@@ -7137,7 +7241,13 @@ function updateFxButtons(force) {
   setBtn('wballBtn', wballPlacing ? '🫧 タップで水の玉（押すと終了）' : '🫧 水の玉（タップした所に）', wballPlacing ? 'wait' : '');
   setBtn('uwBtn', fx.underwater ? '🌊 水中モード：オン' : '🌊 水中モード', fx.underwater ? 'on' : '');
   setBtn('kiAuraBtn', fx.kiAura ? '🔆 気のオーラ：オン（押すと消す）' : '🔆 気のオーラ', fx.kiAura ? 'on' : '');
-  setBtn('beamBtn', beamRun ? (fx.beamMode !== 'once' ? (beamStopReq ? '🌊 止めています…' : '■ 止める（' + BEAM_MODES[fx.beamMode] + '中）') : beamRun.phase === 'charge' ? '🌊 ためています…' : '🌊 発射中！') : (fx.beamStyle === 'water' ? '💧 水の光線を放つ' : fx.beamStyle === 'streak' ? '✨ 光の束を放つ' : fx.beamStyle === 'bolt' ? '⚡ 雷の光線を放つ' : '🌊 エネルギー波（ためて発射）'), beamRun ? 'wait' : '');
+  {
+    const w = fx.beamStyle === 'water';
+    if ($('rowWaterFlow').hidden === w) { $('rowWaterFlow').hidden = !w; $('rowWaterArc').hidden = !w; }
+    const t = beamRun && beamRun.test;
+    setBtn('beamTestBtn', t ? (beamStopReq ? '🎯 止めています…' : '■ 試し打ちを止める') : '🎯 試し打ち（画面を開いたまま調整）', t ? 'on' : '');
+  }
+  setBtn('beamBtn', beamRun && beamRun.test ? (fx.beamStyle === 'water' ? '💧 水の光線を放つ' : fx.beamStyle === 'streak' ? '✨ 光の束を放つ' : fx.beamStyle === 'bolt' ? '⚡ 雷の光線を放つ' : '🌊 エネルギー波（ためて発射）') : beamRun ? (fx.beamMode !== 'once' ? (beamStopReq ? '🌊 止めています…' : '■ 止める（' + BEAM_MODES[fx.beamMode] + '中）') : beamRun.phase === 'charge' ? '🌊 ためています…' : '🌊 発射中！') : (fx.beamStyle === 'water' ? '💧 水の光線を放つ' : fx.beamStyle === 'streak' ? '✨ 光の束を放つ' : fx.beamStyle === 'bolt' ? '⚡ 雷の光線を放つ' : '🌊 エネルギー波（ためて発射）'), beamRun ? 'wait' : '');
   setBtn('rbBtn', rbw.on ? '🌈 虹の道：歩いています（押すと止めて戻る）' : '🌈 虹の道を出して歩く', rbw.on ? 'on' : '');
   setBtn('animeBtn', animePlacing ? '💥 タップで爆発（押すと終了）' : '💥 アニメ爆発（タップした所に）', animePlacing ? 'wait' : '');
   setBtn('animeLinesBtn', fx.animeLinesHold ? '💨 集中線を出しっぱなし：オン' : '💨 集中線を出しっぱなし', fx.animeLinesHold ? 'on' : '');
@@ -7569,7 +7679,20 @@ function initFXPanel() {
     if (fx.kiAura) { if (fx.sfx) ensureAudio(); if (fx.kiTarget === 'person') ensurePoseOcc().catch(() => {}); if (!kiTargets().length && fx.kiTarget === 'model') toast('モデルを読み込むと、そのまわりにオーラが出ます'); }
     updateFxButtons(true);
   });
+  chipRow2('beamSndChips', BEAM_SNDS, 'beamSnd');
+  // 試し打ち: 設定画面を開いたまま、放ちっぱなしで撃つ。スライダーや向きを動かすとその場で光線が変わる
+  $('beamTestBtn').addEventListener('click', () => {
+    if (beamRun) { if (beamRun.test) { beamStopReq = true; if (beamRun.phase === 'charge') endBeam(true); updateFxButtons(true); } return; }
+    beamStopReq = false;
+    if (fx.kiTarget === 'model' && !kiTargets().length) return toast('モデルがありません（対象を「画面の人」にすると人から撃てます）');
+    if (fx.sfx) ensureAudio();
+    if (fx.kiTarget === 'person') ensurePoseOcc().catch(() => {});
+    beamTestBegin();
+    startBeam(false, true);
+    updateFxButtons(true);
+  });
   $('beamBtn').addEventListener('click', () => {
+    if (beamRun && beamRun.test) { endBeam(true); }
     if (beamRun) { if (fx.beamMode === 'once') return; beamStopReq = true; if (beamRun.phase === 'charge') endBeam(true); updateFxButtons(true); return; }   // 連射・放ちっぱなしを止める
     beamStopReq = false;
     if (fx.kiTarget === 'model' && !kiTargets().length) return toast('モデルがありません（対象を「画面の人」にすると人から撃てます）');
