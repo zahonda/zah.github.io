@@ -66,6 +66,37 @@
   .row button{height:44px;padding:0 20px;border-radius:22px;border:none;font-size:15px}
   #saveBtn{background:#2f7cf6;color:#fff}
   #closeBtn{background:#444;color:#fff}
+  #editBtn{background:#7a4cf0;color:#fff}
+  #editor{position:fixed;inset:0;z-index:46;background:#0d0f14;color:#fff;display:flex;flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 10px);box-sizing:border-box;gap:6px}
+  #editor[hidden]{display:none}
+  #editor .prow span{width:6.2em;flex:none;font-size:13px}
+  #editor .prow input[type=range]{flex:1}
+  #editor .edHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+  #editor .edHead button{height:36px;padding:0 14px;border-radius:18px;border:none;font-size:14px;background:#333;color:#fff}
+  #editor #edExport{background:#2f7cf6}
+  #editor .edView{flex:1 1 auto;min-height:120px;display:flex;align-items:center;justify-content:center}
+  #edCanvas{max-width:100%;max-height:100%;border-radius:8px;background:#000}
+  #editor .edTime{display:flex;align-items:center;gap:8px;flex:none;font-size:12px}
+  #editor .edTime input{flex:1}
+  #edPlay{width:40px;height:32px;border-radius:16px;border:none;background:#333;color:#fff}
+  #edTabs{display:flex;gap:6px;overflow-x:auto;flex:none}
+  #edTabs button{flex:none;height:32px;padding:0 12px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:13px}
+  #edTabs button.on{background:#ffcc00;color:#000;border-color:#ffcc00}
+  #editor .edBody{flex:none;max-height:36vh;overflow-y:auto}
+  #editor .edSec[hidden]{display:none}
+  #editor textarea{width:100%;box-sizing:border-box;min-height:52px;border-radius:8px;background:#1d2029;color:#fff;border:1px solid rgba(255,255,255,.25);font-size:15px;padding:6px}
+  #editor select{background:#1d2029;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px;font-size:14px;max-width:100%}
+  #edProg{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:rgba(20,22,30,.96);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+  #edProg[hidden]{display:none}
+  #edProg progress{width:100%}
+  @media (orientation: landscape) and (max-height: 560px){
+    #editor{flex-direction:row;flex-wrap:wrap}
+    #editor .edHead{width:100%}
+    #editor .edView{flex:1 1 50%;height:calc(100vh - 90px)}
+    #editor .edSide{flex:1 1 40%;display:flex;flex-direction:column;gap:6px;height:calc(100vh - 90px);overflow:hidden}
+    #editor .edBody{max-height:none;flex:1}
+  }
   #loading{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;
     background:rgba(0,0,0,.4);font-size:15px}
   .btn.on{background:rgba(47,124,246,.75);border-color:#6aa2ff}
@@ -735,10 +766,55 @@
     <img id="resImg" alt="">
     <div id="resGrid"></div>
     <div class="row">
+      <button id="editBtn">✂️ 仕上げ</button>
       <button id="saveBtn">保存・共有</button>
       <button id="closeBtn">閉じる</button>
     </div>
   </div>
+</div>
+<div id="editor" hidden>
+  <div class="edHead"><button id="edBack">← 戻る</button><b>✂️ 仕上げ</b><button id="edExport">書き出す</button></div>
+  <div class="edView"><canvas id="edCanvas"></canvas></div>
+  <div class="edSide">
+  <div class="edTime"><button id="edPlay">▶</button><input type="range" id="edPos" min="0" max="1" step="0.05" value="0"><span id="edTimeTxt"></span></div>
+  <div id="edTabs"><button data-t="trim">✂️ 切り取り</button><button data-t="text">🔤 文字</button><button data-t="color">🎨 色</button><button data-t="fade">🌓 フェード</button><button data-t="bgm">🎵 BGM</button></div>
+  <div class="edBody">
+    <div class="edSec" data-t="trim">
+      <div class="prow"><span>始め</span><input type="range" id="edStart" min="0" max="1" step="0.05"></div>
+      <div class="prow"><span>終わり</span><input type="range" id="edEnd" min="0" max="1" step="0.05"></div>
+      <div class="chips"><button class="chip" id="edSetStart">⏮ 今の位置を始めに</button><button class="chip" id="edSetEnd">今の位置を終わりに ⏭</button></div>
+      <div class="pnote">使う所だけを残します。▶で使う所をくり返し再生して確かめられます。</div>
+    </div>
+    <div class="edSec" data-t="text">
+      <textarea id="edText" placeholder="動画に入れる文字（改行で2行以上にできます）"></textarea>
+      <div class="prow"><span>位置</span></div><div class="chips" id="edTPosChips"></div>
+      <div class="prow"><span>大きさ</span><input type="range" id="edTSize" min="0.4" max="2.5" step="0.05"></div>
+      <div class="prow"><span>色</span></div><div class="chips" id="edTColChips"></div>
+      <div class="prow"><span>出す時間</span></div><div class="chips" id="edTShowChips"></div>
+    </div>
+    <div class="edSec" data-t="color">
+      <div class="chips" id="edPresetChips"></div>
+      <div class="prow"><span>明るさ</span><input type="range" id="edB" min="-0.3" max="0.3" step="0.01"></div>
+      <div class="prow"><span>コントラスト</span><input type="range" id="edC" min="0.6" max="1.6" step="0.01"></div>
+      <div class="prow"><span>彩度</span><input type="range" id="edS" min="0" max="2" step="0.01"></div>
+      <div class="prow"><span>色温度</span><input type="range" id="edT" min="-0.6" max="0.6" step="0.01"></div>
+      <div class="prow"><span>周辺を暗く</span><input type="range" id="edV" min="0" max="0.9" step="0.01"></div>
+    </div>
+    <div class="edSec" data-t="fade">
+      <div class="prow"><span>フェードイン</span><input type="range" id="edFin" min="0" max="3" step="0.1"></div>
+      <div class="prow"><span>フェードアウト</span><input type="range" id="edFout" min="0" max="3" step="0.1"></div>
+      <div class="pnote">始めは黒から、終わりは黒へ。音も一緒に大きく・小さくなります。</div>
+    </div>
+    <div class="edSec" data-t="bgm">
+      <select id="edBgm"></select>
+      <div class="prow"><span>元の音</span><input type="range" id="edVOrig" min="0" max="1.5" step="0.05"></div>
+      <div class="prow" id="edVBgmRow"><span>BGMの音量</span><input type="range" id="edVBgm" min="0" max="1.5" step="0.05"></div>
+      <div class="pnote">BGMは「✨効果 → 🎵BGM」のリストから選べます。書き出す時に、元の音とBGMを混ぜて入れます（プレビューでは元の音だけ鳴ります）。</div>
+    </div>
+  </div>
+  </div>
+  <div id="edProg" hidden><span id="edProgTxt">書き出し中…</span><progress id="edProgBar" max="1" value="0"></progress>
+    <div class="pnote">動画の長さと同じくらい時間がかかります。この画面のままお待ちください。</div><button class="chip" id="edCancel">中止</button></div>
 </div>
 <div id="a2hs" hidden>
   <div class="a2box">
@@ -9168,6 +9244,7 @@ initFXPanel();
 // ---------- 描画ループ ----------
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
+  if (window.__edOpen) return;   // 仕上げ中はカメラ側の描画を休む（書き出しを速く）
   watchCamera();
   if (window.innerWidth !== lastW || window.innerHeight !== lastH) {
     lastW = window.innerWidth; lastH = window.innerHeight;
@@ -10177,6 +10254,7 @@ function showResult(blob, type) {
   $('resGrid').style.display = 'none';
   if (isImg) { v.style.display = 'none'; v.removeAttribute('src'); img.style.display = 'block'; img.src = url; }
   else { img.style.display = 'none'; v.style.display = 'block'; v.muted = true; v.src = url; v.play().catch(() => {}); }
+  $('editBtn').hidden = isImg;
   $('saveBtn').textContent = '保存・共有';
   $('modal').hidden = false;
 }
@@ -10192,6 +10270,7 @@ function showResults(files) {
   $('resVideo').style.display = 'none'; $('resImg').style.display = 'none';
   grid.style.display = 'grid';
   $('saveBtn').textContent = `${files.length}枚を保存・共有`;
+  $('editBtn').hidden = true;
   $('modal').hidden = false;
 }
 
@@ -10216,6 +10295,322 @@ $('closeBtn').addEventListener('click', () => {
   clearResults();
   resumeCamera();
 });
+
+// ================= ✂️ 撮った後の仕上げ（切り取り・文字・色・フェード・BGM） =================
+// 撮った動画を再生しながら1コマずつ色を整え、文字を重ね、VideoEncoder で圧縮し直して新しい MP4 にする（音は元の音＋BGMを混ぜる）
+const ED_PRESETS = {
+  none:   { name: 'なし',     b: 0,     c: 1,    s: 1,    t: 0,     v: 0,    sep: 0, mono: 0 },
+  cinema: { name: '🎬 映画風', b: -0.03, c: 1.15, s: 0.85, t: -0.08, v: 0.35, sep: 0, mono: 0 },
+  vivid:  { name: '🌈 鮮やか', b: 0.01,  c: 1.1,  s: 1.45, t: 0,     v: 0.1,  sep: 0, mono: 0 },
+  mono:   { name: '⚫ モノクロ', b: 0,   c: 1.2,  s: 1,    t: 0,     v: 0.25, sep: 0, mono: 1 },
+  sepia:  { name: '📜 セピア', b: 0.02,  c: 1.05, s: 0.7,  t: 0,     v: 0.3,  sep: 1, mono: 0 },
+  sunset: { name: '🌇 夕焼け', b: 0.02,  c: 1.05, s: 1.15, t: 0.3,   v: 0.2,  sep: 0, mono: 0 },
+  cool:   { name: '🧊 青み',   b: 0,     c: 1.05, s: 0.95, t: -0.3,  v: 0.1,  sep: 0, mono: 0 },
+  retro:  { name: '📼 レトロ', b: 0.04,  c: 0.88, s: 0.7,  t: 0.15,  v: 0.35, sep: 0.25, mono: 0 },
+};
+const ed = { open: false, src: null, url: '', pv: null, dur: 0, busy: false, cancel: false,
+  s: { start: 0, end: 0, text: '', tPos: 'bottom', tSize: 1, tCol: '#ffffff', tShow: 'all', preset: 'none', b: 0, c: 1, s: 1, t: 0, v: 0, sep: 0, mono: 0,
+       fin: 0.5, fout: 0.8, bgm: '', vOrig: 1, vBgm: 0.7 } };
+// 色を整える小さな WebGL（three とは別。動画のコマを1枚描くだけ）
+const edGL = { cv: null, gl: null, prog: null, tex: null, u: {} };
+function edInitGL() {
+  if (edGL.gl) return edGL.gl;
+  const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: true });
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a; varying vec2 v; void main(){ v = a * 0.5 + 0.5; gl_Position = vec4(a, 0.0, 1.0); }'));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision mediump float; uniform sampler2D T; uniform float uB, uC, uS, uT, uV, uSep, uMono, uFade, uAsp; varying vec2 v;
+    void main(){
+      vec3 c = texture2D(T, v).rgb;
+      c += uB; c = (c - 0.5) * uC + 0.5;
+      float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, uS);
+      c += vec3(uT * 0.12, uT * 0.02, -uT * 0.12);
+      vec3 sp = vec3(dot(c, vec3(.393, .769, .189)), dot(c, vec3(.349, .686, .168)), dot(c, vec3(.272, .534, .131)));
+      c = mix(c, sp, uSep);
+      c = mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), uMono);
+      vec2 q = (v - 0.5) * vec2(uAsp, 1.0) / max(uAsp, 1.0);
+      c *= 1.0 - uV * smoothstep(0.2, 0.75, length(q) * 1.25);
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0) * uFade, 1.0);
+    }`));
+  gl.linkProgram(p); gl.useProgram(p);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  for (const n of ['uB', 'uC', 'uS', 'uT', 'uV', 'uSep', 'uMono', 'uFade', 'uAsp']) edGL.u[n] = gl.getUniformLocation(p, n);
+  Object.assign(edGL, { cv, gl, prog: p, tex });
+  return gl;
+}
+// 1コマを仕上げて out（2Dキャンバス）に描く。t: 動画の時刻（秒）
+function edRender(video, t, out) {
+  const gl = edInitGL(), S = ed.s, W = out.width, H = out.height;
+  if (edGL.cv.width !== W || edGL.cv.height !== H) { edGL.cv.width = W; edGL.cv.height = H; }
+  gl.viewport(0, 0, W, H);
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); } catch (e) { return; }
+  const len = Math.max(0.01, S.end - S.start), rel = t - S.start;
+  const fade = Math.min(1, S.fin > 0 ? rel / S.fin : 1, S.fout > 0 ? (len - rel) / S.fout : 1);
+  const U = edGL.u;
+  gl.uniform1f(U.uB, S.b); gl.uniform1f(U.uC, S.c); gl.uniform1f(U.uS, S.s); gl.uniform1f(U.uT, S.t); gl.uniform1f(U.uV, S.v);
+  gl.uniform1f(U.uSep, S.sep); gl.uniform1f(U.uMono, S.mono); gl.uniform1f(U.uFade, Math.max(0, fade)); gl.uniform1f(U.uAsp, W / H);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  const g = out.getContext('2d');
+  g.drawImage(edGL.cv, 0, 0);
+  // 文字
+  const show = S.tShow === 'all' || (S.tShow === 'first' && rel < 3) || (S.tShow === 'last' && len - rel < 3);
+  if (S.text.trim() && show) {
+    let a = 1;
+    if (S.tShow === 'first') a = Math.min(1, rel / 0.3, (3 - rel) / 0.4);
+    if (S.tShow === 'last') a = Math.min(1, (3 - (len - rel)) / 0.4, (len - rel) / 0.3);
+    a *= Math.max(0, Math.min(1, fade * 1.5));
+    const px = Math.round(Math.min(W, H) * 0.075 * S.tSize), lines = S.text.split('\n');
+    g.save(); g.globalAlpha = Math.max(0, a);
+    g.font = `700 ${px}px -apple-system, "Hiragino Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    const lh = px * 1.25, total = lh * lines.length;
+    const y0 = S.tPos === 'top' ? H * 0.1 + lh / 2 : S.tPos === 'center' ? H / 2 - total / 2 + lh / 2 : H * 0.88 - total + lh / 2;
+    lines.forEach((ln, i) => {
+      const y = y0 + i * lh;
+      g.lineWidth = px * 0.16; g.strokeStyle = S.tCol === '#111111' ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.75)'; g.strokeText(ln, W / 2, y);
+      g.fillStyle = S.tCol; g.fillText(ln, W / 2, y);
+    });
+    g.restore();
+  }
+}
+const edFmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+function edPreviewDraw() {
+  const pv = ed.pv, cv = $('edCanvas'); if (!pv || !pv.videoWidth) return;
+  const k = Math.min(1, 1280 / Math.max(pv.videoWidth, pv.videoHeight));
+  const W = Math.round(pv.videoWidth * k), H = Math.round(pv.videoHeight * k);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  edRender(pv, pv.currentTime, cv);
+  $('edPos').value = pv.currentTime; $('edTimeTxt').textContent = `${edFmt(pv.currentTime)} / ${edFmt(ed.dur)}（使う所 ${edFmt(ed.s.start)}〜${edFmt(ed.s.end)}）`;
+}
+function edLoop() {
+  if (!ed.open || !ed.pv) return;
+  edPreviewDraw();
+  const pv = ed.pv;
+  if (!pv.paused && pv.currentTime >= ed.s.end) { pv.pause(); pv.currentTime = ed.s.start; }
+  if (pv.requestVideoFrameCallback && !pv.paused) pv.requestVideoFrameCallback(edLoop); else requestAnimationFrame(edLoop);
+}
+async function openEditor() {
+  const f = resultFiles[0]; if (!f || !/^video/.test(f.type)) return;
+  const rv = $('resVideo'); rv.pause();
+  ed.src = f; ed.url = URL.createObjectURL(f); ed.open = true; window.__edOpen = true;
+  const pv = document.createElement('video'); pv.playsInline = true; pv.muted = false; pv.preload = 'auto'; pv.src = ed.url;
+  pv.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(pv); ed.pv = pv;
+  $('editor').hidden = false;
+  await new Promise(r => { if (pv.readyState >= 1) r(); else pv.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 4000); });
+  // MP4 の長さが Infinity になる時（MediaRecorder の動画）は、最後まで飛ばして長さを確定させる
+  // 分割形式の MP4 では最初の長さが正しく出ないことがある → 最後まで飛ばして本当の長さを確かめる
+  if (!isFinite(pv.duration) || pv.duration < 0.5) {
+    pv.currentTime = 1e7;
+    await new Promise(r => { pv.addEventListener('seeked', r, { once: true }); setTimeout(r, 3000); });
+    pv.currentTime = 0;
+    await new Promise(r => { pv.addEventListener('seeked', r, { once: true }); setTimeout(r, 2000); });
+  }
+  ed.dur = isFinite(pv.duration) && pv.duration >= 0.5 ? pv.duration : (lastRec && lastRec.dur) || 10;
+  ed.s.start = 0; ed.s.end = ed.dur;
+  for (const id of ['edStart', 'edEnd', 'edPos']) { $(id).max = ed.dur; $(id).step = 0.05; }
+  $('edStart').value = 0; $('edEnd').value = ed.dur;
+  // BGMの候補（BGMのリストから）
+  const sel = $('edBgm'); sel.innerHTML = '<option value="">BGMなし（元の音だけ）</option>';
+  for (const it of bgmList.items) { const o = document.createElement('option'); o.value = it.key; o.textContent = it.name.replace(/\.[^.]+$/, ''); sel.appendChild(o); }
+  sel.value = ed.s.bgm && bgmList.items.some(x => x.key === ed.s.bgm) ? ed.s.bgm : '';
+  edSyncUI();
+  pv.addEventListener('seeked', edPreviewDraw);
+  pv.addEventListener('loadeddata', edPreviewDraw);
+  pv.currentTime = 0.01;
+  edTab('trim');
+}
+function closeEditor() {
+  ed.open = false; ed.cancel = true; window.__edOpen = false;
+  if (ed.pv) { ed.pv.pause(); ed.pv.removeAttribute('src'); ed.pv.load(); ed.pv.remove(); ed.pv = null; }
+  if (ed.url) { URL.revokeObjectURL(ed.url); ed.url = ''; }
+  $('editor').hidden = true;
+}
+function edTab(name) {
+  for (const b of document.querySelectorAll('#edTabs button')) b.classList.toggle('on', b.dataset.t === name);
+  for (const sec of document.querySelectorAll('#editor .edSec')) sec.hidden = sec.dataset.t !== name;
+}
+function edSyncUI() {
+  const S = ed.s;
+  for (const [id, k] of [['edB', 'b'], ['edC', 'c'], ['edS', 's'], ['edT', 't'], ['edV', 'v'], ['edFin', 'fin'], ['edFout', 'fout'], ['edTSize', 'tSize'], ['edVOrig', 'vOrig'], ['edVBgm', 'vBgm']]) $(id).value = S[k];
+  $('edText').value = S.text;
+  const chips = (id, list, key, after) => {
+    const box = $(id); box.innerHTML = '';
+    for (const [k, v] of Object.entries(list)) {
+      const b = document.createElement('button'); b.className = 'chip' + (S[key] === k ? ' on' : ''); b.textContent = v;
+      b.addEventListener('click', () => { S[key] = k; if (after) after(k); edSyncUI(); edPreviewDraw(); });
+      box.appendChild(b);
+    }
+  };
+  chips('edPresetChips', Object.fromEntries(Object.entries(ED_PRESETS).map(([k, v]) => [k, v.name])), 'preset', k => { const P = ED_PRESETS[k]; for (const n of ['b', 'c', 's', 't', 'v', 'sep', 'mono']) S[n] = P[n]; });
+  chips('edTPosChips', { top: '上', center: '真ん中', bottom: '下' }, 'tPos');
+  chips('edTColChips', { '#ffffff': '白', '#ffe14d': '黄', '#ff5a5a': '赤', '#6ec3ff': '水色', '#111111': '黒' }, 'tCol');
+  chips('edTShowChips', { all: 'ずっと', first: '最初の3秒', last: '最後の3秒' }, 'tShow');
+  $('edVBgmRow').hidden = !S.bgm;
+}
+// ---- 書き出し ----
+async function edExport() {
+  if (ed.busy) return;
+  const S = ed.s, len = S.end - S.start;
+  if (len < 0.3) return toast('使う所が短すぎます（切り取りを見直してください）');
+  ed.busy = true; ed.cancel = false;
+  if (ed.pv) ed.pv.pause();
+  // 再生は「押した操作の中」で一度始めておく（iPhoneは操作の外では音つきの再生ができない）
+  const v = document.createElement('video'); v.playsInline = true; v.muted = false; v.preload = 'auto'; v.src = ed.url;
+  v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(v);
+  v.play().then(() => v.pause()).catch(() => {});
+  let bgmEl = null;
+  if (S.bgm) { try { const f = await loadFile(S.bgm); bgmEl = new Audio(URL.createObjectURL(f)); bgmEl.play().then(() => bgmEl.pause()).catch(() => {}); } catch (e) {} }
+  ensureAudio(); if (actx && actx.state !== 'running') actx.resume().catch(() => {});
+  $('edProg').hidden = false; $('edProgBar').value = 0; $('edProgTxt').textContent = '準備しています…';
+  const cleanup = [];
+  const fail = msg => { toast(msg, 4000); };
+  try {
+    await new Promise(r => { if (v.readyState >= 2) r(); else v.addEventListener('loadeddata', r, { once: true }); setTimeout(r, 5000); });
+    const W = Math.floor(v.videoWidth / 2) * 2, H = Math.floor(v.videoHeight / 2) * 2;
+    if (!W || !H) throw new Error('動画を開けません');
+    const out = document.createElement('canvas'); out.width = W; out.height = H;
+    // 音: 元の音 × 音量 ＋ BGM × 音量 → フェード → 取り込み
+    const useWC = !!(window.VideoEncoder && window.VideoFrame);
+    const mix = actx.createGain(), master = actx.createGain();
+    const vs = actx.createMediaElementSource(v), go = actx.createGain(); go.gain.value = S.vOrig; vs.connect(go).connect(mix);
+    let bs = null;
+    if (bgmEl) { bs = actx.createMediaElementSource(bgmEl); const gb = actx.createGain(); gb.gain.value = S.vBgm; bs.connect(gb).connect(mix); }
+    mix.connect(master);
+    const t0a = actx.currentTime + 0.05;
+    master.gain.setValueAtTime(S.fin > 0 ? 0 : 1, t0a);
+    if (S.fin > 0) master.gain.linearRampToValueAtTime(1, t0a + S.fin);
+    if (S.fout > 0) { master.gain.setValueAtTime(1, t0a + Math.max(S.fin, len - S.fout)); master.gain.linearRampToValueAtTime(0, t0a + len); }
+    cleanup.push(() => { try { vs.disconnect(); bs && bs.disconnect(); mix.disconnect(); master.disconnect(); } catch (e) {} });
+    let blob;
+    if (useWC) blob = await edEncodeWC(v, bgmEl, out, master, W, H, len);
+    else blob = await edEncodeMR(v, bgmEl, out, master, len);
+    if (ed.cancel) { toast('書き出しを中止しました', 1500); return; }
+    if (!blob || blob.size < 2000) throw new Error('書き出した動画が空でした');
+    cleanup.forEach(f => f());
+    closeEditor();
+    showResult(blob, blob.type || 'video/mp4');
+    toast('仕上げた動画を書き出しました。「保存・共有」で保存できます', 3000);
+  } catch (e) { fail('書き出しに失敗しました: ' + (e.message || e)); }
+  finally {
+    cleanup.forEach(f => f());
+    v.pause(); v.removeAttribute('src'); v.load(); v.remove();
+    if (bgmEl) { bgmEl.pause(); URL.revokeObjectURL(bgmEl.src); }
+    ed.busy = false; $('edProg').hidden = true;
+  }
+}
+// 再生しながら1コマずつ（requestVideoFrameCallback が使えればコマごとに、なければ画面の更新ごとに）
+function edPlayFrames(v, bgmEl, len, onFrame) {
+  const S = ed.s;
+  return new Promise(async (resolve) => {
+    v.currentTime = S.start;
+    await new Promise(r => { v.addEventListener('seeked', r, { once: true }); setTimeout(r, 2000); });
+    if (bgmEl) bgmEl.currentTime = 0;
+    let done = false;
+    const finish = () => { if (done) return; done = true; v.pause(); if (bgmEl) bgmEl.pause(); resolve(); };
+    const step = (now, meta) => {
+      if (done) return;
+      const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime;
+      if (ed.cancel || t >= S.end - 0.001 || v.ended) return finish();
+      onFrame(t);
+      $('edProgBar').value = (t - S.start) / len; $('edProgTxt').textContent = `書き出し中… ${Math.round((t - S.start) / len * 100)}%（${edFmt(t - S.start)} / ${edFmt(len)}）`;
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(step); else requestAnimationFrame(() => step());
+    };
+    v.addEventListener('ended', finish, { once: true });
+    await v.play().catch(() => {});
+    if (bgmEl) bgmEl.play().catch(() => {});
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(step); else requestAnimationFrame(() => step());
+    setTimeout(finish, (len + 5) * 1000);   // 念のための上限
+  });
+}
+async function edEncodeWC(v, bgmEl, out, master, W, H, len) {
+  const M = await loadMuxer();
+  const fps = 30, bitrate = Math.round(Math.min(80e6, recMbps(fps) * 1e6 * Math.max(1, (W * H) / (1920 * 1080))));
+  const vc = await pickVideoCodec(W, H, fps, bitrate);
+  if (!vc) throw new Error(`${W}×${H}を圧縮できる形式がありません`);
+  let ac = null;
+  if (window.AudioEncoder && window.AudioData) {
+    const acfg = { codec: 'mp4a.40.2', sampleRate: actx.sampleRate, numberOfChannels: 2, bitrate: 160000 };
+    try { const r = await AudioEncoder.isConfigSupported(acfg); if (r && r.supported) ac = acfg; } catch (e) {}
+  }
+  const muxer = new M.Muxer({ target: new M.ArrayBufferTarget(), video: { codec: vc.kind, width: W, height: H, frameRate: fps },
+    audio: ac ? { codec: 'aac', numberOfChannels: 2, sampleRate: ac.sampleRate } : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+  let err = null;
+  const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { err = e; } });
+  venc.configure(vc.cfg);
+  let aenc = null, sp = null, mute = null, tStart = 0;
+  if (ac) {
+    aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => { err = e; } });
+    aenc.configure(ac);
+    sp = actx.createScriptProcessor(4096, 2, 2); mute = actx.createGain(); mute.gain.value = 0;
+    master.connect(sp); sp.connect(mute); mute.connect(actx.destination);
+    let aTs = null;
+    sp.onaudioprocess = ev => {
+      if (!tStart || aenc.state !== 'configured') return;
+      const ib = ev.inputBuffer, n = ib.length, sr = ib.sampleRate;
+      if (aTs === null) aTs = Math.max(0, (performance.now() - tStart) * 1000 - n / sr * 1e6);
+      const buf = new Float32Array(n * 2); buf.set(ib.getChannelData(0), 0); buf.set(ib.numberOfChannels > 1 ? ib.getChannelData(1) : ib.getChannelData(0), n);
+      try { const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(aTs), data: buf }); aenc.encode(ad); ad.close(); } catch (e) { err = e; }
+      aTs += n / sr * 1e6;
+    };
+  } else if (ed.s.vOrig > 0 || ed.s.bgm) toast('この端末では音を入れられません（iOS 26以降で対応）。映像だけ書き出します', 3500);
+  let lastKey = -1e9;
+  await edPlayFrames(v, bgmEl, len, t => {
+    if (!tStart) tStart = performance.now() - (t - ed.s.start) * 1000;
+    edRender(v, t, out);
+    if (venc.encodeQueueSize > 6) return;   // 圧縮が追いつかない時はそのコマを飛ばす
+    const ts = Math.round((t - ed.s.start) * 1e6);
+    const fr = new VideoFrame(out, { timestamp: ts, alpha: 'discard' });
+    const key = ts - lastKey >= 2e6; if (key) lastKey = ts;
+    venc.encode(fr, { keyFrame: key }); fr.close();
+  });
+  if (sp) { sp.onaudioprocess = null; try { master.disconnect(sp); sp.disconnect(); mute.disconnect(); } catch (e) {} }
+  await venc.flush(); if (aenc) { try { await aenc.flush(); } catch (e) {} }
+  if (err) throw err;
+  muxer.finalize(); venc.close(); if (aenc) aenc.close();
+  return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+}
+// VideoEncoder がない端末: 画面の録画と同じしくみで（1080p相当まで）
+async function edEncodeMR(v, bgmEl, out, master, len) {
+  const k = Math.min(1, 1920 / Math.max(out.width, out.height), 1080 / Math.min(out.width, out.height));
+  out.width = Math.round(out.width * k / 2) * 2; out.height = Math.round(out.height * k / 2) * 2;
+  const dest = actx.createMediaStreamDestination(); master.connect(dest);
+  const cs = out.captureStream(30); dest.stream.getAudioTracks().forEach(t => cs.addTrack(t));
+  const mime = pickMime(true), chunks = [];
+  const r = new MediaRecorder(cs, { mimeType: mime || undefined, videoBitsPerSecond: recMbps(30) * 1e6 });
+  r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(res => { r.onstop = res; });
+  r.start(1000);
+  await edPlayFrames(v, bgmEl, len, t => edRender(v, t, out));
+  r.stop(); await Promise.race([stopped, sleep(8000)]);
+  master.disconnect(dest);
+  return new Blob(chunks, { type: (r.mimeType || mime || 'video/mp4').split(';')[0] });
+}
+
+$('editBtn').addEventListener('click', openEditor);
+$('edBack').addEventListener('click', () => { if (ed.busy) { ed.cancel = true; return; } closeEditor(); });
+$('edExport').addEventListener('click', edExport);
+$('edCancel').addEventListener('click', () => { ed.cancel = true; });
+$('edPlay').addEventListener('click', () => {
+  const pv = ed.pv; if (!pv) return;
+  if (pv.paused) { if (pv.currentTime < ed.s.start || pv.currentTime >= ed.s.end - 0.05) pv.currentTime = ed.s.start; pv.play().catch(() => {}); edLoop(); }
+  else pv.pause();
+});
+$('edPos').addEventListener('input', e => { if (ed.pv) { ed.pv.pause(); ed.pv.currentTime = +e.target.value; } });
+for (const b of document.querySelectorAll('#edTabs button')) b.addEventListener('click', () => edTab(b.dataset.t));
+$('edStart').addEventListener('input', e => { ed.s.start = Math.min(+e.target.value, ed.s.end - 0.3); e.target.value = ed.s.start; if (ed.pv) { ed.pv.pause(); ed.pv.currentTime = ed.s.start; } });
+$('edEnd').addEventListener('input', e => { ed.s.end = Math.max(+e.target.value, ed.s.start + 0.3); e.target.value = ed.s.end; if (ed.pv) { ed.pv.pause(); ed.pv.currentTime = Math.max(0, ed.s.end - 0.05); } });
+$('edSetStart').addEventListener('click', () => { if (ed.pv) { ed.s.start = Math.min(ed.pv.currentTime, ed.s.end - 0.3); $('edStart').value = ed.s.start; edPreviewDraw(); } });
+$('edSetEnd').addEventListener('click', () => { if (ed.pv) { ed.s.end = Math.max(ed.pv.currentTime, ed.s.start + 0.3); $('edEnd').value = ed.s.end; edPreviewDraw(); } });
+for (const [id, k] of [['edB', 'b'], ['edC', 'c'], ['edS', 's'], ['edT', 't'], ['edV', 'v'], ['edFin', 'fin'], ['edFout', 'fout'], ['edTSize', 'tSize'], ['edVOrig', 'vOrig'], ['edVBgm', 'vBgm']])
+  $(id).addEventListener('input', e => { ed.s[k] = +e.target.value; edPreviewDraw(); });
+$('edText').addEventListener('input', e => { ed.s.text = e.target.value; edPreviewDraw(); });
+$('edBgm').addEventListener('change', e => { ed.s.bgm = e.target.value; $('edVBgmRow').hidden = !ed.s.bgm; });
 
 // ---------- トースト ----------
 let toastT = null;
