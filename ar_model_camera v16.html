@@ -223,12 +223,13 @@
       padding:0 calc(env(safe-area-inset-right) + 10px) 0 0}
     #bottom .round{width:42px;height:42px;font-size:18px}
     #recBtn{width:62px;height:62px} #recBtn span{width:48px;height:48px}
-    #top{right:84px;padding-top:calc(env(safe-area-inset-top) + 6px)}
-    #camCtl{right:84px;bottom:calc(env(safe-area-inset-bottom) + 8px)}
-    .mpanel,#lightPanel{right:84px;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:calc(100vh - 66px)}
+    #top{right:calc(env(safe-area-inset-right) + 84px);padding-top:calc(env(safe-area-inset-top) + 6px)}
+    #camCtl{right:calc(env(safe-area-inset-right) + 84px);bottom:calc(env(safe-area-inset-bottom) + 8px)}
+    .mpanel,#lightPanel{right:calc(env(safe-area-inset-right) + 84px);left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:calc(100vh - 66px)}
     #fxPanel{height:60vh}
     #hint{bottom:calc(env(safe-area-inset-bottom) + 60px)}
-    #modeStrip{left:auto;right:84px;top:calc(50% - 115px);width:130px;height:230px}
+    /* 右の丸ボタンの列（画面の端の切り欠きの分だけ内側に寄る）の、さらに左に置く */
+    #modeStrip{left:auto;right:calc(env(safe-area-inset-right) + 88px);top:calc(50% - 115px);width:130px;height:230px}
     #modeTrack{left:0;right:0;top:50%;height:auto;flex-direction:column;align-items:flex-end;gap:12px;padding-right:8px}
     #timer{top:calc(env(safe-area-inset-top) + 56px)}
   }
