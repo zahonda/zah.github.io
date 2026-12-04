@@ -518,6 +518,9 @@
   <div class="pnote">効果音は録画にも入ります（マイクがオンなら声と混ぜて記録）。遠くの雷ほど光ってから音が届くまで遅れます（音速 約340m/s）。マナーモードでは鳴らない機種があります。</div>
 
   <h4>🎥 録画の画質（ビットレート）</h4>
+  <div class="prow"><span>録画の方式</span></div>
+  <div class="chips" id="recModeChips"></div>
+  <div class="prow"><span>ビットレート</span></div>
   <div class="chips" id="recQChips"></div>
   <div class="pnote" id="recQNote"></div>
   <h4>🛠 表示がおかしい時</h4>
@@ -2856,7 +2859,7 @@ const FX_DEFAULT = {
   sfxRain: true, sfxSparkle: true, wind: false, windAmt: 0.5,
   occ: false, occEdge: 0.1, occMode: 'depth', modelH: 1.7,
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
-  bgmVol: 0.6, bgmLoop: true, bgmWithRec: true, recQ: 'std',
+  bgmVol: 0.6, bgmLoop: true, bgmWithRec: true, recQ: 'std', recMode: 'std',
   fireSize: 1, firePow: 1, sfxFire: true,
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
@@ -2875,6 +2878,12 @@ const REC_WARN_MB = 350, REC_MAX_MB = 600;
 // 録画の画質: 通常録画のビットレート(Mbps)。スロー（60fps）は1.6倍
 const REC_Q = { low: ['省メモリ', 3], std: ['標準', 5], high: ['高画質', 8], max: ['最高', 12] };
 const recMbps = fps => (REC_Q[fx.recQ] || REC_Q.std)[1] * (fps > 30 ? 1.6 : 1);
+// 録画の方式（高画質はアプリが自分で圧縮する WebCodecs 方式）
+const REC_MODES = { std: '標準（端末まかせ）', screen: '高画質（画面そのまま）', '4k': '4K（重い）' };
+const MP4M_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs';
+let muxerLib = null;
+const loadMuxer = () => muxerLib || (muxerLib = import(MP4M_URL).catch(e => { muxerLib = null; throw e; }));
+const hqSupported = () => !!(window.VideoEncoder && window.VideoFrame);
 try { Object.assign(fx, JSON.parse(localStorage.getItem('arcam_fx') || '{}')); } catch (e) {}
 const saveFX = () => { try { localStorage.setItem('arcam_fx', JSON.stringify(fx)); } catch (e) {} };
 
@@ -7898,12 +7907,30 @@ function initFXPanel() {
         });
         box.appendChild(b);
       }
-      const m = recMbps(30), perMin = m * 60 / 8;   // MB/分
-      $('recQNote').textContent = `今の設定: 約${Math.round(perMin)}MB/分（スローは約${Math.round(perMin * 1.6)}MB/分）。` +
+      const m = recMbps(30) * (fx.recMode === 'std' ? 1 : hqTarget(fx.recMode).boost), perMin = m * 60 / 8;   // MB/分
+      $('recQNote').textContent = (fx.recMode !== 'std' ? `高画質方式: ${hqTarget(fx.recMode).w}×${hqTarget(fx.recMode).h}で記録（画素数に合わせてビットレートを${hqTarget(fx.recMode).boost.toFixed(1)}倍）。` : '') +
+        `今の設定: 約${Math.round(perMin)}MB/分（スローは約${Math.round(perMin * 1.6)}MB/分）。` +
         `${REC_WARN_MB}MB（約${Math.round(REC_WARN_MB / perMin)}分）で注意、${REC_MAX_MB}MB（約${Math.round(REC_MAX_MB / perMin)}分）で自動停止して保存します。` +
         '長く撮る時は「省メモリ」、短い見せ場は「高画質・最高」がおすすめ。端末によっては指定どおりにならないことがあります。';
     };
     draw(); fxRefreshers.push(draw);
+    const mbox = $('recModeChips'), mdraw = () => {
+      if (!REC_MODES[fx.recMode]) fx.recMode = 'std';
+      mbox.innerHTML = '';
+      for (const [k, name] of Object.entries(REC_MODES)) {
+        const b = document.createElement('button'); b.className = 'chip' + (fx.recMode === k ? ' on' : '');
+        b.textContent = name;
+        b.addEventListener('click', () => {
+          if (recorder || tl.on) return toast('録画中は変更できません', 1500);
+          if (k !== 'std' && !hqSupported()) return toast('この端末（ブラウザ）は高画質方式に対応していません（iOS 16.4以降が必要）', 3000);
+          fx.recMode = k; saveFX(); mdraw(); draw();
+          if (k !== 'std') loadMuxer().catch(() => {});
+          if (k === '4k') toast('4Kは描画がかなり重くなります。コマ数が落ちる時は「画面そのまま」をお使いください', 3500);
+        });
+        mbox.appendChild(b);
+      }
+    };
+    mdraw(); fxRefreshers.push(mdraw);
   }
   $('bgmLoadBtn').addEventListener('click', () => $('bgmFile').click());
   $('bgmFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadBGM(f, true); });
@@ -8315,8 +8342,9 @@ async function prepRecAudio() {
 }
 let lastRec = null;   // 直前の録画の様子（失敗した時の原因調べ用）
 function startRec(opts = {}) {
-  if (!window.MediaRecorder) return toast('この端末は録画に対応していません');
   if (recFinishing) return toast('前の動画を仕上げ中です…', 1500);
+  if (!opts.std && fx.recMode && fx.recMode !== 'std') return startHQRec(opts);
+  if (!window.MediaRecorder) return toast('この端末は録画に対応していません');
   const fps = opts.fps || 30;
   const level = opts.level || 0;
   const rc = makeRecCanvas(level);
@@ -8423,6 +8451,177 @@ function startRec(opts = {}) {
   });
 }
 
+// ================= 高画質録画（WebCodecs） =================
+// ブラウザ任せの録画（MediaRecorder）ではなく、アプリが1コマずつ VideoEncoder で圧縮して MP4 にまとめる。
+// 解像度・形式を自分で決められ、録画の前に「この設定で圧縮できるか」を確かめられる
+// 記録する大きさ（偶数）と、描画の細かさ（ピクセル比）
+function hqTarget(mode) {
+  const cw = window.innerWidth, ch = window.innerHeight;
+  const ev = v => Math.max(16, Math.floor(v / 2) * 2);
+  let pr = renderer.getPixelRatio();
+  if (mode === '4k') {
+    const L = Math.max(cw, ch), S = Math.min(cw, ch);
+    pr = Math.min(3840 / L, 2160 / S);
+  }
+  // 1辺 4096 を超えないように
+  pr = Math.min(pr, 4096 / Math.max(cw, ch));
+  const w = ev(cw * pr), h = ev(ch * pr);
+  return { w, h, pr, boost: Math.min(8, Math.max(1, (w * h) / (1920 * 1080))) };
+}
+async function pickVideoCodec(w, h, fps, bitrate) {
+  const list = [
+    ['avc1.640034', 'avc'], ['avc1.640033', 'avc'], ['avc1.64002A', 'avc'], ['avc1.4D0034', 'avc'],
+    ['hvc1.1.6.L153.B0', 'hevc'], ['hvc1.1.6.L150.B0', 'hevc'],
+  ];
+  for (const [codec, kind] of list) {
+    const cfg = { codec, width: w, height: h, bitrate, framerate: fps, latencyMode: 'quality' };
+    if (kind === 'avc') cfg.avc = { format: 'avc' };
+    try { const r = await VideoEncoder.isConfigSupported(cfg); if (r && r.supported) return { cfg: r.config || cfg, kind }; } catch (e) {}
+  }
+  return null;
+}
+async function startHQRec(opts) {
+  const fail = msg => {
+    if (recorder && recorder.hq && recorder.state === 'starting') recorder = null;
+    toast(msg + '\n標準の方式で録画します', 3500);
+    startRec({ ...opts, std: true });
+  };
+  if (!hqSupported()) return fail('この端末は高画質方式に対応していません');
+  recorder = { hq: true, state: 'starting' };          // 準備中に二重に押されないように
+  const fps = opts.fps || 30, mode = fx.recMode;
+  // スロー: 撮ったコマの時刻を引き延ばすだけでスローモーションになる（撮り直し・変換が要らない）。音は入れない
+  const slow = opts.slowRate ? 1 / opts.slowRate : 1;
+  if (opts.slowRate) opts = { ...opts, noAudio: true };
+  let M;
+  try { M = await loadMuxer(); } catch (e) { return fail('高画質方式の部品を読み込めませんでした（通信を確認してください）'); }
+  const T = hqTarget(mode);
+  const bitrate = Math.round(Math.min(80e6, recMbps(fps) * 1e6 * T.boost));
+  const vc = await pickVideoCodec(T.w, T.h, fps, bitrate);
+  if (!vc) return fail(`${T.w}×${T.h}を圧縮できる形式がありません`);
+  // 音: 効果音・BGM・マイクを AudioEncoder（AAC）で
+  const bgmOn = bgm.el && (fx.bgmWithRec || !bgm.el.paused);
+  let ac = null, audioNote = 'なし';
+  if (!opts.noAudio && (fx.sfx || micOn || bgmOn) && window.AudioEncoder && window.AudioData && actx && actx.state === 'running' && audioOut) {
+    const acfg = { codec: 'mp4a.40.2', sampleRate: actx.sampleRate, numberOfChannels: 2, bitrate: 160000 };
+    try { const r = await AudioEncoder.isConfigSupported(acfg); if (r && r.supported) ac = acfg; } catch (e) {}
+    audioNote = ac ? '効果音' : 'なし（音の圧縮に未対応）';
+  } else if (!opts.noAudio && (fx.sfx || micOn || bgmOn)) {
+    audioNote = window.AudioEncoder ? 'なし（音が止まっている）' : 'なし（iOS 26未満は音なし）';
+  }
+  if (!recorder || recorder.state !== 'starting') return;   // 準備中に取り消された
+  if ((fx.sfx || micOn || bgmOn) && !ac && !opts.noAudio)
+    toast(window.AudioEncoder ? '音が止まっているので、今回は音なしで録画します' : 'この端末の高画質方式は音を入れられません（iOS 26以降で対応）。音が必要な時は「標準」で', 3500);
+
+  // 描画の細かさを録画用に変える（4Kの時）
+  const prevPR = renderer.getPixelRatio();
+  if (Math.abs(T.pr - prevPR) > 0.01) {
+    renderer.setPixelRatio(T.pr); renderer.setSize(window.innerWidth, window.innerHeight);
+    if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+    fitBackground();
+  }
+  const muxer = new M.Muxer({
+    target: new M.ArrayBufferTarget(),
+    video: { codec: vc.kind, width: T.w, height: T.h, frameRate: Math.round(fps / slow) },
+    audio: ac ? { codec: 'aac', numberOfChannels: 2, sampleRate: ac.sampleRate } : undefined,
+    fastStart: 'in-memory', firstTimestampBehavior: 'offset',
+  });
+  const st = { hq: true, state: 'recording', bytes: 0, frames: 0, dropped: 0, err: '', muxer, prevPR, T, fps, kind: vc.kind, t0: performance.now() };
+  const onErr = e => { if (!st.err) { st.err = (e && (e.message || e.name)) || 'エラー'; toast('高画質録画でエラー: ' + st.err + '（ここまでを保存します）', 4000); if (recorder === st) stopRec(); } };
+  const venc = new VideoEncoder({
+    output: (chunk, meta) => { try { muxer.addVideoChunk(chunk, meta); st.bytes += chunk.byteLength; recBytes = st.bytes; lastRec.chunks++; lastRec.bytes = recBytes; } catch (e) { onErr(e); } },
+    error: onErr,
+  });
+  try { venc.configure(vc.cfg); } catch (e) { renderer.setPixelRatio(prevPR); recorder = null; resize(); return fail('圧縮の準備に失敗: ' + e.message); }
+  st.venc = venc;
+  // 音の取り込み: 効果音の出口（とマイク）を ScriptProcessor で受けて AudioData にする
+  if (ac) {
+    const aenc = new AudioEncoder({ output: (chunk, meta) => { try { muxer.addAudioChunk(chunk, meta); st.bytes += chunk.byteLength; } catch (e) { onErr(e); } }, error: onErr });
+    try {
+      aenc.configure(ac);
+      const tap = actx.createGain(); audioOut.connect(tap);
+      const at = micOn && stream ? stream.getAudioTracks().filter(t => t.readyState === 'live') : [];
+      if (at.length) { recMicSrc = actx.createMediaStreamSource(new MediaStream(at)); recMicSrc.connect(tap); audioNote = '効果音＋マイク'; }
+      const sp = actx.createScriptProcessor(4096, 2, 2), mute = actx.createGain(); mute.gain.value = 0;
+      tap.connect(sp); sp.connect(mute); mute.connect(actx.destination);
+      let aTs = null;
+      sp.onaudioprocess = ev => {
+        if (st.state !== 'recording' || aenc.state !== 'configured') return;
+        const ib = ev.inputBuffer, n = ib.length, sr = ib.sampleRate;
+        if (aTs === null) aTs = Math.max(0, (performance.now() - st.t0) * 1000 - n / sr * 1e6);
+        const buf = new Float32Array(n * 2);
+        buf.set(ib.getChannelData(0), 0); buf.set(ib.numberOfChannels > 1 ? ib.getChannelData(1) : ib.getChannelData(0), n);
+        try {
+          const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(aTs), data: buf });
+          aenc.encode(ad); ad.close();
+        } catch (e) { onErr(e); }
+        aTs += n / sr * 1e6;
+      };
+      st.aenc = aenc; st.audioNodes = [tap, sp, mute];
+    } catch (e) { try { aenc.close(); } catch (e2) {} audioNote = 'なし（音の準備に失敗）'; }
+  }
+  // 1コマごと: 描き終わった画面を VideoFrame にして圧縮へ
+  let copyCv = null, copyG = null, lastT = -1e9, lastKey = -1e9;
+  recCopy = () => {
+    if (st.state !== 'recording') return;
+    const now = performance.now();
+    if (now - lastT < 1000 / fps * 0.85) return;                 // 決めたコマ数まで間引く
+    if (venc.encodeQueueSize > 4) { st.dropped++; return; }      // 圧縮が追いつかない時は捨てる（メモリーを守る）
+    lastT = now;
+    let src = canvas;
+    if (canvas.width !== T.w || canvas.height !== T.h) {
+      if (!copyCv) { copyCv = document.createElement('canvas'); copyCv.width = T.w; copyCv.height = T.h; copyG = copyCv.getContext('2d', { alpha: false }); }
+      copyG.drawImage(canvas, 0, 0, T.w, T.h); src = copyCv;
+    }
+    const ts = Math.round((now - st.t0) * 1000 * slow);
+    try {
+      const fr = new VideoFrame(src, { timestamp: ts, alpha: 'discard' });
+      const key = ts - lastKey >= 2e6 * slow; if (key) lastKey = ts;
+      venc.encode(fr, { keyFrame: key }); fr.close(); st.frames++;
+    } catch (e) { onErr(e); }
+  };
+  recorder = st; recBytes = 0; recWarned = false;
+  lastRec = { mime: `高画質 ${vc.kind === 'avc' ? 'H.264' : 'HEVC'} ${vc.cfg.codec}`, audio: audioNote, actx: actx ? actx.state : '未準備', chunks: 0, bytes: 0, dur: 0, err: '', fps,
+    size: T.w + '×' + T.h, retry: 0 };
+  recStart = st.t0;
+  st.check = setInterval(() => {
+    if (recorder !== st) return clearInterval(st.check);
+    const mb = recBytes / 1048576;
+    if (!recWarned && mb > REC_WARN_MB) { recWarned = true; toast('録画が長くなっています。そろそろ止めると安全です', 3000); }
+    if (mb > REC_MAX_MB) { toast('容量の上限に近いので自動で止めて保存します', 3000); stopRec(); }
+    // 5秒たっても1コマも圧縮されない → この端末では動かない
+    if (performance.now() - st.t0 > 5000 && st.bytes === 0 && st.frames > 0) {
+      clearInterval(st.check); st.err = '圧縮されたデータが出てこない'; stopRec();
+    }
+  }, 500);
+  if (bgm.el && fx.bgmWithRec) { bgm.byRec = true; bgmPlay(true); }
+  $('recBtn').classList.add('rec');
+  showTimer(t => {
+    const mb = recBytes / 1048576;
+    return (opts.label || '') + (mode === '4k' ? '4K ' : 'HQ ') + t + (mb >= 1 ? `  ${mb < 100 ? mb.toFixed(1) : Math.round(mb)}MB` : '');
+  });
+  st.finish = async () => {
+    st.state = 'inactive'; recCopy = null; clearInterval(st.check);
+    recFinishing = true; procShow('動画を仕上げています…', 0.5);
+    const withTO = (p, ms) => Promise.race([p, sleep(ms)]);
+    try { await withTO(venc.flush(), 20000); } catch (e) { st.err = st.err || e.message; }
+    if (st.aenc) { try { await withTO(st.aenc.flush(), 5000); } catch (e) {} }
+    if (st.audioNodes) st.audioNodes.forEach(n => { try { n.disconnect(); } catch (e) {} });
+    if (recMicSrc) { try { recMicSrc.disconnect(); } catch (e) {} recMicSrc = null; }
+    let blob = null;
+    try { muxer.finalize(); blob = new Blob([muxer.target.buffer], { type: 'video/mp4' }); } catch (e) { st.err = st.err || ('まとめる時に失敗: ' + e.message); }
+    try { venc.close(); } catch (e) {} try { st.aenc && st.aenc.close(); } catch (e) {}
+    // 描画の細かさを元に戻す
+    if (renderer.getPixelRatio() !== st.prevPR) renderer.setPixelRatio(st.prevPR);
+    if (recorder === st) recorder = null;
+    recFinishing = false; procShow('');
+    resize();
+    lastRec.dur = (performance.now() - st.t0) / 1000; lastRec.err = st.err + (st.dropped ? ` 間引き${st.dropped}コマ` : '');
+    if (!blob || st.bytes < 2000) return recFailed('高画質方式で記録できませんでした（「録画の方式」を「標準」にすると撮れます）');
+    if (opts.onBlob && !opts.slowRate) opts.onBlob(blob, 'video/mp4', lastRec.dur);
+    else showResult(blob, 'video/mp4');
+  };
+}
+
 function recFailed(msg) {
   const L = lastRec || {};
   window.__showErr(`【録画に失敗】${msg}\n` +
@@ -8440,6 +8639,15 @@ renderer.domElement.addEventListener('webglcontextlost', e => {
 function stopRec() {
   if (!recorder || recFinishing) return;
   const r = recorder;
+  if (r.hq) {
+    if (r.state !== 'recording') return;
+    clearInterval(recTimer);
+    if (bgm.byRec) bgmStop();
+    $('recBtn').classList.remove('rec');
+    $('timer').style.display = 'none';
+    r.finish();
+    return;
+  }
   clearInterval(recTimer);
   if (bgm.byRec) bgmStop();
   $('recBtn').classList.remove('rec');
@@ -8481,7 +8689,7 @@ $('recBtn').addEventListener('click', async () => {
     if (shoot.mode === 'video') startRec();
     else if (shoot.mode === 'slow') {
       const rate = shoot.slowRate;
-      startRec({ fps: 60, label: '🐢 ', onBlob: async (blob, type, dur) => {
+      startRec({ fps: 60, label: '🐢 ', slowRate: rate, onBlob: async (blob, type, dur) => {
         try { showResult(await retimeVideo(blob, rate, dur), null); }
         catch (err) { toast('スローに変換できませんでした: ' + err.message + '\n元の速さの動画を表示します', 5000); showResult(blob, type); }
       } });
