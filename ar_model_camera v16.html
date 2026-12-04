@@ -76,6 +76,10 @@
   #lightPanel[hidden]{display:none}
   .prow{display:flex;align-items:center;gap:10px;height:34px}
   .prow[hidden]{display:none}
+  #duelList{display:flex;flex-direction:column;gap:4px;margin:2px 0 6px}
+  #duelList .dr{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.07)}
+  #duelList .dr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #duelList select{font-size:12px;max-width:34%;background:#222;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:2px}
   #bgmList{display:flex;flex-direction:column;gap:4px;margin:4px 0 6px}
   #bgmList .bi{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.07);font-size:13px}
   #bgmList .bi.cur{background:rgba(255,204,0,.22);outline:1px solid rgba(255,204,0,.6)}
@@ -382,6 +386,12 @@
   <div class="prow"><span>集中線の色</span></div>
   <div class="chips" id="animeLinesColorChips"></div>
   <div class="pnote">「アニメ爆発」を押してから画面をタップ。モデルに当てるとそこで、何もない所なら床で爆発します。インパクトフレームは画面が一瞬ちらつくので、光に敏感な方はオフにしてください。どれも写真・動画に写ります。</div>
+  <h4>🎬 演出の台本</h4>
+  <div class="pnote">決まった流れでエフェクトを自動で順番に出します。録画と同時に流せば、ボタン一つで一本の動画になります。光線の種類・向き・放出点・色は、下の「気のオーラ・エネルギー波」の設定を使います。</div>
+  <div class="chips" id="scriptChips"></div>
+  <div class="chips"><button class="chip" id="scriptBtn">▶ 台本を流す</button></div>
+  <div class="prow"><label><input type="checkbox" id="scriptWithRec"> ビデオ録画を始めると同時に流す</label></div>
+  <div class="prow"><label><input type="checkbox" id="scriptStopRec"> 台本が終わったら録画も止める</label></div>
   <h4>🔆 気のオーラ・エネルギー波</h4>
   <div class="prow"><span>対象</span></div>
   <div class="chips" id="kiTargetChips"></div>
@@ -389,6 +399,10 @@
   <div class="chips" id="kiPalChips"></div>
   <div class="prow"><span>オーラの表現</span></div>
   <div class="chips" id="kiLookChips"></div>
+  <div class="prow"><label><input type="checkbox" id="beamDuel"> ⚔️ 撃ち合い（モデルが2体以上: 交互に相手へ撃つ）</label></div>
+  <div class="chips" id="duelOrderChips"></div>
+  <div id="duelList"></div>
+  <div class="prow"><label><input type="checkbox" id="gestureFire"> 🙌 手を合わせると発射（対象が「画面の人」の時）</label></div>
   <div class="chips"><button class="chip" id="kiAuraBtn">🔆 気のオーラ</button></div>
   <div class="prow"><span>オーラの強さ</span><input type="range" id="fxKiPow" min="0.4" max="2" step="0.1"><output id="oKiPow"></output></div>
   <div class="prow"><label><input type="checkbox" id="kiBolt"> 稲妻をまとう</label></div>
@@ -2914,7 +2928,7 @@ const FX_DEFAULT = {
   fireSize: 1, firePow: 1, sfxFire: true,
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
-  kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamCharge: 1.5, beamWidth: 1, beamBoom: true,
+  kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, rbShape: 'arch', rbDir: 'model', rbLen: 1, rbSpeed: 1, rbEnd: 'back',
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
@@ -5493,7 +5507,7 @@ const KI_PAL = {
   purple: { name: '紫', c: ['#7a2bd6', '#c27dff', '#fbeaff'] },
   white:  { name: '白', c: ['#8fb4ff', '#dfeaff', '#ffffff'] },
 };
-const kiCols = () => (KI_PAL[fx.kiPal] || KI_PAL.gold).c.map(h => new THREE.Color(h));
+const kiCols = pal => (KI_PAL[pal || fx.kiPal] || KI_PAL.gold).c.map(h => new THREE.Color(h));
 const BB_VERT = `
   attribute vec3 iPos; attribute vec2 iSize; attribute float iLife, iSeed, iKind;
   varying vec2 vUv; varying float vLife, vSeed, vKind;
@@ -5655,7 +5669,7 @@ function kiTargets() {
   const m = sel && sel.pivot.visible ? sel : models.find(x => x.pivot.visible);
   return m ? [{ m }] : [];
 }
-const kiWantsPose = () => (fx.kiTarget === 'person' && (fx.kiAura || !!beamRun)) || (fx.tornado && fx.wtTarget === 'person');
+const kiWantsPose = () => (fx.kiTarget === 'person' && (fx.kiAura || !!beamRun || fx.gestureFire)) || (fx.tornado && fx.wtTarget === 'person');
 function kiMeshes(m) {
   if (m._kiMeshes) return m._kiMeshes;
   const list = []; let tot = 0;
@@ -5919,8 +5933,20 @@ function findBone(m, re) {
   return hit;
 }
 // 放出点（世界の位置）と、体の正面の向き
-function beamSource() {
-  const T = kiTargets()[0];
+// 相手のモデル（撃ち合い・相手へ撃つ時の的）: 撃つモデル以外で一番近い、見えているモデル
+function enemyOf(m) {
+  let best = null, bd = Infinity;
+  const p = m ? m.pivot.getWorldPosition(new THREE.Vector3()) : camera.position;
+  for (const x of models) {
+    if (x === m || !x.pivot.visible) continue;
+    const d = x.pivot.getWorldPosition(_kp).distanceTo(p);
+    if (d < bd) { bd = d; best = x; }
+  }
+  return best;
+}
+function modelCenter(m, out) { _box.setFromObject(m.holder); return _box.getCenter(out); }
+function beamSource(srcModel, tgtModel) {
+  const T = srcModel && srcModel.pivot.visible ? { m: srcModel } : kiTargets()[0];
   if (!T) return null;
   const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion), fwd = camera.getWorldDirection(new THREE.Vector3());
   const from = fx.beamFrom;
@@ -5961,9 +5987,14 @@ function beamSource() {
     dir = new THREE.Vector3(0, 0, 1).applyQuaternion(m.pivot.getWorldQuaternion(new THREE.Quaternion()));   // モデルの正面
   }
   const body = dir.clone();   // 体の正面（放出点を体の表面まで前に出すのに使う）
-  const d = fx.beamDir;
+  const d = fx.beamDuel ? 'enemy' : fx.beamDir;
+  let hit = null;
   if (d === 'right') dir = right.clone(); else if (d === 'left') dir = right.clone().negate();
   else if (d === 'front') dir = fwd.clone().negate(); else if (d === 'back') dir = fwd.clone();
+  else if (d === 'enemy') {
+    const e = tgtModel && tgtModel.pivot.visible && tgtModel !== T.m ? tgtModel : enemyOf(T.m || null);
+    if (e) { hit = modelCenter(e, new THREE.Vector3()); dir = hit.clone().sub(src); }
+  }
   // 向きの微調整: 左右（床に対して水平に回す）・上下（見上げる／見下ろす）
   {
     const U = anchor.on ? new THREE.Vector3(0, 1, 0) : _n.clone();
@@ -5974,6 +6005,10 @@ function beamSource() {
   src.addScaledVector(camUp(), fx.beamOffY * H).addScaledVector(right, fx.beamOffX * H).addScaledVector(body.clone().normalize(), (fx.beamOffZ || 0) * H);
   // 体の中から撃つと背中から突き抜けて見えるので、体の正面側の表面まで少し出す
   if (from !== 'tap') src.addScaledVector(body.normalize(), H * 0.07);
+  if (hit) {   // 相手へ: 微調整は向きにかけず、まっすぐ相手の中心へ。長さは相手まで
+    const v = hit.clone().sub(src);
+    return { src, dir: v.clone().normalize(), s: s * fx.beamWidth, hitDist: v.length() };
+  }
   return { src, dir: dir.normalize(), s: s * fx.beamWidth };
 }
 // 画面をタップして放出点を決める（モデルなら当たった所＝骨について動く、人なら近い部位）
@@ -6066,15 +6101,72 @@ const HAZE_FRAG = NOISE2 + `
 let beamLight = null;
 function beamLightObj() { if (!beamLight) { beamLight = new THREE.PointLight(0xffffff, 0, 0, 2); scene.add(beamLight); } return beamLight; }
 const VS_UV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+// 撃ち合いの技（モデルごと）: モデル名の横で技と色を選ぶ
+const DUEL_STYLES = { '': '技: 上の設定', energy: '🌊 エネルギー波', streak: '✨ 光の束', bolt: '⚡ 雷の光線', gun: '🔫 連射弾', water: '💧 水の光線' };
+let duelSig = '';
+function renderDuelList(force) {
+  const box = $('duelList'); if (!box) return;
+  const ms = fx.beamDuel ? models : [];
+  const sig = ms.map(m => m.name + '|' + (m.duel ? m.duel.style + m.duel.pal : '')).join(',');
+  if (!force && sig === duelSig) return;
+  duelSig = sig; box.innerHTML = '';
+  if (fx.beamDuel && models.length < 2) { box.innerHTML = '<div class="pnote">モデルを2体以上読み込むと、ここでモデルごとに技を選べます。</div>'; return; }
+  ms.forEach((m, i) => {
+    m.duel = m.duel || { style: '', pal: '' };
+    const row = document.createElement('div'); row.className = 'dr';
+    const nm = document.createElement('span'); nm.textContent = `${i + 1}. ${m.name}`;
+    const mk = (list, key) => {
+      const se = document.createElement('select');
+      for (const [k, v] of Object.entries(list)) { const o = document.createElement('option'); o.value = k; o.textContent = v; se.appendChild(o); }
+      se.value = m.duel[key] || '';
+      se.addEventListener('change', () => { m.duel[key] = se.value; duelSig = ''; renderDuelList(); });
+      return se;
+    };
+    const pals = { '': '色: 上の設定', ...Object.fromEntries(Object.entries(KI_PAL).map(([k, v]) => [k, v.name])) };
+    row.append(nm, mk(DUEL_STYLES, 'style'), mk(pals, 'pal'));
+    box.appendChild(row);
+  });
+}
+// 撃ち合い: 撃つたびに撃つ側を入れ替える（モデルが2体以上ある時）
+// 撃ち合いの順番。「反撃あり」: 撃たれた側が必ず撃ち返し、次の組へ（1→2, 2→1, 2→3, 3→2, 3→1, 1→3 …）
+// 「順番に回す」: 1→2, 2→3, 3→1 …
+let duelIdx = -1, duelTarget = null;
+function duelPairs(n) {
+  if (n === 2) return [[0, 1], [1, 0]];
+  const P = [];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    P.push([i, j]);
+    if (fx.duelOrder !== 'round') P.push([j, i]);
+  }
+  return P;
+}
+function duelSource() {
+  duelTarget = null;
+  if (!fx.beamDuel || fx.kiTarget === 'person') return null;
+  const vis = models.filter(m => m.pivot.visible);
+  if (vis.length < 2) return null;
+  const P = duelPairs(vis.length);
+  duelIdx = (duelIdx + 1) % P.length;
+  const [a, b] = P[duelIdx];
+  duelTarget = vis[b];
+  // 誰が誰を撃つかを画面に出す（番号は一覧の番号）
+  const no = m => models.indexOf(m) + 1;
+  toast(`⚔️ ${no(vis[a])}. ${vis[a].name} → ${no(vis[b])}. ${vis[b].name}`, 1100);
+  return vis[a];
+}
 function startBeam(quick, test) {
   if (beamRun) return;
-  const water = fx.beamStyle === 'water';
+  // 撃ち合いでは、撃つモデルごとに決めた技・色を使う（「同じ」なら上の設定）
+  const srcM = duelSource(), dset = srcM && srcM.duel || {};
+  const style = dset.style || fx.beamStyle;
+  const water = style === 'water';
   if (fx.kiTarget === 'person') { ensurePoseOcc().catch(() => {}); }
   beamRun = { t: 0, phase: 'charge', boomT: 0, src: new THREE.Vector3(), dir: new THREE.Vector3(1, 0, 0), s: 0.3,
     charge: water ? 0.25 : quick ? Math.min(fx.beamCharge, 0.3) : fx.beamCharge, quick: !!quick, water,
-    streak: fx.beamStyle === 'streak' || fx.beamStyle === 'bolt', bolt: fx.beamStyle === 'bolt', gun: fx.beamStyle === 'gun',
-    test: !!test, styleAt: fx.beamStyle, sndAt: fx.beamSnd, lookAt: fx.beamLook,
-    real: fx.beamLook === 'real' && fx.beamStyle !== 'water' };
+    streak: style === 'streak' || style === 'bolt', bolt: style === 'bolt', gun: style === 'gun',
+    test: !!test, styleAt: fx.beamStyle, sndAt: fx.beamSnd, lookAt: fx.beamLook, srcModel: srcM, tgtModel: duelTarget, pal: dset.pal || null,
+    real: fx.beamLook === 'real' && style !== 'water' };
   if (test && !water) beamRun.charge = Math.min(fx.beamCharge, 1.5);
   const b = beamRun;
   b.rb = makeRibbon(40, false);
@@ -6082,9 +6174,9 @@ function startBeam(quick, test) {
     ? new THREE.ShaderMaterial({ uniforms: { uVid: { value: null }, uXf: { value: new THREE.Vector4() }, uRes: { value: new THREE.Vector2() }, uT: { value: 0 }, uLen: { value: 1 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: WATER_BEAM_FRAG, side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false })
-    : fx.beamStyle === 'streak' || fx.beamStyle === 'bolt'
+    : style === 'streak' || style === 'bolt'
     ? new THREE.ShaderMaterial({ uniforms: { uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uT: { value: 0 }, uLen: { value: 1 },
-          uBolt: { value: fx.beamStyle === 'bolt' ? 1 : 0 }, uA: { value: 1 } },
+          uBolt: { value: style === 'bolt' ? 1 : 0 }, uA: { value: 1 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: STREAK_BEAM_FRAG, side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
     : new THREE.ShaderMaterial({ uniforms: { uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uT: { value: 0 }, uLen: { value: 1 } },
@@ -6253,11 +6345,11 @@ function updateBeam(dt) {
   if (b.test && (b.styleAt !== fx.beamStyle || b.sndAt !== fx.beamSnd || b.lookAt !== fx.beamLook)) { endBeam(true); startBeam(false, true); return; }
   const mode = b.test ? 'hold' : fx.beamMode;
   b.t += dt;
-  const S = beamSource();
-  if (S) { b.src.lerp(S.src, b.t < 0.05 ? 1 : 1 - Math.exp(-dt / 0.06)); b.dir.lerp(S.dir, 1 - Math.exp(-dt / 0.1)).normalize(); b.s = S.s; }
+  const S = beamSource(b.srcModel, b.tgtModel);
+  if (S) { b.src.lerp(S.src, b.t < 0.05 ? 1 : 1 - Math.exp(-dt / 0.06)); b.dir.lerp(S.dir, b.t < 0.05 ? 1 : 1 - Math.exp(-dt / 0.1)).normalize(); b.s = S.s; b.hitDist = S.hitDist; }
   // 前（または横）へ撃つ時は光線を体より手前に描き、体の中から突き抜けて見えないようにする
   b.rb.mesh.material.depthTest = fx.beamDir === 'back';
-  const cols = kiCols(), s = b.s, now = performance.now() / 1000;
+  const cols = kiCols(b.pal), s = b.s, now = performance.now() / 1000;
   if (b.phase === 'charge') {
     const q = Math.min(1, b.t / b.charge);
     if (fx.animeLines && !b.quick && !b.water) { anime.lines = 0.35 + 0.65 * q; toScreenUV(b.src, anime.linesC); }
@@ -6278,6 +6370,7 @@ function updateBeam(dt) {
     if (shrink < 1 && b.snd) beamSoundOff(b);
     // 長さ: 手前（カメラ）に向かう時は、カメラの少し手前まで
     let L = s * 14;
+    if (b.hitDist) L = Math.max(s * 0.5, b.hitDist);   // 相手まで
     const fwd = camera.getWorldDirection(_kr), toward = b.dir.dot(fwd);
     if (toward < -0.2) { const depth = _kp.subVectors(b.src, camera.position).dot(fwd); L = Math.min(L, Math.max(s, (depth - 0.15) / -toward)); }
     if (b.water) { updateWaterBeam(b, dt, ft, grow, shrink, L, s); if (ft >= dur) endBeam(); return; }
@@ -6341,7 +6434,7 @@ const gunSprite = (color, size, order) => {
 };
 // 1発撃つ
 function gunShoot(b, L) {
-  const cols = kiCols(), s = b.s;
+  const cols = kiCols(b.pal), s = b.s;
   // ばらつき: 撃つ向きのまわりに小さな円すい状に散らす
   const dir = b.dir.clone();
   const sp = fx.gunSpread * D2R * Math.sqrt(Math.random()), ang = Math.random() * Math.PI * 2;
@@ -6504,7 +6597,97 @@ function endBeam(force) {
   else beamStopReq = false;
   updateFxButtons(true);
 }
+// ================= 🎬 演出の台本 =================
+// 手順: [秒, 動作]。動作は aura(on/off)・beam(種類, 撃ち方)・boom(モデルの中心で爆発)・duel(撃ち合いの回数)
+const SCRIPTS = {
+  kame:   { name: '🌊 オーラ→ため→発射→爆発', steps: [[0, 'aura', true], [2.0, 'beam', null, 'once'], ['beamEnd', 'wait', 0.8], ['+0', 'aura', false]] },
+  gun:    { name: '🔫 オーラ→連射→とどめの爆発', steps: [[0, 'aura', true], [1.5, 'beam', 'gun', 'once'], ['beamEnd', 'wait', 0.3], ['+0', 'boom'], ['+1.2', 'aura', false]] },
+  bolt:   { name: '⚡ 雷の光線を3連射', steps: [[0, 'aura', true], [1.2, 'beam', 'bolt', 'once'], ['beamEnd', 'wait', 0.4], ['+0', 'beam', 'bolt', 'once', true], ['beamEnd', 'wait', 0.4], ['+0', 'beam', 'bolt', 'once', true], ['beamEnd', 'wait', 0.8], ['+0', 'aura', false]] },
+  duel:   { name: '⚔️ 撃ち合い（2体以上・全員が順番に）', steps: [[0, 'aura', true], [1.2, 'duel', 4], ['beamEnd', 'wait', 0.8], ['+0', 'aura', false]] },
+  finale: { name: '💥 オーラ→大爆発', steps: [[0, 'aura', true], [2.5, 'boom', 1.6], ['+2.0', 'aura', false]] },
+};
+const script = { run: false, token: 0, withRec: false, keep: null };
+function stopScript(manual) {
+  script.token++; script.run = false;
+  if (beamRun) { beamStopReq = true; endBeam(true); beamStopReq = false; }
+  if (script.keep) { Object.assign(fx, script.keep); script.keep = null; }
+  if (manual) toast('台本を止めました', 1200);
+  updateFxButtons(true);
+}
+async function runScript(name) {
+  const sc = SCRIPTS[name]; if (!sc) return;
+  if (fx.kiTarget === 'model' && !models.some(m => m.pivot.visible)) return toast('先にモデルを読み込んでください');
+  if (name === 'duel' && models.filter(m => m.pivot.visible).length < 2) return toast('撃ち合いはモデルが2体以上必要です');
+  stopScript(false);
+  const tk = ++script.token; script.run = true;
+  script.keep = { beamStyle: fx.beamStyle, beamMode: fx.beamMode, beamDuel: fx.beamDuel };
+  updateFxButtons(true);
+  const alive = () => script.token === tk;
+  const wait = sec => new Promise(r => setTimeout(r, sec * 1000));
+  const waitBeamEnd = async () => { while (alive() && beamRun) await wait(0.1); };
+  let t = 0;
+  for (const st of sc.steps) {
+    if (!alive()) return;
+    const [at, act, a1, a2, quick] = st;
+    if (at === 'beamEnd') { await waitBeamEnd(); }
+    else if (typeof at === 'string' && at[0] === '+') { await wait(parseFloat(at.slice(1))); }
+    else { await wait(Math.max(0, at - t)); t = at; }
+    if (!alive()) return;
+    if (act === 'wait') await wait(a1);
+    else if (act === 'aura') { if (!!fx.kiAura !== a1) $('kiAuraBtn').click(); }
+    else if (act === 'beam') {
+      if (a1) fx.beamStyle = a1;
+      fx.beamMode = a2 || 'once'; fx.beamDuel = script.keep.beamDuel;
+      beamStopReq = false; startBeam(!!quick);
+    } else if (act === 'duel') {
+      fx.beamDuel = true; fx.beamMode = 'repeat'; beamStopReq = false; duelIdx = -1; startBeam(false);
+      const need = Math.max(a1, duelPairs(models.filter(m => m.pivot.visible).length).length * (fx.duelOrder === 'round' ? 2 : 1));   // 全員が撃って撃ち返すまで
+      // 決めた回数撃ったら止める
+      let shots = 0, last = beamRun;
+      while (alive() && shots < need) { await wait(0.1); if (beamRun !== last) { shots++; last = beamRun; } }
+      beamStopReq = true;
+    } else if (act === 'boom') {
+      const T = kiTargets()[0];
+      const p = T && T.m ? modelCenter(T.m, new THREE.Vector3()) : T && T.P ? avgW(T.P, [11, 12, 23, 24], new THREE.Vector3()) : null;
+      if (p) { const k = fx.animeSize; fx.animeSize *= a1 || 1; boomAt(p); fx.animeSize = k; }
+    }
+  }
+  await waitBeamEnd();
+  if (!alive()) return;
+  script.run = false;
+  if (script.keep) { Object.assign(fx, script.keep); script.keep = null; }
+  updateFxButtons(true);
+  if (script.withRec && fx.scriptStopRec && recorder) setTimeout(() => { if (recorder) stopRec(); }, 1000);
+  script.withRec = false;
+}
+
+// 🙌 手を合わせると発射: 画面の人が両手首を胸の前で近づけて0.4秒保つと「ため」が始まり、そのまま発射
+const gest = { hold: 0, cool: 0, armed: true };
+function updateGesture(dt) {
+  if (!fx.gestureFire || fx.kiTarget !== 'person') return;
+  gest.cool = Math.max(0, gest.cool - dt);
+  const P = bodyPeople.find(q => q.vis && q.w);
+  if (!P) { gest.hold = 0; return; }
+  if (visOf(P, [15, 16, 11, 12]) < 0.5) { gest.hold = 0; return; }
+  const lw = avgW(P, [15], new THREE.Vector3()), rw = avgW(P, [16], new THREE.Vector3());
+  const ls = avgW(P, [11], new THREE.Vector3()), rs = avgW(P, [12], new THREE.Vector3());
+  const sw = ls.distanceTo(rs) || 1, together = lw.distanceTo(rw) < sw * 0.45;
+  const hp = avgW(P, [23, 24], new THREE.Vector3()), mid = ls.clone().lerp(rs, 0.5);
+  const inFront = lw.clone().lerp(rw, 0.5).distanceTo(mid.clone().lerp(hp, 0.35)) < sw * 1.6;   // 胸〜お腹のあたり
+  if (!together) gest.armed = true;                                   // 一度離したら次が撃てる
+  if (together && inFront && gest.armed && !beamRun && gest.cool <= 0) {
+    gest.hold += dt;
+    if (gest.hold >= 0.4) {
+      gest.hold = 0; gest.armed = false; gest.cool = 1.5;
+      const keepFrom = fx.beamFrom; if (keepFrom === 'tap') fx.beamFrom = 'hands';
+      startBeam(false);
+      fx.beamFrom = keepFrom;
+      toast('🙌 気をためて発射！', 1200);
+    }
+  } else gest.hold = 0;
+}
 function updateKi(dt) {
+  updateGesture(dt);
   updateKiAura(dt);
   updateBeam(dt);
   updateGunBalls(dt);
@@ -7882,6 +8065,8 @@ function updateFxButtons(force) {
   setBtn('wballBtn', wballPlacing ? '🫧 タップで水の玉（押すと終了）' : '🫧 水の玉（タップした所に）', wballPlacing ? 'wait' : '');
   setBtn('uwBtn', fx.underwater ? '🌊 水中モード：オン' : '🌊 水中モード', fx.underwater ? 'on' : '');
   setBtn('kiAuraBtn', fx.kiAura ? '🔆 気のオーラ：オン（押すと消す）' : '🔆 気のオーラ', fx.kiAura ? 'on' : '');
+  setBtn('scriptBtn', script.run ? '■ 台本を止める' : '▶ 台本を流す', script.run ? 'on' : '');
+  renderDuelList();
   {
     const w = fx.beamStyle === 'water';
     if ($('rowWaterFlow').hidden === w) { $('rowWaterFlow').hidden = !w; $('rowWaterArc').hidden = !w; }
@@ -8290,7 +8475,7 @@ function initFXPanel() {
   // ---- 気のオーラ・エネルギー波 ----
   chipRow2('kiTargetChips', { model: '🧊 選択中のモデル', person: '🧍 画面の人' }, 'kiTarget');
   chipRow2('kiPalChips', Object.fromEntries(Object.entries(KI_PAL).map(([k, v]) => [k, v.name])), 'kiPal');
-  chipRow2('beamDirChips', { auto: '自動', right: '画面の右へ', left: '画面の左へ', front: '手前（カメラ）へ', back: '奥へ' }, 'beamDir');
+  chipRow2('beamDirChips', { auto: '自動', enemy: '🎯 相手のモデルへ', right: '画面の右へ', left: '画面の左へ', front: '手前（カメラ）へ', back: '奥へ' }, 'beamDir');
   bind('fxKiPow', 'kiPow', v => (+v).toFixed(1) + '×', () => {});
   bind('fxBeamCharge', 'beamCharge', v => (+v).toFixed(1) + '秒', () => {});
   bind('fxBeamWidth', 'beamWidth', v => (+v).toFixed(1) + '×', () => {});
@@ -8322,13 +8507,17 @@ function initFXPanel() {
   }
   $('beamBadge').addEventListener('click', () => setBeamPicking(false));
   $('beamStop').addEventListener('click', () => { if (!beamRun) return; beamStopReq = true; if (beamRun.phase === 'charge') endBeam(true); updateFxButtons(true); });
-  for (const id of ['kiBolt', 'beamBoom']) { $(id).checked = fx[id]; $(id).addEventListener('change', e => { fx[id] = e.target.checked; saveFX(); }); }
+  for (const id of ['kiBolt', 'beamBoom', 'beamDuel', 'gestureFire', 'scriptWithRec', 'scriptStopRec']) { $(id).checked = fx[id]; $(id).addEventListener('change', e => { fx[id] = e.target.checked; saveFX(); }); }
   $('kiAuraBtn').addEventListener('click', () => {
     fx.kiAura = !fx.kiAura; saveFX();
     if (fx.kiAura) { if (fx.sfx) ensureAudio(); if (fx.kiTarget === 'person') ensurePoseOcc().catch(() => {}); if (!kiTargets().length && fx.kiTarget === 'model') toast('モデルを読み込むと、そのまわりにオーラが出ます'); }
     updateFxButtons(true);
   });
   chipRow2('beamSndChips', BEAM_SNDS, 'beamSnd');
+  $('beamDuel').addEventListener('change', () => renderDuelList(true));
+  chipRow2('duelOrderChips', { counter: '↔️ 反撃あり（撃たれたら撃ち返す）', round: '🔁 順番に回す（1→2→3→1）' }, 'duelOrder');
+  chipRow2('scriptChips', Object.fromEntries(Object.entries(SCRIPTS).map(([k, v]) => [k, v.name])), 'showScript');
+  $('scriptBtn').addEventListener('click', () => { if (script.run) stopScript(true); else { if (fx.sfx) ensureAudio(); runScript(fx.showScript); } });
   chipRow2('boomLookChips', { anime: '💢 アニメ調', real: '🔥 実写調' }, 'boomLook');
   chipRow2('kiLookChips', { anime: '💢 アニメ調', real: '🔥 実写調（陽炎・光の粒）' }, 'kiLook');
   chipRow2('beamLookChips', { anime: '💢 アニメ調', real: '🔥 実写調（熱のゆらぎ・火花・照らす光）' }, 'beamLook');
@@ -8586,7 +8775,7 @@ function initFXPanel() {
   refreshFXPanel = () => {
     fxRefreshers.forEach(f => f());
     for (const [id, key] of [['fxBloom', 'bloom'], ['fxGrain', 'grain'], ['fxVig', 'vig'], ['sfxOn', 'sfx'], ['sfxRain', 'sfxRain'],
-      ['sfxSparkle', 'sfxSparkle'], ['boltTiltRand', 'boltTiltRand'], ['entrAuto', 'entrAuto'], ['bgmWithRec', 'bgmWithRec'],
+      ['sfxSparkle', 'sfxSparkle'], ['boltTiltRand', 'boltTiltRand'], ['entrAuto', 'entrAuto'], ['bgmWithRec', 'bgmWithRec'], ['beamDuel', 'beamDuel'], ['gestureFire', 'gestureFire'], ['scriptWithRec', 'scriptWithRec'], ['scriptStopRec', 'scriptStopRec'],
       ['sfxFire', 'sfxFire'], ['trailReal', 'trailReal'], ['trailHorizon', 'trailHorizon'],
       ['animeOno', 'animeOno'], ['animeImpact', 'animeImpact'], ['animeShake', 'animeShake'], ['animeLines', 'animeLines'], ['kiBolt', 'kiBolt'], ['beamBoom', 'beamBoom'], ['rainRipples', 'rainRipples']]) $(id).checked = !!fx[key];
     $('occMode').value = fx.occMode; $('boltTarget').value = fx.boltTarget; $('fxBoltTilt').disabled = fx.boltTiltRand;
@@ -8839,7 +9028,7 @@ async function saveScene(name, id) {
       if (!m.playing || clip < 0) { bones = []; m.holder.traverse(o => { if (o.isBone) bones.push(o.quaternion.toArray().map(v => +v.toFixed(5))); }); }
       ms.push({ name: m.name, files, p: p.toArray(), q: q.toArray(), s: sc.toArray(), clip, speedIdx: m.speedIdx, playing: m.playing,
         time: m.action ? m.action.time : 0, visible: m.pivot.visible, bones, vset: m.vset ? { ...m.vset } : undefined,
-        img: m.image ? { lay: m.image.lay, face: m.image.face, flip: m.image.flip } : undefined });
+        img: m.image ? { lay: m.image.lay, face: m.image.face, flip: m.image.flip } : undefined, duel: m.duel ? { ...m.duel } : undefined });
     }
     const f2 = { ...fx }; delete f2.compat; if (f2.grade === 'lut') f2.grade = 'none';
     const sc = { id: id || Date.now().toString(36), name: name || `シーン ${new Date().toLocaleString('ja-JP')}`, date: Date.now(),
@@ -8887,6 +9076,7 @@ async function loadScene(id) {
     if (d.bones) { let i = 0; m.holder.traverse(o => { if (o.isBone && d.bones[i]) o.quaternion.fromArray(d.bones[i]); if (o.isBone) i++; }); }
     if (d.vset && m.video) { Object.assign(m.vset, d.vset, { sound: false }); applyVideoSettings(m); }
     if (d.img && m.image) { Object.assign(m.image, d.img); applyImageSettings(m); }
+    if (d.duel) m.duel = { ...d.duel };
     if (d.visible === false) { for (const r of entrRuns.slice()) if (r.m === m) stopEntr(r, false); m.pivot.visible = false; }
   }
   $('loading').style.display = 'none';
@@ -9421,6 +9611,7 @@ renderer.domElement.addEventListener('webglcontextlost', e => {
 });
 function stopRec() {
   if (!recorder || recFinishing) return;
+  if (script.run && script.withRec) { stopScript(false); script.withRec = false; }
   const r = recorder;
   if (r.hq) {
     if (r.state !== 'recording') return;
@@ -9469,7 +9660,10 @@ $('recBtn').addEventListener('click', async () => {
     if (shoot.timer) { shooting = true; const ok = await countdown(shoot.timer); shooting = false; if (!ok) return; }
     shooting = true; await prep; shooting = false;
     if (recorder || tl.on) return;
-    if (shoot.mode === 'video') startRec();
+    if (shoot.mode === 'video') {
+      startRec();
+      if (fx.scriptWithRec && SCRIPTS[fx.showScript]) setTimeout(() => { if (recorder) { runScript(fx.showScript); script.withRec = true; } }, 600);
+    }
     else if (shoot.mode === 'slow') {
       const rate = shoot.slowRate;
       startRec({ fps: 60, label: '🐢 ', slowRate: rate, onBlob: async (blob, type, dur) => {
