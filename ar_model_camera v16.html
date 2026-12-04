@@ -9857,6 +9857,17 @@ function hqTarget(mode) {
   const w = ev(cw * pr), h = ev(ch * pr);
   return { w, h, pr, boost: Math.min(8, Math.max(1, (w * h) / (1920 * 1080))) };
 }
+// 圧縮したかたまりを MP4 に入れる。iPhoneはかたまりの長さ（duration）を付けてこないことがあるので、その時は自分で補う
+function muxVideo(muxer, chunk, meta, fps) {
+  if (typeof chunk.duration === 'number' && chunk.duration >= 0) return muxer.addVideoChunk(chunk, meta);
+  const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d);
+  muxer.addVideoChunkRaw(d, chunk.type, chunk.timestamp, Math.round(1e6 / fps), meta);
+}
+function muxAudio(muxer, chunk, meta, sr) {
+  if (typeof chunk.duration === 'number' && chunk.duration >= 0) return muxer.addAudioChunk(chunk, meta);
+  const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d);
+  muxer.addAudioChunkRaw(d, chunk.type, chunk.timestamp, Math.round(1024 / sr * 1e6), meta);   // AAC は1かたまり1024サンプル
+}
 async function pickVideoCodec(w, h, fps, bitrate) {
   const list = [
     ['avc1.640034', 'avc'], ['avc1.640033', 'avc'], ['avc1.64002A', 'avc'], ['avc1.4D0034', 'avc'],
@@ -9937,14 +9948,14 @@ async function startHQRec(opts) {
   const st = { hq: true, state: 'recording', bytes: 0, frames: 0, dropped: 0, err: '', muxer, prevPR, T, fps, kind: vc.kind, t0: performance.now(), disk, capMB };
   const onErr = e => { if (!st.err) { st.err = (e && (e.message || e.name)) || 'エラー'; toast('高画質録画でエラー: ' + st.err + '（ここまでを保存します）', 4000); if (recorder === st) stopRec(); } };
   const venc = new VideoEncoder({
-    output: (chunk, meta) => { try { muxer.addVideoChunk(chunk, meta); st.bytes += chunk.byteLength; recBytes = st.bytes; lastRec.chunks++; lastRec.bytes = recBytes; } catch (e) { onErr(e); } },
+    output: (chunk, meta) => { try { muxVideo(muxer, chunk, meta, Math.round(fps / slow)); st.bytes += chunk.byteLength; recBytes = st.bytes; lastRec.chunks++; lastRec.bytes = recBytes; } catch (e) { onErr(e); } },
     error: onErr,
   });
   try { venc.configure(vc.cfg); } catch (e) { renderer.setPixelRatio(prevPR); recorder = null; resize(); return fail('圧縮の準備に失敗: ' + e.message); }
   st.venc = venc;
   // 音の取り込み: 効果音の出口（とマイク）を ScriptProcessor で受けて AudioData にする
   if (ac) {
-    const aenc = new AudioEncoder({ output: (chunk, meta) => { try { muxer.addAudioChunk(chunk, meta); st.bytes += chunk.byteLength; } catch (e) { onErr(e); } }, error: onErr });
+    const aenc = new AudioEncoder({ output: (chunk, meta) => { try { muxAudio(muxer, chunk, meta, ac.sampleRate); st.bytes += chunk.byteLength; } catch (e) { onErr(e); } }, error: onErr });
     try {
       aenc.configure(ac);
       const tap = actx.createGain(); audioOut.connect(tap);
@@ -9983,7 +9994,7 @@ async function startHQRec(opts) {
     }
     const ts = Math.round((now - st.t0) * 1000 * slow);
     try {
-      const fr = new VideoFrame(src, { timestamp: ts, alpha: 'discard' });
+      const fr = new VideoFrame(src, { timestamp: ts, duration: Math.round(1e6 / fps * slow), alpha: 'discard' });
       const key = ts - lastKey >= 2e6 * slow; if (key) lastKey = ts;
       venc.encode(fr, { keyFrame: key }); fr.close(); st.frames++;
     } catch (e) { onErr(e); }
@@ -10548,12 +10559,12 @@ async function edEncodeWC(v, bgmEl, out, master, W, H, len) {
   // 圧縮・まとめる途中のエラーは捕まえて、1回だけ知らせて止める（外部の部品の中のエラーは「Script error.」としか出ないため）
   let err = null;
   const setErr = (where, e) => { if (!err) { err = new Error(`${where}: ${(e && (e.message || e.name)) || e}`); ed.cancel = true; } };
-  const venc = new VideoEncoder({ output: (c, m) => { try { muxer.addVideoChunk(c, m); } catch (e) { setErr('映像をまとめる所', e); } }, error: e => setErr('映像の圧縮', e) });
+  const venc = new VideoEncoder({ output: (c, m) => { try { muxVideo(muxer, c, m, fps); } catch (e) { setErr('映像をまとめる所', e); } }, error: e => setErr('映像の圧縮', e) });
   // 書き出しは B フレームを使わない設定で（順番が入れ替わる圧縮だと MP4 にまとめられないことがある）
   venc.configure({ ...vc.cfg, latencyMode: 'realtime' });
   let aenc = null, sp = null, mute = null, tStart = 0;
   if (ac) {
-    aenc = new AudioEncoder({ output: (c, m) => { try { muxer.addAudioChunk(c, m); } catch (e) { setErr('音をまとめる所', e); } }, error: e => setErr('音の圧縮', e) });
+    aenc = new AudioEncoder({ output: (c, m) => { try { muxAudio(muxer, c, m, ac.sampleRate); } catch (e) { setErr('音をまとめる所', e); } }, error: e => setErr('音の圧縮', e) });
     aenc.configure(ac);
     sp = actx.createScriptProcessor(4096, 2, 2); mute = actx.createGain(); mute.gain.value = 0;
     master.connect(sp); sp.connect(mute); mute.connect(actx.destination);
@@ -10576,7 +10587,7 @@ async function edEncodeWC(v, bgmEl, out, master, W, H, len) {
     if (venc.encodeQueueSize > 6) return;   // 圧縮が追いつかない時はそのコマを飛ばす
     try {
       edRender(v, t, out);
-      const fr = new VideoFrame(out, { timestamp: ts, alpha: 'discard' });
+      const fr = new VideoFrame(out, { timestamp: ts, duration: Math.round(1e6 / fps), alpha: 'discard' });
       const key = ts - lastKey >= 2e6 || lastTs < 0; if (key) lastKey = ts;
       venc.encode(fr, { keyFrame: key }); fr.close(); lastTs = ts;
     } catch (e) { setErr('コマの作成', e); }
