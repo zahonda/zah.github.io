@@ -7408,6 +7408,7 @@ function showDiagnostics() {
     `エフェクト: ${on.join(' / ') || 'なし'} / ポスト処理: ${usePP ? '使用中' : '未使用'}（${composerCompat === null ? '未作成' : composerCompat ? '互換' : '高品質'}）`,
     `描画: 呼び出し${renderer.info.render.calls} / 三角形${renderer.info.render.triangles} / プログラム${renderer.info.programs.length}`,
     `音: ${actx ? actx.state : '未準備'} / 効果音${fx.sfx ? 'オン' : 'オフ'} / セッション: ${navigator.audioSession ? navigator.audioSession.type : '非対応'}`,
+    `直前の録画: ${lastRec ? `${lastRec.mime} / 音:${lastRec.audio}(${lastRec.actx}) / ${(lastRec.dur || 0).toFixed(1)}秒 / データ${lastRec.chunks}回 ${(lastRec.bytes / 1048576).toFixed(2)}MB${lastRec.err ? ' / ' + lastRec.err : ''}` : 'なし'}`,
     `キラキラ: ${ptSystems.sparkle ? `粒${ptSystems.sparkle.particleNum} ${ptSystems.sparkle.paused ? '停止中' : '動作中'} 表示${ptSystems.sparkle.emitter.visible ? '○' : '×'}` : 'オフ'}` +
       ` / 選択中モデル: ${sel ? sel.name + (sel.pivot.visible ? '' : '（非表示）') : 'なし'}`,
   ];
@@ -8264,8 +8265,11 @@ async function takePhoto() {
 // ---------- 録画 ----------
 let recorder = null, chunks = [], recTimer = null, recStart = 0, recMicSrc = null;
 
-function pickMime() {
-  const list = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+function pickMime(hasAudio) {
+  // 音が入る時は音の形式も合わせて指定（映像だけの指定に音を入れると記録されない端末がある）
+  const list = hasAudio
+    ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
+    : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
   return list.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
 }
 function showTimer(fmt) {
@@ -8279,6 +8283,15 @@ function showTimer(fmt) {
 }
 
 let recBytes = 0, recWarned = false, recFinishing = false;
+// 録画の前に音の仕組みを動かしておく（iPhoneは、止まった音のトラックを録画に入れると動画が1コマも記録されないことがある）
+async function prepRecAudio() {
+  const bgmOn = bgm.el && (fx.bgmWithRec || !bgm.el.paused);
+  if (!(fx.sfx || micOn || bgmOn)) return;
+  ensureAudio();
+  if (!actx || actx.state === 'running') return;
+  try { await Promise.race([actx.resume(), sleep(700)]); } catch (e) {}
+}
+let lastRec = null;   // 直前の録画の様子（失敗した時の原因調べ用）
 function startRec(opts = {}) {
   if (!window.MediaRecorder) return toast('この端末は録画に対応していません');
   if (recFinishing) return toast('前の動画を仕上げ中です…', 1500);
@@ -8286,14 +8299,24 @@ function startRec(opts = {}) {
   const cs = canvas.captureStream(fps);
   recMicSrc = null;
   const bgmOn = bgm.el && (fx.bgmWithRec || !bgm.el.paused);
-  if (!opts.noAudio && actx && recDest && (fx.sfx || micOn || bgmOn)) {
+  const wantAudio = !opts.noAudio && (fx.sfx || micOn || bgmOn);
+  let audio = 'なし';
+  if (wantAudio && actx && recDest && actx.state === 'running') {
     // 効果音・BGM・マイクを混ぜた音を録画に入れる（マイクの音はスピーカーには出さない）
-    ensureAudio();
-    const at = micOn && stream ? stream.getAudioTracks() : [];
+    const at = micOn && stream ? stream.getAudioTracks().filter(t => t.readyState === 'live') : [];
     if (at.length) { recMicSrc = actx.createMediaStreamSource(new MediaStream(at)); recMicSrc.connect(recDest); }
     recDest.stream.getAudioTracks().forEach(t => cs.addTrack(t));
-  } else if (!opts.noAudio && micOn && stream) stream.getAudioTracks().forEach(t => cs.addTrack(t));
-  const mime = pickMime();
+    audio = '効果音' + (at.length ? '＋マイク' : '');
+  } else if (wantAudio && micOn && stream) {
+    // 音の仕組みが止まっている時は、マイクの音だけを直接入れる
+    stream.getAudioTracks().filter(t => t.readyState === 'live').forEach(t => cs.addTrack(t));
+    audio = 'マイクのみ';
+    if (fx.sfx || bgmOn) toast('効果音・BGMが止まっているので、今回はマイクの音だけで録画します', 2500);
+  } else if (wantAudio && !opts.noAudio) {
+    toast('音が止まっているので、今回は音なしで録画します（画面を一度タップすると音が戻ります）', 3000);
+  }
+  if (opts.retried) audio = 'なし（撮り直し）';
+  const mime = pickMime(cs.getAudioTracks().length > 0);
   // ビットレートは控えめに（長い録画でメモリを使い切らないように）
   const opts2 = { videoBitsPerSecond: Math.round(recMbps(fps) * 1e6), audioBitsPerSecond: 128_000 };
   if (mime) opts2.mimeType = mime;
@@ -8303,10 +8326,12 @@ function startRec(opts = {}) {
   recorder = r;
   chunks = []; recBytes = 0; recWarned = false;
   let lastData = performance.now(), done = false;
+  lastRec = { mime: r.mimeType || mime || '（指定なし）', audio, actx: actx ? actx.state : '未準備', chunks: 0, bytes: 0, dur: 0, err: '', fps };
   r.ondataavailable = e => {
     lastData = performance.now();
     if (!e.data || !e.data.size) return;
     chunks.push(e.data); recBytes += e.data.size;
+    lastRec.chunks++; lastRec.bytes = recBytes;
     const mb = recBytes / 1048576;
     if (!recWarned && mb > REC_WARN_MB) { recWarned = true; toast('録画が長くなっています。そろそろ止めると安全です', 3000); }
     if (mb > REC_MAX_MB && recorder === r) { toast('容量の上限に近いので自動で止めて保存します', 3000); stopRec(); }
@@ -8321,7 +8346,9 @@ function startRec(opts = {}) {
     if (recorder === r) recorder = null;
     recFinishing = false; procShow('');
     if (recResizePending) resize();
-    if (!got.length) return toast('録画データが取れませんでした。もう一度お試しください', 3500);
+    lastRec.dur = (performance.now() - recStart) / 1000;
+    const total = got.reduce((a, c) => a + c.size, 0);
+    if (!got.length || total < 2000) return recFailed('録画データが取れませんでした');
     const blob = new Blob(got, { type });
     if (opts.onBlob) opts.onBlob(blob, type, (performance.now() - recStart) / 1000);
     else showResult(blob, type);
@@ -8331,11 +8358,28 @@ function startRec(opts = {}) {
   r.onstop = () => setTimeout(finish, 0);   // 最後のデータが届いてから仕上げる
   r.onerror = ev => {
     const m = (ev && ev.error && (ev.error.message || ev.error.name)) || '';
+    lastRec.err = m || 'エラー';
     toast('録画中にエラー: ' + m + '（ここまでを保存します）', 3500);
     if (recorder === r) stopRec(); else finish();
   };
   r.start(1000);
   recStart = performance.now();
+  // 録画を始めてから音の仕組みが止まった（iPhoneで電話・通知・音の切り替えなど）→ 動画が記録されなくなるので音なしで撮り直す
+  if (audio.startsWith('効果音') && !opts.retried) {
+    const chk = setInterval(() => {
+      if (recorder !== r) return clearInterval(chk);
+      if (actx && actx.state !== 'running' && performance.now() - recStart < 8000 && recBytes === 0) {
+        clearInterval(chk);
+        toast('音が止まったので、音なしで撮り直します', 2500);
+        done = true; r.ondataavailable = null; r.onstop = null;
+        try { r.stop(); } catch (e) {}
+        cs.getTracks().forEach(t => { if (t.kind === 'video') t.stop(); });
+        if (recMicSrc) { try { recMicSrc.disconnect(); } catch (e) {} recMicSrc = null; }
+        recorder = null; chunks = []; clearInterval(recTimer);
+        startRec({ ...opts, noAudio: true, retried: true });
+      }
+    }, 500);
+  }
   if (bgm.el && fx.bgmWithRec) { bgm.byRec = true; bgmPlay(true); }
   $('recBtn').classList.add('rec');
   showTimer(t => {
@@ -8344,6 +8388,20 @@ function startRec(opts = {}) {
   });
 }
 
+function recFailed(msg) {
+  const L = lastRec || {};
+  window.__showErr(`【録画に失敗】${msg}\n` +
+    `形式: ${L.mime} / 音: ${L.audio}（音の状態 ${L.actx}）\n` +
+    `長さ: ${(L.dur || 0).toFixed(1)}秒 / データ: ${L.chunks || 0}回 ${((L.bytes || 0) / 1048576).toFixed(2)}MB${L.err ? ' / エラー: ' + L.err : ''}\n` +
+    `画面を一度タップしてから、もう一度録画してみてください。続く時はこの画面のスクリーンショットを送ってください。`);
+}
+// 描画のメモリーが足りなくなって画面が止まった時（iPhoneで重いモデル・エフェクトが多い時）
+renderer.domElement.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  if (recorder) { try { stopRec(); } catch (err) {} }
+  toast('メモリー不足で描画が止まりました。エフェクトを減らすか、アプリを開き直してください', 6000);
+  if (lastRec) lastRec.err = (lastRec.err ? lastRec.err + '・' : '') + '描画停止(メモリー不足)';
+});
 function stopRec() {
   if (!recorder || recFinishing) return;
   const r = recorder;
@@ -8354,7 +8412,6 @@ function stopRec() {
   if (r.state === 'inactive') { r._finish && r._finish(); return; }
   recFinishing = true;
   procShow('動画を仕上げています…', 0.5);
-  try { r.requestData(); } catch (e) {}
   try { r.stop(); } catch (e) { r._finish && r._finish(); return; }
   // 停止の知らせが来ない時の保険。データが届き続けている間は待ち、止まってから8秒で仕上げる（最大60秒）
   const t0 = performance.now();
@@ -8382,7 +8439,10 @@ $('recBtn').addEventListener('click', async () => {
     if (shooting) return;
     if (!isVideoMode()) return takePhoto();
     if (bgm.el && fx.bgmWithRec) bgmPrime();
+    const prep = prepRecAudio();   // 押した瞬間（操作の中）に音を起こす
     if (shoot.timer) { shooting = true; const ok = await countdown(shoot.timer); shooting = false; if (!ok) return; }
+    shooting = true; await prep; shooting = false;
+    if (recorder || tl.on) return;
     if (shoot.mode === 'video') startRec();
     else if (shoot.mode === 'slow') {
       const rate = shoot.slowRate;
