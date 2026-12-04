@@ -2893,6 +2893,29 @@ function renderFrame(dt) {
     renderer.render(scene, camera);
   }
   renderLensOverlay();   // レンズの水滴は、描き終わった画面の上に重ねる
+  if (recCopy) recCopy();   // 録画用の小さめの画面へ写す
+}
+// 録画は、画面をそのまま使わず「録画用の画面」（長辺1920・短辺1080まで）に写して記録する。
+// iPadなど画面の画素が多いと、iPhone/iPadの動画エンコーダーが受け付けず1コマも記録されないことがあるため
+let recCopy = null, recCanvas = null;
+const REC_SIZES = [[1920, 1080], [1280, 720], [960, 540]];
+function makeRecCanvas(level) {
+  const [ML, MS] = REC_SIZES[Math.min(level, REC_SIZES.length - 1)];
+  const W = canvas.width, H = canvas.height, long = Math.max(W, H), short = Math.min(W, H);
+  const k = Math.min(1, ML / long, MS / short);
+  const even = v => Math.max(16, Math.round(v * k / 4) * 4);
+  if (!recCanvas) {
+    recCanvas = document.createElement('canvas');
+    // 画面に置いておかないと、iPhoneでは録画用の映像が出ないことがある（見えない大きさで置く）
+    recCanvas.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1';
+    document.body.appendChild(recCanvas);
+  }
+  recCanvas.width = even(W); recCanvas.height = even(H);
+  const g = recCanvas.getContext('2d', { alpha: false });
+  g.imageSmoothingQuality = 'high';
+  recCopy = () => { try { g.drawImage(canvas, 0, 0, recCanvas.width, recCanvas.height); } catch (e) {} };
+  recCopy();
+  return recCanvas;
 }
 
 async function ensurePP() {
@@ -8267,9 +8290,8 @@ let recorder = null, chunks = [], recTimer = null, recStart = 0, recMicSrc = nul
 
 function pickMime(hasAudio) {
   // 音が入る時は音の形式も合わせて指定（映像だけの指定に音を入れると記録されない端末がある）
-  const list = hasAudio
-    ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
-    : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  // 形式の細かい指定はせず、端末に任せる（細かく指定すると記録されない端末があるため）
+  const list = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
   return list.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
 }
 function showTimer(fmt) {
@@ -8296,7 +8318,9 @@ function startRec(opts = {}) {
   if (!window.MediaRecorder) return toast('この端末は録画に対応していません');
   if (recFinishing) return toast('前の動画を仕上げ中です…', 1500);
   const fps = opts.fps || 30;
-  const cs = canvas.captureStream(fps);
+  const level = opts.level || 0;
+  const rc = makeRecCanvas(level);
+  const cs = rc.captureStream(fps);
   recMicSrc = null;
   const bgmOn = bgm.el && (fx.bgmWithRec || !bgm.el.paused);
   const wantAudio = !opts.noAudio && (fx.sfx || micOn || bgmOn);
@@ -8315,7 +8339,7 @@ function startRec(opts = {}) {
   } else if (wantAudio && !opts.noAudio) {
     toast('音が止まっているので、今回は音なしで録画します（画面を一度タップすると音が戻ります）', 3000);
   }
-  if (opts.retried) audio = 'なし（撮り直し）';
+  if (opts.tries && opts.noAudio) audio = 'なし（撮り直し）';
   const mime = pickMime(cs.getAudioTracks().length > 0);
   // ビットレートは控えめに（長い録画でメモリを使い切らないように）
   const opts2 = { videoBitsPerSecond: Math.round(recMbps(fps) * 1e6), audioBitsPerSecond: 128_000 };
@@ -8326,7 +8350,8 @@ function startRec(opts = {}) {
   recorder = r;
   chunks = []; recBytes = 0; recWarned = false;
   let lastData = performance.now(), done = false;
-  lastRec = { mime: r.mimeType || mime || '（指定なし）', audio, actx: actx ? actx.state : '未準備', chunks: 0, bytes: 0, dur: 0, err: '', fps };
+  lastRec = { mime: r.mimeType || mime || '（指定なし）', audio, actx: actx ? actx.state : '未準備', chunks: 0, bytes: 0, dur: 0, err: '', fps,
+    size: rc.width + '×' + rc.height, retry: opts.tries || 0 };
   r.ondataavailable = e => {
     lastData = performance.now();
     if (!e.data || !e.data.size) return;
@@ -8344,6 +8369,7 @@ function startRec(opts = {}) {
     cs.getTracks().forEach(t => { if (t.kind === 'video') t.stop(); });
     if (recMicSrc) { try { recMicSrc.disconnect(); } catch (e) {} recMicSrc = null; }
     if (recorder === r) recorder = null;
+    if (!recorder) recCopy = null;
     recFinishing = false; procShow('');
     if (recResizePending) resize();
     lastRec.dur = (performance.now() - recStart) / 1000;
@@ -8364,22 +8390,31 @@ function startRec(opts = {}) {
   };
   r.start(1000);
   recStart = performance.now();
-  // 録画を始めてから音の仕組みが止まった（iPhoneで電話・通知・音の切り替えなど）→ 動画が記録されなくなるので音なしで撮り直す
-  if (audio.startsWith('効果音') && !opts.retried) {
-    const chk = setInterval(() => {
-      if (recorder !== r) return clearInterval(chk);
-      if (actx && actx.state !== 'running' && performance.now() - recStart < 8000 && recBytes === 0) {
-        clearInterval(chk);
-        toast('音が止まったので、音なしで撮り直します', 2500);
-        done = true; r.ondataavailable = null; r.onstop = null;
-        try { r.stop(); } catch (e) {}
-        cs.getTracks().forEach(t => { if (t.kind === 'video') t.stop(); });
-        if (recMicSrc) { try { recMicSrc.disconnect(); } catch (e) {} recMicSrc = null; }
-        recorder = null; chunks = []; clearInterval(recTimer);
-        startRec({ ...opts, noAudio: true, retried: true });
-      }
-    }, 500);
-  }
+  // この録画を捨てて、条件を変えて撮り直す
+  const restart = (msg, next) => {
+    toast(msg, 2800);
+    done = true; r.ondataavailable = null; r.onstop = null; r.onerror = null;
+    try { r.stop(); } catch (e) {}
+    cs.getTracks().forEach(t => { if (t.kind === 'video') t.stop(); });
+    if (recMicSrc) { try { recMicSrc.disconnect(); } catch (e) {} recMicSrc = null; }
+    recorder = null; chunks = []; recCopy = null; clearInterval(recTimer);
+    startRec({ ...opts, ...next, tries: (opts.tries || 0) + 1 });
+  };
+  const chk = setInterval(() => {
+    if (recorder !== r || done || recFinishing) return clearInterval(chk);
+    const el = performance.now() - recStart;
+    // 録画中に音の仕組みが止まった（電話・通知など）→ 音なしで撮り直す
+    if (audio.startsWith('効果音') && actx && actx.state !== 'running' && recBytes === 0 && (opts.tries || 0) < 3) {
+      clearInterval(chk); return restart('音が止まったので、音なしで撮り直します', { noAudio: true });
+    }
+    // 6秒たってもデータが1回も来ない → エンコーダーが受け付けていない。小さめの画面・音なしで撮り直す（2回まで）
+    if (el > 6000 && recBytes === 0 && (opts.tries || 0) < 2) {
+      clearInterval(chk);
+      const nl = Math.min(level + 1, REC_SIZES.length - 1);
+      return restart(`録画が始まらないので、${REC_SIZES[nl][0]}×${REC_SIZES[nl][1]}以下・音なしで撮り直します`, { level: nl, noAudio: true });
+    }
+    if (el > 12000) clearInterval(chk);
+  }, 500);
   if (bgm.el && fx.bgmWithRec) { bgm.byRec = true; bgmPlay(true); }
   $('recBtn').classList.add('rec');
   showTimer(t => {
@@ -8391,7 +8426,7 @@ function startRec(opts = {}) {
 function recFailed(msg) {
   const L = lastRec || {};
   window.__showErr(`【録画に失敗】${msg}\n` +
-    `形式: ${L.mime} / 音: ${L.audio}（音の状態 ${L.actx}）\n` +
+    `形式: ${L.mime} / 大きさ: ${L.size}（画面 ${canvas.width}×${canvas.height}）/ 撮り直し${L.retry || 0}回 / 音: ${L.audio}（音の状態 ${L.actx}）\n` +
     `長さ: ${(L.dur || 0).toFixed(1)}秒 / データ: ${L.chunks || 0}回 ${((L.bytes || 0) / 1048576).toFixed(2)}MB${L.err ? ' / エラー: ' + L.err : ''}\n` +
     `画面を一度タップしてから、もう一度録画してみてください。続く時はこの画面のスクリーンショットを送ってください。`);
 }
