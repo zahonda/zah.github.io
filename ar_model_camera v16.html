@@ -1748,8 +1748,14 @@ function watchCamera() {
 }
 
 // ---------- リサイズ ----------
+let recResizePending = false;
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
+  // 録画中は描画サイズを変えない（アドレスバーの出入りや回転でサイズが変わると録画が壊れることがあるため）
+  if (window.__recLock && window.__recLock()) {
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; recResizePending = true; return;
+  }
+  recResizePending = false;
   renderer.setSize(w, h);
   if (composer) composer.setSize(w, h);
   camera.aspect = w / h;
@@ -8047,8 +8053,11 @@ function showTimer(fmt) {
   tick(); recTimer = setInterval(tick, 250);
 }
 
+const REC_WARN_MB = 350, REC_MAX_MB = 600;
+let recBytes = 0, recWarned = false, recFinishing = false;
 function startRec(opts = {}) {
   if (!window.MediaRecorder) return toast('この端末は録画に対応していません');
+  if (recFinishing) return toast('前の動画を仕上げ中です…', 1500);
   const fps = opts.fps || 30;
   const cs = canvas.captureStream(fps);
   recMicSrc = null;
@@ -8061,39 +8070,84 @@ function startRec(opts = {}) {
     recDest.stream.getAudioTracks().forEach(t => cs.addTrack(t));
   } else if (!opts.noAudio && micOn && stream) stream.getAudioTracks().forEach(t => cs.addTrack(t));
   const mime = pickMime();
-  const opts2 = { videoBitsPerSecond: fps > 30 ? 12_000_000 : 8_000_000 };
+  // ビットレートは控えめに（長い録画でメモリを使い切らないように）
+  const opts2 = { videoBitsPerSecond: fps > 30 ? 9_000_000 : 5_000_000, audioBitsPerSecond: 128_000 };
   if (mime) opts2.mimeType = mime;
-  try { recorder = new MediaRecorder(cs, opts2); }
-  catch (err) { return toast('録画を開始できません: ' + err.message); }
-  chunks = [];
-  recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-  recorder.onstop = () => {
-    const type = (recorder.mimeType || mime || 'video/mp4').split(';')[0];
-    const blob = new Blob(chunks, { type });
-    cs.getVideoTracks().forEach(t => t.stop());
-    if (recMicSrc) { recMicSrc.disconnect(); recMicSrc = null; }
-    recorder = null;
+  let r;
+  try { r = new MediaRecorder(cs, opts2); }
+  catch (err) { cs.getTracks().forEach(t => t.stop()); return toast('録画を開始できません: ' + err.message); }
+  recorder = r;
+  chunks = []; recBytes = 0; recWarned = false;
+  let lastData = performance.now(), done = false;
+  r.ondataavailable = e => {
+    lastData = performance.now();
+    if (!e.data || !e.data.size) return;
+    chunks.push(e.data); recBytes += e.data.size;
+    const mb = recBytes / 1048576;
+    if (!recWarned && mb > REC_WARN_MB) { recWarned = true; toast('録画が長くなっています。そろそろ止めると安全です', 3000); }
+    if (mb > REC_MAX_MB && recorder === r) { toast('容量の上限に近いので自動で止めて保存します', 3000); stopRec(); }
+  };
+  const finish = () => {
+    if (done) return; done = true;
+    clearTimeout(r._wd);
+    const type = (r.mimeType || mime || 'video/mp4').split(';')[0];
+    const got = chunks; chunks = [];
+    cs.getTracks().forEach(t => { if (t.kind === 'video') t.stop(); });
+    if (recMicSrc) { try { recMicSrc.disconnect(); } catch (e) {} recMicSrc = null; }
+    if (recorder === r) recorder = null;
+    recFinishing = false; procShow('');
+    if (recResizePending) resize();
+    if (!got.length) return toast('録画データが取れませんでした。もう一度お試しください', 3500);
+    const blob = new Blob(got, { type });
     if (opts.onBlob) opts.onBlob(blob, type, (performance.now() - recStart) / 1000);
     else showResult(blob, type);
   };
-  recorder.start(1000);
+  r._finish = finish;
+  r._lastData = () => lastData;
+  r.onstop = () => setTimeout(finish, 0);   // 最後のデータが届いてから仕上げる
+  r.onerror = ev => {
+    const m = (ev && ev.error && (ev.error.message || ev.error.name)) || '';
+    toast('録画中にエラー: ' + m + '（ここまでを保存します）', 3500);
+    if (recorder === r) stopRec(); else finish();
+  };
+  r.start(1000);
   recStart = performance.now();
   if (bgm.el && fx.bgmWithRec) { bgm.byRec = true; bgmPlay(true); }
   $('recBtn').classList.add('rec');
-  showTimer(t => (opts.label || '') + t);
+  showTimer(t => {
+    const mb = recBytes / 1048576;
+    return (opts.label || '') + t + (mb >= 1 ? `  ${mb < 100 ? mb.toFixed(1) : Math.round(mb)}MB` : '');
+  });
 }
 
 function stopRec() {
-  if (!recorder) return;
+  if (!recorder || recFinishing) return;
   const r = recorder;
-  try { r.stop(); } catch (e) { r.onstop && r.onstop(); }
-  // 念のため: 停止の知らせが来ない時もボタンが固まらないようにする
-  setTimeout(() => { if (recorder === r) { const f = r.onstop; r.onstop = null; f && f(); } }, 4000);
   clearInterval(recTimer);
   if (bgm.byRec) bgmStop();
   $('recBtn').classList.remove('rec');
   $('timer').style.display = 'none';
+  if (r.state === 'inactive') { r._finish && r._finish(); return; }
+  recFinishing = true;
+  procShow('動画を仕上げています…', 0.5);
+  try { r.requestData(); } catch (e) {}
+  try { r.stop(); } catch (e) { r._finish && r._finish(); return; }
+  // 停止の知らせが来ない時の保険。データが届き続けている間は待ち、止まってから8秒で仕上げる（最大60秒）
+  const t0 = performance.now();
+  const wd = () => {
+    const idle = performance.now() - r._lastData();
+    if (idle > 8000 || performance.now() - t0 > 60000) r._finish();
+    else r._wd = setTimeout(wd, 1000);
+  };
+  r._wd = setTimeout(wd, 3000);
 }
+
+// 録画中にアプリが裏に回ったら（画面ロック・ホームに戻る等）、そこまでを保存する
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && recorder && recorder.state === 'recording') {
+    try { stopRec(); } catch (e) {}
+  }
+});
 
 // シャッター: 写真モードなら撮影、ビデオ系のモードなら録画の開始／停止
 $('recBtn').addEventListener('click', async () => {
@@ -8170,6 +8224,7 @@ async function retimeVideo(blob, rate, durHint) {
 
 // タイムラプス: 一定間隔でコマを撮りため、止めたら30コマ/秒の動画にまとめる
 const tl = { on: false, frames: [], iv: null, c: null, pending: 0 };
+window.__recLock = () => !!recorder || tl.on;
 function startTimelapse(sec) {
   tl.on = true; tl.frames = [];
   const k = Math.min(1, 1280 / Math.max(canvas.width, canvas.height));
@@ -8192,6 +8247,7 @@ function startTimelapse(sec) {
 async function stopTimelapse() {
   clearInterval(tl.iv); clearInterval(recTimer); tl.on = false;
   $('recBtn').classList.remove('rec'); $('timer').style.display = 'none';
+  if (recResizePending) resize();
   while (tl.pending > 0) await sleep(50);
   const frames = tl.frames; tl.frames = [];
   if (frames.length < 2) return toast('コマが足りません（少なくとも2コマ撮れるまで続けてください）', 4000);
