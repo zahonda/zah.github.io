@@ -514,6 +514,9 @@
   <div class="pnote" id="bgmName">BGM: なし（端末の音楽ファイル mp3 / m4a などを選べます。録画に入ります）</div>
   <div class="pnote">効果音は録画にも入ります（マイクがオンなら声と混ぜて記録）。遠くの雷ほど光ってから音が届くまで遅れます（音速 約340m/s）。マナーモードでは鳴らない機種があります。</div>
 
+  <h4>🎥 録画の画質（ビットレート）</h4>
+  <div class="chips" id="recQChips"></div>
+  <div class="pnote" id="recQNote"></div>
   <h4>🛠 表示がおかしい時</h4>
   <div class="prow"><label><input type="checkbox" id="fxCompat"> 互換モード（iPhone向けの軽い描画方式）</label></div>
   <div class="prow"><button class="chip" id="diagBtn">🩺 診断情報を表示</button></div>
@@ -2850,7 +2853,7 @@ const FX_DEFAULT = {
   sfxRain: true, sfxSparkle: true, wind: false, windAmt: 0.5,
   occ: false, occEdge: 0.1, occMode: 'depth', modelH: 1.7,
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
-  bgmVol: 0.6, bgmLoop: true, bgmWithRec: true,
+  bgmVol: 0.6, bgmLoop: true, bgmWithRec: true, recQ: 'std',
   fireSize: 1, firePow: 1, sfxFire: true,
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
@@ -2865,6 +2868,10 @@ const FX_DEFAULT = {
   compat: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
 };
 const fx = { ...FX_DEFAULT };
+const REC_WARN_MB = 350, REC_MAX_MB = 600;
+// 録画の画質: 通常録画のビットレート(Mbps)。スロー（60fps）は1.6倍
+const REC_Q = { low: ['省メモリ', 3], std: ['標準', 5], high: ['高画質', 8], max: ['最高', 12] };
+const recMbps = fps => (REC_Q[fx.recQ] || REC_Q.std)[1] * (fps > 30 ? 1.6 : 1);
 try { Object.assign(fx, JSON.parse(localStorage.getItem('arcam_fx') || '{}')); } catch (e) {}
 const saveFX = () => { try { localStorage.setItem('arcam_fx', JSON.stringify(fx)); } catch (e) {} };
 
@@ -5203,6 +5210,53 @@ const KI_BEAM_FRAG = NOISE2 + `
     #include <colorspace_fragment>
   }`;
 
+// 光の束・雷の束: 縦幅のある帯の中に、たくさんの光の筋（雷は折れ曲がった筋）が流れる
+const STREAK_BEAM_FRAG = `
+  uniform vec3 uC1, uC2, uC3; uniform float uT, uLen, uBolt, uA; varying vec2 vUv;
+  float h1(float n){ return fract(sin(n * 127.1 + 0.37) * 43758.5453); }
+  void main(){
+    float x = vUv.x, y = vUv.y * 2.0 - 1.0;
+    // 帯の形はシェーダーで作る（板は長方形のまま。台形にすると筋が折れて見えるため）
+    // 根元はしぼって一点から出るように、先へ行くほど少し広がる
+    float st = smoothstep(0.0, 0.035, x);
+    float yy = y / max((0.06 + 0.94 * st) * (0.55 + 0.45 * sqrt(x)), 0.01);
+    if (abs(yy) > 1.0) discard;
+    float core = 0.0, glow = 0.0;
+    for (int i = 0; i < 20; i++) {
+      float fi = float(i);
+      float r1 = h1(fi + 1.3), r2 = h1(fi + 7.7), r3 = h1(fi + 3.1);
+      float yc = (r1 * 2.0 - 1.0) * 0.82;
+      if (uBolt > 0.5) {
+        // 雷: 折れ線のギザギザ（形は1秒に14回ほど作り直してバチバチさせる）
+        float k = floor(uT * 14.0 + r2 * 5.0);
+        float sx = x * uLen * (7.0 + r3 * 5.0);
+        float c = floor(sx), f = fract(sx), sd = fi * 13.0 + k * 7.1;
+        float off = mix(h1(c + sd) - 0.5, h1(c + 1.0 + sd) - 0.5, f) * 0.42;
+        float sx2 = sx * 4.0, c2 = floor(sx2), f2 = fract(sx2);
+        off += mix(h1(c2 + sd * 1.7) - 0.5, h1(c2 + 1.0 + sd * 1.7) - 0.5, f2) * 0.09;
+        float d = abs(yy - yc - off * st);
+        float on = step(0.42, h1(fi * 3.3 + k * 1.7));          // ときどき消えてチラつく
+        float w = 0.014 + r3 * 0.018;
+        core += on * smoothstep(w, w * 0.2, d);
+        glow += on * exp(-d * 16.0) * 0.32;
+      } else {
+        // 光の筋: 長い光が先へ先へと流れる（筋ごとに太さ・速さ・長さが違う）
+        float d = abs(yy - yc);
+        float w = 0.014 + r3 * 0.034;
+        float sx = x * uLen * (1.6 + r2 * 1.8) - uT * (5.0 + r3 * 5.0) + r1 * 10.0;
+        float seg = fract(sx), duty = 0.5 + 0.4 * r2;
+        float dash = smoothstep(0.0, 0.06, seg) * smoothstep(duty, duty - 0.3, seg);
+        core += dash * smoothstep(w, w * 0.15, d);
+        glow += dash * exp(-d * 12.0) * 0.28;
+      }
+    }
+    float tip = smoothstep(1.0, 0.82, x);                        // 先はばらけて消える
+    float haze = pow(1.0 - abs(yy), 2.0) * 0.1 * st;            // 帯全体のうっすらした光
+    vec3 col = mix(uC3, vec3(1.0), 0.75) * min(core, 2.0) * 1.5 + uC2 * glow + uC1 * haze;
+    gl_FragColor = vec4(col * tip * uA, 1.0);
+    #include <colorspace_fragment>
+  }`;
+
 // 気の対象: 選択中のモデル、または画面の人（人物エフェクトと同じ推定）
 function kiTargets() {
   if (fx.kiTarget === 'person') return bodyPeople.slice(0, 3).filter(P => P.vis && P.w).map(P => ({ P }));
@@ -5530,13 +5584,19 @@ function startBeam(quick) {
   const water = fx.beamStyle === 'water';
   if (fx.kiTarget === 'person') { ensurePoseOcc().catch(() => {}); }
   beamRun = { t: 0, phase: 'charge', boomT: 0, src: new THREE.Vector3(), dir: new THREE.Vector3(1, 0, 0), s: 0.3,
-    charge: water ? 0.25 : quick ? Math.min(fx.beamCharge, 0.3) : fx.beamCharge, quick: !!quick, water };
+    charge: water ? 0.25 : quick ? Math.min(fx.beamCharge, 0.3) : fx.beamCharge, quick: !!quick, water,
+    streak: fx.beamStyle === 'streak' || fx.beamStyle === 'bolt', bolt: fx.beamStyle === 'bolt' };
   const b = beamRun;
   b.rb = makeRibbon(40, false);
   b.rb.mesh.material = water
     ? new THREE.ShaderMaterial({ uniforms: { uVid: { value: null }, uXf: { value: new THREE.Vector4() }, uRes: { value: new THREE.Vector2() }, uT: { value: 0 }, uLen: { value: 1 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: WATER_BEAM_FRAG, side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false })
+    : fx.beamStyle === 'streak' || fx.beamStyle === 'bolt'
+    ? new THREE.ShaderMaterial({ uniforms: { uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uT: { value: 0 }, uLen: { value: 1 },
+          uBolt: { value: fx.beamStyle === 'bolt' ? 1 : 0 }, uA: { value: 1 } },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: STREAK_BEAM_FRAG, side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
     : new THREE.ShaderMaterial({ uniforms: { uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uT: { value: 0 }, uLen: { value: 1 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: KI_BEAM_FRAG, side: THREE.DoubleSide, toneMapped: false });
@@ -5565,6 +5625,21 @@ function beamFireSound(b) {
     b.snd = { out, g, src, o };
     return;
   }
+  if (b.bolt) {
+    // 雷の光線: バチバチと鳴り続ける放電音（ノイズを速くON/OFF）＋低いうなり
+    playExplosion(b.quick ? 0.5 : 0.9, out);
+    const g = actx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 0.03); g.connect(out);
+    const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const crack = actx.createGain(); crack.gain.value = 0.35;
+    const lfo = actx.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 19;
+    const lfoG = actx.createGain(); lfoG.gain.value = 0.35; lfo.connect(lfoG).connect(crack.gain); lfo.start(t0);
+    src.connect(filt('highpass', 1800)).connect(crack).connect(g);
+    const hum = actx.createGain(); hum.gain.value = 0.5; src.connect(filt('bandpass', 300, 1.2)).connect(hum).connect(g); src.start(t0);
+    const o = actx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 110;
+    const og = actx.createGain(); og.gain.value = 0.12; o.connect(filt('lowpass', 700)).connect(og).connect(g); o.start(t0);
+    b.snd = { out, g, src, o, lfo };
+    return;
+  }
   playExplosion(b.quick ? 0.6 : 1.2, out);
   const g = actx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 0.05); g.connect(out);
   const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
@@ -5577,7 +5652,7 @@ function beamSoundOff(b) {
   const sd = b.snd; if (!sd) return; b.snd = null;
   const t = actx.currentTime;
   sd.g.gain.cancelScheduledValues(t); sd.g.gain.setValueAtTime(sd.g.gain.value, t); sd.g.gain.linearRampToValueAtTime(0, t + 0.35);
-  setTimeout(() => { try { sd.src.stop(); sd.o.stop(); } catch (e) {} sd.out.disconnect(); }, 600);
+  setTimeout(() => { try { sd.src.stop(); sd.o.stop(); sd.lfo && sd.lfo.stop(); } catch (e) {} sd.out.disconnect(); }, 600);
 }
 function updateBeam(dt) {
   const showStop = !!beamRun && fx.beamMode !== 'once' && !beamStopReq;
@@ -5616,8 +5691,15 @@ function updateBeam(dt) {
     const pts = []; for (let i = 0; i < 40; i++) pts.push(b.src.clone().lerp(tip, i / 39));
     b.rb.mesh.visible = true;
     const u = b.rb.mesh.material.uniforms; u.uC1.value.copy(cols[0]); u.uC2.value.copy(cols[1]); u.uC3.value.copy(cols[2]); u.uT.value = now; u.uLen.value = L / s / 4;
+    if (b.streak) {
+      // 縦幅のある帯: 先へ行くほど少し広がる。縮む時は細くなりながら薄くなる
+      u.uA.value = shrink * (b.bolt ? 0.85 + 0.3 * Math.random() : 1);
+      const W = s * (fx.beamMode === 'repeat' ? 1.7 : 2.2) * (0.4 + 0.6 * shrink) * (1 + (b.bolt ? 0.04 : 0.02) * Math.sin(ft * 40));
+      setRibbon(b.rb, pts, () => W, () => _cTmp.setRGB(1, 1, 1));
+    } else {
     const W = s * (fx.beamMode === 'repeat' ? 0.7 : 0.9) * shrink * (1 + 0.06 * Math.sin(ft * 45));
     setRibbon(b.rb, pts, i => W * (0.55 + 0.45 * Math.min(1, i / 4)), () => _cTmp.setRGB(1, 1, 1));
+    }
     // 当たった所で 💥（放ちっぱなしの時は0.7秒ごと）
     b.boomT -= dt;
     if (fx.beamBoom && ft > 0.16 && b.boomT <= 0 && shrink > 0.5) {
@@ -7055,7 +7137,7 @@ function updateFxButtons(force) {
   setBtn('wballBtn', wballPlacing ? '🫧 タップで水の玉（押すと終了）' : '🫧 水の玉（タップした所に）', wballPlacing ? 'wait' : '');
   setBtn('uwBtn', fx.underwater ? '🌊 水中モード：オン' : '🌊 水中モード', fx.underwater ? 'on' : '');
   setBtn('kiAuraBtn', fx.kiAura ? '🔆 気のオーラ：オン（押すと消す）' : '🔆 気のオーラ', fx.kiAura ? 'on' : '');
-  setBtn('beamBtn', beamRun ? (fx.beamMode !== 'once' ? (beamStopReq ? '🌊 止めています…' : '■ 止める（' + BEAM_MODES[fx.beamMode] + '中）') : beamRun.phase === 'charge' ? '🌊 ためています…' : '🌊 発射中！') : (fx.beamStyle === 'water' ? '💧 水の光線を放つ' : '🌊 エネルギー波（ためて発射）'), beamRun ? 'wait' : '');
+  setBtn('beamBtn', beamRun ? (fx.beamMode !== 'once' ? (beamStopReq ? '🌊 止めています…' : '■ 止める（' + BEAM_MODES[fx.beamMode] + '中）') : beamRun.phase === 'charge' ? '🌊 ためています…' : '🌊 発射中！') : (fx.beamStyle === 'water' ? '💧 水の光線を放つ' : fx.beamStyle === 'streak' ? '✨ 光の束を放つ' : fx.beamStyle === 'bolt' ? '⚡ 雷の光線を放つ' : '🌊 エネルギー波（ためて発射）'), beamRun ? 'wait' : '');
   setBtn('rbBtn', rbw.on ? '🌈 虹の道：歩いています（押すと止めて戻る）' : '🌈 虹の道を出して歩く', rbw.on ? 'on' : '');
   setBtn('animeBtn', animePlacing ? '💥 タップで爆発（押すと終了）' : '💥 アニメ爆発（タップした所に）', animePlacing ? 'wait' : '');
   setBtn('animeLinesBtn', fx.animeLinesHold ? '💨 集中線を出しっぱなし：オン' : '💨 集中線を出しっぱなし', fx.animeLinesHold ? 'on' : '');
@@ -7460,7 +7542,7 @@ function initFXPanel() {
   bind('fxBeamOffX', 'beamOffX', v => (v > 0 ? '右へ' : v < 0 ? '左へ' : '') + (v ? Math.round(Math.abs(v) * 100) + '%' : 'そのまま'), () => {});
   bind('fxBeamOffZ', 'beamOffZ', v => (v > 0 ? '前へ' : v < 0 ? '後ろへ' : '') + (v ? Math.round(Math.abs(v) * 100) + '%' : 'そのまま'), () => {});
   chipRow2('beamModeChips', BEAM_MODES, 'beamMode');
-  chipRow2('beamStyleChips', { energy: '⚡ エネルギー波', water: '💧 水の光線（放水）' }, 'beamStyle');
+  chipRow2('beamStyleChips', { energy: '🌊 エネルギー波', streak: '✨ 光の束', bolt: '⚡ 雷の光線', water: '💧 水の光線（放水）' }, 'beamStyle');
   bind('fxWaterArc', 'waterArc', v => (+v).toFixed(1) + '×', () => {});
   bind('fxWaterFlow', 'waterFlow', v => (+v).toFixed(1) + '×', () => {});
   bind('fxBeamYaw', 'beamYaw', v => (v > 0 ? '左へ' : v < 0 ? '右へ' : '') + (v ? Math.abs(v) + '°' : 'そのまま'), () => {});
@@ -7656,6 +7738,26 @@ function initFXPanel() {
   $('bgmLoop').addEventListener('change', e => { fx.bgmLoop = e.target.checked; saveFX(); if (bgm.el) bgm.el.loop = fx.bgmLoop; });
   $('bgmWithRec').checked = fx.bgmWithRec;
   $('bgmWithRec').addEventListener('change', e => { fx.bgmWithRec = e.target.checked; saveFX(); });
+  {
+    const box = $('recQChips'), draw = () => {
+      if (!REC_Q[fx.recQ]) fx.recQ = 'std';
+      box.innerHTML = '';
+      for (const [k, [name, mb]] of Object.entries(REC_Q)) {
+        const b = document.createElement('button'); b.className = 'chip' + (fx.recQ === k ? ' on' : '');
+        b.textContent = `${name} ${mb}M`;
+        b.addEventListener('click', () => {
+          if (recorder || tl.on) return toast('録画中は変更できません', 1500);
+          fx.recQ = k; saveFX(); draw();
+        });
+        box.appendChild(b);
+      }
+      const m = recMbps(30), perMin = m * 60 / 8;   // MB/分
+      $('recQNote').textContent = `今の設定: 約${Math.round(perMin)}MB/分（スローは約${Math.round(perMin * 1.6)}MB/分）。` +
+        `${REC_WARN_MB}MB（約${Math.round(REC_WARN_MB / perMin)}分）で注意、${REC_MAX_MB}MB（約${Math.round(REC_MAX_MB / perMin)}分）で自動停止して保存します。` +
+        '長く撮る時は「省メモリ」、短い見せ場は「高画質・最高」がおすすめ。端末によっては指定どおりにならないことがあります。';
+    };
+    draw(); fxRefreshers.push(draw);
+  }
   $('bgmLoadBtn').addEventListener('click', () => $('bgmFile').click());
   $('bgmFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadBGM(f, true); });
   $('bgmPlayBtn').addEventListener('click', () => {
@@ -8053,7 +8155,6 @@ function showTimer(fmt) {
   tick(); recTimer = setInterval(tick, 250);
 }
 
-const REC_WARN_MB = 350, REC_MAX_MB = 600;
 let recBytes = 0, recWarned = false, recFinishing = false;
 function startRec(opts = {}) {
   if (!window.MediaRecorder) return toast('この端末は録画に対応していません');
@@ -8071,7 +8172,7 @@ function startRec(opts = {}) {
   } else if (!opts.noAudio && micOn && stream) stream.getAudioTracks().forEach(t => cs.addTrack(t));
   const mime = pickMime();
   // ビットレートは控えめに（長い録画でメモリを使い切らないように）
-  const opts2 = { videoBitsPerSecond: fps > 30 ? 9_000_000 : 5_000_000, audioBitsPerSecond: 128_000 };
+  const opts2 = { videoBitsPerSecond: Math.round(recMbps(fps) * 1e6), audioBitsPerSecond: 128_000 };
   if (mime) opts2.mimeType = mime;
   let r;
   try { r = new MediaRecorder(cs, opts2); }
