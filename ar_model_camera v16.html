@@ -1621,6 +1621,64 @@ function upDev() {
   return _upv.copy(anchor.g).normalize().multiplyScalar(anchor.gSign);
 }
 
+// 回転の速さの「軸の対応と単位」の自動判定。
+// 規格では α=画面の法線まわり・β=右辺まわり・γ=上辺まわり（度/秒）だが、OS や版によって軸の並び・向き・単位が違うことがある。
+// 「向きの角度」から求めた回転（こちらは正しく届いている）と、回転の速さを足し合わせたものを何回か比べ、
+// 48通りの並べ替え×向き と 2通りの単位（度・ラジアン）から一番よく合うものを選んで端末に覚える
+const _ruq0 = new THREE.Quaternion(), _ruq1 = new THREE.Quaternion(), _ruv = new THREE.Vector3();
+const rateDet = { on: false, acc: [0, 0, 0], b0: 0, samples: [], bad: 0 };
+const RMAP_PERMS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+try { const m = JSON.parse(localStorage.getItem('arcam_rmap') || 'null'); if (m && m.p && m.s && m.k) anchor.rmap = m; } catch (e) {}
+// 今の対応（決まっていなければ、これまでの決め方: x←β, y←α×符号, z←−γ）
+function rmapApply(raw, out) {
+  const M = anchor.rmap;
+  if (M) return out.set(raw[M.p[0]] * M.s[0] * M.k, raw[M.p[1]] * M.s[1] * M.k, raw[M.p[2]] * M.s[2] * M.k);
+  return out.set(raw[1], anchor.aLocked ? raw[0] * anchor.aSign : 0, -raw[2]);
+}
+function rateMapCheck(raw, dt) {
+  if (!anchor.ori) return;
+  const cb = Math.abs(Math.cos(anchor.ori.b * D2R));
+  if (!rateDet.on) { devQuatFromEuler(_ruq0); rateDet.acc = [0, 0, 0]; rateDet.on = true; rateDet.cb0 = cb; return; }
+  for (let i = 0; i < 3; i++) rateDet.acc[i] += raw[i] * dt;
+  devQuatFromEuler(_ruq1);
+  const ang = _ruq0.angleTo(_ruq1) / D2R;
+  const accN = Math.hypot(...rateDet.acc);
+  if (ang < 10 && accN < 30) return;
+  rateDet.on = false;
+  // 縦にまっすぐ立てた付近（β≈90°）は角度の分け方が不安定なので使わない。大きすぎる回転も使わない
+  if (cb < 0.25 || rateDet.cb0 < 0.25 || ang > 40) return;
+  // 端末から見た回転（向きの角度から）: q0⁻¹·q1 の回転軸×角度（度）
+  const dq = _ruq0.clone().invert().multiply(_ruq1);
+  const s = Math.sqrt(Math.max(0, 1 - dq.w * dq.w)), th = 2 * Math.acos(Math.min(1, Math.abs(dq.w))) / D2R * Math.sign(dq.w || 1);
+  if (s < 1e-6) return;
+  const v = [dq.x / s * th, dq.y / s * th, dq.z / s * th];
+  rateDet.samples.push({ a: rateDet.acc.slice(), v });
+  if (rateDet.samples.length > 10) rateDet.samples.shift();
+  if (rateDet.samples.length < 5) return;
+  // 一番よく合う対応を探す
+  const sumV = rateDet.samples.reduce((t, q) => t + q.v[0] ** 2 + q.v[1] ** 2 + q.v[2] ** 2, 0);
+  const cands = [];
+  for (const k of [1, 180 / Math.PI]) for (const p of RMAP_PERMS) for (let sg = 0; sg < 8; sg++) {
+    const sgn = [sg & 1 ? -1 : 1, sg & 2 ? -1 : 1, sg & 4 ? -1 : 1];
+    let e = 0;
+    for (const q of rateDet.samples) for (let i = 0; i < 3; i++) e += (q.a[p[i]] * sgn[i] * k - q.v[i]) ** 2;
+    cands.push({ p, s: sgn, k, e: e / sumV });
+  }
+  cands.sort((x, y) => x.e - y.e);
+  const best = cands[0], second = cands[1];
+  const cur = anchor.rmap;
+  const same = cur && cur.k === best.k && cur.p.join() === best.p.join() && cur.s.join() === best.s.join();
+  if (best.e < 0.3 && second.e > best.e * 1.8 && !same) {
+    anchor.rmap = { p: best.p, s: best.s, k: best.k };
+    try { localStorage.setItem('arcam_rmap', JSON.stringify(anchor.rmap)); } catch (e) {}
+    rateDet.samples = [];
+    if (anchor.on && anchor.mode === 'gyro') toast('ジャイロの回転の向き・単位をこの端末に合わせました', 2500);
+  } else if (best.e > 0.8 && anchor.on && anchor.mode === 'gyro' && ++rateDet.bad >= 3) {
+    // どう並べても合わない → ジャイロ方式は使えないので「向きの角度」方式へ
+    anchor.mode = 'euler'; $('anchorMode').value = 'euler'; rateDet.bad = 0;
+    toast('ジャイロの回転速度が正しく届かないため、「向きの角度」方式に切り替えました', 3500);
+  }
+}
 // ジャイロ方式: 回転の速さを積み重ねて向きを求め、傾き（上下・左右）は重力で少しずつ補正する
 const _dqm = new THREE.Quaternion(), _wv = new THREE.Vector3(), _tv = new THREE.Vector3();
 const _pred = new THREE.Vector3(), _meas = new THREE.Vector3(), _qcor = new THREE.Quaternion(), _qid = new THREE.Quaternion();
@@ -1635,8 +1693,11 @@ function onAnchorMotion(e) {
     else anchor.g.lerp(_tv.set(ag.x, ag.y, ag.z), 1 - Math.exp(-dt / 0.04));   // 手の細かい揺れを抑える（ごく短く）
     calibGravitySign();
   }
-  const r = e.rotationRate;
-  if (!r || r.alpha == null) return;
+  const r0 = e.rotationRate;
+  if (!r0 || r0.alpha == null) return;
+  const raw = [+r0.alpha || 0, +r0.beta || 0, +r0.gamma || 0];
+  rateMapCheck(raw, dt);
+  const r = r0;
   anchor.rate = r;
   const up = upDev();
   // 画面に垂直な軸まわりの回転の符号を、重力の見え方の変化と照らして判定（端末を傾けた・持ち替えた時）。
@@ -1644,7 +1705,8 @@ function onAnchorMotion(e) {
   if (up) {
     if (Math.hypot(up.x, up.y) > 0.7 && anchor.upPrev) {
       const dphi = angD(Math.atan2(up.x, up.y), Math.atan2(anchor.upPrev.x, anchor.upPrev.y));
-      const w = r.alpha * D2R * dt;
+      // 画面の法線まわりの回転の速さ（軸の対応が分かっていればそれを使う）
+      const w = (anchor.rmap ? rmapApply(raw, _ruv).y : r.alpha) * D2R * dt;
       anchor.aCorr += w * dphi; anchor.aEvid += Math.abs(w); anchor.aW2 += w * w;
       const need = anchor.aLocked ? 0.8 : 0.2;     // 未判定なら約12°分の傾きで決める
       if (anchor.aEvid > need) {
@@ -1663,7 +1725,7 @@ function onAnchorMotion(e) {
   }
   if (!anchor.devInit || anchor.mode !== 'gyro') return;
   // 符号が決まるまでは画面軸まわりの回転は使わず、その分は重力の補正に任せる（逆向きに大きく揺れないように）
-  _wv.set(r.beta, anchor.aLocked ? r.alpha * anchor.aSign : 0, -r.gamma).multiplyScalar(dt * D2R);
+  rmapApply(raw, _wv).multiplyScalar(dt * D2R);
   const ang = _wv.length();
   if (ang > 1e-7) anchor.qDev.multiply(_dqm.setFromAxisAngle(_wv.divideScalar(ang), ang));   // 端末から見た回転なので右から掛ける
   // 重力で傾きを補正（ジャイロの誤差がたまらないように）。
@@ -1794,7 +1856,7 @@ function updateAnchor() {
     const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
     $('anchorDiag').textContent =
       `α${o.a.toFixed(0)} β${o.b.toFixed(0)} γ${o.g.toFixed(0)} 画面回転${screenAngle()}°（参考: screen ${so ? so.angle : '-'} / window ${typeof window.orientation === 'number' ? window.orientation : '-'}）\n` +
-      `回転速度 ${r ? `${(+r.alpha).toFixed(0)},${(+r.beta).toFixed(0)},${(+r.gamma).toFixed(0)}` : 'なし'} / 向き 左右${(e.y / D2R).toFixed(0)}° 上下${(e.x / D2R).toFixed(0)}° 傾き${(e.z / D2R).toFixed(0)}°\n` +
+      `回転速度 ${r ? `${(+r.alpha).toFixed(0)},${(+r.beta).toFixed(0)},${(+r.gamma).toFixed(0)}` : 'なし'}（${anchor.rmap ? `対応 x←${'αβγ'[anchor.rmap.p[0]]}${anchor.rmap.s[0] > 0 ? '+' : '−'} y←${'αβγ'[anchor.rmap.p[1]]}${anchor.rmap.s[1] > 0 ? '+' : '−'} z←${'αβγ'[anchor.rmap.p[2]]}${anchor.rmap.s[2] > 0 ? '+' : '−'}${anchor.rmap.k > 1 ? ' ラジアン' : ''}` : '対応: 判定中'}） / 向き 左右${(e.y / D2R).toFixed(0)}° 上下${(e.x / D2R).toFixed(0)}° 傾き${(e.z / D2R).toFixed(0)}°\n` +
       `重力の符号${anchor.gSign || '未判定'} / 画面軸の回転の符号${anchor.aSign}${anchor.aLocked ? '(判定済)' : '(仮)'} / 上方向 ${upDev() ? [upDev().x, upDev().y, upDev().z].map(v => v.toFixed(2)).join(',') : '-'}`;
   }
   // ジャイロ方式で回転の速さが届かない端末は、角度の方式に切り替える
