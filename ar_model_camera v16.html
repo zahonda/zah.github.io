@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ARカメラ">
-<title>3DモデルARカメラ</title>
+<meta name="apple-mobile-web-app-title" content="ARエフェクト">
+<title>ARエフェクトカメラ</title>
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden;
     font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;color:#fff;
@@ -66,6 +66,8 @@
   .row button{height:44px;padding:0 20px;border-radius:22px;border:none;font-size:15px}
   #saveBtn{background:#2f7cf6;color:#fff}
   #closeBtn{background:#444;color:#fff}
+  #start .startNote{font-size:12px;opacity:.72;margin-top:-4px}
+  #start .startLead{max-width:340px;text-align:left;word-break:auto-phrase}
   #editBtn{background:#7a4cf0;color:#fff}
   #editor{position:fixed;inset:0;z-index:46;background:#0d0f14;color:#fff;display:flex;flex-direction:column;
     padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 10px);box-sizing:border-box;gap:6px}
@@ -755,9 +757,12 @@
 </div>
 
 <div id="start">
-  <h1>3DモデルARカメラ</h1>
-  <p>カメラ映像に3Dモデル（glTF / FBX）を重ねて<br>写真・動画を撮影します。<br>
-  開始後、「📂 追加」から .glb / .gltf / .fbx / .zip を選んでください。<br>関連ファイル（.bin・画像・追加アニメのFBX）は一緒に選ぶか、ZIPにまとめてください。<br>「📂 追加」を繰り返すと複数のモデルを置けます。</p>
+  <h1>ARエフェクトカメラ</h1>
+  <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
+  <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
+  3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
+  画像: JPEG・PNG・HEIC／アニメ: GIF・APNG・WebP（透過はそのまま）<br>
+  動画: スクリーンとして空間に貼れます。何度でも追加して並べられます。</p>
   <button id="startBtn">カメラを開始</button>
   <div id="startErr"></div>
 </div>
