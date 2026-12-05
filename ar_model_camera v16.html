@@ -390,6 +390,22 @@
   <div class="prow"><span>水中の強さ</span><input type="range" id="fxUwAmt" min="0.3" max="2" step="0.1"><output id="oUwAmt"></output></div>
   <div class="prow"><label><input type="checkbox" id="rainRipples"> 雨の時は床に波紋を出す</label></div>
   <div class="pnote">シャボン玉はタップするとパチンと割れます。水しぶきは「水しぶき」を押してから画面をタップ（床ならしぶきと波紋、モデルならその場所でしぶき）。水中モードは背景がゆらゆら揺れ、モデルに水底の光の網目が映ります。</div>
+  <h4>🍃 木の葉の術</h4>
+  <div class="chips">
+    <button class="chip" id="leafBtn">🍃 木の葉の渦</button>
+    <button class="chip" id="leafJutsuBtn">🍃 木の葉隠れ（消えて現れる）</button>
+  </div>
+  <div class="prow"><span>葉の種類</span></div>
+  <div class="chips" id="leafKindChips"></div>
+  <div class="prow"><span>渦の対象</span></div>
+  <div class="chips" id="leafTargetChips"></div>
+  <div class="prow"><span>葉の量</span><input type="range" id="fxLeafAmt" min="0.3" max="3" step="0.1"><output id="oLeafAmt"></output></div>
+  <div class="prow"><span>渦の速さ</span><input type="range" id="fxLeafPow" min="0.4" max="2.5" step="0.1"><output id="oLeafPow"></output></div>
+  <div class="prow"><span>葉の大きさ</span><input type="range" id="fxLeafSize" min="0.4" max="3" step="0.1"><output id="oLeafSize"></output></div>
+  <div class="prow"><span>消えている秒数</span><input type="range" id="fxLeafHide" min="0.2" max="6" step="0.1"><output id="oLeafHide"></output></div>
+  <div class="prow"><span>現れる場所</span></div>
+  <div class="chips" id="leafWhereChips"></div>
+  <div class="pnote">「木の葉の渦」は対象のまわりを木の葉が渦を巻いて舞い上がり、上から外へ舞い散ります。「木の葉隠れ」は葉が集まって選んだモデルを包み、ぱっと散ると同時に消えます。「消えている秒数」たつと、ふたたび葉が渦を巻いて集まり、その中から現れます。「現れる場所」を「となりへ瞬身」にすると、左右どちらかの少し離れた所に現れます。</div>
   <h4>🌈 虹の道</h4>
   <div class="chips"><button class="chip" id="rbBtn">🌈 虹の道を出して歩く</button></div>
   <div class="prow"><span>道の形</span></div>
@@ -401,6 +417,18 @@
   <div class="prow"><span>道の長さ</span><input type="range" id="fxRbLen" min="0.4" max="3" step="0.1"><output id="oRbLen"></output></div>
   <div class="prow"><span>歩く速さ</span><input type="range" id="fxRbSpeed" min="0.2" max="3" step="0.1"><output id="oRbSpeed"></output></div>
   <div class="pnote">選択中のモデルの足元から虹がのび、モデルがその上を進みます（止めると元の場所に戻ります）。モデルのアニメはそのまま動くので、歩くアニメ（Mixamoの Walking など）を選んでおくと本当に歩いて見えます。形・向き・長さを変えたら、もう一度出し直してください。</div>
+  <h4>👥 分身の術</h4>
+  <div class="chips"><button class="chip" id="bsBtn">👥 分身の術（選んだモデル）</button></div>
+  <div class="prow"><span>分身の数</span><input type="range" id="fxBsCount" min="1" max="8" step="1"><output id="oBsCount"></output></div>
+  <div class="prow"><span>間隔</span><input type="range" id="fxBsGap" min="0.3" max="2" step="0.05"><output id="oBsGap"></output></div>
+  <div class="prow"><span>薄くなり方</span><input type="range" id="fxBsFade" min="-1" max="1" step="0.05"><output id="oBsFade"></output></div>
+  <div class="prow"><span>動きの遅れ</span><input type="range" id="fxBsDelay" min="0" max="0.4" step="0.01"><output id="oBsDelay"></output></div>
+  <div class="prow"><span>並べ方</span></div><div class="chips" id="bsDirChips"></div>
+  <div class="prow"><span>出ている秒数</span><input type="range" id="fxBsShow" min="0.2" max="5" step="0.1"><output id="oBsShow"></output></div>
+  <div class="prow"><span>消えている秒数</span><input type="range" id="fxBsHide" min="0" max="5" step="0.1"><output id="oBsHide"></output></div>
+  <div class="prow"><label><input type="checkbox" id="bsPop"> 出るたびに「シュッ」</label></div>
+  <div class="prow"><span>色</span></div><div class="chips" id="bsTintChips"></div>
+  <div class="pnote">選んだモデル（3Dモデル・写真・アニメ画像）の横に、だんだん薄くなる分身を並べます。透過画像は切り抜いた形のまま、アニメ画像やモデルのアニメも一緒に動きます。「動きの遅れ」を上げると、分身ほど少し遅れて動く残像のようになります。「🎲 ランダム」は本体のまわりにばらばらに置き（間隔で広さが変わります）、「消えている秒数」を0より大きくすると、分身ごとにずれたタイミングで出る・消えるをくり返し、出るたびに場所が変わります。並べ方が横並びでも点滅は使えます。数・間隔・並べ方は出したままでも変えられます。</div>
   <h4>💢 アニメ調／🔥 実写調</h4>
   <div class="prow"><span style="width:auto">爆発の表現（タップ・光線・連射弾の 💥 すべて）</span></div>
   <div class="chips" id="boomLookChips"></div>
@@ -849,6 +877,7 @@ import { TGALoader } from 'three/addons/loaders/TGALoader.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('gl');
@@ -1002,6 +1031,8 @@ function addModel(obj, animations, name) {
 function removeModel(m) {
   const i = models.indexOf(m);
   if (i < 0) return;
+  if (m.bunshin) bunshinOff(m, true);
+  if (leafFx.J && leafFx.J.m === m) leafFx.J = null;
   if (modeModel === m) setMode('normal');
   // このモデルに付けていた自作パーティクルも片付ける
   for (let k = customVFX.length - 1; k >= 0; k--) {
@@ -1559,6 +1590,10 @@ $('micBtn').addEventListener('click', async () => {
 
 // カメラ映像が届いているか確認し、届いていなければ状態を表示
 function checkCamera() {
+  // 写真・動画を選ぶ画面を開いている間（カメラをわざと手放している）や、アプリが裏にいる間は調べない。
+  // 戻ってカメラが動き出してから、もう一度だけ調べ直す
+  if (pickerPaused || document.visibilityState !== 'visible' || recovering) { setTimeout(checkCamera, 3000); return; }
+  if (performance.now() - lastRestart < 2500) { setTimeout(checkCamera, 2500); return; }
   const tr = stream && stream.getVideoTracks()[0];
   if (video.videoWidth > 0 && !video.paused && tr && tr.readyState === 'live') return;
   window.__showErr(`カメラ映像が届いていません: ${video.videoWidth}x${video.videoHeight}, ` +
@@ -2266,7 +2301,7 @@ function updateHandles() {
   const show = mode === 'pose' && modeModel && modeModel.pivot.visible && !recorder && !capturing;
   handles.visible = show;
   if (!show) return;
-  _box.setFromObject(modeModel.holder);
+  boxOf(modeModel, _box);
   const r = Math.max(_box.getSize(_sz).length() * 0.012, 0.004);
   handleBones.forEach((b, i) => {
     b.getWorldPosition(_hp);
@@ -2626,7 +2661,7 @@ function estimatePersonDistance(lm, wl) {
 function worldScale() {
   const m = (sel && sel.pivot.visible) ? sel : models.find(x => x.pivot.visible);
   if (!m) return null;
-  _box.setFromObject(m.holder);
+  boxOf(m, _box);
   const h = _box.getSize(_sz).y;
   if (h < 1e-4) return null;
   _box.getCenter(_c);
@@ -2800,7 +2835,7 @@ function updateLightAndShadow() {
     m.ground.material.opacity = light.opacity * (m.shadowK ?? 1);   // 登場・退場中は影も薄く
     m.ground.visible = false;
     if (!m.pivot.visible) continue;
-    _box.setFromObject(m.holder);
+    boxOf(m, _box);
     if (_box.isEmpty()) continue;
     _u.union(_box);
     _box.getCenter(_c);
@@ -2824,7 +2859,7 @@ function updateLightAndShadow() {
   const showAids = !recorder && !capturing;
   // 選択枠（選んだ直後だけ表示）
   selHelper.visible = showAids && !!sel && sel.pivot.visible && performance.now() < selFlashUntil;
-  if (selHelper.visible) selBox.setFromObject(sel.holder);
+  if (selHelper.visible) boxOf(sel, selBox);
 
   if (_u.isEmpty()) { lightArrow.visible = false; return; }
   _u.getCenter(_uc);
@@ -2850,7 +2885,7 @@ function updateLightAndShadow() {
   // 調整用の矢印（選択中のモデルの上に）
   lightArrow.visible = panelOpen && showAids && !!sel && sel.pivot.visible;
   if (lightArrow.visible) {
-    _box.setFromObject(sel.holder);
+    boxOf(sel, _box);
     _box.getCenter(_c);
     const r = Math.max(_box.getSize(_sz).length() / 2, 0.01);
     const len = r * 1.3;
@@ -3098,10 +3133,10 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, rbShape: 'arch', rbDir: 'model', rbLen: 1, rbSpeed: 1, rbEnd: 'back',
+  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, rbShape: 'arch', rbDir: 'model', rbLen: 1, rbSpeed: 1, rbEnd: 'back',
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -3540,7 +3575,7 @@ async function spawnExplosion() {
   const pos = camera.localToWorld(new THREE.Vector3(0, 0, BASE_Z));
   let s = 1;
   if (sel && sel.pivot.visible) {
-    _box.setFromObject(sel.holder);
+    boxOf(sel, _box);
     _box.getCenter(pos);
     s = THREE.MathUtils.clamp(_box.getSize(_sz).length() / 2 / 0.8, 0.3, 5);
   }
@@ -3863,6 +3898,53 @@ async function addImage(file) {
   if (src.close) src.close();
   return addImageCanvas(file, c, false, null);
 }
+// ---- 透過画像の「不透明な部分」: エフェクトが四角い板ではなく切り抜いた形を相手にするための情報 ----
+// 画像を最大96マスの格子に分け、不透明なマスの中心（u: 左→右 0〜1, v: 下→上 0〜1）と、その範囲を求める
+function alphaInfo(canvas) {
+  const N = 96, k = Math.min(1, N / Math.max(canvas.width, canvas.height));
+  const w = Math.max(1, Math.round(canvas.width * k)), h = Math.max(1, Math.round(canvas.height * k));
+  const t = document.createElement('canvas'); t.width = w; t.height = h;
+  const g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(canvas, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, pts = [];
+  let u0 = 1, v0 = 1, u1 = 0, v1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) {
+    const u = (x + 0.5) / w, v = 1 - (y + 0.5) / h;
+    pts.push(u, v);
+    u0 = Math.min(u0, x / w); u1 = Math.max(u1, (x + 1) / w); v0 = Math.min(v0, 1 - (y + 1) / h); v1 = Math.max(v1, 1 - y / h);
+  }
+  if (!pts.length) return null;
+  return { pts: new Float32Array(pts), cu: 1 / w, cv: 1 / h, ob: [u0, v0, u1, v1] };
+}
+// モデルの範囲（箱）。透過画像は、不透明な部分だけの範囲にする
+const _bxp = new THREE.Vector3();
+function boxOf(m, box) {
+  const I = m && m.image;
+  if (I && I.op) {
+    const [u0, v0, u1, v1] = I.op.ob, a = I.a, M = I.mesh;
+    M.updateWorldMatrix(true, false);
+    box.makeEmpty();
+    for (const [u, v] of [[u0, v0], [u1, v0], [u0, v1], [u1, v1]]) box.expandByPoint(_bxp.set((u - 0.5) * a, v - 0.5, 0).applyMatrix4(M.matrixWorld));
+    return box;
+  }
+  return box.setFromObject(m.holder);
+}
+// 透過画像の表面の点（不透明なマスからだけ選ぶ）
+function imageSurface(m, out) {
+  const I = m.image, op = I.op, n = op.pts.length / 2;
+  const i = Math.floor(Math.random() * n);
+  const u = op.pts[i * 2] + (Math.random() - 0.5) * op.cu, v = op.pts[i * 2 + 1] + (Math.random() - 0.5) * op.cv;
+  I.mesh.updateWorldMatrix(true, false);
+  return out.set((u - 0.5) * I.a, v - 0.5, 0).applyMatrix4(I.mesh.matrixWorld);
+}
+// オーラの形を取る時の材質: 透明な所は描かず、不透明な所を白で
+let imgMaskMat = null;
+function imageMaskMat(tex) {
+  if (!imgMaskMat) imgMaskMat = new THREE.ShaderMaterial({ uniforms: { map: { value: null } }, side: THREE.DoubleSide,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D map; varying vec2 vUv; void main(){ if (texture2D(map, vUv).a < 0.5) discard; gl_FragColor = vec4(1.0); }' });
+  imgMaskMat.uniforms.map.value = tex;
+  return imgMaskMat;
+}
 function addImageCanvas(file, c, isAnim, frames) {
   const g = c.getContext('2d');
   // 透明な部分があるか（PNG・GIFの切り抜き）を、少し間引いて調べる
@@ -3883,7 +3965,7 @@ function addImageCanvas(file, c, isAnim, frames) {
   addModel(root, [], file.name.replace(/\.[^.]+$/, ''));
   const m = models[models.length - 1];
   mesh.receiveShadow = false;
-  m.image = { tex, mesh, a, alpha, lay: false, face: false, flip: false };
+  m.image = { tex, mesh, a, alpha, lay: false, face: false, flip: false, op: alpha ? alphaInfo(c) : null };
   if (isAnim) {
     // 表示用の板のキャンバスに、時間に合わせて各コマを写す
     const tc = document.createElement('canvas'); tc.width = c.width; tc.height = c.height;
@@ -3926,7 +4008,12 @@ function updateImages() {
         A.t += dt * A.speed;
         let ch = false;
         while (A.t >= A.frames[A.i].delay) { A.t -= A.frames[A.i].delay; A.i = (A.i + 1) % A.frames.length; ch = true; }
-        if (ch) { const cv = A.ctx.canvas; A.ctx.clearRect(0, 0, cv.width, cv.height); A.ctx.drawImage(A.frames[A.i].canvas, 0, 0); m.image.tex.needsUpdate = true; }
+        if (ch) {
+          const cv = A.ctx.canvas, F = A.frames[A.i];
+          A.ctx.clearRect(0, 0, cv.width, cv.height); A.ctx.drawImage(F.canvas, 0, 0); m.image.tex.needsUpdate = true;
+          // コマごとに形が変わる分も追いかける（そのコマの不透明な部分は初めて出た時に調べて覚える）
+          if (m.image.alpha) { if (F.op === undefined) F.op = alphaInfo(F.canvas); m.image.op = F.op || m.image.op; }
+        }
       }
     }
   }
@@ -4302,7 +4389,7 @@ const ease = x => x * x * (3 - 2 * x);
 function entrMeasure(m, out) {
   const t = (anchor.on ? 0 : light.tilt) * D2R;
   _eUp.set(0, Math.cos(t), Math.sin(t));
-  _box.setFromObject(m.holder);
+  boxOf(m, _box);
   if (_box.isEmpty()) return false;
   let lo = Infinity, hi = -Infinity;
   for (let i = 0; i < 8; i++) {
@@ -4660,7 +4747,7 @@ async function placeFire(x, y) {
   // 大きさ: モデルについた時はモデルの大きさに、床なら選択中モデルの大きさに合わせる
   let s = 0.5;
   const ref = sel || models[0];
-  if (ref) { _box.setFromObject(ref.holder); s = THREE.MathUtils.clamp(_box.getSize(_sz).length() * 0.28, 0.12, 2); }
+  if (ref) { boxOf(ref, _box); s = THREE.MathUtils.clamp(_box.getSize(_sz).length() * 0.28, 0.12, 2); }
   if (t.onModel) s *= 0.6;
   s *= fx.fireSize;
   if (!t.onModel) t.point.addScaledVector(_n, 0.12 * s);   // 床の面に下半分が隠れないよう少し浮かせる
@@ -5523,7 +5610,7 @@ function animeImpact(center) {
 }
 function spawnAnimeBoom(point, o = {}) {
   const lite = !!o.lite;
-  const s = (o.scale || 1) * 0.45 * fx.animeSize * (sel ? THREE.MathUtils.clamp(_box.setFromObject(sel.holder).getSize(_sz).length() / 1.8, 0.4, 2.5) : 1);
+  const s = (o.scale || 1) * 0.45 * fx.animeSize * (sel ? THREE.MathUtils.clamp(boxOf(sel, _box).getSize(_sz).length() / 1.8, 0.4, 2.5) : 1);
   const pal = ANIME_PAL[fx.animePal] || ANIME_PAL.fire;
   const g = new THREE.Group(); g.position.copy(point); scene.add(g);
   const run = { g, t: 0, s, blobs: [], streaks: [] };
@@ -5911,6 +5998,159 @@ function skyCalibrateAt(x, y) {
   toast(`「${best[0]}」に合わせました（方位を${dAz >= 0 ? '+' : ''}${dAz.toFixed(1)}°補正。高さの差 ${(a1.alt - a2.alt).toFixed(1)}°）`, 3500);
 }
 
+// ================= 👥 分身の術 =================
+// 選んだモデルの見た目（holder）を複製し、横に並べて、遠い分身ほど薄くする。モデルのアニメは同じ動きを少し遅らせて再生
+const BS_TINTS = { none: ['そのまま', null], blue: ['青', 0x3fa0ff], purple: ['紫', 0xb060ff], gold: ['金', 0xffc040], white: ['白く光る', 0xffffff] };
+function bunshinOn(m) {
+  if (!m || m.bunshin) return;
+  const B = { list: [], t: 0, off: false, offT: 0 };
+  m.bunshin = B;
+  bunshinBuild(m);
+  if (fx.sfx && ensureAudio()) {
+    // シュシュシュッ（人数ぶん、少しずつずらして）
+    const t0 = actx.currentTime, out = sfxEvent(); setTimeout(() => out.disconnect(), 2500);
+    for (let i = 0; i < Math.min(fx.bsCount, 6); i++) {
+      const t = t0 + i * 0.07, n = noiseSrc(t, 0.18, 1);
+      const bp = filt('bandpass', 1800 + i * 300, 1.2); bp.frequency.setValueAtTime(900 + i * 200, t); bp.frequency.exponentialRampToValueAtTime(4200, t + 0.15);
+      n.connect(bp).connect(envGain(t, 0.35, 0.01, 0.15)).connect(out);
+    }
+  }
+}
+function bunshinBuild(m) {
+  const B = m.bunshin; if (!B) return;
+  for (const c of B.list) bunshinDispose(c);
+  B.list = [];
+  const n = Math.round(fx.bsCount);
+  for (let i = 0; i < n; i++) {
+    const root = SkeletonUtils.clone(m.holder);
+    root.position.set(0, 0, 0); root.quaternion.identity(); root.scale.set(1, 1, 1);   // 位置・大きさは本体の holder の実際の値を外側でそのまま使う
+    const mats = [];
+    root.traverse(o => {
+      o.layers.disable(5);   // オーラの形取りには入れない
+      if (!o.isMesh) return;
+      o.castShadow = false; o.receiveShadow = false;
+      const conv = mt => { const c = mt.clone(); c.userData.baseTransparent = !!mt.transparent; c.transparent = true; c.userData.baseOpacity = mt.opacity ?? 1; mats.push(c); return c; };
+      o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
+      if (o.customDepthMaterial) o.customDepthMaterial = undefined;
+    });
+    const wrap = new THREE.Group(); wrap.add(root); scene.add(wrap);
+    let mixer = null, action = null;
+    if (m.action) {
+      mixer = new THREE.AnimationMixer(root.children[0] || root);
+      action = mixer.clipAction(m.action.getClip()); action.play();
+    }
+    B.list.push({ wrap, root, mats, mixer, action, k: i + 1, side: 0, t: 0 });
+  }
+  bunshinTint(m);
+}
+function bunshinTint(m) {
+  const B = m.bunshin; if (!B) return;
+  const T = BS_TINTS[fx.bsTint] || BS_TINTS.none;
+  for (const c of B.list) for (const mt of c.mats) {
+    if (!mt.userData.baseColor && mt.color) mt.userData.baseColor = mt.color.clone();
+    if (!mt.userData.baseEm && mt.emissive) mt.userData.baseEm = mt.emissive.clone();
+    if (T[1] == null) { if (mt.userData.baseColor) mt.color.copy(mt.userData.baseColor); if (mt.userData.baseEm) mt.emissive.copy(mt.userData.baseEm); continue; }
+    const tc = new THREE.Color(T[1]);
+    if (mt.emissive) { mt.emissive.copy(tc).multiplyScalar(0.55); mt.color.copy(mt.userData.baseColor).lerp(tc, 0.35); }
+    else if (mt.color) mt.color.copy(mt.userData.baseColor).lerp(tc, 0.5);
+  }
+}
+// 分身が出る時の小さな「シュッ」（重なりすぎないよう間引く）
+let bsSndT = 0;
+function bunshinPopSound() {
+  if (!fx.sfx || !actx || actx.state !== 'running') return;
+  const now = performance.now(); if (now - bsSndT < 120) return; bsSndT = now;
+  const t = actx.currentTime, out = sfxEvent(); setTimeout(() => out.disconnect(), 600);
+  const n = noiseSrc(t, 0.14, 1), bp = filt('bandpass', 2400, 1.4);
+  bp.frequency.setValueAtTime(1200, t); bp.frequency.exponentialRampToValueAtTime(5000, t + 0.12);
+  n.connect(bp).connect(envGain(t, 0.18, 0.01, 0.12)).connect(out);
+}
+function bunshinDispose(c) {
+  scene.remove(c.wrap);
+  for (const mt of c.mats) mt.dispose();
+  if (c.mixer) c.mixer.stopAllAction();
+}
+function bunshinOff(m, now) {
+  const B = m.bunshin; if (!B) return;
+  if (now) { for (const c of B.list) bunshinDispose(c); m.bunshin = null; return; }
+  B.off = true; B.offT = 0;   // 本体に吸い込まれるように戻ってから消える
+}
+const _bsP = new THREE.Vector3(), _bsQ = new THREE.Quaternion(), _bsS = new THREE.Vector3(), _bsR = new THREE.Vector3();
+function updateBunshin(dt) {
+  for (const m of models) {
+    const B = m.bunshin; if (!B) continue;
+    if (B.list.length !== Math.round(fx.bsCount)) bunshinBuild(m);
+    if (B.tintAt !== fx.bsTint) { B.tintAt = fx.bsTint; bunshinTint(m); }
+    B.t += dt;
+    if (B.off) { B.offT += dt; if (B.offT > 0.35) { bunshinOff(m, true); continue; } }
+    m.holder.updateWorldMatrix(true, false);
+    m.holder.matrixWorld.decompose(_bsP, _bsQ, _bsS);
+    // 並べる向き: 画面の横方向を床に沿わせたもの
+    _bsR.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    const up = anchor.on ? _kv.set(0, 1, 0) : _kv.copy(_n);
+    _bsR.addScaledVector(up, -_bsR.dot(up)).normalize();
+    const box = boxOf(m, _box), W = Math.max(0.05, box.getSize(_sz).x * 0.5 + box.getSize(_sz).z * 0.5) * fx.bsGap;
+    const back = new THREE.Vector3().subVectors(_bsP, camera.position); back.addScaledVector(up, -back.dot(up)).normalize();
+    const n = B.list.length;
+    B.list.forEach((c, i) => {
+      // 何番目の分身を、どちら側に、本体から何人分離して置くか
+      let side = 1, slot = i + 1;
+      if (fx.bsDir === 'both') { side = i % 2 ? -1 : 1; slot = Math.floor(i / 2) + 1; }
+      else if (fx.bsDir === 'left') side = -1;
+      const far = fx.bsDir === 'both' ? slot / Math.ceil(n / 2) : slot / n;   // 0〜1: 遠い分身ほど1
+      // 出てくる時は本体からすべり出し、消す時は本体へ戻る
+      const appear = THREE.MathUtils.smoothstep(B.t - i * 0.06, 0, 0.3), go = B.off ? 1 - THREE.MathUtils.smoothstep(B.offT, 0, 0.3) : 1;
+      // 出る・消える: 「出ている秒数」と「消えている秒数」をくり返す（消えている秒数が0なら出しっぱなし）。分身ごとに少しずつずらす
+      let blink = 1;
+      const cyc = fx.bsShow + fx.bsHide;
+      if (fx.bsHide > 0 && !B.off) {
+        if (c.ph == null) c.ph = Math.random() * cyc;
+        const tt = (B.t + c.ph) % cyc, fd = Math.min(0.25, fx.bsShow / 3, fx.bsHide / 2);
+        blink = tt < fx.bsShow ? Math.min(1, tt / fd, (fx.bsShow - tt) / fd) : 0;
+        // 消えている間に、次に出る場所を決め直す（ランダム配置の時）
+        const cycleNo = Math.floor((B.t + c.ph) / cyc);
+        if (c.cyc !== cycleNo) { c.cyc = cycleNo; c.rnd = null; if (B.t > 0.5 && fx.bsPop) bunshinPopSound(); }
+      }
+      const e = appear * go * Math.max(0, blink);
+      if (fx.bsDir === 'random') {
+        // ランダム: 本体のまわりの床の上（左右と奥行き）。本体に近すぎない所に
+        if (!c.rnd) {
+          let x, z, k = 0;
+          do { x = (Math.random() * 2 - 1); z = Math.random() * 1.5 - 0.4; k++; } while (Math.hypot(x, z) < 0.45 && k < 20);
+          c.rnd = { x, z };
+        }
+        const R = W * (1.2 + fx.bsGap * 2.5);
+        c.wrap.position.copy(_bsP).addScaledVector(_bsR, c.rnd.x * R * appear * go).addScaledVector(back, c.rnd.z * R * appear * go);
+      } else {
+        c.wrap.position.copy(_bsP).addScaledVector(_bsR, side * slot * W * appear * go);
+        if (fx.bsDir === 'back') { c.wrap.position.copy(_bsP).addScaledVector(back, slot * W * 0.9 * appear * go).addScaledVector(_bsR, (i % 2 ? -1 : 1) * slot * W * 0.35 * appear * go); }
+      }
+      // 出る瞬間・消える瞬間は少しだけ大きさも変える（ふっと現れる感じ）
+      const pop = 0.85 + 0.15 * Math.max(0, blink);
+      c.wrap.quaternion.copy(_bsQ); c.wrap.scale.copy(_bsS).multiplyScalar(pop);
+      // 濃さ: 本体に近いほど濃く、遠いほど薄く
+      // 薄くなり方: プラスは遠い分身ほど薄く、0で全員同じ濃さ（少し透ける）、マイナスにするほど濃くなり −100% で本体と同じ（不透明）
+      const f = fx.bsFade;
+      const op = (f >= 0 ? (1 - f * far * 0.92) * 0.85 : 0.85 + 0.15 * Math.min(1, -f)) * e;
+      const solid = op >= 0.995;   // 完全に不透明な時は半透明の描き方をやめて本体と全く同じ見た目に
+      for (const mt of c.mats) {
+        mt.opacity = mt.userData.baseOpacity * Math.min(1, op);
+        mt.depthWrite = op > 0.6;
+        const tr = solid ? mt.userData.baseTransparent : true;
+        if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; }
+      }
+      c.wrap.visible = op > 0.01 && m.pivot.visible && !m.leafHidden;
+      // アニメ: 本体と同じ動きを、分身ほど少し遅らせて
+      if (c.action && m.action) {
+        const clip = m.action.getClip(), d = clip.duration || 1;
+        if (c.action.getClip() !== clip) { c.action.stop(); c.action = c.mixer.clipAction(clip); c.action.play(); }
+        c.action.time = ((m.action.time - fx.bsDelay * (i + 1)) % d + d) % d;
+        c.mixer.update(0);
+      }
+    });
+  }
+}
+
 // ================= 💥 実写調の爆発 =================
 // 火の玉（ノイズで形がうごめく）→ 黒煙に変わって上る。火の粉・衝撃波で背景がゆがむ・閃光でモデルを照らす・床の照り返し
 const REAL_PUFF_FRAG = NOISE2 + `
@@ -5965,7 +6205,7 @@ function radialTex() {
 }
 function spawnRealBoom(point, o = {}) {
   const lite = !!o.lite;
-  const s = (o.scale || 1) * 0.45 * fx.animeSize * (sel ? THREE.MathUtils.clamp(_box.setFromObject(sel.holder).getSize(_sz).length() / 1.8, 0.4, 2.5) : 1);
+  const s = (o.scale || 1) * 0.45 * fx.animeSize * (sel ? THREE.MathUtils.clamp(boxOf(sel, _box).getSize(_sz).length() / 1.8, 0.4, 2.5) : 1);
   const up = anchor.on ? new THREE.Vector3(0, 1, 0) : _n.clone();
   const run = { t: 0, s, puffs: [], up, life: lite ? 2.2 : 4.2 };
   // 火の玉と煙のかたまり
@@ -6399,7 +6639,7 @@ function kiTargets() {
   const m = sel && sel.pivot.visible ? sel : models.find(x => x.pivot.visible);
   return m ? [{ m }] : [];
 }
-const kiWantsPose = () => (fx.kiTarget === 'person' && (fx.kiAura || !!beamRun || fx.gestureFire)) || (fx.tornado && fx.wtTarget === 'person');
+const kiWantsPose = () => (fx.kiTarget === 'person' && (fx.kiAura || !!beamRun || fx.gestureFire)) || (fx.tornado && fx.wtTarget === 'person') || (fx.leaf && fx.leafTarget === 'person');
 function kiMeshes(m) {
   if (m._kiMeshes) return m._kiMeshes;
   const list = []; let tot = 0;
@@ -6407,6 +6647,7 @@ function kiMeshes(m) {
   return (m._kiMeshes = { list, tot });
 }
 function randSurface(m, out) {
+  if (m.image && m.image.op) { imageSurface(m, out); return true; }
   const K = kiMeshes(m); if (!K.tot) return false;
   const vi = Math.floor(Math.random() * K.tot);
   let mm = K.list[0]; for (const x of K.list) if (vi < x.acc) { mm = x; break; }
@@ -6418,7 +6659,7 @@ function randSurface(m, out) {
 // 対象の大きさ・中心・オーラを出す点
 function kiInfo(T) {
   if (T.m) {
-    _box.setFromObject(T.m.holder);
+    boxOf(T.m, _box);
     const c = _box.getCenter(new THREE.Vector3()), s = _box.getSize(_sz).length() * 0.5;
     return { c, s, pt: out => randSurface(T.m, out) };
   }
@@ -6508,8 +6749,16 @@ function kiRenderModelMask(m) {
   m.holder.traverse(o => { if (o.isMesh) o.layers.enable(5); });
   const keepMask = camera.layers.mask, bg = scene.background, ov = scene.overrideMaterial, au = renderer.shadowMap.autoUpdate, ac = renderer.autoClear;
   const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
-  camera.layers.set(5); scene.background = null; scene.overrideMaterial = kiMask.white; renderer.shadowMap.autoUpdate = false;
+  // 透過画像は四角い板ではなく、切り抜いた形でオーラを出す
+  const I = m.image && m.image.op ? m.image : null, keepMat = I ? I.mesh.material : null, hid = [];
+  if (I) {
+    I.mesh.material = imageMaskMat(I.tex);
+    // ほかのモデルは、この形取りに入らないようにしておく（あとで戻す）
+    for (const o of models) if (o !== m) o.holder.traverse(x => { if (x.isMesh && x.layers.isEnabled(5)) { x.layers.disable(5); hid.push(x); } });
+  }
+  camera.layers.set(5); scene.background = null; scene.overrideMaterial = I ? null : kiMask.white; renderer.shadowMap.autoUpdate = false;
   renderer.setRenderTarget(kiMask.rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
+  if (I) { I.mesh.material = keepMat; for (const x of hid) x.layers.enable(5); }
   renderer.setRenderTarget(null);
   camera.layers.mask = keepMask; scene.background = bg; scene.overrideMaterial = ov; renderer.shadowMap.autoUpdate = au; renderer.autoClear = ac;
   renderer.setClearColor(cc, ca);
@@ -6674,7 +6923,7 @@ function enemyOf(m) {
   }
   return best;
 }
-function modelCenter(m, out) { _box.setFromObject(m.holder); return _box.getCenter(out); }
+function modelCenter(m, out) { boxOf(m, _box); return _box.getCenter(out); }
 function beamSource(srcModel, tgtModel) {
   const T = srcModel && srcModel.pivot.visible ? { m: srcModel } : kiTargets()[0];
   if (!T) return null;
@@ -6699,7 +6948,7 @@ function beamSource(srcModel, tgtModel) {
     dir = fwd.clone().negate();
   } else {
     const m = T.m;
-    _box.setFromObject(m.holder);
+    boxOf(m, _box);
     const size = _box.getSize(_sz); s = size.length() * 0.3; H = size.y;
     const ctr = _box.getCenter(new THREE.Vector3());
     const at = (re, frac) => { const b = findBone(m, re); return b ? b.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(ctr.x, _box.min.y + size.y * frac, ctr.z); };
@@ -7501,7 +7750,7 @@ function updateBubbles(dt) {
       bubbleAcc--;
       let c, R;
       const ref = sel && sel.pivot.visible ? sel : null;
-      if (ref) { _box.setFromObject(ref.holder); c = _box.getCenter(new THREE.Vector3()); R = _box.getSize(_sz).length() * 0.6; }
+      if (ref) { boxOf(ref, _box); c = _box.getCenter(new THREE.Vector3()); R = _box.getSize(_sz).length() * 0.6; }
       else { c = camera.localToWorld(new THREE.Vector3(0, 0, -2.5)); R = 1.6; }
       const p = c.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2.4 * R, (Math.random() - 0.7) * 1.4 * R, (Math.random() - 0.5) * 1.6 * R));
       spawnBubble(p, R * (0.035 + Math.random() * 0.07) * fx.bubbleSize);
@@ -7574,7 +7823,7 @@ function waterDrop(p, v, size, life, g = 1) {
 }
 function updateDrops(dt) {
   if (!drops.pts) return;
-  const G = 3.2 * (sel ? Math.max(0.3, _box.setFromObject(sel.holder).getSize(_sz).y / 1.4) : 1);   // モデルの大きさに合わせた重力
+  const G = 3.2 * (sel ? Math.max(0.3, boxOf(sel, _box).getSize(_sz).y / 1.4) : 1);   // モデルの大きさに合わせた重力
   const gdir = new THREE.Vector3(0, -1, 0);
   if (!anchor.on) gdir.set(0, -Math.cos(light.tilt * D2R), -Math.sin(light.tilt * D2R));
   for (let i = 0; i < drops.n; i++) {
@@ -7632,7 +7881,7 @@ function updateRipples(dt) {
   // 雨が降っている時は、床に小さな波紋が次々にできる
   if (fx.rainRipples && fx.particles.includes('rain') && sel && sel.ground.visible && ripples.length < 40) {
     ripplesAcc += dt * 7;
-    _box.setFromObject(sel.holder); const R = _box.getSize(_sz).length();
+    boxOf(sel, _box); const R = _box.getSize(_sz).length();
     while (ripplesAcc >= 1) {
       ripplesAcc--;
       const p = sel.ground.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * R * 1.6, 0, (Math.random() - 0.5) * R * 1.2));
@@ -7649,7 +7898,7 @@ function spawnSplash(x, y) {
   const t = fireTarget(x, y);
   let s = 0.5;
   const ref = sel || models[0];
-  if (ref) { _box.setFromObject(ref.holder); s = THREE.MathUtils.clamp(_box.getSize(_sz).length() * 0.3, 0.12, 2); }
+  if (ref) { boxOf(ref, _box); s = THREE.MathUtils.clamp(_box.getSize(_sz).length() * 0.3, 0.12, 2); }
   s *= fx.splashSize;
   const p = t.point.clone(), up = _n.clone();
   const side = new THREE.Vector3().crossVectors(up, new THREE.Vector3(1, 0, 0)).normalize(), side2 = new THREE.Vector3().crossVectors(up, side);
@@ -7741,7 +7990,7 @@ function updateUnderwater(dt) {
     const t = performance.now() / 1000;
     CAUS.uCausT.value = t;
     const ref = sel || models[0];
-    if (ref) { _box.setFromObject(ref.holder); CAUS.uCausK.value = 26 / Math.max(0.2, _box.getSize(_sz).length()); }
+    if (ref) { boxOf(ref, _box); CAUS.uCausK.value = 26 / Math.max(0.2, _box.getSize(_sz).length()); }
     CAUS.uCausAmt.value = 1.1 * fx.uwAmt;
     fitScreenQuad(uwBg, 150); fitScreenQuad(uwFront, 0.18);
     const b = uwBg.material.uniforms; b.uVid.value = videoTex; vidXf(b.uXf.value); b.uT.value = t; b.uAmt.value = fx.uwAmt;
@@ -7889,17 +8138,17 @@ function renderLensOverlay() {
 }
 
 // ---- 共通: 対象（選択中のモデル／画面の人） ----
-function waterTarget() {
-  if (fx.wtTarget === 'person') {
+function waterTarget(tg = fx.wtTarget, only = null) {
+  if (tg === 'person') {
     const P = bodyPeople.find(p => p.vis && p.w);
     if (!P) return null;
     const hp = avgW(P, [23, 24], new THREE.Vector3()), sh = avgW(P, [11, 12], new THREE.Vector3());
     const foot = avgW(P, [27, 28], new THREE.Vector3()), H = Math.max(sh.distanceTo(hp) * 3, 0.5 / P.k);
     return { c: hp.clone().lerp(sh, 0.3), foot, H, up: camUp() };
   }
-  const m = sel && sel.pivot.visible ? sel : models.find(x => x.pivot.visible);
+  const m = only || (sel && sel.pivot.visible ? sel : models.find(x => x.pivot.visible));
   if (!m) return null;
-  _box.setFromObject(m.holder);
+  boxOf(m, _box);
   const c = _box.getCenter(new THREE.Vector3()), H = _box.getSize(_sz).y;
   const up = anchor.on ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, Math.cos(light.tilt * D2R), Math.sin(light.tilt * D2R));
   return { c, foot: c.clone().addScaledVector(up, -H / 2), H, up };
@@ -7965,6 +8214,290 @@ function updateTornado(dt) {
   }
   if (fx.wtTarget !== 'person' && Math.random() < dt * 2.5) spawnRipple(base.clone().addScaledVector(up, T.H * 0.05), s * (0.5 + Math.random() * 0.3), false);
   wtSound(fx.sfx);
+}
+// ---- 🍃 木の葉の術 ----
+// 木の葉（紅葉・桜の花びら）が対象のまわりを渦を巻いて舞い上がる。「木の葉隠れ」は葉に包まれてモデルが消え、決めた秒数後に葉とともに現れる
+const LEAF_KINDS = { green: '🍃 木の葉', autumn: '🍁 紅葉', sakura: '🌸 桜', mix: '🎨 まぜる' };
+const LEAF_COLS = {
+  green: ['#5f9e2f', '#7cb342', '#4e8a26', '#9ccc65', '#6b8e23'],
+  autumn: ['#d84315', '#ef6c00', '#f9a825', '#c62828', '#e65100', '#bf360c'],
+  sakura: ['#ffc1d6', '#ffb3c8', '#ffd6e4', '#fce4ec', '#f8bbd0'],
+};
+const leafFx = { meshes: null, pool: [], t: 0, J: null, snd: null, emitAcc: 0 };
+function leafTexture(petal) {
+  const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.translate(S / 2, S / 2);
+  if (petal) {
+    // 桜の花びら: 丸みのある形で先に切れ込み
+    g.beginPath(); g.moveTo(0, 56);
+    g.bezierCurveTo(-46, 30, -50, -40, -14, -56); g.lineTo(0, -40); g.lineTo(14, -56);
+    g.bezierCurveTo(50, -40, 46, 30, 0, 56); g.closePath();
+    const gr = g.createRadialGradient(0, 50, 4, 0, 0, 70); gr.addColorStop(0, '#d9a0b4'); gr.addColorStop(0.35, '#fff'); gr.addColorStop(1, '#fff');
+    g.fillStyle = gr; g.fill();
+    g.strokeStyle = 'rgba(200,150,170,.35)'; g.lineWidth = 1.5;
+    for (const x of [-16, 0, 16]) { g.beginPath(); g.moveTo(0, 50); g.quadraticCurveTo(x * 0.6, 0, x, -40); g.stroke(); }
+  } else {
+    // 木の葉: 先のとがった葉と葉脈
+    g.beginPath(); g.moveTo(0, -60);
+    g.bezierCurveTo(34, -36, 40, 20, 0, 54); g.bezierCurveTo(-40, 20, -34, -36, 0, -60); g.closePath();
+    const gr = g.createLinearGradient(-40, 0, 40, 0); gr.addColorStop(0, '#d8d8d8'); gr.addColorStop(0.5, '#fff'); gr.addColorStop(1, '#cfcfcf');
+    g.fillStyle = gr; g.fill();
+    g.fillStyle = '#bdbdbd'; g.fillRect(-1.5, 50, 3, 12);           // 葉柄
+    g.strokeStyle = 'rgba(120,120,120,.55)'; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(0, 54); g.lineTo(0, -56); g.stroke();
+    g.lineWidth = 1.3;
+    for (let k = 0; k < 6; k++) {
+      const y = 40 - k * 16;
+      for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(sx * 12, y - 10, sx * (24 - k * 2.5), y - 20); g.stroke(); }
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+function leafInit() {
+  if (leafFx.meshes) return;
+  const geo = new THREE.PlaneGeometry(1, 1, 4, 1), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, -0.18 * p.getX(i) ** 2 * 4 * 0.5);   // 少し反らせる
+  geo.computeVertexNormals();
+  const N = 420;
+  leafFx.meshes = {};
+  for (const kind of ['leaf', 'petal']) {
+    const mat = new THREE.MeshStandardMaterial({ map: leafTexture(kind === 'petal'), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75, metalness: 0,
+      emissive: 0xffffff, emissiveIntensity: 0.12 });
+    mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= diffuseColor.rgb;'); };
+    const im = new THREE.InstancedMesh(geo, mat, N);
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    im.setColorAt(0, new THREE.Color(1, 1, 1));
+    im.count = 0; im.frustumCulled = false; im.renderOrder = 5; im.castShadow = true;
+    scene.add(im); leafFx.meshes[kind] = im;
+  }
+}
+function leafTarget() {
+  if (fx.leafTarget === 'person') return waterTarget('person');
+  return waterTarget('model');
+}
+function leafPick() {
+  const k = fx.leafKind === 'mix' ? ['green', 'autumn', 'sakura'][Math.floor(Math.random() * 3)] : fx.leafKind;
+  const list = LEAF_COLS[k] || LEAF_COLS.green;
+  return { petal: k === 'sakura', col: new THREE.Color(list[Math.floor(Math.random() * list.length)]).multiplyScalar(0.85 + Math.random() * 0.3) };
+}
+// 葉を1枚作る。mode: 'orbit'（渦の中を回る）, 'free'（飛び散って舞い落ちる）
+function leafSpawn(o) {
+  if (leafFx.pool.length >= 800) return null;
+  const pk = leafPick();
+  const L = Object.assign({
+    mode: 'orbit', a: Math.random() * Math.PI * 2, q: 0, rf: 0.75 + Math.random() * 0.5, w: 2.2 + Math.random() * 1.6, rise: 0.25 + Math.random() * 0.25,
+    axis: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), spin: Math.random() * 6, spinW: (3 + Math.random() * 6) * (Math.random() < 0.5 ? -1 : 1),
+    size: (0.75 + Math.random() * 0.5), pos: new THREE.Vector3(), vel: new THREE.Vector3(), life: 0, max: 0, fade: 1, ph: Math.random() * 6.28, jutsu: false,
+  }, pk, o);
+  leafFx.pool.push(L);
+  return L;
+}
+// 渦の中の葉の位置
+const _lfLG = new THREE.Vector3(), _lfLV = new THREE.Vector3(), _lfLV2 = new THREE.Vector3(), _lfLQ = new THREE.Quaternion(), _lfLM = new THREE.Matrix4(), _lfLS = new THREE.Vector3();
+function leafOrbitPos(L, c, out) {
+  const q = L.q, r = c.s * c.R(q) * L.rf;
+  const a = L.a;
+  return out.copy(c.base).addScaledVector(c.up, q * c.H + Math.sin(L.ph + leafFx.t * 3) * c.s * 0.03)
+    .addScaledVector(c.side, Math.cos(a) * r).addScaledVector(c.side2, Math.sin(a) * r);
+}
+function leafFrame(T, rad) {
+  const up = T.up.clone().normalize();
+  const side = new THREE.Vector3().crossVectors(up, new THREE.Vector3(0.3, 0.1, 1).normalize()).normalize(), side2 = new THREE.Vector3().crossVectors(up, side);
+  return { up, side, side2, s: T.H, H: T.H * 1.2, base: T.foot.clone().addScaledVector(up, -T.H * 0.03), R: rad };
+}
+// 木の葉隠れ（瞬身）: 集まる → 葉に包まれて消える → 決めた秒数 → 葉が集まって現れる
+function leafJutsu() {
+  const m = sel && sel.pivot.visible ? sel : models.find(x => x.pivot.visible);
+  if (!m) return toast('モデルを読み込むと、木の葉隠れが使えます');
+  if (leafFx.J) return;
+  if (fx.sfx) ensureAudio();
+  leafInit();
+  leafFx.J = { m, t: 0, phase: 'gather', hs: m.holder.scale.clone() };
+  leafWhoosh(0.5, 700, 2600);
+}
+function leafJutsuEnd(restore) {
+  const J = leafFx.J; if (!J) return;
+  if (restore && J.m) { J.m.holder.visible = true; J.m.leafHidden = false; J.m.holder.scale.copy(J.hs); }
+  leafFx.J = null;
+}
+function leafWhoosh(dur, f0, f1, vol = 0.5) {
+  if (!fx.sfx || !actx || actx.state !== 'running') return;
+  const t = actx.currentTime, out = sfxEvent(); setTimeout(() => out.disconnect(), (dur + 0.6) * 1000);
+  const n = noiseSrc(t, dur + 0.1, 1), bp = filt('bandpass', f0, 1.1);
+  bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  n.connect(bp).connect(envGain(t, vol, dur * 0.35, dur * 0.65)).connect(out);
+  // 葉がこすれる「サラサラ」
+  const n2 = noiseSrc(t, dur + 0.1, 1), hp = filt('highpass', 5000, 0.7);
+  n2.connect(hp).connect(envGain(t, vol * 0.35, dur * 0.2, dur * 0.8)).connect(out);
+}
+function leafSound(on) {
+  if (on && actx && actx.state === 'running' && !leafFx.snd) {
+    const g = actx.createGain(); g.gain.value = 0; g.connect(sfxMaster);
+    const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const hp = filt('bandpass', 4200, 0.6), am = actx.createGain(); am.gain.value = 0.5;
+    const lfo = actx.createOscillator(), lg = actx.createGain(); lfo.frequency.value = 2.3; lg.gain.value = 0.45; lfo.connect(lg).connect(am.gain); lfo.start();
+    const wind = actx.createBufferSource(); wind.buffer = noiseBuf; wind.loop = true; const lp = filt('bandpass', 500, 0.8);
+    src.connect(hp).connect(am).connect(g); wind.connect(lp).connect(g); src.start(); wind.start();
+    g.gain.setTargetAtTime(0.22, actx.currentTime, 0.4);
+    leafFx.snd = { g, src, wind, lfo };
+  }
+  if (!on && leafFx.snd) {
+    const s = leafFx.snd; leafFx.snd = null;
+    s.g.gain.setTargetAtTime(0, actx.currentTime, 0.3);
+    setTimeout(() => { try { s.src.stop(); s.wind.stop(); s.lfo.stop(); } catch (e) {} s.g.disconnect(); }, 1200);
+  }
+}
+function updateLeaves(dt) {
+  const J = leafFx.J;
+  if (!fx.leaf && !J && !leafFx.pool.length) { if (leafFx.meshes) { leafFx.meshes.leaf.count = 0; leafFx.meshes.petal.count = 0; } leafSound(false); return; }
+  leafInit();
+  leafFx.t += dt;
+  const pow = fx.leafPow;
+  // ── 渦（出しっぱなし）
+  const T = fx.leaf ? leafTarget() : null;
+  const C = T ? leafFrame(T, q => 0.3 + 0.5 * Math.pow(q, 1.3)) : null;
+  if (C) {
+    const want = Math.round(110 * fx.leafAmt);
+    const have = leafFx.pool.filter(L => L.mode === 'orbit' && !L.jutsu).length;
+    leafFx.emitAcc += dt * want * 0.6 * pow;
+    let hv = have;
+    while (leafFx.emitAcc >= 1 && hv < want) { leafFx.emitAcc--; hv++; leafSpawn({ q: leafFx.pool.length < want ? Math.random() : 0 }); if (leafFx.pool.length > 790) break; }
+    if (leafFx.emitAcc > 3) leafFx.emitAcc = 3;
+  }
+  // ── 木の葉隠れの進行
+  let JC = null;
+  if (J) {
+    if (!models.includes(J.m)) { leafFx.J = null; }
+    else {
+      J.t += dt;
+      const Tm = waterTarget('model', J.m);
+      if (Tm) J.frame = leafFrame(Tm, q => 0.32 + 0.12 * q);
+      JC = J.frame;
+      const GATHER = 0.75, APPEAR = 0.6;
+      if (JC) {
+        if (J.phase === 'gather') {
+          // 外から集まりながら、すき間なく包む
+          JC.Rk = 2.6 - 1.6 * THREE.MathUtils.smoothstep(J.t, 0, GATHER);
+          const want = Math.round(150 * fx.leafAmt);
+          let n = leafFx.pool.filter(L => L.jutsu).length;
+          while (n < want * Math.min(1, J.t / (GATHER * 0.6))) { leafSpawn({ jutsu: true, q: Math.random(), w: 5 + Math.random() * 3, rise: 0.6 + Math.random() * 0.4 }); n++; }
+          if (J.t >= GATHER) {
+            // 消える: 葉が一気に散る
+            J.m.holder.visible = false; J.m.leafHidden = true;
+            leafScatter(JC, 1.4);
+            leafWhoosh(0.45, 2400, 500, 0.6);
+            J.phase = 'hidden'; J.t = 0;
+          }
+        } else if (J.phase === 'hidden') {
+          if (J.t >= fx.leafHide) {
+            if (fx.leafWhere === 'random') leafRelocate(J.m, JC);
+            J.phase = 'appear'; J.t = 0; leafWhoosh(0.55, 600, 2800, 0.5);
+          }
+        } else if (J.phase === 'appear') {
+          // 葉が渦を巻いて集まり、その中から現れる
+          const Tm2 = waterTarget('model', J.m); if (Tm2) JC = J.frame = leafFrame(Tm2, q => 0.32 + 0.12 * q);
+          JC.Rk = 2.4 - 1.5 * THREE.MathUtils.smoothstep(J.t, 0, APPEAR);
+          const want = Math.round(150 * fx.leafAmt);
+          let n = leafFx.pool.filter(L => L.jutsu).length;
+          while (n < want * Math.min(1, J.t / (APPEAR * 0.5))) { leafSpawn({ jutsu: true, q: Math.random(), w: 5 + Math.random() * 3, rise: 0.6 + Math.random() * 0.4 }); n++; }
+          if (J.t >= APPEAR) {
+            J.m.holder.visible = true; J.m.leafHidden = false; J.popT = 0;
+            leafScatter(JC, 1.1);
+            J.phase = 'pop'; J.t = 0;
+          }
+        } else if (J.phase === 'pop') {
+          const k = Math.min(1, J.t / 0.25);
+          J.m.holder.scale.copy(J.hs).multiplyScalar(0.85 + 0.15 * (1 - Math.pow(1 - k, 3)) + Math.sin(k * Math.PI) * 0.06);
+          if (k >= 1) { J.m.holder.scale.copy(J.hs); leafFx.J = null; updateFxButtons(true); }
+        }
+      }
+    }
+  }
+  // ── 1枚ずつ動かす
+  const M = leafFx.meshes; let nl = 0, np = 0;
+  const g = _lfLG.copy(C ? C.up : (JC ? JC.up : _lfLG.set(0, 1, 0)));
+  for (let i = leafFx.pool.length - 1; i >= 0; i--) {
+    const L = leafFx.pool[i];
+    L.spin += L.spinW * dt;
+    if (L.mode === 'orbit') {
+      const c = L.jutsu ? JC : C;
+      if (!c || (L.jutsu && !(J && (J.phase === 'gather' || J.phase === 'appear')))) { // 渦が止まったら、その場から舞い散る
+        L.mode = 'free'; L.vel.set((Math.random() - 0.5) * 0.3, 0.2, (Math.random() - 0.5) * 0.3).multiplyScalar(c ? c.s : 0.3); L.life = L.max = 1.2 + Math.random();
+      } else {
+        L.a += L.w * dt * pow * (L.jutsu ? 1 : 0.8 + 0.4 * (1 - L.q));
+        L.q += L.rise * dt * pow * (L.jutsu ? 1 : 0.7);
+        if (L.jutsu) {
+          if (L.q > 1) L.q -= 1;
+          const r = c.s * c.R(L.q) * L.rf * (c.Rk || 1);
+          L.pos.copy(c.base).addScaledVector(c.up, L.q * c.H * 1.05).addScaledVector(c.side, Math.cos(L.a) * r).addScaledVector(c.side2, Math.sin(L.a) * r);
+          L.fade = Math.min(1, L.fade + dt * 4);
+        } else {
+          leafOrbitPos(L, c, L.pos);
+          if (L.q > 1) {
+            // 上まで来た葉は、回る向きのまま外へ飛び出して舞い落ちる
+            const tang = _lfLV.copy(c.side).multiplyScalar(-Math.sin(L.a)).addScaledVector(c.side2, Math.cos(L.a));
+            const rad = _lfLV2.copy(c.side).multiplyScalar(Math.cos(L.a)).addScaledVector(c.side2, Math.sin(L.a));
+            L.vel.copy(tang).multiplyScalar(c.s * 1.2 * pow).addScaledVector(rad, c.s * 0.6).addScaledVector(c.up, c.s * 0.3);
+            L.mode = 'free'; L.life = L.max = 1.4 + Math.random() * 1.2;
+          }
+        }
+        if (L.q < 0.08 && !L.jutsu) L.fade = L.q / 0.08; else if (!L.jutsu) L.fade = 1;
+      }
+    }
+    if (L.mode === 'free') {
+      L.life -= dt;
+      if (L.life <= 0) { leafFx.pool.splice(i, 1); continue; }
+      const s = (C || JC) ? (C || JC).s : 0.3;
+      L.vel.multiplyScalar(Math.exp(-dt * 1.6));                       // 空気の抵抗
+      L.vel.addScaledVector(g, -s * 0.5 * dt);                          // ゆっくり落ちる
+      L.pos.addScaledVector(L.vel, dt);
+      L.pos.addScaledVector(_lfLV.set(Math.sin(L.ph + leafFx.t * 4), 0, Math.cos(L.ph * 1.7 + leafFx.t * 3)), s * 0.12 * dt);   // ひらひら
+      L.fade = Math.min(1, L.life / 0.5);
+    }
+    // 描く
+    const c = (L.jutsu ? JC : C) || C || JC;
+    const sz = (c ? c.s : 0.3) * 0.1 * L.size * fx.leafSize * L.fade;
+    _lfLQ.setFromAxisAngle(L.axis, L.spin);
+    _lfLM.compose(L.pos, _lfLQ, _lfLS.set(sz * 0.62, sz, sz));
+    const im = L.petal ? M.petal : M.leaf, k = L.petal ? np++ : nl++;
+    if (k >= im.instanceMatrix.count) continue;
+    im.setMatrixAt(k, _lfLM); im.setColorAt(k, L.col);
+  }
+  M.leaf.count = nl; M.petal.count = np;
+  for (const im of [M.leaf, M.petal]) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
+  leafSound(fx.sfx && !!C);
+}
+// 包んでいた葉を一気に外へ散らす
+function leafScatter(c, k) {
+  for (const L of leafFx.pool) if (L.jutsu && L.mode === 'orbit') {
+    const rad = _lfLV.subVectors(L.pos, c.base); rad.addScaledVector(c.up, -rad.dot(c.up));
+    if (rad.lengthSq() < 1e-8) rad.copy(c.side); rad.normalize();
+    const tang = _lfLV2.crossVectors(c.up, rad);
+    L.vel.copy(rad).multiplyScalar(c.s * (1.2 + Math.random() * 1.6) * k).addScaledVector(tang, c.s * (0.5 + Math.random()) * k).addScaledVector(c.up, c.s * (0.2 + Math.random() * 0.9) * k);
+    L.mode = 'free'; L.jutsu = false; L.life = L.max = 1.2 + Math.random() * 1.3;
+  }
+  // さらに少し追加して、ぱっと広がる感じに
+  for (let i = 0; i < 40 * fx.leafAmt; i++) {
+    const L = leafSpawn({ mode: 'free' }); if (!L) break;
+    const a = Math.random() * Math.PI * 2, h = Math.random();
+    const dir = _lfLV.copy(c.side).multiplyScalar(Math.cos(a)).addScaledVector(c.side2, Math.sin(a));
+    L.pos.copy(c.base).addScaledVector(c.up, h * c.H).addScaledVector(dir, c.s * 0.25);
+    L.vel.copy(dir).multiplyScalar(c.s * (1.5 + Math.random() * 2) * k).addScaledVector(c.up, c.s * Math.random() * k);
+    L.life = L.max = 1 + Math.random() * 1.2;
+  }
+}
+// 現れる場所をずらす（床の上で、画面の左右と奥行きの方向に）
+function leafRelocate(m, c) {
+  const R = _lfLV.set(1, 0, 0).applyQuaternion(camera.quaternion); R.addScaledVector(c.up, -R.dot(c.up)).normalize();
+  const B = _lfLV2.subVectors(m.pivot.position, camera.position); B.addScaledVector(c.up, -B.dot(c.up)).normalize();
+  // 画面からはみ出さないよう、今いる位置と反対側（画面の中央寄り）へ、見えている幅の 2〜4割ずらす
+  const p = m.pivot.position, ndc = p.clone().project(camera);
+  const dist = Math.max(0.2, _lfLV2.copy(p).sub(camera.position).length());
+  const viewW = 2 * dist * Math.tan(camera.fov * D2R / 2) * camera.aspect;
+  let side = ndc.x > 0.15 ? -1 : ndc.x < -0.15 ? 1 : (Math.random() < 0.5 ? -1 : 1);
+  const d = viewW * (0.2 + Math.random() * 0.2);
+  p.addScaledVector(R, side * d).addScaledVector(B, (Math.random() - 0.5) * c.s * 0.5);
 }
 function wtSound(on) {
   if (on && actx && !wt.snd) {
@@ -8034,7 +8567,7 @@ function updatePuddle(dt) {
   }
   const P = puddle.mesh;
   P.visible = true;
-  _box.setFromObject(m.holder);
+  boxOf(m, _box);
   const S = _box.getSize(_sz).length() * 1.1 * fx.puddleSize;
   // 映り込みは足元より手前（カメラ側）に伸びるので、水たまりの中心を少し手前へ
   P.position.copy(m.ground.position).addScaledVector(_n, 0.002).addScaledVector(_f, S * 0.22);
@@ -8088,7 +8621,7 @@ function placeWball(x, y) {
   for (const b of wballs) if (raycaster.ray.intersectsSphere(new THREE.Sphere(b.position, b.userData.r))) { burstWball(b); return; }
   const t = fireTarget(x, y);
   let s = 0.5; const ref = sel || models[0];
-  if (ref) { _box.setFromObject(ref.holder); s = THREE.MathUtils.clamp(_box.getSize(_sz).length() * 0.3, 0.12, 2); }
+  if (ref) { boxOf(ref, _box); s = THREE.MathUtils.clamp(_box.getSize(_sz).length() * 0.3, 0.12, 2); }
   const r = s * 0.45 * fx.wballSize;
   const m = new THREE.Mesh(wballGeo, wballMaterial());
   m.position.copy(t.point).addScaledVector(t.onModel ? camera.getWorldDirection(new THREE.Vector3()).negate() : _n, r * 1.4);
@@ -8137,6 +8670,7 @@ function setWballPlacing(on) {
 function updateWater2(dt) {
   updateLens(dt);
   updateTornado(dt);
+  updateLeaves(dt);
   updatePuddle(dt);
   updateWballs(dt);
 }
@@ -8191,7 +8725,7 @@ function startRainbow() {
   const m = sel && sel.pivot.visible ? sel : models.find(x => x.pivot.visible);
   if (!m) return toast('モデルを読み込むと、そのモデルが虹の上を歩きます');
   stopRainbow(true);
-  _box.setFromObject(m.holder);
+  boxOf(m, _box);
   const H = _box.getSize(_sz).y;
   const { U, F, R } = rbBasis(m);
   // 足元（いちばん低い点）を道の始まりに
@@ -8414,7 +8948,7 @@ function spawnBolt(near = true, target = null) {
     const c = new THREE.Vector3(0, -0.6, BASE_Z);
     s = 1;
     if (sel && sel.pivot.visible) {
-      _box.setFromObject(sel.holder);
+      boxOf(sel, _box);
       _box.getCenter(c);
       c.y = fx.boltTarget === 'feet' ? _box.min.y : _box.max.y;   // 頭上 or 足元
       s = THREE.MathUtils.clamp(_box.getSize(_sz).length() / 2 / 0.8, 0.4, 4);
@@ -8466,7 +9000,7 @@ function screenToWorld(x, y) {
   if (hit) return hit.point.clone();
   camAxes();
   let depth = -BASE_Z;
-  if (sel) { _box.setFromObject(sel.holder); depth = -_box.getCenter(_c).dot(_cb); }
+  if (sel) { boxOf(sel, _box); depth = -_box.getCenter(_c).dot(_cb); }
   const d = raycaster.ray.direction, along = -d.dot(_cb);
   return raycaster.ray.origin.clone().addScaledVector(d, depth / Math.max(along, 1e-3));
 }
@@ -8790,6 +9324,8 @@ function updateFxButtons(force) {
   setBtn('bubbleBtn', fx.bubbles ? '🫧 シャボン玉：オン' : '🫧 シャボン玉', fx.bubbles ? 'on' : '');
   setBtn('splashBtn', splashPlacing ? '💦 タップで水しぶき（押すと終了）' : '💦 水しぶき（タップした所に）', splashPlacing ? 'wait' : '');
   setBtn('lensBtn', fx.lensDrops ? '💦 レンズの水滴：オン' : '💦 レンズの水滴', fx.lensDrops ? 'on' : '');
+  setBtn('leafBtn', fx.leaf ? '🍃 木の葉の渦：オン' : '🍃 木の葉の渦', fx.leaf ? 'on' : '');
+  setBtn('leafJutsuBtn', leafFx.J ? '🍃 木の葉隠れ…' : '🍃 木の葉隠れ（消えて現れる）', leafFx.J ? 'on' : '');
   setBtn('tornadoBtn', fx.tornado ? '🌀 水の竜巻：オン' : '🌀 水の竜巻', fx.tornado ? 'on' : '');
   setBtn('puddleBtn', fx.puddle ? '🪞 水たまり：オン' : '🪞 水たまりの映り込み', fx.puddle ? 'on' : '');
   setBtn('wballBtn', wballPlacing ? '🫧 タップで水の玉（押すと終了）' : '🫧 水の玉（タップした所に）', wballPlacing ? 'wait' : '');
@@ -8798,6 +9334,7 @@ function updateFxButtons(force) {
   setBtn('skyBtn', sky.on ? '🌌 星空を消す' : '🌌 星空を重ねる', sky.on ? 'on' : '');
   $('skyCompBtn').hidden = !sky.cLock;
   setBtn('skyCalBtn', sky.cal ? '🎯 タップ待ち（押すと取消）' : '🎯 本物の月・太陽などに合わせる', sky.cal ? 'wait' : '');
+  setBtn('bsBtn', sel && sel.bunshin && !sel.bunshin.off ? '👥 分身を消す' : '👥 分身の術（選んだモデル）', sel && sel.bunshin && !sel.bunshin.off ? 'on' : '');
   setBtn('scriptBtn', script.run ? '■ 台本を止める' : '▶ 台本を流す', script.run ? 'on' : '');
   renderDuelList();
   {
@@ -8929,6 +9466,7 @@ function updateFXInner(dt) {
   updateAnime(Math.min(dt, 0.1));
   updateRealBooms(Math.min(dt, 0.1));
   updateImages();
+  updateBunshin(Math.min(dt, 0.1));
   updateSky(Math.min(dt, 0.1));
   updateFires(Math.min(dt, 0.1));
   updateTrails(Math.min(dt, 0.1));
@@ -8938,7 +9476,7 @@ function updateFXInner(dt) {
       // 選択中のモデルの周りに出す。モデルが無い・非表示の時は画面中央に出す
       const target = sel && sel.pivot.visible ? sel : null;
       if (target) {
-        _box.setFromObject(target.holder);
+        boxOf(target, _box);
         _box.getCenter(_fc);
         sp.emitter.position.copy(_fc);
         sp.emitter.scale.setScalar(Math.max(_box.getSize(_sz).length() / 2, 0.05));
@@ -9163,6 +9701,20 @@ function initFXPanel() {
   chipRow2('wtTargetChips', { model: '🧊 選択中のモデル', person: '🧍 画面の人' }, 'wtTarget');
   bind('fxLensAmt', 'lensAmt', v => (+v).toFixed(1) + '×', () => {});
   bind('fxTornadoPow', 'tornadoPow', v => (+v).toFixed(1) + '×', () => {});
+  // ---- 木の葉の術 ----
+  chipRow2('leafKindChips', LEAF_KINDS, 'leafKind');
+  chipRow2('leafTargetChips', { model: '🧊 選択中のモデル', person: '🧍 画面の人' }, 'leafTarget');
+  chipRow2('leafWhereChips', { same: '同じ場所', random: '💨 となりへ瞬身' }, 'leafWhere');
+  bind('fxLeafAmt', 'leafAmt', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxLeafPow', 'leafPow', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxLeafSize', 'leafSize', v => (+v).toFixed(1) + '×', () => {});
+  bind('fxLeafHide', 'leafHide', v => (+v).toFixed(1) + '秒', () => {});
+  $('leafBtn').addEventListener('click', () => {
+    fx.leaf = !fx.leaf; saveFX();
+    if (fx.leaf) { if (fx.sfx) ensureAudio(); if (fx.leafTarget === 'person') ensurePoseOcc().catch(() => {}); else if (!models.length) toast('モデルを読み込むか、渦の対象を「画面の人」にしてください'); }
+    updateFxButtons(true);
+  });
+  $('leafJutsuBtn').addEventListener('click', () => { leafJutsu(); updateFxButtons(true); });
   bind('fxPuddleSize', 'puddleSize', v => (+v).toFixed(1) + '×', () => {});
   bind('fxWballSize', 'wballSize', v => (+v).toFixed(1) + '×', () => {});
   $('lensBtn').addEventListener('click', () => { fx.lensDrops = !fx.lensDrops; saveFX(); updateFxButtons(true); });
@@ -9265,6 +9817,22 @@ function initFXPanel() {
     if (!sky.on) return toast('先に「🌌 星空を重ねる」を押してください');
     sky.cal = !sky.cal; updateFxButtons(true);
     if (sky.cal) { fxOpen = false; syncPanels(); toast('本物の月・太陽・惑星・明るい星の位置をタップしてください', 3500); }
+  });
+  bind('fxBsCount', 'bsCount', v => Math.round(v) + '体', () => {});
+  bind('fxBsGap', 'bsGap', v => (+v).toFixed(2) + '×', () => {});
+  bind('fxBsFade', 'bsFade', v => +v <= -1 ? '本体と同じ' : +v < 0 ? '濃く ' + Math.round(-v * 100) + '%' : +v === 0 ? '全員同じ' : '薄く ' + Math.round(v * 100) + '%', () => {});
+  bind('fxBsDelay', 'bsDelay', v => (+v).toFixed(2) + '秒', () => {});
+  chipRow2('bsDirChips', { both: '左右に交互', right: '右へ', left: '左へ', back: '後ろへ斜めに', random: '🎲 ランダム' }, 'bsDir');
+  bind('fxBsShow', 'bsShow', v => (+v).toFixed(1) + '秒', () => {});
+  bind('fxBsHide', 'bsHide', v => +v === 0 ? '出しっぱなし' : (+v).toFixed(1) + '秒', () => {});
+  $('bsPop').checked = fx.bsPop; fxRefreshers.push(() => { $('bsPop').checked = fx.bsPop; });
+  $('bsPop').addEventListener('change', e => { fx.bsPop = e.target.checked; saveFX(); });
+  chipRow2('bsTintChips', Object.fromEntries(Object.entries(BS_TINTS).map(([k, v]) => [k, v[0]])), 'bsTint');
+  fxRefreshers.push(() => { for (const m of models) if (m.bunshin) bunshinTint(m); });
+  $('bsBtn').addEventListener('click', () => {
+    if (!sel) return toast('先にモデル（または写真）を選んでください');
+    if (sel.bunshin && !sel.bunshin.off) bunshinOff(sel); else { if (sel.bunshin) bunshinOff(sel, true); bunshinOn(sel); }
+    updateFxButtons(true);
   });
   chipRow2('scriptChips', Object.fromEntries(Object.entries(SCRIPTS).map(([k, v]) => [k, v.name])), 'showScript');
   $('scriptBtn').addEventListener('click', () => { if (script.run) stopScript(true); else { if (fx.sfx) ensureAudio(); runScript(fx.showScript); } });
@@ -10159,6 +10727,186 @@ function hqTarget(mode) {
   const w = ev(cw * pr), h = ev(ch * pr);
   return { w, h, pr, boost: Math.min(8, Math.max(1, (w * h) / (1920 * 1080))) };
 }
+// ── iPhoneの標準録画（MediaRecorder）は「かけら式MP4」で、長さの欄が「不明(FFFFFFFF)」のまま書かれる。
+//    写真アプリがそれを長さとして読んで「1,988:24:43」のような表示になるので、保存前に普通のMP4に組み直す。
+const mp4Box = (dv, p, end) => {
+  if (p + 8 > end) return null;
+  let size = dv.getUint32(p), hdr = 8;
+  const type = String.fromCharCode(dv.getUint8(p + 4), dv.getUint8(p + 5), dv.getUint8(p + 6), dv.getUint8(p + 7));
+  if (size === 1) { size = Number(dv.getBigUint64(p + 8)); hdr = 16; } else if (size === 0) size = end - p;
+  if (size < hdr || p + size > end) return null;
+  return { type, start: p, end: p + size, body: p + hdr };
+};
+const mp4Kids = (dv, s, e) => { const out = []; let p = s; for (let b; (b = mp4Box(dv, p, e)); p = b.end) out.push(b); return out; };
+const mp4Find = (dv, parent, path) => {
+  let cur = parent;
+  for (const t of path) { cur = mp4Kids(dv, cur.body, cur.end).find(b => b.type === t); if (!cur) return null; }
+  return cur;
+};
+// moov を読んで、トラックごとの情報（種類・時間の単位・コーデックの設定）を取り出す
+function mp4ReadMoov(dv, moov) {
+  const tracks = {};
+  for (const trak of mp4Kids(dv, moov.body, moov.end).filter(b => b.type === 'trak')) {
+    const tkhd = mp4Find(dv, trak, ['tkhd']), mdhd = mp4Find(dv, trak, ['mdia', 'mdhd']), hdlr = mp4Find(dv, trak, ['mdia', 'hdlr']);
+    const stsd = mp4Find(dv, trak, ['mdia', 'minf', 'stbl', 'stsd']);
+    if (!tkhd || !mdhd || !hdlr || !stsd) continue;
+    const tv = dv.getUint8(tkhd.body), id = dv.getUint32(tkhd.body + (tv ? 20 : 12));
+    const mv = dv.getUint8(mdhd.body), timescale = dv.getUint32(mdhd.body + (mv ? 20 : 12));
+    const handler = String.fromCharCode(...new Uint8Array(dv.buffer, dv.byteOffset + hdlr.body + 8, 4));
+    // 回転（tkhd の行列）
+    const mo = tkhd.body + (tv ? 52 : 40), a = dv.getInt32(mo), b = dv.getInt32(mo + 4);
+    const rotation = a > 0 ? 0 : a < 0 ? 180 : b > 0 ? 90 : 270;
+    const ent = mp4Box(dv, stsd.body + 8, stsd.end);
+    if (!ent) continue;
+    const t = { id, timescale, handler, fmt: ent.type, rotation, samples: [] };
+    if (handler === 'vide') {
+      t.width = dv.getUint16(ent.body + 24); t.height = dv.getUint16(ent.body + 26);
+      const cfg = mp4Kids(dv, ent.body + 78, ent.end).find(x => x.type === 'avcC' || x.type === 'hvcC');
+      if (!cfg) continue;
+      t.desc = new Uint8Array(dv.buffer.slice(dv.byteOffset + cfg.body, dv.byteOffset + cfg.end));
+      if (cfg.type === 'avcC') { t.kind = 'avc'; t.codec = 'avc1.' + [1, 2, 3].map(i => t.desc[i].toString(16).padStart(2, '0')).join(''); }
+      else { t.kind = 'hevc'; t.codec = ent.type + '.1.6.L' + t.desc[12] + '.B0'; }
+    } else if (handler === 'soun') {
+      if (ent.type !== 'mp4a') continue;
+      t.channels = dv.getUint16(ent.body + 16); t.rate = dv.getUint32(ent.body + 24) >>> 16;
+      const esds = mp4Kids(dv, ent.body + 28, ent.end).find(x => x.type === 'esds');
+      if (!esds) continue;
+      // 記述子 03 → 04 → 05（AudioSpecificConfig）をたどる
+      let p = esds.body + 4;
+      const desc = () => { const tag = dv.getUint8(p++); let len = 0, c; do { c = dv.getUint8(p++); len = (len << 7) | (c & 0x7f); } while (c & 0x80); return { tag, len }; };
+      let d = desc(); if (d.tag !== 3) continue; p += 3;                       // ES_ID, flags（拡張フラグは iPhone では付かない）
+      d = desc(); if (d.tag !== 4) continue; p += 13;
+      d = desc(); if (d.tag !== 5) continue;
+      t.desc = new Uint8Array(dv.buffer.slice(dv.byteOffset + p, dv.byteOffset + p + d.len));
+      t.kind = 'aac'; t.codec = 'mp4a.40.' + (t.desc[0] >> 3);
+      if (!t.rate) t.rate = timescale;
+    } else continue;
+    tracks[id] = t;
+  }
+  const trex = {};
+  const mvex = mp4Find(dv, moov, ['mvex']);
+  if (mvex) for (const x of mp4Kids(dv, mvex.body, mvex.end).filter(b => b.type === 'trex')) {
+    trex[dv.getUint32(x.body + 4)] = { dur: dv.getUint32(x.body + 12), size: dv.getUint32(x.body + 16), flags: dv.getUint32(x.body + 20) };
+  }
+  return { tracks, trex };
+}
+// moof を読んで、1つ1つのかたまり（サンプル）の位置・長さ・時刻を集める
+function mp4ReadMoof(dv, moof, info, nextDts, countOnly) {
+  for (const traf of mp4Kids(dv, moof.body, moof.end).filter(b => b.type === 'traf')) {
+    const kids = mp4Kids(dv, traf.body, traf.end), tfhd = kids.find(b => b.type === 'tfhd');
+    if (!tfhd) continue;
+    const ff = dv.getUint32(tfhd.body) & 0xffffff, id = dv.getUint32(tfhd.body + 4), T = info.tracks[id];
+    if (!T) continue;
+    const dx = info.trex[id] || { dur: 0, size: 0, flags: 0 };
+    let q = tfhd.body + 8, base = moof.start, dDur = dx.dur, dSize = dx.size, dFlags = dx.flags;
+    if (ff & 1) { base = Number(dv.getBigUint64(q)); q += 8; }
+    if (ff & 2) q += 4;
+    if (ff & 8) { dDur = dv.getUint32(q); q += 4; }
+    if (ff & 0x10) { dSize = dv.getUint32(q); q += 4; }
+    if (ff & 0x20) { dFlags = dv.getUint32(q); q += 4; }
+    const tfdt = kids.find(b => b.type === 'tfdt');
+    let dts = tfdt ? (dv.getUint8(tfdt.body) ? Number(dv.getBigUint64(tfdt.body + 4)) : dv.getUint32(tfdt.body + 4)) : (nextDts[id] || 0);
+    let pos = base;
+    for (const trun of kids.filter(b => b.type === 'trun')) {
+      const v = dv.getUint8(trun.body), tf = dv.getUint32(trun.body) & 0xffffff, n = dv.getUint32(trun.body + 4);
+      let r = trun.body + 8, first = null;
+      if (tf & 1) { pos = base + dv.getInt32(r); r += 4; }
+      if (tf & 4) { first = dv.getUint32(r); r += 4; }
+      for (let i = 0; i < n; i++) {
+        let dur = dDur, size = dSize, flags = i === 0 && first !== null ? first : dFlags, cto = 0;
+        if (tf & 0x100) { dur = dv.getUint32(r); r += 4; }
+        if (tf & 0x200) { size = dv.getUint32(r); r += 4; }
+        if (tf & 0x400) { const f2 = dv.getUint32(r); r += 4; if (!(i === 0 && first !== null)) flags = f2; }
+        if (tf & 0x800) { cto = v ? dv.getInt32(r) : dv.getUint32(r); r += 4; }
+        if (!countOnly) {
+          if (pos + size > dv.byteLength) throw new Error('データの位置がおかしい');
+          T.samples.push({ pos, size, dts, cto, dur, key: T.handler === 'soun' || !(flags & 0x10000) });
+        }
+        pos += size; dts += dur;
+      }
+    }
+    nextDts[id] = dts;
+  }
+}
+// 組み直し本体。かけら式でなければ、そのまま返す
+async function fixRecordedMP4(blob) {
+  if (!blob || !/mp4|quicktime/.test(blob.type || '') ) return blob;
+  const buf = await blob.arrayBuffer(), dv = new DataView(buf);
+  const top = mp4Kids(dv, 0, buf.byteLength), moov = top.find(b => b.type === 'moov');
+  if (!moov || !top.some(b => b.type === 'moof')) return blob;          // 普通のMP4（高画質方式など）はそのまま
+  const info = mp4ReadMoov(dv, moov), nextDts = {};
+  for (const b of top) if (b.type === 'moof') mp4ReadMoof(dv, b, info, nextDts);
+  const V = Object.values(info.tracks).find(t => t.handler === 'vide' && t.samples.length);
+  const A = Object.values(info.tracks).find(t => t.handler === 'soun' && t.samples.length);
+  if (!V) return blob;
+  const M = await loadMuxer();
+  const muxer = new M.Muxer({
+    target: new M.ArrayBufferTarget(),
+    video: { codec: V.kind, width: V.width, height: V.height, rotation: V.rotation },
+    audio: A ? { codec: 'aac', numberOfChannels: A.channels, sampleRate: A.rate } : undefined,
+    fastStart: 'in-memory', firstTimestampBehavior: 'cross-track-offset',
+  });
+  // 音と映像を時刻順に交互に入れる（最初に入れたものが0秒になるので、両方のずれがそのまま保たれる）
+  const all = [];
+  for (const T of [V, A]) if (T) {
+    for (const s of T.samples) all.push({ T, s, t: s.dts / T.timescale });
+  }
+  all.sort((a, b) => a.t - b.t);
+  const sent = new Set();
+  const u8 = new Uint8Array(buf);
+  for (const { T, s } of all) {
+    const meta = sent.has(T) ? undefined : { decoderConfig: T.handler === 'vide'
+      ? { codec: T.codec, codedWidth: T.width, codedHeight: T.height, description: T.desc }
+      : { codec: T.codec, numberOfChannels: T.channels, sampleRate: T.rate, description: T.desc } };
+    sent.add(T);
+    const data = u8.subarray(s.pos, s.pos + s.size);
+    const ts = Math.round((s.dts + s.cto) / T.timescale * 1e6), dur = Math.round(s.dur / T.timescale * 1e6);
+    if (T === V) muxer.addVideoChunkRaw(data, s.key ? 'key' : 'delta', ts, dur, meta, Math.round(s.cto / T.timescale * 1e6));
+    else muxer.addAudioChunkRaw(data, 'key', ts, dur, meta);
+  }
+  muxer.finalize();
+  return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+}
+// とても大きい時（メモリーが足りなくなるので組み直さない）: 長さの欄だけ正しい値に書き換える
+async function patchRecordedMP4(blob) {
+  const head = new DataView(await blob.slice(0, Math.min(blob.size, 4 << 20)).arrayBuffer());
+  const top0 = mp4Kids(head, 0, head.byteLength), moov = top0.find(b => b.type === 'moov');
+  if (!moov) return blob;
+  const info = mp4ReadMoov(head, moov), nextDts = {};
+  // 残りは箱の頭だけ少しずつ読んで、moof の中身から長さを数える
+  let p = moov.end;
+  while (p + 16 <= blob.size) {
+    const hd = new DataView(await blob.slice(p, p + 16).arrayBuffer());
+    let size = hd.getUint32(0); const type = String.fromCharCode(hd.getUint8(4), hd.getUint8(5), hd.getUint8(6), hd.getUint8(7));
+    if (size === 1) size = Number(hd.getBigUint64(8)); else if (size === 0) size = blob.size - p;
+    if (size < 8) break;
+    if (type === 'moof') {
+      const mb = new DataView(await blob.slice(p, p + size).arrayBuffer());
+      const box = { type, start: 0, end: size, body: 8 };
+      mp4ReadMoof(mb, box, info, nextDts, true);   // 長さだけ数える
+    }
+    p += size;
+  }
+  const u = new Uint8Array(await blob.slice(0, moov.end).arrayBuffer()), dv = new DataView(u.buffer);
+  const mvhd = mp4Find(dv, moov, ['mvhd']);
+  if (!mvhd || dv.getUint8(mvhd.body)) return blob;
+  const mts = dv.getUint32(mvhd.body + 12);
+  let movieDur = 0;
+  for (const trak of mp4Kids(dv, moov.body, moov.end).filter(b => b.type === 'trak')) {
+    const tkhd = mp4Find(dv, trak, ['tkhd']), mdhd = mp4Find(dv, trak, ['mdia', 'mdhd']);
+    if (!tkhd || !mdhd || dv.getUint8(tkhd.body) || dv.getUint8(mdhd.body)) continue;
+    const id = dv.getUint32(tkhd.body + 12), T = info.tracks[id], end = T ? (nextDts[id] || 0) : 0;
+    if (!T) continue;
+    const sec = end / T.timescale;
+    dv.setUint32(mdhd.body + 16, Math.min(0xfffffffe, Math.round(end)));
+    dv.setUint32(tkhd.body + 20, Math.min(0xfffffffe, Math.round(sec * mts)));
+    movieDur = Math.max(movieDur, sec);
+  }
+  dv.setUint32(mvhd.body + 16, Math.min(0xfffffffe, Math.round(movieDur * mts)));
+  const mehd = mp4Find(dv, moov, ['mvex', 'mehd']);
+  if (mehd) { if (dv.getUint8(mehd.body)) dv.setBigUint64(mehd.body + 4, BigInt(Math.round(movieDur * mts))); else dv.setUint32(mehd.body + 4, Math.round(movieDur * mts)); }
+  return new Blob([u, blob.slice(moov.end)], { type: blob.type });
+}
 // 圧縮したかたまりを MP4 に入れる。iPhoneはかたまりの長さ（duration）を付けてこないことがあるので、その時は自分で補う
 function muxVideo(muxer, chunk, meta, fps) {
   if (typeof chunk.duration === 'number' && chunk.duration >= 0) return muxer.addVideoChunk(chunk, meta);
@@ -10557,19 +11305,38 @@ function stamp() {
 }
 function clearResults() { resultURLs.forEach(u => URL.revokeObjectURL(u)); resultURLs = []; resultFiles = []; $('resGrid').innerHTML = ''; }
 
+let fixTok = 0;
 function showResult(blob, type) {
   clearResults();
   type = type || blob.type || 'video/mp4';
   const url = URL.createObjectURL(blob); resultURLs.push(url);
   const isImg = type.startsWith('image');
   const ext = isImg ? (type.includes('png') ? 'png' : 'jpg') : (type.includes('mp4') ? 'mp4' : 'webm');
-  resultFiles = [new File([blob], `ar_${stamp()}.${ext}`, { type })];
+  const fname = `ar_${stamp()}.${ext}`;
+  resultFiles = [new File([blob], fname, { type })];
+  // 標準方式の録画は保存前に普通のMP4へ組み直す（写真アプリの長さ表示が「1,988:24:43」のようになるのを防ぐ）
+  const tok = ++fixTok;
+  if (!isImg && ext === 'mp4') {
+    const sb = $('saveBtn'); sb.disabled = true; sb.textContent = '動画を整えています…';
+    (async () => {
+      let out = blob;
+      try { out = blob.size <= 250 * 1048576 ? await fixRecordedMP4(blob) : await patchRecordedMP4(blob); }
+      catch (e) { console.warn('MP4の組み直しに失敗', e); try { out = await patchRecordedMP4(blob); } catch (e2) { out = blob; } }
+      if (tok !== fixTok) return;
+      if (out !== blob) {
+        resultFiles = [new File([out], fname, { type: 'video/mp4' })];
+        const u2 = URL.createObjectURL(out); resultURLs.push(u2);
+        const v = $('resVideo'); v.src = u2; v.play().catch(() => {});
+      }
+      sb.disabled = false; sb.textContent = '保存・共有';
+    })();
+  } else $('saveBtn').disabled = false;
   const v = $('resVideo'), img = $('resImg');
   $('resGrid').style.display = 'none';
   if (isImg) { v.style.display = 'none'; v.removeAttribute('src'); img.style.display = 'block'; img.src = url; }
   else { img.style.display = 'none'; v.style.display = 'block'; v.muted = true; v.src = url; v.play().catch(() => {}); }
   $('editBtn').hidden = isImg;
-  $('saveBtn').textContent = '保存・共有';
+  if (isImg || ext !== 'mp4') $('saveBtn').textContent = '保存・共有';
   $('modal').hidden = false;
 }
 // 連写など複数枚
@@ -10583,6 +11350,7 @@ function showResults(files) {
   }
   $('resVideo').style.display = 'none'; $('resImg').style.display = 'none';
   grid.style.display = 'grid';
+  fixTok++; $('saveBtn').disabled = false;
   $('saveBtn').textContent = `${files.length}枚を保存・共有`;
   $('editBtn').hidden = true;
   $('modal').hidden = false;
