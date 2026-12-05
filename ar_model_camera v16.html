@@ -143,7 +143,8 @@
   #imgRow{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.5);border-radius:16px;padding:3px 6px 3px 10px;max-width:92vw}
   #imgRow[hidden]{display:none}
   #iName{font-size:12px;color:#cfd8e6;max-width:24vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #imgRow button{height:28px;min-width:32px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:13px;padding:0 8px}
+  #imgRow{overflow-x:auto}
+  #imgRow button{flex:none;white-space:nowrap;height:28px;min-width:32px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:13px;padding:0 8px}
   #imgRow button.on{background:#ffcc00;color:#000;border-color:#ffcc00}
   #vName{font-size:12px;color:#cfd8e6;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #videoRow button{height:28px;min-width:32px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:13px;padding:0 8px}
@@ -689,6 +690,7 @@
     <button id="iStandBtn">🛏 寝かせる</button>
     <button id="iFaceBtn">👀 正面を向く</button>
     <button id="iFlipBtn">↔ 反転</button>
+    <button id="iAnimBtn" hidden>⏸</button>
     <button id="iDelBtn">🗑</button>
   </div>
   <div id="videoRow" hidden>
@@ -726,11 +728,11 @@
 </div></div>
 <div id="addMenu" hidden>
   <label class="am">🧊 3Dモデル<small>glb・gltf・fbx・zip（ファイルから）</small><input type="file" id="fileModel" accept=".glb,.gltf,.fbx,.zip,.bin" multiple hidden></label>
-  <button class="am" data-for="fileImage">🖼 写真<small>JPEG・PNG（透過PNGは切り抜いたまま）を空間に貼る</small></button>
+  <button class="am" data-for="fileImage">🖼 写真・GIF<small>JPEG・PNG・アニメGIF（透過は切り抜いたまま）を空間に貼る</small></button>
   <button class="am" data-for="fileVideo">🎞 動画<small>写真ライブラリ・ファイル・「ビデオを撮る」からスクリーンにする</small></button>
   <button class="am" data-for="file">📄 画像付きの .gltf など<small>.gltf と .bin・テクスチャ画像をまとめて選ぶ時</small></button>
   <input type="file" id="fileVideo" accept="video/*,.mp4,.mov,.m4v" hidden>
-  <input type="file" id="fileImage" accept="image/jpeg,image/png,image/webp,image/heic,.jpg,.jpeg,.png,.webp,.heic" multiple hidden>
+  <input type="file" id="fileImage" accept="image/jpeg,image/png,image/gif,image/webp,image/heic,.jpg,.jpeg,.png,.gif,.webp,.heic" multiple hidden>
   <input type="file" id="file" multiple hidden>
 </div>
 <div id="countdown"></div>
@@ -1233,7 +1235,7 @@ function loadModelFiles(files, quiet = false) {
       for (const f of imgs) { pendingSrc = [f]; last = (await addImage(f)) || last; }
       pendingSrc = null;
       $('loading').style.display = 'none';
-      if (last && !quiet) toast('写真を置きました\n1本指で回転・2本指で拡大縮小／ひねり／移動。下のボタンで寝かせる・正面を向く・反転・削除', 4000);
+      if (last && !quiet) toast((last.image && last.image.anim ? `アニメGIF（${last.image.anim.frames.length}コマ）を置きました` : '写真を置きました') + '\n1本指で回転・2本指で拡大縮小／ひねり／移動。下のボタンで寝かせる・正面を向く・反転・削除', 4000);
       resolve(last);
       return;
     }
@@ -3066,6 +3068,7 @@ $('sceneBtn').addEventListener('click', () => { sceneOpen = !sceneOpen; if (scen
 $('iStandBtn').addEventListener('click', () => { if (sel && sel.image) { sel.image.lay = !sel.image.lay; applyImageSettings(sel); } });
 $('iFaceBtn').addEventListener('click', () => { if (sel && sel.image) { sel.image.face = !sel.image.face; applyImageSettings(sel); if (sel.image.face && sel.image.lay) toast('寝かせている時は正面を向きません（立てると向きます）', 2500); } });
 $('iFlipBtn').addEventListener('click', () => { if (sel && sel.image) { sel.image.flip = !sel.image.flip; applyImageSettings(sel); } });
+$('iAnimBtn').addEventListener('click', () => { const A = sel && sel.image && sel.image.anim; if (A) { A.play = !A.play; A.last = performance.now(); syncImageUI(); } });
 $('iDelBtn').addEventListener('click', () => { if (sel && sel.image && confirm(`写真「${sel.name}」を消しますか？`)) removeModel(sel); });
 $('vSetBtn').addEventListener('click', () => { videoOpen = !videoOpen; if (videoOpen) panelOpen = fxOpen = sceneOpen = false; syncPanels(); syncVideoUI(); });
 $('vCloseBtn').addEventListener('click', () => { videoOpen = false; syncPanels(); });
@@ -3630,10 +3633,102 @@ function updateBoomLights(dt) {
 
 // ---------- 動画スクリーン（端末の動画を板や立体に貼って空間に置く） ----------
 const isVideoFile = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name);
-const isImageFile = f => /^image\/(jpeg|png|webp|heic|heif)$/.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
+const isImageFile = f => /^image\/(jpeg|png|gif|webp|heic|heif)$/.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(f.name);
+// ---- アニメGIFの読み込み（ブラウザの画像読み込みでは最初の1コマしか取れないので、自分でほどく） ----
+// 戻り値: { w, h, frames: [{ canvas, delay(ms) }] }。各コマは前のコマに重ねた「完成した1枚」にしてある
+function decodeGIF(buf, maxSide = 1024, maxFrames = 300) {
+  const b = new Uint8Array(buf); let p = 0;
+  const u16 = () => { const v = b[p] | (b[p + 1] << 8); p += 2; return v; };
+  if (String.fromCharCode(b[0], b[1], b[2]) !== 'GIF') throw new Error('GIFではありません');
+  p = 6;
+  const W = u16(), H = u16(), flags = b[p++]; p += 2;   // 背景色番号・縦横比は使わない
+  const readCT = n => { const t = new Uint8Array(n * 3); t.set(b.subarray(p, p + n * 3)); p += n * 3; return t; };
+  const gct = flags & 0x80 ? readCT(1 << ((flags & 7) + 1)) : null;
+  const k = Math.min(1, maxSide / Math.max(W, H));
+  const full = new Uint8ClampedArray(W * H * 4);       // 合成中の画面（元の大きさ）
+  const work = document.createElement('canvas'); work.width = W; work.height = H;
+  const wg = work.getContext('2d');
+  const frames = [];
+  let gce = { delay: 100, trans: -1, disp: 0 }, prevSave = null;
+  const lzw = (minSize, data, npix) => {
+    const out = new Uint8Array(npix); let op = 0;
+    const clear = 1 << minSize, eoi = clear + 1;
+    let size = minSize + 1, mask = (1 << size) - 1, next = eoi + 1, old = -1;
+    const pre = new Int16Array(4096), suf = new Uint8Array(4096), stack = new Uint8Array(4097);
+    for (let i = 0; i < clear; i++) { pre[i] = -1; suf[i] = i; }
+    let bits = 0, cur = 0, dp = 0, first = 0;
+    while (op < npix) {
+      while (bits < size) { if (dp >= data.length) return out; cur |= data[dp++] << bits; bits += 8; }
+      let code = cur & mask; cur >>>= size; bits -= size;
+      if (code === clear) { size = minSize + 1; mask = (1 << size) - 1; next = eoi + 1; old = -1; continue; }
+      if (code === eoi) break;
+      let sp = 0, c = code;
+      if (old === -1) { out[op++] = suf[code]; old = code; first = code; continue; }
+      if (code >= next) { stack[sp++] = first; c = old; }
+      while (c >= clear) { stack[sp++] = suf[c]; c = pre[c]; }
+      first = suf[c]; stack[sp++] = first;
+      if (next < 4096) { pre[next] = old; suf[next] = first; next++; if ((next & mask) === 0 && next < 4096) { size++; mask = (1 << size) - 1; } }
+      old = code;
+      while (sp > 0 && op < npix) out[op++] = stack[--sp];
+    }
+    return out;
+  };
+  while (p < b.length && frames.length < maxFrames) {
+    const blk = b[p++];
+    if (blk === 0x3B) break;                                       // 終わり
+    if (blk === 0x21) {                                            // 拡張
+      const label = b[p++];
+      if (label === 0xF9) {                                        // 表示の制御（待ち時間・透明色・消し方）
+        p++; const f = b[p++]; const d = u16(); const ti = b[p++]; p++;
+        gce = { delay: Math.max(20, (d || 10) * 10), trans: f & 1 ? ti : -1, disp: (f >> 2) & 7 };
+      } else { while (b[p]) p += b[p] + 1; p++; }
+      continue;
+    }
+    if (blk !== 0x2C) break;
+    const x = u16(), y = u16(), w = u16(), h = u16(), lf = b[p++];
+    const ct = lf & 0x80 ? readCT(1 << ((lf & 7) + 1)) : gct;
+    const inter = !!(lf & 0x40);
+    const minSize = b[p++];
+    // 画像データ（小分けのかたまりをつなげる）
+    let len = 0, q = p; while (b[q]) { len += b[q]; q += b[q] + 1; }
+    const data = new Uint8Array(len); let dp = 0;
+    while (b[p]) { const n = b[p++]; data.set(b.subarray(p, p + n), dp); dp += n; p += n; }
+    p++;
+    const idx = lzw(minSize, data, w * h);
+    if (gce.disp === 3) prevSave = full.slice();                   // 「前に戻す」用に保存
+    // 飛び越し（インターレース）の行の順番
+    const rowOf = r => { if (!inter) return r; const g1 = Math.ceil(h / 8), g2 = Math.ceil((h - 4) / 8), g3 = Math.ceil((h - 2) / 4);
+      if (r < g1) return r * 8; r -= g1; if (r < g2) return r * 8 + 4; r -= g2; if (r < g3) return r * 4 + 2; r -= g3; return r * 2 + 1; };
+    for (let r = 0; r < h; r++) {
+      const yy = y + rowOf(r); if (yy >= H) continue;
+      for (let c = 0; c < w; c++) {
+        const xx = x + c; if (xx >= W) continue;
+        const ci = idx[r * w + c]; if (ci === gce.trans || !ct || ci * 3 + 2 >= ct.length) continue;
+        const o = (yy * W + xx) * 4; full[o] = ct[ci * 3]; full[o + 1] = ct[ci * 3 + 1]; full[o + 2] = ct[ci * 3 + 2]; full[o + 3] = 255;
+      }
+    }
+    wg.putImageData(new ImageData(full, W, H), 0, 0);
+    const fc = document.createElement('canvas'); fc.width = Math.max(1, Math.round(W * k)); fc.height = Math.max(1, Math.round(H * k));
+    fc.getContext('2d').drawImage(work, 0, 0, fc.width, fc.height);
+    frames.push({ canvas: fc, delay: gce.delay });
+    // 次のコマの前に、このコマを消すかどうか
+    if (gce.disp === 2) { for (let r = y; r < Math.min(H, y + h); r++) full.fill(0, (r * W + x) * 4, (r * W + Math.min(W, x + w)) * 4); }
+    else if (gce.disp === 3 && prevSave) full.set(prevSave);
+    gce = { delay: 100, trans: -1, disp: 0 };
+  }
+  if (!frames.length) throw new Error('GIFのコマがありません');
+  return { w: Math.max(1, Math.round(W * k)), h: Math.max(1, Math.round(H * k)), frames };
+}
 // ---- 🖼 写真を空間に貼る ----
 // 画像は長い辺 2048px までに縮めて板に貼る（大きな写真でメモリーを使いすぎないように）。透過PNGは透けたまま、影も切り抜いた形で落ちる
 async function addImage(file) {
+  // アニメGIF: 全部のコマをほどいて、板の上で動かす
+  if (/gif$/i.test(file.type) || /\.gif$/i.test(file.name)) {
+    try {
+      const G = decodeGIF(await file.arrayBuffer());
+      if (G.frames.length > 1) return addImageCanvas(file, G.frames[0].canvas, true, G.frames);
+    } catch (e) { console.warn(e); }
+  }
   let src;
   try {
     src = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
@@ -3647,9 +3742,13 @@ async function addImage(file) {
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
   const g = c.getContext('2d'); g.drawImage(src, 0, 0, c.width, c.height);
   if (src.close) src.close();
-  // 透明な部分があるか（PNGの切り抜き）を、少し間引いて調べる
+  return addImageCanvas(file, c, false, null);
+}
+function addImageCanvas(file, c, isAnim, frames) {
+  const g = c.getContext('2d');
+  // 透明な部分があるか（PNG・GIFの切り抜き）を、少し間引いて調べる
   let alpha = false;
-  if (/png|webp/i.test(file.type) || /\.(png|webp)$/i.test(file.name)) {
+  if (/png|webp|gif/i.test(file.type) || /\.(png|webp|gif)$/i.test(file.name)) {
     const d = g.getImageData(0, 0, c.width, c.height).data, step = Math.max(4, Math.floor(d.length / 4 / 40000)) * 4;
     for (let i = 3; i < d.length; i += step) if (d[i] < 250) { alpha = true; break; }
   }
@@ -3666,6 +3765,14 @@ async function addImage(file) {
   const m = models[models.length - 1];
   mesh.receiveShadow = false;
   m.image = { tex, mesh, a, alpha, lay: false, face: false, flip: false };
+  if (isAnim) {
+    // 表示用の板のキャンバスに、時間に合わせて各コマを写す
+    const tc = document.createElement('canvas'); tc.width = c.width; tc.height = c.height;
+    tc.getContext('2d').drawImage(frames[0].canvas, 0, 0);
+    tex.image = tc; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+    m.image.anim = { frames, i: 0, t: 0, play: true, speed: 1, ctx: tc.getContext('2d'), last: performance.now() };
+    toast(`アニメGIF（${frames.length}コマ）を置きました`, 2000);
+  }
   syncImageUI();
   return m;
 }
@@ -3687,9 +3794,24 @@ function syncImageUI() {
   $('iStandBtn').textContent = I.lay ? '🧍 立てる' : '🛏 寝かせる';
   $('iFaceBtn').classList.toggle('on', I.face);
   $('iFlipBtn').classList.toggle('on', I.flip);
+  $('iAnimBtn').hidden = !I.anim;
+  if (I.anim) $('iAnimBtn').textContent = I.anim.play ? '⏸' : '▶';
 }
 // 「正面を向く」: 毎フレーム、写真の面がカメラの方を向くように（上下の向きは床に合わせたまま）
 function updateImages() {
+  const now = performance.now();
+  for (const m of models) {
+    const A = m.image && m.image.anim;
+    if (A) {
+      const dt = Math.min(500, now - A.last); A.last = now;
+      if (A.play) {
+        A.t += dt * A.speed;
+        let ch = false;
+        while (A.t >= A.frames[A.i].delay) { A.t -= A.frames[A.i].delay; A.i = (A.i + 1) % A.frames.length; ch = true; }
+        if (ch) { const cv = A.ctx.canvas; A.ctx.clearRect(0, 0, cv.width, cv.height); A.ctx.drawImage(A.frames[A.i].canvas, 0, 0); m.image.tex.needsUpdate = true; }
+      }
+    }
+  }
   for (const m of models) {
     const I = m.image; if (!I || !I.face || I.lay) continue;
     const p = m.pivot, wp = p.getWorldPosition(_kp);
