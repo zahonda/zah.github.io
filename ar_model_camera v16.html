@@ -728,11 +728,11 @@
 </div></div>
 <div id="addMenu" hidden>
   <label class="am">🧊 3Dモデル<small>glb・gltf・fbx・zip（ファイルから）</small><input type="file" id="fileModel" accept=".glb,.gltf,.fbx,.zip,.bin" multiple hidden></label>
-  <button class="am" data-for="fileImage">🖼 写真・GIF<small>JPEG・PNG・アニメGIF（透過は切り抜いたまま）を空間に貼る</small></button>
+  <button class="am" data-for="fileImage">🖼 写真・アニメ画像<small>JPEG・PNG・GIF・APNG・WebP（透過は切り抜いたまま・アニメも動く）を空間に貼る</small></button>
   <button class="am" data-for="fileVideo">🎞 動画<small>写真ライブラリ・ファイル・「ビデオを撮る」からスクリーンにする</small></button>
   <button class="am" data-for="file">📄 画像付きの .gltf など<small>.gltf と .bin・テクスチャ画像をまとめて選ぶ時</small></button>
   <input type="file" id="fileVideo" accept="video/*,.mp4,.mov,.m4v" hidden>
-  <input type="file" id="fileImage" accept="image/jpeg,image/png,image/gif,image/webp,image/heic,.jpg,.jpeg,.png,.gif,.webp,.heic" multiple hidden>
+  <input type="file" id="fileImage" accept="image/jpeg,image/png,image/apng,image/gif,image/webp,image/heic,.jpg,.jpeg,.png,.apng,.gif,.webp,.heic" multiple hidden>
   <input type="file" id="file" multiple hidden>
 </div>
 <div id="countdown"></div>
@@ -1235,7 +1235,7 @@ function loadModelFiles(files, quiet = false) {
       for (const f of imgs) { pendingSrc = [f]; last = (await addImage(f)) || last; }
       pendingSrc = null;
       $('loading').style.display = 'none';
-      if (last && !quiet) toast((last.image && last.image.anim ? `アニメGIF（${last.image.anim.frames.length}コマ）を置きました` : '写真を置きました') + '\n1本指で回転・2本指で拡大縮小／ひねり／移動。下のボタンで寝かせる・正面を向く・反転・削除', 4000);
+      if (last && !quiet) toast((last.image && last.image.anim ? `アニメ画像（${last.image.anim.frames.length}コマ）を置きました` : '写真を置きました') + '\n1本指で回転・2本指で拡大縮小／ひねり／移動。下のボタンで寝かせる・正面を向く・反転・削除', 4000);
       resolve(last);
       return;
     }
@@ -3633,7 +3633,7 @@ function updateBoomLights(dt) {
 
 // ---------- 動画スクリーン（端末の動画を板や立体に貼って空間に置く） ----------
 const isVideoFile = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name);
-const isImageFile = f => /^image\/(jpeg|png|gif|webp|heic|heif)$/.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(f.name);
+const isImageFile = f => /^image\/(jpeg|png|apng|gif|webp|heic|heif)$/.test(f.type) || /\.(jpe?g|png|apng|gif|webp|heic|heif)$/i.test(f.name);
 // ---- アニメGIFの読み込み（ブラウザの画像読み込みでは最初の1コマしか取れないので、自分でほどく） ----
 // 戻り値: { w, h, frames: [{ canvas, delay(ms) }] }。各コマは前のコマに重ねた「完成した1枚」にしてある
 function decodeGIF(buf, maxSide = 1024, maxFrames = 300) {
@@ -3721,6 +3721,112 @@ function decodeGIF(buf, maxSide = 1024, maxFrames = 300) {
 }
 // ---- 🖼 写真を空間に貼る ----
 // 画像は長い辺 2048px までに縮めて板に貼る（大きな写真でメモリーを使いすぎないように）。透過PNGは透けたまま、影も切り抜いた形で落ちる
+// ---- アニメPNG・アニメWebP 共通: 切り出した各コマを重ね合わせて「完成した1枚」の列にする ----
+// parts: [{ blob, x, y, w, h, delay, dispose: 'none'|'bg'|'prev', blend: 'over'|'src' }]
+async function composeAnim(W, H, parts, maxSide = 1024, maxFrames = 300) {
+  const k = Math.min(1, maxSide / Math.max(W, H));
+  const work = document.createElement('canvas'); work.width = W; work.height = H;
+  const g = work.getContext('2d');
+  const frames = [];
+  for (const f of parts.slice(0, maxFrames)) {
+    let bmp;
+    try { bmp = await createImageBitmap(f.blob); } catch (e) { continue; }
+    const save = f.dispose === 'prev' ? g.getImageData(0, 0, W, H) : null;
+    if (f.blend === 'src') g.clearRect(f.x, f.y, f.w, f.h);
+    g.drawImage(bmp, f.x, f.y);
+    if (bmp.close) bmp.close();
+    const fc = document.createElement('canvas'); fc.width = Math.max(1, Math.round(W * k)); fc.height = Math.max(1, Math.round(H * k));
+    fc.getContext('2d').drawImage(work, 0, 0, fc.width, fc.height);
+    frames.push({ canvas: fc, delay: Math.max(20, f.delay) });
+    if (f.dispose === 'bg') g.clearRect(f.x, f.y, f.w, f.h);
+    else if (save) g.putImageData(save, 0, 0);
+  }
+  return frames.length ? { w: Math.round(W * k), h: Math.round(H * k), frames } : null;
+}
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = (u8, s, e) => { let c = 0xFFFFFFFF; for (let i = s; i < e; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+// APNG: acTL があればアニメ。fcTL（コマの位置・大きさ・待ち時間・消し方）と、IDAT / fdAT（コマの中身）を拾い、
+// コマごとに「IHDRの大きさを書き換えた普通のPNG」を組み立てる
+async function decodeAnimPNG(buf) {
+  const b = new Uint8Array(buf), dv = new DataView(buf);
+  const SIG = [137, 80, 78, 71, 13, 10, 26, 10];
+  if (!SIG.every((v, i) => b[i] === v)) return null;
+  let p = 8, ihdr = null, actl = false, cur = null;
+  const pre = [], parts = [];
+  const chunk = (type, data) => { const o = new Uint8Array(12 + data.length), d = new DataView(o.buffer);
+    d.setUint32(0, data.length); for (let i = 0; i < 4; i++) o[4 + i] = type.charCodeAt(i); o.set(data, 8);
+    d.setUint32(8 + data.length, crc32(o, 4, 8 + data.length)); return o; };
+  const finish = () => {
+    if (!cur || !cur.data.length) return;
+    const ih = ihdr.slice(); const d = new DataView(ih.buffer); d.setUint32(0, cur.w); d.setUint32(4, cur.h);
+    const pieces = [new Uint8Array(SIG), chunk('IHDR', ih), ...pre, ...cur.data.map(x => chunk('IDAT', x)), chunk('IEND', new Uint8Array(0))];
+    parts.push({ blob: new Blob(pieces, { type: 'image/png' }), x: cur.x, y: cur.y, w: cur.w, h: cur.h, delay: cur.delay, dispose: cur.dispose, blend: cur.blend });
+  };
+  while (p + 8 <= b.length) {
+    const len = dv.getUint32(p), type = String.fromCharCode(b[p + 4], b[p + 5], b[p + 6], b[p + 7]), d0 = p + 8;
+    if (type === 'IHDR') ihdr = b.slice(d0, d0 + len);
+    else if (type === 'acTL') actl = true;
+    else if (type === 'fcTL') {
+      finish();
+      const dn = dv.getUint16(d0 + 20), dd = dv.getUint16(d0 + 22) || 100;
+      cur = { w: dv.getUint32(d0 + 4), h: dv.getUint32(d0 + 8), x: dv.getUint32(d0 + 12), y: dv.getUint32(d0 + 16), delay: dn / dd * 1000,
+        dispose: ['none', 'bg', 'prev'][b[d0 + 24]] || 'none', blend: b[d0 + 25] ? 'over' : 'src', data: [] };
+      if (!parts.length && cur.dispose === 'prev') cur.dispose = 'bg';   // 最初のコマの「前に戻す」は「消す」と同じ
+    } else if (type === 'IDAT') { if (cur) cur.data.push(b.slice(d0, d0 + len)); }
+    else if (type === 'fdAT') { if (cur) cur.data.push(b.slice(d0 + 4, d0 + len)); }
+    else if (type === 'IEND') break;
+    else if (!cur && /^(PLTE|tRNS|gAMA|cHRM|sRGB|iCCP|sBIT|pHYs)$/.test(type)) pre.push(b.slice(p, p + 12 + len));
+    p += 12 + len;
+  }
+  finish();
+  if (!actl || !ihdr || parts.length < 2) return null;
+  return composeAnim(dv.getUint32(16), dv.getUint32(20), parts);
+}
+// アニメWebP: ANMF（コマの位置・大きさ・待ち時間・重ね方）の中身（ALPH＋VP8 または VP8L）を、普通のWebPに包み直す
+async function decodeAnimWebP(buf) {
+  const b = new Uint8Array(buf), dv = new DataView(buf);
+  const tag = (o) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WEBP') return null;
+  const u24 = o => b[o] | (b[o + 1] << 8) | (b[o + 2] << 16);
+  let p = 12, W = 0, H = 0, anim = false;
+  const parts = [];
+  const riff = (chunks) => {   // chunks: [[type, Uint8Array]] → RIFF WEBP
+    let size = 4; for (const [, d] of chunks) size += 8 + d.length + (d.length & 1);
+    const o = new Uint8Array(8 + size), v = new DataView(o.buffer);
+    o.set([82, 73, 70, 70]); v.setUint32(4, size, true); o.set([87, 69, 66, 80], 8);
+    let q = 12;
+    for (const [t, d] of chunks) { for (let i = 0; i < 4; i++) o[q + i] = t.charCodeAt(i); v.setUint32(q + 4, d.length, true); o.set(d, q + 8); q += 8 + d.length + (d.length & 1); }
+    return o;
+  };
+  while (p + 8 <= b.length) {
+    const t = tag(p), len = dv.getUint32(p + 4, true), d0 = p + 8;
+    if (t === 'VP8X') { W = u24(d0 + 4) + 1; H = u24(d0 + 7) + 1; anim = !!(b[d0] & 0x02); }
+    else if (t === 'ANMF') {
+      const x = u24(d0) * 2, y = u24(d0 + 3) * 2, w = u24(d0 + 6) + 1, h = u24(d0 + 9) + 1, dur = u24(d0 + 12), fl = b[d0 + 15];
+      // コマの中身（ALPH / VP8 / VP8L）
+      let q = d0 + 16, alph = null, img = null, imgT = '';
+      while (q + 8 <= d0 + len) {
+        const ct = tag(q), cl = dv.getUint32(q + 4, true);
+        if (ct === 'ALPH') alph = b.slice(q + 8, q + 8 + cl);
+        else if (ct === 'VP8 ' || ct === 'VP8L') { img = b.slice(q + 8, q + 8 + cl); imgT = ct; }
+        q += 8 + cl + (cl & 1);
+      }
+      if (img) {
+        let still;
+        if (alph && imgT === 'VP8 ') {
+          const x8 = new Uint8Array(10); x8[0] = 0x10;   // 透明あり
+          x8[4] = (w - 1) & 255; x8[5] = ((w - 1) >> 8) & 255; x8[6] = ((w - 1) >> 16) & 255;
+          x8[7] = (h - 1) & 255; x8[8] = ((h - 1) >> 8) & 255; x8[9] = ((h - 1) >> 16) & 255;
+          still = riff([['VP8X', x8], ['ALPH', alph], ['VP8 ', img]]);
+        } else still = riff([[imgT, img]]);
+        parts.push({ blob: new Blob([still], { type: 'image/webp' }), x, y, w, h, delay: dur || 100, dispose: fl & 1 ? 'bg' : 'none', blend: fl & 2 ? 'src' : 'over' });
+      }
+    }
+    p = d0 + len + (len & 1);
+  }
+  if (!anim || parts.length < 2) return null;
+  return composeAnim(W, H, parts);
+}
 async function addImage(file) {
   // アニメGIF: 全部のコマをほどいて、板の上で動かす
   if (/gif$/i.test(file.type) || /\.gif$/i.test(file.name)) {
@@ -3728,6 +3834,14 @@ async function addImage(file) {
       const G = decodeGIF(await file.arrayBuffer());
       if (G.frames.length > 1) return addImageCanvas(file, G.frames[0].canvas, true, G.frames);
     } catch (e) { console.warn(e); }
+  }
+  // アニメPNG（APNG）・アニメWebP: コマごとに普通の画像として切り出し、ブラウザに読ませてから重ね合わせる
+  if (/png|webp/i.test(file.type) || /\.(png|apng|webp)$/i.test(file.name)) {
+    try {
+      const buf = await file.arrayBuffer();
+      const G = await decodeAnimPNG(buf) || await decodeAnimWebP(buf);
+      if (G && G.frames.length > 1) return addImageCanvas(file, G.frames[0].canvas, true, G.frames);
+    } catch (e) { console.warn(e); toast('アニメーションを読み込めなかったので、1枚目だけ置きます', 2500); }
   }
   let src;
   try {
@@ -3771,7 +3885,6 @@ function addImageCanvas(file, c, isAnim, frames) {
     tc.getContext('2d').drawImage(frames[0].canvas, 0, 0);
     tex.image = tc; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
     m.image.anim = { frames, i: 0, t: 0, play: true, speed: 1, ctx: tc.getContext('2d'), last: performance.now() };
-    toast(`アニメGIF（${frames.length}コマ）を置きました`, 2000);
   }
   syncImageUI();
   return m;
