@@ -856,7 +856,7 @@
   <div class="pnote">今いる場所（GPS）と時刻から、星・星座・惑星・月・太陽を本当の方角と高さに重ねます。写真・録画にも写ります。背面カメラで使います。</div>
   <div class="prow"><label><input type="checkbox" id="skyNight"> 🌃 昼でも夜空にする（カメラ映像を暗く）</label></div>
   <div class="prow"><span>暗さ</span><input type="range" id="fxSkyNightAmt" min="0.3" max="1" step="0.01"><output id="oSkyNightAmt"></output></div>
-  <div class="chips"><button class="chip" id="skyBtn">🌌 星空を重ねる</button><button class="chip" id="skyCalBtn">🎯 本物の月・太陽などに合わせる</button><button class="chip" id="skyCompBtn">🧭 コンパスに戻す</button></div>
+  <div class="chips"><button class="chip" id="skyBtn">🌌 星空を重ねる</button><button class="chip" id="skyCalBtn">🎯 本物の月・太陽などに合わせる</button><button class="chip" id="skyCompBtn">🗺 コンパスに戻す</button></div>
   <div class="chips">
     <label class="chip"><input type="checkbox" id="skyStars"> 星</label><label class="chip"><input type="checkbox" id="skyLines"> 星座線</label>
     <label class="chip"><input type="checkbox" id="skyConNames"> 星座名</label><label class="chip"><input type="checkbox" id="skyStarNames"> 星の名前</label>
@@ -957,7 +957,7 @@
   <div class="prow"><span>環境光</span><input type="range" id="fxStEnv" min="0" max="3" step="0.05"><output id="oStEnv"></output></div>
   <div class="pnote">背景は単色・グラデーション・ホリゾント（床と奥の壁が継ぎ目なくつながる撮影スタジオ風）・360°写真（.hdr か、横長の全天球写真 .jpg）・カメラ映像から。360°写真は映り込み（環境光）にも使えるので、金属やガラスが本物らしくなります。</div>
   <h4>📸 スタジオ撮影：写真から3D背景</h4>
-  <div class="chips"><button class="chip" id="p3PhotoBtn">🖼 写真</button><button class="chip" id="p3DepthBtn">🌗 深度マップ</button><button class="chip" id="p3NormBtn">🧭 法線マップ（任意）</button><button class="chip" id="p3ClrBtn">🗑 全部消す</button><button class="chip" id="p3ResetBtn">🔘 設定を最初に戻す</button></div>
+  <div class="chips"><button class="chip" id="p3PhotoBtn">🖼 写真</button><button class="chip" id="p3DepthBtn">🌗 深度マップ</button><button class="chip" id="p3NormBtn">🔷 法線マップ（任意）</button><button class="chip" id="p3ClrBtn">🗑 全部消す</button><button class="chip" id="p3ResetBtn">🔘 設定を最初に戻す</button></div>
   <div class="chips"><button class="chip" id="p3PsdBtn">📂 PSDからまとめて読み込む</button></div>
   <input type="file" id="p3PsdFile" accept=".psd,image/vnd.adobe.photoshop,application/x-photoshop,application/octet-stream" hidden>
   <input type="file" id="p3PhotoFile" accept="image/*" hidden><input type="file" id="p3DepthFile" accept="image/*" hidden><input type="file" id="p3NormFile" accept="image/*" hidden>
@@ -1552,6 +1552,8 @@ window.icoTxt=function(t){return t==="▶"?ICO.play:t==="❚❚"?ICO.pause:t;};<
 // 図柄にしにくいものは、色の丸（同じ絵文字はいつも同じ色）で区別する ----
 (function () {
   const P = {
+    anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M8.5 11h7"/><path d="M4.5 14a7.5 7.5 0 0 0 15 0"/>',
+    mic: '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>',
     target: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
     flame: '<path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.6 3-5.4 3.6-9.4 2.6 1.6 3.4 4 3.2 6 1-.6 1.8-1.8 2-3 2 1.8 3.2 4 3.2 6.4C18 18.6 15.6 21 12 21z"/>',
     burst: '<path d="M12 2.5l1.8 5 4.7-2.4-2.4 4.7 5 1.8-5 1.8 2.4 4.7-4.7-2.4-1.8 5-1.8-5-4.7 2.4 2.4-4.7-5-1.8 5-1.8-2.4-4.7 4.7 2.4z"/>',
@@ -1642,7 +1644,7 @@ window.icoTxt=function(t){return t==="▶"?ICO.play:t==="❚❚"?ICO.pause:t;};<
     '🎯':'target','🔥':'flame','💥':'burst','🎆':'fireworks','✨':'sparkle','💫':'sparkle','🌊':'wave','⚡':'bolt','📸':'camera','📷':'camera','🧍':'person','🚶':'person',
     '👥':'people','🌌':'night','🌃':'night','🎬':'clapper','🍃':'leaf','🍁':'leaf','🫧':'bubbles','🌀':'spiral','🗑':'trash','🎵':'music','☀':'sun','🔆':'sun',
     '💧':'drop','💦':'drops','🚀':'rocket','🖼':'image','🏞':'image','👆':'tap','🗡':'sword','⚔':'swords','🎨':'palette','💠':'diamond','💎':'diamond','🔷':'diamond',
-    '🧭':'compass','🌐':'globe','📂':'folder','🎥':'video','📼':'film','🛡':'shield','🔊':'sound','🔇':'mute','🐠':'fish','🐟':'fish','🪐':'planet','✋':'move','⏱':'timer','⏳':'timer',
+    '🧭':'anchor','⚓':'anchor','🗺':'compass','🎙':'mic','🎤':'mic','🌐':'globe','📂':'folder','🎥':'video','📼':'film','🛡':'shield','🔊':'sound','🔇':'mute','🐠':'fish','🐟':'fish','🪐':'planet','✋':'move','⏱':'timer','⏳':'timer',
     '🪞':'mirror','🛤':'rails','🛣':'rails','✏':'pencil','💨':'wind','🌬':'wind','🌫':'wind','🔁':'loop','🔂':'loop','🔀':'loop','⏺':'rec','🎞':'film','📽':'film','🧊':'cube','📦':'cube',
     '✈':'plane','🛩':'plane','🔘':'radio','👁':'eye','👀':'eye','⏮':'skipBack','⏭':'skipFwd','⏩':'skipFwd','⏸':'pause','✂':'scissors','⚠':'warn','📏':'ruler','📱':'phone',
     '🌟':'star','⭐':'star','❄':'snow','🌩':'storm','⛈':'storm','🌧':'rain','🌦':'rain','🔌':'plug','📺':'monitor','🧱':'bricks','🔍':'search','🎲':'dice','🤖':'robot',
