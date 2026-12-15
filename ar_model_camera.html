@@ -1120,8 +1120,13 @@
   <div class="subh">編集アプリ向けの出力（静止画）</div>
   <div class="prow"><label><input type="checkbox" id="stDepthOut"> 深度マップも保存（手前が白・奥が黒）</label></div>
   <div class="prow"><label><input type="checkbox" id="stMaskOut"> マスクも保存（モデルが白・それ以外が黒）</label></div>
+  <div class="prow"><label><input type="checkbox" id="stLayerOut"> 奥行きレイヤーも保存（手前から奥へ、透明PNGに分ける）</label></div>
+  <div class="prow"><span>層の数</span></div>
+  <div class="chips" id="stLayerNChips"></div>
+  <div class="prow"><span>分け方</span></div>
+  <div class="chips" id="stLayerModeChips"></div>
   <div class="chips"><button class="chip" id="stStillBtn3">🖼 静止画と一緒に書き出す</button></div>
-  <div class="pnote">静止画の書き出しの時に、同じ構図の深度マップ・マスクを別の画像で一緒に保存します。編集アプリで後からボケ・霧をかけたり、モデルだけ色を変えたりできます。</div>
+  <div class="pnote">静止画の書き出しの時に、同じ構図の深度マップ・マスクを別の画像で一緒に保存します。編集アプリで後からボケ・霧をかけたり、モデルだけ色を変えたりできます。奥行きレイヤー＝絵を奥行きで2〜5枚の透明PNG（layer1が一番手前）に分けます。全部を順に重ねると元の絵に戻るので、編集アプリで層ごとにぼかす・ずらす（立体的に動かす）・色を変えるなどができます。分け方の「自動（境目で分ける）」は、奥行きのはっきりした切れ目（人物と背景の間など）を探して分けます。「等間隔（逆深度）」は、近い所ほど細かく、遠い所ほど大まかに分けます（人の目の奥行きの感じ方に近い分け方）。写真から3D背景・3Dスキャン背景・何もない背景（いちばん奥の層に入ります）も含めて分けます。</div>
 
   <h4>📸 スタジオ撮影：静止画の書き出し</h4>
   <div class="subh">大きさ・背景</div>
@@ -4349,7 +4354,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'turn', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'turn', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stLayerN: '3', stLayerMode: 'auto', p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
@@ -10105,6 +10110,7 @@ async function stuExportStill() {
     const extra = [];
     if (blob && fx.stDepthOut) { const b = await stuAuxPass('depth', W, H); if (b) extra.push(new File([b], 'depth.png', { type: 'image/png' })); }
     if (blob && fx.stMaskOut) { const b = await stuAuxPass('mask', W, H); if (b) extra.push(new File([b], 'mask.png', { type: 'image/png' })); }
+    if (blob && fx.stLayerOut) { procShow('奥行きレイヤーに分けています…', 0.95); extra.push(...await stuDepthLayers(blob, W, H)); }
     procShow(''); stuTimeEnd(); scene.background = prevBg; stuRestoreSize();
     if (blob && extra.length) showResults([new File([blob], 'render.png', { type: 'image/png' }), ...extra]);
     else if (blob) showResult(blob, 'image/png'); else toast('書き出せませんでした（大きすぎる時は小さいサイズで）', 3000);
@@ -10146,6 +10152,10 @@ async function stuAccumulate(W, H, S) {
 // 深度マップ（手前が白・奥が黒）とマスク（モデルが白）を、同じ構図で描く
 async function stuAuxPass(kind, W, H) {
   const keep = new Set(models.filter(m => m.pivot.visible).map(m => m.pivot));
+  if (kind === 'layers') {   // 奥行きレイヤー用: 写真から3D背景・3Dスキャン・床も入れる
+    if (studio.floor && studio.floor.visible) keep.add(studio.floor); if (studio.stage && studio.stage.visible) keep.add(studio.stage);
+    if (p3.group && p3.group.visible) keep.add(p3.group); if (sc3.group && sc3.group.visible) keep.add(sc3.group);
+  }
   if (kind === 'depth') { if (studio.floor && studio.floor.visible) keep.add(studio.floor); if (studio.stage && studio.stage.visible) keep.add(studio.stage); }
   const anc = new Set(); for (const k of keep) { let p = k.parent; while (p) { anc.add(p); p = p.parent; } }
   const hid = [];
@@ -10154,7 +10164,23 @@ async function stuAuxPass(kind, W, H) {
   for (const x of studio.styleAdds || []) if (x.visible) { x.visible = false; hid.push(x); }
   const dist = camera.position.distanceTo(studio.target), R = studio.R || 1;
   let mat;
+  let LN = 0, LF = 1;
   if (kind === 'mask') mat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, side: THREE.DoubleSide });
+  else if (kind === 'layers') {
+    // 近い所〜一番遠い物までを 0〜1 にして、2つの色（上位・下位）に分けて16ビットの細かさで書く
+    camera.updateMatrixWorld(); const bb = new THREE.Box3(), tmp = new THREE.Box3(); let first = true;
+    for (const k of keep) { k.updateMatrixWorld(true); tmp.setFromObject(k); if (tmp.isEmpty()) continue; if (first) { bb.copy(tmp); first = false; } else bb.union(tmp); }
+    let fmax = dist + R * 2.5; if (!first) { const c = new THREE.Vector3(); for (let i = 0; i < 8; i++) { c.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z); fmax = Math.max(fmax, c.distanceTo(camera.position)); } }
+    LN = Math.max(camera.near, 1e-3); LF = Math.min(camera.far, fmax * 1.01);
+    mat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, side: THREE.DoubleSide });
+    const U = { uN: { value: LN }, uF: { value: LF } };
+    mat.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = 'varying float vDep;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vDep = -mvPosition.z;');
+      sh.fragmentShader = 'varying float vDep; uniform float uN, uF;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', 'float t = clamp((vDep - uN) / (uF - uN), 0.0, 0.999); float hi = floor(t * 255.0) / 255.0; gl_FragColor = vec4(hi, fract(t * 255.0), 0.0, 1.0);');
+    };
+    mat.customProgramCacheKey = () => 'stLayersDepth';
+  }
   else {
     mat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
     const U = { uN: { value: Math.max(0.001, dist - R * 1.2) }, uF: { value: dist + R * 2.5 } };
@@ -10167,15 +10193,73 @@ async function stuAuxPass(kind, W, H) {
   const bg0 = scene.background, ov0 = scene.overrideMaterial, fog0 = scene.fog, ac0 = renderer.autoClear;
   const cc = new THREE.Color(); renderer.getClearColor(cc); const ca = renderer.getClearAlpha();
   scene.background = null; scene.fog = null; scene.overrideMaterial = mat;
-  renderer.setRenderTarget(null); renderer.autoClear = true; renderer.setClearColor(0x000000, 1);
+  renderer.setRenderTarget(null); renderer.autoClear = true; renderer.setClearColor(kind === 'layers' ? 0x0000ff : 0x000000, 1);   // レイヤー用: 何もない所は青（＝背景の印）
   try {
     renderer.render(scene, camera);
+    if (kind === 'layers') {
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(canvas, 0, 0, W, H);
+      const d = g.getImageData(0, 0, W, H).data, z = new Float32Array(W * H);
+      for (let i = 0, j = 0; j < z.length; i += 4, j++) {
+        const bgc = d[i + 2] / 255;   // 何もない所（青）の混ざり具合。輪郭のなめらかにした画素は、青の分を割り戻して物の奥行きを取り出す
+        z[j] = bgc > 0.5 ? -1 : LN + Math.min(1, (d[i] / 255 + d[i + 1] / 65025) / (1 - bgc)) * (LF - LN);   // -1 = 何もない所
+      }
+      return { z, W, H };
+    }
     const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(canvas, 0, 0, W, H);
     return await new Promise(r => c.toBlob(r, 'image/png'));
   } finally {
     scene.background = bg0; scene.overrideMaterial = ov0; scene.fog = fog0; renderer.autoClear = ac0; renderer.setClearColor(cc, ca);
     for (const h of hid) h.visible = true; mat.dispose();
   }
+}
+// ---- 奥行きレイヤー: 描いた絵を、奥行きで N 枚の透明PNGに分ける ----
+// 自動＝奥行き（逆深度）の分布を、なるべく塊ごとに分かれるように区切る（多段の大津の方法）。等間隔＝逆深度を等しく区切る
+function stuLayerCuts(disp, N, mode) {
+  // 端の一部（ごく近い床の端など）に引っぱられないよう、下から2%〜上から2%の範囲で区切る
+  const fg = []; for (let i = 0; i < disp.length; i += 3) if (disp[i] > 0) fg.push(disp[i]);
+  if (fg.length < 10) return { cuts: [], lo: 0, hi: 1 };
+  fg.sort((a, b) => a - b); const lo = fg[Math.floor(fg.length * 0.02)], hi = fg[Math.floor(fg.length * 0.98)];
+  if (hi - lo < 1e-9) return { cuts: [], lo, hi };
+  if (mode === 'equal') { const cuts = []; for (let i = 1; i < N; i++) cuts.push(lo + (hi - lo) * i / N); return { cuts, lo, hi }; }
+  const B = 256, h = new Float64Array(B); for (const v of disp) if (v > 0) h[Math.max(0, Math.min(B - 1, Math.floor((v - lo) / (hi - lo) * B)))]++;
+  // 累積（個数・重み付き和）
+  const P = new Float64Array(B + 1), S = new Float64Array(B + 1); for (let i = 0; i < B; i++) { P[i + 1] = P[i] + h[i]; S[i + 1] = S[i] + h[i] * i; }
+  const cls = (a, b) => { const n = P[b] - P[a]; if (n <= 0) return 0; const m = S[b] - S[a]; return m * m / n; };   // 区間[a,b)のクラス間分散の寄与
+  const K = Math.min(N, B), dp = Array.from({ length: K + 1 }, () => new Float64Array(B + 1).fill(-Infinity)), arg = Array.from({ length: K + 1 }, () => new Int32Array(B + 1));
+  dp[0][0] = 0;
+  for (let k = 1; k <= K; k++) for (let b = k; b <= B; b++) { let best = -Infinity, ai = k - 1; for (let a = k - 1; a < b; a++) { const v = dp[k - 1][a] + cls(a, b); if (v > best) { best = v; ai = a; } } dp[k][b] = best; arg[k][b] = ai; }
+  const cutsB = []; let b = B; for (let k = K; k > 1; k--) { const a = arg[k][b]; cutsB.unshift(a); b = a; }
+  // 区切りを、すき間（ほとんど何もない奥行き）の真ん中へ寄せる。輪郭の画素がどちらかの層に寄りすぎないように
+  const mx = Math.max(...h), thr = mx * 0.01;
+  const ref = cutsB.map((c, k) => {
+    const a0 = k ? cutsB[k - 1] + 1 : 1, b0 = k < cutsB.length - 1 ? cutsB[k + 1] - 1 : B - 1;
+    let best = null; for (let i = a0; i <= b0; i++) { if (h[i] > thr) continue; let j = i; while (j + 1 <= b0 && h[j + 1] <= thr) j++; const len = j - i + 1, dist = c < i ? i - c : c > j ? c - j : 0; const sc = len - dist * 0.5; if (!best || sc > best.sc) best = { sc, m: (i + j + 1) / 2 }; i = j; }
+    return best && best.sc > 0 ? best.m : c;
+  });
+  for (let k = 0; k < ref.length; k++) { const prev = k ? ref[k - 1] : -1; if (ref[k] <= prev + 1.5) ref[k] = Math.max(cutsB[k], prev + 2); }   // 2つの区切りが同じすき間に入った時は、元の位置に戻す
+  return { cuts: ref.map(i => lo + (hi - lo) * Math.min(B, i) / B), lo, hi };
+}
+async function stuDepthLayers(blob, W, H) {
+  const aux = await stuAuxPass('layers', W, H); if (!aux) return [];
+  const N = Math.max(2, Math.min(5, +fx.stLayerN || 3));
+  const bmp = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0, W, H); const src = g.getImageData(0, 0, W, H).data;
+  // 逆深度（近いほど大きい）。何もない所は 0（いちばん奥の層へ）
+  const disp = new Float32Array(W * H); for (let j = 0; j < disp.length; j++) disp[j] = aux.z[j] > 0 ? 1 / aux.z[j] : 0;
+  const { cuts, lo, hi } = stuLayerCuts(disp, N, fx.stLayerMode);
+  const layerOf = v => { if (v <= 0) return N - 1; let k = 0; for (const c of cuts) if (c > v) k++; return Math.min(N - 1, k); };   // 0 が一番手前（自分より手前側の区切りの数）
+  const idx = new Uint8Array(disp.length); for (let j = 0; j < disp.length; j++) idx[j] = layerOf(disp[j]);
+  const files = [], cnt = new Array(N).fill(0);
+  for (let L = 0; L < N; L++) {
+    const img = g.createImageData(W, H), o = img.data;
+    for (let j = 0, i = 0; j < idx.length; j++, i += 4) if (idx[j] === L) { o[i] = src[i]; o[i + 1] = src[i + 1]; o[i + 2] = src[i + 2]; o[i + 3] = src[i + 3]; cnt[L]++; }
+    g.clearRect(0, 0, W, H); g.putImageData(img, 0, 0);
+    const b = await new Promise(r => c.toBlob(r, 'image/png'));
+    const nm = `layer${L + 1}_${L === 0 ? 'near' : L === N - 1 ? 'far' : 'mid'}.png`;
+    if (b) files.push(new File([b], nm, { type: 'image/png' }));
+  }
+  stuDepthLayers.last = { N, cuts, cnt, lo, hi, bg: disp.reduce((a, v) => a + (v <= 0 ? 1 : 0), 0) };
+  return files;
 }
 // いま描いた画面の画素（上下を正しい向きで）
 function stuPixels(W, H) {
@@ -18098,7 +18182,9 @@ function initFXPanel() {
   bind('fxStFilmAmt', 'stFilmAmt', v => (+v).toFixed(2) + '×', () => { if (filmFx) filmFx.uniforms.get('uAmt').value = fx.stFilmAmt; });
   bind('fxStDepthCue', 'stDepthCue', v => Math.round(v * 100) + '%', () => {});
   $('stHoloC').value = fx.stHoloC; fxRefreshers.push(() => { $('stHoloC').value = fx.stHoloC; }); $('stHoloC').addEventListener('input', e => { fx.stHoloC = e.target.value; saveFX(); });
-  for (const k of ['stAOx', 'stReflect', 'stMBlur', 'stFilm', 'stDepthOut', 'stMaskOut']) {
+  chipRow2('stLayerNChips', { 2: '2層', 3: '3層', 4: '4層', 5: '5層' }, 'stLayerN');
+  chipRow2('stLayerModeChips', { auto: '自動（境目で分ける）', equal: '等間隔（逆深度）' }, 'stLayerMode');
+  for (const k of ['stAOx', 'stReflect', 'stMBlur', 'stFilm', 'stDepthOut', 'stMaskOut', 'stLayerOut']) {
     $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; });
     $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); if (!studio.on) setStudio(true); if (k === 'stAOx' || k === 'stFilm') rebuildEffects(); });
   }
