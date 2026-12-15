@@ -45,6 +45,10 @@
   .round.off{opacity:.45}
   /* 下のボタンの図柄（線の太さをそろえた単色の図柄。オフは色の薄さだけでなく斜線でも分かる） */
   .round .ic{width:24px;height:24px;display:block;margin:auto;pointer-events:none}
+  /* 絵文字から置き換えた図柄（文字の大きさに合わせる）。色の丸は図柄にしにくいもの */
+  svg.uic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;flex:none;pointer-events:none;margin:0 .08em}
+  .chip svg.uic,.btn svg.uic,h4 svg.uic{margin-right:.28em}
+  svg.uic-c{width:1em;height:1em;vertical-align:-.14em}
   /* ボタンの図柄（すべて同じ線の太さの単色。文字と並べる） */
   .btn .ic,#vBar .ic,#vSoundBtn .ic,#vSetBtn .ic{width:18px;height:18px;flex:none;pointer-events:none}
   .btn:has(> .ic),#vSetBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -1538,6 +1542,166 @@
 </script>
 <script>window.ICO={"add": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2.4h8.8A1.5 1.5 0 0 1 21 9.4v8.1a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z\"/><path d=\"M12 11v5.5\"/><path d=\"M9.25 13.75h5.5\"/></svg>", "light": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.5 18h5\"/><path d=\"M10.5 21h3\"/><path d=\"M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.5 1.1-2.1A6 6 0 0 0 12 3z\"/></svg>", "fx": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 3.5l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z\"/><path d=\"M18 14l.8 2.2 2.2.8-2.2.8L18 20l-.8-2.2-2.2-.8 2.2-.8z\"/></svg>", "anchor": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"5\" r=\"2\"/><path d=\"M12 7v14\"/><path d=\"M8.5 11h7\"/><path d=\"M4.5 14a7.5 7.5 0 0 0 15 0\"/></svg>", "save": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 3.5h11l3 3V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19z\"/><path d=\"M8.5 3.5v4.5h6V3.5\"/><path d=\"M8.5 20.5v-6h7v6\"/></svg>", "more": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"5.5\" cy=\"12\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"18.5\" cy=\"12\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/></svg>", "flip": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><path d=\"M9 13.5a3 3 0 0 1 5.3-1.9\"/><path d=\"M14.7 10v1.8h-1.8\"/><path d=\"M15 13.5a3 3 0 0 1-5.3 1.9\"/><path d=\"M9.3 17v-1.8h1.8\"/></svg>", "search": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6\"/><path d=\"M15 15l5 5\"/></svg>", "monitor": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"1.5\"/><path d=\"M12 16v4\"/><path d=\"M8 20h8\"/></svg>", "globe": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18\"/><path d=\"M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z\"/></svg>", "trash": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h16\"/><path d=\"M9 7V4.5h6V7\"/><path d=\"M6 7l1 13h10l1-13\"/><path d=\"M10 11v5.5\"/><path d=\"M14 11v5.5\"/></svg>", "play": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5l11 7-11 7z\" fill=\"currentColor\"/></svg>", "pause": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6.5\" y=\"5\" width=\"3.5\" height=\"14\" rx=\"1\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"14\" y=\"5\" width=\"3.5\" height=\"14\" rx=\"1\" fill=\"currentColor\" stroke=\"none\"/></svg>", "reset": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.5 12a7.5 7.5 0 1 0 2.2-5.3\"/><path d=\"M4.5 4v4h4\"/></svg>", "fs": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9V4h5\"/><path d=\"M20 9V4h-5\"/><path d=\"M4 15v5h5\"/><path d=\"M20 15v5h-5\"/></svg>", "fsExit": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 4v5H4\"/><path d=\"M15 4v5h5\"/><path d=\"M9 20v-5H4\"/><path d=\"M15 20v-5h5\"/></svg>", "toBottom": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v10\"/><path d=\"M7.5 10l4.5 4.5 4.5-4.5\"/><path d=\"M5 20h14\"/></svg>", "toRight": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12h10\"/><path d=\"M10 7.5l4.5 4.5-4.5 4.5\"/><path d=\"M20 5v14\"/></svg>", "fit": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"8.5\" cy=\"10\" r=\"1.5\"/><path d=\"M21 16l-5-5-9 8\"/></svg>", "persp": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 20L12 8l9.5 12\"/><path d=\"M12 8v12\"/><path d=\"M2.5 20h19\"/><path d=\"M7 14.2h10\"/></svg>", "orbit": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M17.5 6.2l2 1.8-2.5 1\"/></svg>", "move": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v18\"/><path d=\"M3 12h18\"/><path d=\"M9.5 5.5L12 3l2.5 2.5\"/><path d=\"M9.5 18.5L12 21l2.5-2.5\"/><path d=\"M5.5 9.5L3 12l2.5 2.5\"/><path d=\"M18.5 9.5L21 12l-2.5 2.5\"/></svg>", "target": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M12 2v3\"/><path d=\"M12 19v3\"/><path d=\"M2 12h3\"/><path d=\"M19 12h3\"/></svg>", "close": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12\"/><path d=\"M18 6L6 18\"/></svg>", "sound": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\"/><path d=\"M15.5 9a4 4 0 0 1 0 6\"/><path d=\"M18 6.5a7.5 7.5 0 0 1 0 11\"/></svg>", "mute": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\"/><path d=\"M16 9.5l5 5\"/><path d=\"M21 9.5l-5 5\"/></svg>", "sliders": "<svg class=\"ic\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h10\"/><path d=\"M18 6h2\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><path d=\"M4 12h3\"/><path d=\"M11 12h9\"/><circle cx=\"9\" cy=\"12\" r=\"2\"/><path d=\"M4 18h12\"/><path d=\"M20 18h0\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/></svg>"};
 window.icoTxt=function(t){return t==="▶"?ICO.play:t==="❚❚"?ICO.pause:t;};</script>
+<script>
+// ---- ユニバーサルデザインの図柄: 画面の絵文字を、線の太さをそろえた単色の図柄に置き換える。
+// 図柄にしにくいものは、色の丸（同じ絵文字はいつも同じ色）で区別する ----
+(function () {
+  const P = {
+    target: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    flame: '<path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.6 3-5.4 3.6-9.4 2.6 1.6 3.4 4 3.2 6 1-.6 1.8-1.8 2-3 2 1.8 3.2 4 3.2 6.4C18 18.6 15.6 21 12 21z"/>',
+    burst: '<path d="M12 2.5l1.8 5 4.7-2.4-2.4 4.7 5 1.8-5 1.8 2.4 4.7-4.7-2.4-1.8 5-1.8-5-4.7 2.4 2.4-4.7-5-1.8 5-1.8-2.4-4.7 4.7 2.4z"/>',
+    sparkle: '<path d="M10.5 3.5l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z"/><path d="M18 14l.8 2.2 2.2.8-2.2.8L18 20l-.8-2.2-2.2-.8 2.2-.8z"/>',
+    wave: '<path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/>',
+    bolt: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+    camera: '<path d="M4 7.5h3l1.5-2h7l1.5 2h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+    person: '<circle cx="12" cy="5" r="2.2"/><path d="M12 8v7"/><path d="M8 10.5l4-1.5 4 1.5"/><path d="M9.5 21l2.5-6 2.5 6"/>',
+    people: '<circle cx="9" cy="7" r="2.6"/><path d="M3.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><circle cx="16.5" cy="8" r="2.2"/><path d="M15.5 13.6c2.9-.3 5 1.8 5 4.9"/>',
+    night: '<path d="M14.5 3.5a7.5 7.5 0 1 0 6 11 6 6 0 0 1-6-11z"/><path d="M5 4.5v2M4 5.5h2"/><path d="M19 3v2M18 4h2"/>',
+    clapper: '<rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M3 9l2-5 16 0-2 5"/><path d="M8 4l-1.5 5M13 4l-1.5 5M18 4l-1.5 5"/>',
+    leaf: '<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19l8-8"/>',
+    bubbles: '<circle cx="9" cy="14" r="5"/><circle cx="17" cy="7" r="3"/><circle cx="18" cy="16" r="2"/>',
+    spiral: '<path d="M12 12a1.5 1.5 0 0 1 3 0 3 3 0 0 1-3 3 4.5 4.5 0 0 1-4.5-4.5A6 6 0 0 1 13.5 4.5 7.5 7.5 0 0 1 21 12"/>',
+    trash: '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/>',
+    music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    drops: '<path d="M8 6s3.5 3.8 3.5 6.5a3.5 3.5 0 0 1-7 0C4.5 9.8 8 6 8 6z"/><path d="M16.5 10s3 3.2 3 5.5a3 3 0 0 1-6 0c0-2.3 3-5.5 3-5.5z"/>',
+    rocket: '<path d="M14 4c3 0 6 1 6 6-1.5 3-4.5 6-8 8l-6-6c2-3.5 5-6.5 8-8z"/><circle cx="15" cy="9" r="1.6"/><path d="M6 12l-3 1 3 3M12 18l-1 3-3-3"/>',
+    image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 8"/>',
+    tap: '<circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9" stroke-dasharray="2.5 2.5"/>',
+    sword: '<path d="M19.5 4.5l-10 10"/><path d="M19.5 4.5h-3M19.5 4.5v3"/><path d="M7 12l5 5"/><path d="M8 16l-4 4"/>',
+    swords: '<path d="M4 4l11 11M20 4L9 15"/><path d="M13 17l4-4M11 17l-4-4"/><path d="M17 17l3 3M7 17l-3 3"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.4-1.7-1.4-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+    diamond: '<path d="M12 3l8 9-8 9-8-9z"/><path d="M12 7.5l4 4.5-4 4.5-4-4.5z"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/>',
+    folder: '<path d="M3 7a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2.4h8.8A1.5 1.5 0 0 1 21 9.4v8.1a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5.5M9.25 13.75h5.5"/>',
+    video: '<rect x="3" y="6.5" width="12.5" height="11" rx="1.5"/><path d="M15.5 10.5l5-3v9l-5-3"/>',
+    shield: '<path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/>',
+    sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+    fish: '<path d="M3 12c3-4.5 8-5.5 12-3.5l4.5-3v13l-4.5-3C11 17.5 6 16.5 3 12z"/><circle cx="7.5" cy="11.5" r=".9" fill="currentColor"/>',
+    planet: '<circle cx="12" cy="12" r="5.5"/><path d="M4.5 15.5c-2.5 2.2-2.5 3.6 0 3.6 2.8 0 7.5-2.2 11-5.2s5.7-6.2 4.5-7.4c-.7-.7-2.2-.5-4.2.5"/>',
+    move: '<path d="M12 3v18M3 12h18"/><path d="M9.5 5.5L12 3l2.5 2.5M9.5 18.5L12 21l2.5-2.5M5.5 9.5L3 12l2.5 2.5M18.5 9.5L21 12l-2.5 2.5"/>',
+    timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5"/><path d="M9.5 2.5h5"/><path d="M12 2.5V6"/><path d="M18.4 6.6l1.4-1.4"/>',
+    mirror: '<ellipse cx="12" cy="9" rx="5.5" ry="6.5"/><path d="M12 15.5V21M9 21h6"/>',
+    rails: '<path d="M8 3L5 21M16 3l3 18"/><path d="M7.4 7h9.2M6.8 12h10.4M6 17h12"/>',
+    pencil: '<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="M14 7l3.5 3.5"/>',
+    wind: '<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 15h15a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 12h7"/>',
+    loop: '<path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19"/><path d="M16 3l3 3-3 3"/><path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5"/><path d="M8 21l-3-3 3-3"/>',
+    rec: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5" fill="currentColor"/>',
+    film: '<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M7 4v16M17 4v16M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4"/>',
+    cube: '<path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/>',
+    plane: '<path d="M21 4.5L3 11l7 2.5 2.5 7 8.5-16z"/><path d="M10 13.5l11-9"/>',
+    radio: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>',
+    eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    skipBack: '<path d="M6 5v14"/><path d="M19 5l-10 7 10 7z" fill="currentColor"/>',
+    skipFwd: '<path d="M18 5v14"/><path d="M5 5l10 7-10 7z" fill="currentColor"/>',
+    pause: '<rect x="6.5" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/>',
+    scissors: '<circle cx="6" cy="6.5" r="2.5"/><circle cx="6" cy="17.5" r="2.5"/><path d="M8 8l12 10M8 16L20 6"/>',
+    warn: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".9" fill="currentColor"/>',
+    ruler: '<rect x="2.5" y="8" width="19" height="8" rx="1"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/>',
+    phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10.5 18.5h3"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    snow: '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 4.5L12 6.5l2.5-2M9.5 19.5L12 17.5l2.5 2"/>',
+    storm: '<path d="M7 16.5a4.5 4.5 0 1 1 1.2-8.8A6 6 0 0 1 19.5 10 3.5 3.5 0 0 1 18 16.5"/><path d="M13 13l-2.5 4h3l-2.5 4"/>',
+    rain: '<path d="M7 15a4.5 4.5 0 1 1 1.2-8.8A6 6 0 0 1 19.5 8.5 3.5 3.5 0 0 1 18 15"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>',
+    plug: '<path d="M9 3v5M15 3v5"/><path d="M6.5 8h11v3a5.5 5.5 0 0 1-11 0z"/><path d="M12 16.5V21"/>',
+    monitor: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/>',
+    bricks: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+    dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/>',
+    robot: '<rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M12 8V4.5"/><circle cx="12" cy="3.8" r="1.2"/><circle cx="9.3" cy="13" r="1.3" fill="currentColor"/><circle cx="14.7" cy="13" r="1.3" fill="currentColor"/><path d="M3 12.5v3M21 12.5v3"/>',
+    rotate: '<path d="M20 11a8 8 0 0 0-14.6-4.5"/><path d="M5 3v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5"/><path d="M19 21v-4h-4"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    save: '<path d="M5 3.5h11l3 3V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19z"/><path d="M8.5 3.5v4.5h6V3.5"/><path d="M8.5 20.5v-6h7v6"/>',
+    persp: '<path d="M2.5 20L12 8l9.5 12"/><path d="M12 8v12"/><path d="M2.5 20h19"/><path d="M7 14.2h10"/>',
+    half: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
+    down: '<path d="M12 4v15"/><path d="M6 13l6 6 6-6"/>',
+    up: '<path d="M12 20V5"/><path d="M6 11l6-6 6 6"/>',
+    doc: '<path d="M6 2.5h8l4 4V21H6z"/><path d="M14 2.5V7h4"/><path d="M9 12h6M9 16h6"/>',
+    moon: '<path d="M15 3.5a8.5 8.5 0 1 0 5.5 13A7 7 0 0 1 15 3.5z"/>',
+    moonFull: '<circle cx="12" cy="12" r="8.5" fill="currentColor"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+    tri: '<path d="M12 4.5l8.5 15h-17z"/>',
+    pin: '<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    stop: '<path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M8.5 12h7"/>',
+    bulb: '<path d="M9.5 18h5"/><path d="M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.5 1.1-2.1A6 6 0 0 0 12 3z"/>',
+    rainbow: '<path d="M3 17a9 9 0 0 1 18 0"/><path d="M6.5 17a5.5 5.5 0 0 1 11 0"/><path d="M10 17a2 2 0 0 1 4 0"/>',
+    clip: '<rect x="5.5" y="4" width="13" height="17" rx="1.5"/><path d="M9 4V2.8h6V4"/><path d="M8.5 10h7M8.5 14h7"/>',
+    hand: '<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M14 10V5.5a1.5 1.5 0 0 1 3 0V13c0 4.5-2.5 8-6.5 8-2.5 0-4-1.5-5.5-4l-1.5-3a1.5 1.5 0 0 1 2.6-1.5L8 14"/>',
+    fireworks: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
+    wrench: '<path d="M14.5 4a4.5 4.5 0 0 0-4 6.3L4 16.8 7.2 20l6.5-6.5A4.5 4.5 0 0 0 20 9.5l-2.8 2.8-2.7-.7-.7-2.7L16.6 6A4.5 4.5 0 0 0 14.5 4z"/>',
+  };
+  const M = {
+    '🎯':'target','🔥':'flame','💥':'burst','🎆':'fireworks','✨':'sparkle','💫':'sparkle','🌊':'wave','⚡':'bolt','📸':'camera','📷':'camera','🧍':'person','🚶':'person',
+    '👥':'people','🌌':'night','🌃':'night','🎬':'clapper','🍃':'leaf','🍁':'leaf','🫧':'bubbles','🌀':'spiral','🗑':'trash','🎵':'music','☀':'sun','🔆':'sun',
+    '💧':'drop','💦':'drops','🚀':'rocket','🖼':'image','🏞':'image','👆':'tap','🗡':'sword','⚔':'swords','🎨':'palette','💠':'diamond','💎':'diamond','🔷':'diamond',
+    '🧭':'compass','🌐':'globe','📂':'folder','🎥':'video','📼':'film','🛡':'shield','🔊':'sound','🔇':'mute','🐠':'fish','🐟':'fish','🪐':'planet','✋':'move','⏱':'timer','⏳':'timer',
+    '🪞':'mirror','🛤':'rails','🛣':'rails','✏':'pencil','💨':'wind','🌬':'wind','🌫':'wind','🔁':'loop','🔂':'loop','🔀':'loop','⏺':'rec','🎞':'film','📽':'film','🧊':'cube','📦':'cube',
+    '✈':'plane','🛩':'plane','🔘':'radio','👁':'eye','👀':'eye','⏮':'skipBack','⏭':'skipFwd','⏩':'skipFwd','⏸':'pause','✂':'scissors','⚠':'warn','📏':'ruler','📱':'phone',
+    '🌟':'star','⭐':'star','❄':'snow','🌩':'storm','⛈':'storm','🌧':'rain','🌦':'rain','🔌':'plug','📺':'monitor','🧱':'bricks','🔍':'search','🎲':'dice','🤖':'robot',
+    '🔄':'rotate','🛠':'wrench','🔧':'wrench','⚙':'gear','💾':'save','📐':'persp','🌗':'half','🌓':'half','⬇':'down','⬆':'up','📄':'doc','📜':'doc','📋':'clip','🌙':'moon',
+    '🌑':'moonFull','💜':'heart','🔺':'tri','📍':'pin','🛑':'stop','💡':'bulb','🌈':'rainbow','🙌':'hand','✌':'hand',
+  };
+  // 色そのものに意味がある絵文字は、その色の丸・四角にする
+  const COL = { '🔵':'#3d8bff','🟢':'#2fbf5b','🟣':'#9b5cff','🟡':'#ffd23f','🟠':'#ff8a2a','🔴':'#ff4040','⚪':'#ffffff','⚫':'#151515','🩷':'#ff7ab8','🩵':'#7fd6ff' };
+  const SQ = { '🟩':'#2fbf5b','🟦':'#3d6bff','⬛':'#151515','🟫':'#8b5a2b','🟥':'#ff4040','🟨':'#ffd23f','⬜':'#ffffff' };
+  // 図柄にしにくいものは、見分けやすい色の丸（同じ絵文字はいつも同じ色）
+  const PAL = ['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#38d9a9','#4dabf7','#748ffc','#da77f2','#f783ac','#a9e34b','#66d9e8','#e599f7'];
+  const KEEP = new Set(['▶','◀','✔','↔','↕','⇄','⇔','↩','↪','◐','○','□','▭','▾','↻','↺','↶','↷','↑','↓','←','→','↧','⇥','■','❚','✕','✖','➕','➖','©','®','™','〽','‼','⁉','#','*','0','1','2','3','4','5','6','7','8','9']);
+  const NS = 'http://www.w3.org/2000/svg';
+  const RE = /(\p{Extended_Pictographic}|[🟩🟦⬛🟫🟥🟨⬜])(️|‍\p{Extended_Pictographic}️?|\p{Emoji_Modifier})*/gu;
+  function hashCol(e) { let h = 0; for (const c of e) h = (h * 31 + c.codePointAt(0)) >>> 0; return PAL[h % PAL.length]; }
+  function make(e) {
+    const base = [...e.replace(/️/g, '')][0];
+    const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('class', 'uic'); s.dataset.e = e;
+    if (M[base]) { s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.innerHTML = P[M[base]]; }
+    else if (COL[base]) s.innerHTML = `<circle cx="12" cy="12" r="7.5" fill="${COL[base]}" stroke="rgba(255,255,255,.85)" stroke-width="1.5"/>`;
+    else if (SQ[base]) s.innerHTML = `<rect x="4.5" y="4.5" width="15" height="15" rx="3" fill="${SQ[base]}" stroke="rgba(255,255,255,.85)" stroke-width="1.5"/>`;
+    else { s.setAttribute('class', 'uic uic-c'); s.innerHTML = `<circle cx="12" cy="12" r="6.5" fill="${hashCol(base)}" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/>`; }
+    return s;
+  }
+  const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'svg', 'SVG', 'CANVAS', 'VIDEO', 'NOSCRIPT']);
+  function convText(t) {
+    const v = t.nodeValue; if (!v || !/[←-⯿\u{1F000}-\u{1FAFF}〰〽]/u.test(v)) return;
+    const p = t.parentNode; if (!p || SKIP.has(p.nodeName) || p.closest && p.closest('svg,[data-noicon]')) return;
+    RE.lastIndex = 0; let m, last = 0, frag = null;
+    while ((m = RE.exec(v))) {
+      const base = [...m[0].replace(/️/g, '')][0]; if (KEEP.has(base)) continue;
+      frag = frag || document.createDocumentFragment();
+      if (m.index > last) frag.appendChild(document.createTextNode(v.slice(last, m.index)));
+      frag.appendChild(make(m[0])); last = m.index + m[0].length;
+    }
+    if (!frag) return;
+    if (last < v.length) frag.appendChild(document.createTextNode(v.slice(last)));
+    p.replaceChild(frag, t);
+  }
+  function convOption(o) { const v = o.textContent; RE.lastIndex = 0; if (!RE.test(v)) return; RE.lastIndex = 0; const n = v.replace(RE, (x) => KEEP.has([...x.replace(/️/g, '')][0]) ? x : '').replace(/^\s+/, ''); if (n !== v) o.textContent = n; }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { convText(root); return; }
+    if (root.nodeType !== 1 || SKIP.has(root.nodeName) && root.nodeName !== 'SELECT' && root.nodeName !== 'OPTION') return;
+    if (root.nodeName === 'OPTION') { convOption(root); return; }
+    if (root.nodeName === 'SELECT') { root.querySelectorAll('option').forEach(convOption); return; }
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = []; let n;
+    while ((n = tw.nextNode())) list.push(n);
+    list.forEach(convText);
+    root.querySelectorAll && root.querySelectorAll('option').forEach(convOption);
+  }
+  window.uicWalk = walk;
+  let pend = new Set(), sch = false;
+  const flush = () => { sch = false; const L = [...pend]; pend.clear(); for (const n of L) if (n.isConnected) walk(n); };
+  function start() {
+    walk(document.body);
+    new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') pend.add(m.target); else m.addedNodes.forEach(n => pend.add(n)); } if (!sch) { sch = true; queueMicrotask(flush); } })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -6489,7 +6653,7 @@ function updateBody(now, dt) {
     bodyStat.fps = bodyStat.frames * 1000 / (now - bodyStat.t); bodyStat.frames = 0; bodyStat.t = now;
     const st = $('bodyStatus');
     const msg = !bodyPose ? '人を探しています…' : bodyStat.n ? `${bodyStat.n}人を追跡中（${bodyStat.fps.toFixed(0)}回/秒）` : `人が見つかりません（${bodyStat.fps.toFixed(0)}回/秒）`;
-    if (st.textContent !== msg) st.textContent = msg;
+    if (st.dataset.t !== msg) { st.dataset.t = msg; st.textContent = msg; }
   }
   if (!bodyPeople.length && !bodyInst.size) return;
   bodyFrame(Math.min(dt, 0.1));
@@ -17138,7 +17302,7 @@ function cancelCountdown(key) {
 let fxBtnFrame = 0;
 function setBtn(id, text, state) {
   const b = $(id);
-  if (b.textContent !== text) b.textContent = text;
+  if (b.dataset.t !== text) { b.dataset.t = text; b.textContent = text; }   // 絵文字は図柄に置き換わるので、書いた文字は別に覚えて比べる
   b.classList.toggle('on', state === 'on');
   b.classList.toggle('wait', state === 'wait');
 }
@@ -17220,7 +17384,7 @@ function updateFxButtons(force) {
     const tn = $('trailNote'), msg = !fx.trailReal ? '極の位置は「極の高さ」「極の向き」で決めます（始めた時のカメラの正面が基準）。'
       : real ? `本物の天の北極（真北・高度${solar.lat.toFixed(1)}°）に合わせています。北の空に向けると、北極星のまわりを回る軌跡になります。`
       : '本物に合わせるには「💡光と影」の「☀️太陽に合わせる」（現在地・コンパス）と「🧭固定」をオンにしてください。今は「極の高さ」「極の向き」で表示しています。';
-    if (tn.textContent !== msg) tn.textContent = msg;
+    if (tn.dataset.t !== msg) { tn.dataset.t = msg; tn.textContent = msg; }
   }
   setBtn('stormBtn', fx.storm ? '🌩 雷オン（押すと停止）' : '🌩 雷（ランダム）', fx.storm ? 'on' : '');
   const rs = fx.storm && fx.particles.includes('rain');
