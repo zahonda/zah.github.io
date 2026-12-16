@@ -8409,6 +8409,10 @@ function p3Apply(set) {
   if (p3.img && (('img' in set && !p3.keepView) || !p3.viewed)) { p3.viewed = true; fx.p3On = true; p3View(); }
   if ('img' in set && set.img) p3.keepView = false;
 }
+// そのAI（モデル）の本体（.onnx）が、ブラウザに保存してあるか（あれば通信なしで読み込める）
+async function aiCached(id) {
+  try { const c = await caches.open('transformers-cache'); const ks = await c.keys(); return ks.some(r => r.url.includes(id) && /\.onnx(_data)?($|\?)/.test(r.url)); } catch (e) { return false; }
+}
 // ---- AIで深度を推定（transformers.js ＋ Depth Anything V2）。iPhoneの中で計算する ----
 const P3_AI = { small: ['標準（速い）', 'onnx-community/depth-anything-v2-small'], base: ['高精度（重い）', 'onnx-community/depth-anything-v2-base'] };
 let _p3Tf = null; const _p3Pipe = {};
@@ -8419,9 +8423,9 @@ async function p3AiDepth() {
   try {
     if (!_p3Tf) _p3Tf = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');
     const tf = await _p3Tf; tf.env.allowLocalModels = false;
-    const files = {};
+    const files = {}, cached = !_p3Pipe[key] && await aiCached(id);
     const prog = d => {
-      if (d.status === 'progress' && d.total) { files[d.file] = [d.loaded, d.total]; const L = Object.values(files).reduce((a, x) => a + x[0], 0), T = Object.values(files).reduce((a, x) => a + x[1], 0); procShow(`AIを読み込んでいます ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（初回だけ）`, 0.05 + 0.75 * L / T); }
+      if (d.status === 'progress' && d.total) { files[d.file] = [d.loaded, d.total]; const L = Object.values(files).reduce((a, x) => a + x[0], 0), T = Object.values(files).reduce((a, x) => a + x[1], 0); procShow(cached ? `保存してあるAIを読み込んでいます ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（通信なし）` : `AIをダウンロードしています ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（初回だけ）`, 0.05 + 0.75 * L / T); }
     };
     const gpu = !!navigator.gpu;
     const make = async (device, dtype) => tf.pipeline('depth-estimation', id, { device, dtype, progress_callback: prog });
@@ -10337,18 +10341,65 @@ function stuStillSize() {
 // ---- AIで拡大（アップスケーリング）: Swin2SR を transformers.js で動かす。画像を小さなマスに分けて広げ、つなぎ合わせる ----
 const UP_AI = { cg2: ['Xenova/swin2SR-classical-sr-x2-64', 2], cg4: ['Xenova/swin2SR-classical-sr-x4-64', 4], photo4: ['Xenova/swin2SR-realworld-sr-x4-64-bsrgan-psnr', 4] };
 const _upPipe = {};
+// 拡大のAI（Swin2SR）のモデルは、途中の形のメモ（value_info）に「入力と同じ大きさ」という誤った名前が書かれていて、
+// 新しい計算部品（ONNX Runtime）では「208×208 の入れ物に 416×416 を入れようとした」と止まる。
+// メモは無くても計算部品が自分で形を求めるので、読み込む時にメモを「読み飛ばす番号」に書き換える（長さは変えない）
+function onnxSkipValueInfo(u8) {
+  const rv = p => { let x = 0, sh = 0, b; do { b = u8[p++]; x += (b & 0x7f) * 2 ** sh; sh += 7; } while (b & 0x80); return [x, p]; };
+  const walk = (p, end, on) => {
+    while (p < end) {
+      const tp = p; let tag; [tag, p] = rv(p); const f = Math.floor(tag / 8), w = tag & 7;
+      if (w === 0) [, p] = rv(p); else if (w === 1) p += 8; else if (w === 5) p += 4;
+      else if (w === 2) { let len; [len, p] = rv(p); on(f, tp, p, p + len); p += len; }
+      else throw new Error('ONNXの形式を読めませんでした');
+    }
+  };
+  let n = 0;
+  // 出力の大きさの名前（例 height）を、入力と別の名前（Qeight）にする: graph.output(12) → type(2) → tensor_type(1) → shape(2) → dim(1) → dim_param(2)
+  const renameOut = (a, b) => walk(a, b, (f1, _, a1, b1) => { if (f1 !== 2) return; walk(a1, b1, (f2, __, a2, b2) => { if (f2 !== 1) return; walk(a2, b2, (f3, ___, a3, b3) => { if (f3 !== 2) return; walk(a3, b3, (f4, ____, a4, b4) => { if (f4 !== 1) return; walk(a4, b4, (f5, _____, a5, b5) => { if (f5 === 2 && b5 > a5 && u8[a5] !== 0x51) { u8[a5] = 0x51; n++; } }); }); }); }); });
+  walk(0, u8.length, (f, tp, a, b) => { if (f === 7) walk(a, b, (g, tp2, ga, gb) => {
+    if (g === 13 && u8[tp2] === 0x6a) { u8[tp2] = 0x4a; n++; }   // ModelProto.graph(7) の value_info(13) → 使われていない番号(9)
+    else if (g === 12) renameOut(ga, gb);
+  }); });
+  return n;
+}
+const _upIsModel = u => { const s = String(u && u.url || u); return /swin2SR/i.test(s) && /\.onnx($|\?)/.test(s); };
+async function _upPatchResp(r) {
+  if (!r || (r.status && r.status !== 200)) return r;
+  const u8 = new Uint8Array(await r.arrayBuffer()); const n = onnxSkipValueInfo(u8);
+  if (n) console.log('upscale: value_info を読み飛ばしにしました', n);
+  return new Response(u8, { status: 200, headers: { 'content-type': 'application/octet-stream', 'content-length': String(u8.length) } });
+}
+let _upHooked = false;
+function upHookTf(tf) {
+  if (_upHooked) return; _upHooked = true;
+  // ダウンロードする時に書き換える（保存されるのも書き換えた後のもの）
+  const f0 = tf.env.fetch;
+  tf.env.fetch = async (url, opt) => {
+    const r = await f0(url, opt);
+    const ranged = opt && opt.headers && typeof opt.headers.get === 'function' && opt.headers.get('Range');
+    return _upIsModel(url) && !ranged ? await _upPatchResp(r) : r;
+  };
+  // 前の版で保存した（書き換える前の）モデルも、読み出す時に書き換える
+  tf.env.useCustomCache = true;
+  tf.env.customCache = {
+    match: async (k) => { const c = await caches.open('transformers-cache'); const r = await c.match(k); return r && _upIsModel(k) ? await _upPatchResp(r) : r; },
+    put: async (k, r) => { const c = await caches.open('transformers-cache'); return c.put(k, r); },
+  };
+}
 async function upLoad(key, opt) {
   if (_upPipe[key]) return _upPipe[key];
   if (!_p3Tf) _p3Tf = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');
   const tf = await _p3Tf; tf.env.allowLocalModels = false;
-  const files = {};
+  try { if (typeof caches !== 'undefined') upHookTf(tf); } catch (e) { console.warn('upHook', e); }
+  const files = {}, id = UP_AI[key][0], cached = await aiCached(id);
   const prog = d => {
-    if (d.status === 'progress' && d.total) { files[d.file] = [d.loaded, d.total]; const L = Object.values(files).reduce((a, x) => a + x[0], 0), T = Object.values(files).reduce((a, x) => a + x[1], 0); procShow(`拡大のAIを読み込んでいます ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（初回だけ）`, 0.02 + 0.2 * L / T); }
+    if (d.status === 'progress' && d.total) { files[d.file] = [d.loaded, d.total]; const L = Object.values(files).reduce((a, x) => a + x[0], 0), T = Object.values(files).reduce((a, x) => a + x[1], 0); procShow(cached ? `保存してある拡大のAIを読み込んでいます ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（通信なし）` : `拡大のAIをダウンロードしています ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（初回だけ）`, 0.02 + 0.2 * L / T); }
   };
-  const id = UP_AI[key][0], tries = navigator.gpu ? [['webgpu', 'fp16'], ['webgpu', 'fp32'], ['wasm', 'q8'], ['wasm', 'fp32']] : [['wasm', 'q8'], ['wasm', 'fp32']];
+  const tries = navigator.gpu ? [['webgpu', 'fp16'], ['webgpu', 'fp32'], ['wasm', 'q8'], ['wasm', 'fp32']] : [['wasm', 'q8'], ['wasm', 'fp32']];
   const errs = [];
   for (const [device, dtype] of (opt && opt.cpu ? tries.filter(t => t[0] === 'wasm') : tries)) {
-    try { procShow(`拡大のAIを準備しています（${device === 'webgpu' ? 'GPU' : 'CPU'}・${dtype}）…`, 0.02); const pipe = await tf.pipeline('image-to-image', id, { device, dtype, progress_callback: prog }); _upPipe[key] = { pipe, tf, device }; return _upPipe[key]; }
+    try { procShow(`${cached ? '保存してある' : ''}拡大のAIを準備しています（${device === 'webgpu' ? 'GPU' : 'CPU'}・${dtype}）…`, 0.02); const pipe = await tf.pipeline('image-to-image', id, { device, dtype, progress_callback: prog }); _upPipe[key] = { pipe, tf, device }; return _upPipe[key]; }
     catch (e) { errs.push(`${device}/${dtype}: ${e && e.message ? e.message : e}`); console.warn('upscale load', device, dtype, e); }
   }
   throw new Error('拡大のAIを読み込めませんでした（' + id + '）\n' + errs.join('\n'));
