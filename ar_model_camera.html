@@ -10327,6 +10327,42 @@ function stuPixels(W, H) {
 }
 // ---- ✨ 高品質な静止画（パストレーシング）: 光の反射・影・映り込みを本格的に計算して、少しずつきれいにしていく ----
 // モデルと床とライトだけを計算する（効果の光や粒は入らない）。被写界深度はレンズのしぼり（F値）として計算する
+// パストレーシング用に、材質を「計算しやすい、くせのない形」に作り直す（iPhoneのGPUで材質や模様が読めず真っ黒になるのを防ぐ）
+// ・模様の画像は、いったん普通の画像（1024画素まで）に描き直す ・特殊な拡張（スペキュラーの色など）は標準の値にする
+function ptCleanFactory() {
+  const texCache = new Map(), made = [];
+  const bake = t => {
+    if (!t) return null; if (texCache.has(t)) return texCache.get(t);
+    let out = t; const img = t.image;
+    try {
+      const w = img && (img.width || img.videoWidth), h = img && (img.height || img.videoHeight);
+      if (w && h && !t.isDataTexture && !t.isCompressedTexture && !(img.data)) {
+        const sc = Math.min(1, 1024 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        out = new THREE.CanvasTexture(c); out.flipY = t.flipY; out.colorSpace = t.colorSpace; out.wrapS = t.wrapS; out.wrapT = t.wrapT;
+        out.offset.copy(t.offset); out.repeat.copy(t.repeat); out.rotation = t.rotation; out.center.copy(t.center); out.channel = t.channel || 0; out.needsUpdate = true; made.push(out);
+      } else if (t.isCompressedTexture) out = null;   // 圧縮された模様は計算に使えないので外す（色は材質の色で）
+    } catch (e) { out = t; }
+    texCache.set(t, out); return out;
+  };
+  const clean = q => {
+    const m = new THREE.MeshPhysicalMaterial({
+      color: q.color ? q.color.clone() : 0xffffff, map: bake(q.map), normalMap: bake(q.normalMap), roughnessMap: bake(q.roughnessMap), metalnessMap: bake(q.metalnessMap),
+      emissive: q.emissive ? q.emissive.clone() : 0x000000, emissiveMap: bake(q.emissiveMap), emissiveIntensity: q.emissiveIntensity ?? 1, alphaMap: bake(q.alphaMap),
+      roughness: q.roughness ?? 0.7, metalness: q.metalness ?? 0, opacity: q.opacity ?? 1, transparent: !!q.transparent, alphaTest: q.alphaTest || 0, side: q.side, vertexColors: !!q.vertexColors,
+    });
+    if (q.normalScale) m.normalScale.copy(q.normalScale);
+    if (q.isMeshPhysicalMaterial) {
+      m.clearcoat = q.clearcoat || 0; m.clearcoatRoughness = q.clearcoatRoughness || 0; m.transmission = q.transmission || 0; m.ior = q.ior || 1.5; m.thickness = q.thickness || 0;
+      m.sheen = q.sheen || 0; m.sheenRoughness = q.sheenRoughness ?? 1; if (q.sheenColor) m.sheenColor.copy(q.sheenColor);
+      m.iridescence = q.iridescence || 0; m.iridescenceIOR = q.iridescenceIOR || 1.3; if (q.iridescenceThicknessRange) m.iridescenceThicknessRange = [...q.iridescenceThicknessRange];
+      if (q.attenuationColor) m.attenuationColor.copy(q.attenuationColor); m.attenuationDistance = q.attenuationDistance ?? Infinity;
+    }
+    made.push(m); return m;
+  };
+  return { clean, dispose: () => { for (const x of made) try { x.dispose(); } catch (e) {} } };
+}
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 async function stuPathTrace(opt = {}) {
   if (!studio.on) setStudio(true);
   if (studio.exporting) return;
@@ -10337,7 +10373,7 @@ async function stuPathTrace(opt = {}) {
   studio.exporting = true; updateFxButtons(true);
   const [W, H] = stuStillSize();
   const swaps = [], hidden = [];
-  let pt = null, cancelled = false, ptResult = null;
+  let pt = null, cancelled = false, ptResult = null; const ptc = ptCleanFactory();
   studio.cancel = () => { cancelled = true; }; $('procCancel').hidden = false;
   try {
     stuSetSize(W, H);
@@ -10351,7 +10387,7 @@ async function stuPathTrace(opt = {}) {
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         if (mats.some(q => q.isShaderMaterial || q.isPointsMaterial || q.isShadowMaterial || q.blending === THREE.AdditiveBlending)) { o.visible = false; hidden.push(o); return; }
         const conv = mats.map(q => {
-          if (q.isMeshStandardMaterial) return q;
+          if (q.isMeshStandardMaterial) return ptc.clean(q);
           return new THREE.MeshStandardMaterial({ color: q.color ? q.color.clone() : 0xffffff, map: q.map || null, normalMap: q.normalMap || null, alphaMap: q.alphaMap || null,
             transparent: q.transparent, opacity: q.opacity ?? 1, side: q.side, roughness: q.shininess !== undefined ? Math.max(0.08, 1 - Math.sqrt(q.shininess / 100)) : 0.7, metalness: 0,
             emissive: q.isMeshBasicMaterial ? (q.color ? q.color.clone() : new THREE.Color(1, 1, 1)) : (q.emissive ? q.emissive.clone() : new THREE.Color(0)), emissiveMap: q.isMeshBasicMaterial ? q.map || null : q.emissiveMap || null,
@@ -10399,6 +10435,7 @@ async function stuPathTrace(opt = {}) {
     pt = new PTL.WebGLPathTracer(renderer);
     pt.renderDelay = 0; pt.fadeDuration = 0; pt.minSamples = 1; pt.dynamicLowRes = false; pt.rasterizeScene = false;
     pt.bounces = fx.stPtBounces; pt.filterGlossyFactor = 0.5; pt.renderScale = 1;
+    if (isIOS) pt.textureSize.set(1024, 1024);   // 模様の画像をまとめる大きさ（iPhoneのメモリに収まるように）
     const tl = Math.max(W, H) > 2500 ? 3 : 2; pt.tiles.set(tl, tl);
     procShow('形を整理しています…', 0.05); await sleep(30);
     pt._generator.setObjects(objs);
@@ -10426,6 +10463,7 @@ async function stuPathTrace(opt = {}) {
     for (const [o, m] of swaps) o.material = m;
     for (const o of hidden) o.visible = true;
     if (pt) { try { pt.dispose(); } catch (e) {} }
+    ptc.dispose();
     capturing = false; studio.exporting = false; studio.cancel = null; $('procCancel').hidden = true; updateFxButtons(true);
     stuRestoreSize();
   }
