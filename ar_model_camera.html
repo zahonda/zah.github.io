@@ -87,6 +87,7 @@
   #start h1{font-size:22px;margin:0}
   #start p{font-size:14px;line-height:1.7;color:#bcc6d6;margin:0}
   #startBtn{background:#2f7cf6;color:#fff;border:none;border-radius:24px;height:48px;padding:0 28px;font-size:17px}
+  #startNoCam{display:block;margin:12px auto 0;background:transparent;color:#cfe3ff;border:1.5px solid #6fa8ff;border-radius:22px;height:42px;padding:0 20px;font-size:15px}
   #startErr{color:#ff8a80;font-size:13px}
   #modal{position:fixed;inset:0;z-index:40;background:#000;display:flex;box-sizing:border-box;
     align-items:center;justify-content:center;padding:16px}
@@ -1481,7 +1482,9 @@
   画像: JPEG・PNG・HEIC／アニメ: GIF・APNG・WebP（透過はそのまま）<br>
   動画: スクリーンとして空間に貼れます。何度でも追加して並べられます。</p>
   <button id="startBtn">カメラを開始</button>
+  <button id="startNoCam">カメラなしで始める（スタジオ撮影）</button>
   <div id="startErr"></div>
+  <p id="startPcHint" hidden style="font-size:13px;opacity:.85;margin-top:14px">パソコンでの操作：ドラッグ＝回す（スタジオ撮影では視点を回す）／ホイール＝大きさ（スタジオ撮影では寄る・離れる）／Shift＋ドラッグ・右ドラッグ＝移動／Shift＋ホイール＝ひねる</p>
 </div>
 
 <div id="modal" hidden>
@@ -1565,6 +1568,7 @@ window.icoTxt=function(t){return t==="▶"?ICO.play:t==="❚❚"?ICO.pause:t;};<
 // 図柄にしにくいものは、色の丸（同じ絵文字はいつも同じ色）で区別する ----
 (function () {
   const P = {
+    mouse: '<rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 7v3.5"/>',
     anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M8.5 11h7"/><path d="M4.5 14a7.5 7.5 0 0 0 15 0"/>',
     mic: '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>',
     target: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
@@ -1657,7 +1661,7 @@ window.icoTxt=function(t){return t==="▶"?ICO.play:t==="❚❚"?ICO.pause:t;};<
     '🎯':'target','🔥':'flame','💥':'burst','🎆':'fireworks','✨':'sparkle','💫':'sparkle','🌊':'wave','⚡':'bolt','📸':'camera','📷':'camera','🧍':'person','🚶':'person',
     '👥':'people','🌌':'night','🌃':'night','🎬':'clapper','🍃':'leaf','🍁':'leaf','🫧':'bubbles','🌀':'spiral','🗑':'trash','🎵':'music','☀':'sun','🔆':'sun',
     '💧':'drop','💦':'drops','🚀':'rocket','🖼':'image','🏞':'image','👆':'tap','🗡':'sword','⚔':'swords','🎨':'palette','💠':'diamond','💎':'diamond','🔷':'diamond',
-    '🧭':'anchor','⚓':'anchor','🗺':'compass','🎙':'mic','🎤':'mic','🌐':'globe','📂':'folder','🎥':'video','📼':'film','🛡':'shield','🔊':'sound','🔇':'mute','🐠':'fish','🐟':'fish','🪐':'planet','✋':'move','⏱':'timer','⏳':'timer',
+    '🧭':'anchor','⚓':'anchor','🗺':'compass','🎙':'mic','🎤':'mic','🖱':'mouse','🌐':'globe','📂':'folder','🎥':'video','📼':'film','🛡':'shield','🔊':'sound','🔇':'mute','🐠':'fish','🐟':'fish','🪐':'planet','✋':'move','⏱':'timer','⏳':'timer',
     '🪞':'mirror','🛤':'rails','🛣':'rails','✏':'pencil','💨':'wind','🌬':'wind','🌫':'wind','🔁':'loop','🔂':'loop','🔀':'loop','⏺':'rec','🎞':'film','📽':'film','🧊':'cube','📦':'cube',
     '✈':'plane','🛩':'plane','🔘':'radio','👁':'eye','👀':'eye','⏮':'skipBack','⏭':'skipFwd','⏩':'skipFwd','⏸':'pause','✂':'scissors','⚠':'warn','📏':'ruler','📱':'phone',
     '🌟':'star','⭐':'star','❄':'snow','🌩':'storm','⛈':'storm','🌧':'rain','🌦':'rain','🔌':'plug','📺':'monitor','🧱':'bricks','🔍':'search','🎲':'dice','🤖':'robot',
@@ -2678,6 +2682,19 @@ $('fitBtn').addEventListener('click', () => {
   toast(fitMode === 'contain' ? '映像の全体を表示します（はみ出さず、余白は黒。写真・動画も同じ見た目）' : '映像を画面いっぱいに表示します（はみ出した所は切れます）', 2400);
 });
 
+// パソコン（マウス）かどうか。パソコンではマウス操作の説明を出す
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isPC = !('ontouchstart' in window) && window.matchMedia && matchMedia('(pointer: fine)').matches;
+if (isPC) { const h = $('startPcHint'); if (h) h.hidden = false; }
+// カメラなしで始める: スタジオ撮影だけで使う（パソコンや、カメラを使いたくない時）
+async function startNoCamera() {
+  if (fx.sfx) ensureAudio();
+  $('start').style.display = 'none';
+  resize(); setStudio(true);
+  toast('カメラなしで始めました（スタジオ撮影）。「追加」からモデルを読み込んでください。' + (isPC ? '\nドラッグ＝視点を回す／ホイール＝寄る・離れる' : ''), 4500);
+  setTimeout(() => { $('hint').style.opacity = 0; }, 3000);
+}
+$('startNoCam').addEventListener('click', startNoCamera);
 $('startBtn').addEventListener('click', async () => {
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
     $('startErr').textContent = 'カメラを使うには HTTPS のURLで開く必要があります。';
@@ -2699,7 +2716,7 @@ $('startBtn').addEventListener('click', async () => {
     setTimeout(checkCamera, 3000);
     setTimeout(() => { $('hint').style.opacity = 0; }, 5000);
   } catch (err) {
-    $('startErr').textContent = 'カメラを起動できませんでした: ' + err.message;
+    $('startErr').textContent = 'カメラを起動できませんでした: ' + err.message + '（「カメラなしで始める」でスタジオ撮影だけ使えます）';
   }
 });
 
@@ -3414,6 +3431,7 @@ canvas.addEventListener('pointermove', e => {
   }
   if (pts.size === 1) {
     if (mode === 'pose' && poseBone) dragBone(px, py, p.x, p.y);
+    else if (e.pointerType === 'mouse' && (e.shiftKey || (e.buttons & 2))) panBy(p.x - px, p.y - py);   // パソコン: Shift＋ドラッグ・右ドラッグ＝移動
     else rotateBy(p.x - px, p.y - py);
   } else {
     const [a, b] = [...pts.values()];
@@ -3440,7 +3458,23 @@ const endPointer = e => {
 };
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
-canvas.addEventListener('wheel', e => { e.preventDefault(); scaleBy(Math.exp(-e.deltaY * 0.001)); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (e.shiftKey) twistBy(-(e.deltaY || e.deltaX) * 0.003); else scaleBy(Math.exp(-e.deltaY * 0.001)); }, { passive: false });
+canvas.addEventListener('contextmenu', e => e.preventDefault());   // 右ドラッグで移動するので、右クリックのメニューは出さない
+// スタジオ撮影のホイール: 視点を回す時＝寄る・離れる、モデルを動かす時＝大きさ（Shift＝ひねる）
+canvas.addEventListener('wheel', e => {
+  if (!studio.on || studio.exporting) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const dy = e.deltaY || e.deltaX;
+  if (studio.drag === 'model') {
+    const m = stuDragTarget(); if (!m) return; stuFreezeFrame();
+    const f = stuFootOf(m), P = m.pivot;
+    if (e.shiftKey) { const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -dy * 0.003); P.position.sub(f.foot).applyQuaternion(q).add(f.foot); P.quaternion.premultiply(q); }
+    else { const k = THREE.MathUtils.clamp(Math.exp(-dy * 0.001), 0.9, 1.1); P.scale.multiplyScalar(k); P.position.sub(f.foot).multiplyScalar(k).add(f.foot); }
+    P.updateMatrixWorld(true); _stLockKey = '';
+  } else {
+    fx.stDist = THREE.MathUtils.clamp(fx.stDist * Math.exp(dy * 0.001), 0.3, 12); saveFX();
+  }
+}, { passive: false, capture: true });
 // iOSのページ拡大ジェスチャーを抑止
 document.addEventListener('gesturestart', e => e.preventDefault());
 
@@ -8222,9 +8256,9 @@ function rfBlip() {
 // キー・フィル・リムの3灯と環境光（映り込み）で照らし、カメラをモデルのまわりに回して、
 // 高解像度の静止画（透明背景も可）と、1コマずつ描くなめらかなターンテーブル動画を書き出す
 const STU_BG = { solid: '⬛ 単色', grad: '🌫 グラデーション', cyc: '🏛 ホリゾント（床と壁がつながる）', hdri: '🌐 360°写真', camera: '📷 カメラ映像' };
-const STU_STILL = { screen2: '画面×2', fhd: '1920×1080', fhdv: '1080×1920', sq: '2048×2048', uhd: '3840×2160' };
+const STU_STILL = { screen2: '画面×2', hd: '1280×720（720p・試し用）', hdv: '720×1280（縦の720p）', fhd: '1920×1080', fhdv: '1080×1920', sq: '2048×2048', uhd: '3840×2160' };
 const STU_VID = { hd: '1280×720', fhd: '1920×1080', fhdv: '1080×1920', sq: '1080×1080', uhd: '3840×2160' };
-const STU_SIZE = { fhd: [1920, 1080], fhdv: [1080, 1920], sq: [2048, 2048], uhd: [3840, 2160], hd: [1280, 720] };
+const STU_SIZE = { fhd: [1920, 1080], fhdv: [1080, 1920], sq: [2048, 2048], uhd: [3840, 2160], hd: [1280, 720], hdv: [720, 1280] };
 const studio = { on: false, exporting: false, bg: null, floor: null, fill: null, rim: null, contact: [], hdr: null, hdrEnv: null, roomEnv: null, saved: null, target: new THREE.Vector3(), R: 1, turn: 0, drag: null };
 const _stQ = new THREE.Quaternion(), _stV = new THREE.Vector3(), _stW = new THREE.Vector3(), _stBox = new THREE.Box3();
 function stuBuild() {
@@ -9271,6 +9305,11 @@ function psOrient(e) {
 }
 async function psSetMode(m) {
   fx.psMode = m; saveFX();
+  if (m === 'tilt' && isPC) {   // パソコン: 傾きの代わりに、マウスの位置で回り込む
+    if (!psc.mouse) { psc.mouse = e => { psc.tx = Math.max(-1, Math.min(1, e.clientX / innerWidth * 2 - 1)); psc.ty = Math.max(-1, Math.min(1, e.clientY / innerHeight * 2 - 1)); }; window.addEventListener('mousemove', psc.mouse); }
+    if (!studio.on) setStudio(true); toast('マウスを動かすと、その方向に回り込みます', 1800); refreshFXPanel(); return;
+  }
+  if (psc.mouse) { window.removeEventListener('mousemove', psc.mouse); psc.mouse = null; }
   if (m === 'tilt') {
     try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') throw 0; } }
     catch (e) { toast('「動作と方向」の使用が許可されなかったので、🔁 自動でゆらす にしました', 3000); fx.psMode = 'auto'; saveFX(); refreshFXPanel(); return; }
@@ -10367,7 +10406,6 @@ function ptCleanFactory() {
   };
   return { clean, dispose: () => { for (const x of made) try { x.dispose(); } catch (e) {} } };
 }
-const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 async function stuPathTrace(opt = {}) {
   if (!studio.on) setStudio(true);
   if (studio.exporting) return;
@@ -18190,7 +18228,10 @@ function initFXPanel() {
   for (const id of ['fxStTilt', 'fxStPan', 'fxStLift', 'fxStBlur', 'fxStHdrYaw', 'fxStEnv', 'fxStKey', 'fxStKeyAz', 'fxStKeyEl', 'fxStFill', 'fxStRim', 'fxStSoft', 'fxStShadow', 'fxStAO', 'fxStAz', 'fxStEl', 'fxStDist', 'fxStFocal', 'stC1', 'stC2', 'stKeyC'])
     $(id).addEventListener('input', e => { if (e.isTrusted) stuAuto(); });
   for (const id of ['stBgChips', 'stHdrEnv', 'stFloor']) $(id).addEventListener(id.endsWith('Chips') ? 'click' : 'change', stuAuto);
-  chipRow2('stBgChips', STU_BG, 'stBg'); $('stBgChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0)); chipRow2('stStillChips', STU_STILL, 'stStill'); chipRow2('stVidChips', STU_VID, 'stVid');
+  chipRow2('stBgChips', STU_BG, 'stBg'); $('stBgChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0)); // 「画面×2」に、この端末での実際の大きさを書き添える（画面の向きを変えると変わる）
+  const s2txt = () => { const sv = fx.stStill; fx.stStill = 'screen2'; const [w, h] = stuStillSize(); fx.stStill = sv; return `画面×2（今は ${w}×${h}）`; };
+  STU_STILL.screen2 = s2txt(); chipRow2('stStillChips', STU_STILL, 'stStill');
+  window.addEventListener('resize', () => setTimeout(() => { STU_STILL.screen2 = s2txt(); const b = $('stStillChips').firstElementChild; if (b) b.textContent = STU_STILL.screen2; }, 300)); chipRow2('stVidChips', STU_VID, 'stVid');
   chipRow2('stFpsChips', { 30: '30fps', 60: '60fps' }, 'stFps'); chipRow2('stDirChips', { cw: '↻ 右回り', ccw: '↺ 左回り' }, 'stDir');
   for (const k of ['stC1', 'stC2', 'stKeyC']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; saveFX(); }); }
   chipRow2('stPanoChips', STU_PANO, 'stPano'); $('stPanoChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0));
@@ -18353,6 +18394,7 @@ function initFXPanel() {
   { const box = $('psModeChips'); const L = { off: 'オフ', tilt: '📱 傾けて動かす', auto: '🔁 自動でゆらす' };
     for (const [k, t] of Object.entries(L)) { const b = document.createElement('button'); b.className = 'chip'; b.dataset.k = k; b.textContent = t; b.addEventListener('click', () => psSetMode(k)); box.appendChild(b); }
     const mark = () => box.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.k === fx.psMode)); mark(); fxRefreshers.push(mark);
+    if (isPC) { const tb = box.querySelector('[data-k=tilt]'); if (tb) tb.textContent = '🖱 マウスで動かす'; }
     if (fx.psMode === 'tilt') { fx.psMode = 'off'; saveFX(); mark(); }   // 傾きは許可が要るので、開き直した時はオフから
   }
   for (const k of ['psCropAuto', 'psCropPrev']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); refreshFXPanel(); }); }
