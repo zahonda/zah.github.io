@@ -1151,7 +1151,7 @@
   <div class="prow"><span>光の反射の回数</span><input type="range" id="fxStPtBounces" min="1" max="12" step="1"><output id="oStPtBounces"></output></div>
   <div class="prow"><span>ノイズ除去（仕上げ）</span></div>
   <div class="chips" id="stPtDenoiseChips"></div>
-  <div class="pnote">光の計算は、光の線をでたらめな向きにたくさん飛ばして平均する方法なので、計算の回数が少ないと、ざらざらした点（ノイズ）が残ります。回数を増やすほどきれいになります（目安：パソコンは512〜2048回）。ノイズ除去は、輪郭を残したまま、平らな所のざらつきをならして仕上げます。強くするほどなめらかになりますが、細かい模様もぼけます。</div>
+  <div class="pnote">光の計算は、光の線をでたらめな向きにたくさん飛ばして平均する方法なので、計算の回数が少ないと、ざらざらした点（ノイズ）が残ります。回数を増やすほどきれいになります（目安：パソコンは512〜2048回）。ノイズ除去は、輪郭を残したまま、平らな所のざらつきをならして仕上げます。強くするほどなめらかになりますが、細かい模様もぼけます。<br>「AI（きれい・パソコン向け）」は、映画やBlenderでも使われるAIのノイズ除去（Intel Open Image Denoise）です。物の色と面の向きも手がかりにするので、模様やふちを残したまま、ざらつきだけを消します。計算は端末の中だけで行い、画像は外に送りません。初回だけAIの部品（約2MB）を読み込み、次からは保存したものを使います。WebGPU に対応したブラウザ（パソコンの Chrome・Edge など）で使えます。<b>iPhone・iPadには向きません</b>（メモリが足りずに失敗したり、とても時間がかかったりします）。使えない時は、自動でふつうのノイズ除去（中）で仕上げます。</div>
   <div class="prow"><span>計算の分け方（iPhoneで黒くなる時は細かく）</span></div>
   <div class="chips" id="stPtTilesChips"></div>
   <div class="pnote">iPhone・iPadは、1回の計算に時間がかかりすぎると、安全のためにGPUが計算を途中で打ち切ります。そうなるとモデルの所だけ真っ黒になります（形が細かいモデルほど起きやすい）。画面を細かいマスに分けて少しずつ計算すると防げます。「自動」はモデルの面の数と書き出しの大きさから決めます。それでも黒い時は「細かく」「とても細かく」にしてください（時間は少し長くなります）。</div>
@@ -10436,6 +10436,94 @@ function ptCleanFactory() {
   };
   return { clean, dispose: () => { for (const x of made) try { x.dispose(); } catch (e) {} } };
 }
+// ---- AIのノイズ除去（Intel Open Image Denoise を WebGPU で動かす）----
+// 部品（約160KB）と学習済みの重み（約1.8MB）を初回だけ読み込み、重みはブラウザに保存して次から通信なしで使う。計算は端末の中だけ
+const OIDN_LIB = 'https://cdn.jsdelivr.net/npm/oidn-web@0.5.0/dist/oidn.js';
+const OIDN_W = ['https://cdn.jsdelivr.net/gh/pissang/oidn-web@88cad2e3895f9227836596869faed6ccaa0b4c74/weights/rt_hdr_alb_nrm.tza',
+  'https://raw.githubusercontent.com/pissang/oidn-web/88cad2e3895f9227836596869faed6ccaa0b4c74/weights/rt_hdr_alb_nrm.tza'];
+let oidnUNet = null;
+async function oidnLoad() {
+  if (oidnUNet) return oidnUNet;
+  if (!navigator.gpu) throw new Error('このブラウザはWebGPUに対応していません');
+  const lib = await import(OIDN_LIB);
+  let buf = null, cache = null;
+  try { cache = await caches.open('arcam-oidn'); const r = await cache.match(OIDN_W[0]); if (r) buf = await r.arrayBuffer(); } catch (e) { cache = null; }
+  if (!buf) {
+    for (const u of OIDN_W) {
+      try { const r = await fetch(u); if (!r.ok) continue; const c = r.clone(); buf = await r.arrayBuffer(); if (cache) { try { await cache.put(OIDN_W[0], c); } catch (e) {} } break; } catch (e) {}
+    }
+  }
+  if (!buf) throw new Error('AIの部品を読み込めませんでした（通信を確認してください）');
+  oidnUNet = await lib.initUNetFromBuffer(buf, undefined, { aux: true, hdr: true });
+  return oidnUNet;
+}
+// AIへの手がかりの画像: 物の色（模様込み・光なし）と、面の向き。光の計算と同じカメラで描く（ふちは4倍のなめらかさで）
+function ptAuxImages(objs, cam, W, H, col) {
+  const meshes = []; for (const o of objs) o.traverse(m => { if (m.isMesh && m.visible) meshes.push(m); });
+  const save = meshes.map(m => m.material), made = [];
+  const root = new THREE.Scene(); root.children = objs.slice(); root.matrixWorldAutoUpdate = false;   // 親を変えずに、まとめて1回で描く
+  const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.UnsignedByteType });
+  const prevC = renderer.getClearColor(new THREE.Color()), prevA = renderer.getClearAlpha();
+  const draw = (kind) => {
+    meshes.forEach((m, i) => {
+      const mats = Array.isArray(save[i]) ? save[i] : [save[i]];
+      const nm = mats.map(q => {
+        let r;
+        if (kind === 'alb') {
+          const clear = (q.transmission || 0) > 0.5;   // ガラス・宝石は白（光をそのまま通す）
+          r = new THREE.MeshBasicMaterial({ color: clear ? 0xffffff : (q.color ? q.color.clone() : 0xffffff), map: clear ? null : (q.map || null),
+            vertexColors: !!q.vertexColors, side: q.side, alphaMap: q.alphaMap || null, alphaTest: q.alphaTest || (q.transparent && (q.opacity ?? 1) < 0.5 ? 0.5 : 0) });
+        } else {
+          r = new THREE.MeshNormalMaterial({ side: q.side, normalMap: q.normalMap || null, flatShading: !!q.flatShading });
+          if (q.normalScale) r.normalScale.copy(q.normalScale);
+        }
+        made.push(r); return r;
+      });
+      m.material = Array.isArray(save[i]) ? nm : nm[0];
+    });
+    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(root, cam);
+    const px = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px);
+    return px;
+  };
+  try {
+    const alb = draw('alb'), nrm = draw('nrm');
+    // 何もない所（背景）: 色は背景の色、向きは「なし」
+    for (let i = 0; i < W * H; i++) {
+      const k = i * 4;
+      if (alb[k + 3] < 8) { for (let c = 0; c < 3; c++) alb[k + c] = Math.max(0, Math.min(255, Math.round(col[k + c] * 255))); }
+      if (nrm[k + 3] < 8) { nrm[k] = nrm[k + 1] = nrm[k + 2] = 128; }
+      alb[k + 3] = nrm[k + 3] = 255;
+    }
+    return { albedo: { data: new Uint8ClampedArray(alb.buffer), width: W, height: H }, normal: { data: new Uint8ClampedArray(nrm.buffer), width: W, height: H } };
+  } finally {
+    meshes.forEach((m, i) => { m.material = save[i]; });
+    for (const r of made) r.dispose();
+    rt.dispose(); root.children = [];
+    renderer.setRenderTarget(null); renderer.setClearColor(prevC, prevA);
+  }
+}
+// 光の計算の結果を、AIでノイズ除去して画面に描く。できなければ false
+async function ptDenoiseAI(pt, objs, cam, isCancelled) {
+  const t = pt.target, W = t.width, H = t.height;
+  procShow('AIのノイズ除去の部品を読み込んでいます（初回だけ・約2MB）…', 0.99);
+  const unet = await oidnLoad();
+  if (isCancelled()) return false;
+  procShow('AIのノイズ除去の準備をしています…', 0.99); await sleep(20);
+  const col = new Float32Array(W * H * 4); renderer.readRenderTargetPixels(t, 0, 0, W, H, col);
+  const aux = ptAuxImages(objs, cam, W, H, col);
+  const out = await new Promise((res, rej) => {
+    const abort = unet.tileExecute({ color: { data: col, width: W, height: H }, albedo: aux.albedo, normal: aux.normal,
+      done: d => res(d), error: e => rej(e),
+      progress: (d, td, tile, i, n) => { procShow(`AIでノイズを取り除いています ${i + 1}/${n}`, 0.99); if (isCancelled()) { abort(); res(null); } } });
+  });
+  if (!out || !out.data) return false;
+  const d = out.data; for (let i = 3; i < d.length; i += 4) d[i] = col[i];   // 透明度は元のまま
+  const tex = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true;
+  const q = pt._quad, old = q.material.map; q.material.map = tex;
+  renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); renderer.clear(); q.render(renderer);
+  q.material.map = old; tex.dispose();
+  return true;
+}
 async function stuPathTrace(opt = {}) {
   if (!studio.on) setStudio(true);
   if (studio.exporting) return;
@@ -10536,7 +10624,14 @@ async function stuPathTrace(opt = {}) {
     }
     if (cancelled && pt.samples < 2) throw new Error('やめました');
     // ノイズ除去: 輪郭を残して、平らな所のざらつきをならす（ライブラリのノイズ除去を、仕上げの1回だけ描く）
-    const DN = { low: [3, 0.018], mid: [5, 0.03], high: [8, 0.05] }[fx.stPtDenoise];
+    let dnKind = fx.stPtDenoise;
+    if (dnKind === 'ai') {
+      let ok = false;
+      try { ok = await ptDenoiseAI(pt, objs, cam, () => cancelled); }
+      catch (e) { console.warn('oidn', e); toast('AIのノイズ除去ができなかったので、ふつうのノイズ除去（中）で仕上げました（' + (e.message || e) + '）', 4500); }
+      dnKind = ok ? 'done' : 'mid';
+    }
+    const DN = { low: [3, 0.018], mid: [5, 0.03], high: [8, 0.05] }[dnKind];
     if (DN && PTL.DenoiseMaterial) {
       procShow('ノイズを取り除いています…', 0.99); await sleep(20);
       const dm = new PTL.DenoiseMaterial({ map: pt.target.texture, blending: THREE.NoBlending, premultipliedAlpha: renderer.getContextAttributes().premultipliedAlpha });
@@ -18370,7 +18465,12 @@ function initFXPanel() {
   chipRow2('stAccumChips', { 0: 'オフ', 16: '16枚', 32: '32枚', 64: '64枚（最高）' }, 'stAccum');
   chipRow2('stMBSubChips', { 4: '4枚', 6: '6枚', 10: '10枚（なめらか）' }, 'stMBSub');
   chipRow2('stStyleChips', STU_STYLES, 'stStyle');
-  chipRow2('stPtDenoiseChips', { off: 'なし', low: '弱', mid: '中', high: '強' }, 'stPtDenoise');
+  chipRow2('stPtDenoiseChips', { off: 'なし', low: '弱', mid: '中', high: '強', ai: 'AI（きれい・パソコン向け）' }, 'stPtDenoise');
+  $('stPtDenoiseChips').addEventListener('click', () => {   // AIを選んだ時: 向かない端末なら知らせる
+    if (fx.stPtDenoise !== 'ai') return;
+    if (!navigator.gpu) toast('このブラウザはWebGPUに対応していないので、AIのノイズ除去は使えません（ふつうのノイズ除去「中」で仕上げます）', 4000);
+    else if (isIOS) toast('AIのノイズ除去はiPhone・iPadには向きません（メモリ不足で失敗しやすい）。失敗した時は、ふつうのノイズ除去で仕上げます', 4500);
+  });
   chipRow2('stPtTilesChips', { auto: '自動', 4: 'ふつう（4×4）', 8: '細かく（8×8）', 16: 'とても細かく（16×16）' }, 'stPtTiles');
   chipRow2('stToneChips', { off: 'オフ（素の状態）', neutral: 'Neutral（素直）', aces: 'ACES（映画）', agx: 'AgX（写真的）', cineon: 'フィルム' }, 'stTone');
   bind('fxStEV', 'stEV', v => (+v > 0 ? '+' : '') + (+v).toFixed(1) + ' EV', () => {});
