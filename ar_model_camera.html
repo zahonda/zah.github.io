@@ -1104,7 +1104,7 @@
   <div class="subh">色の仕上げ（トーンマッピング）</div>
   <div class="chips" id="stToneChips"></div>
   <div class="prow"><span>露出</span><input type="range" id="fxStEV" min="-2" max="2" step="0.1"><output id="oStEV"></output></div>
-  <div class="pnote">明るい所・色の濃い所を、画面に収まる明るさに直す方法です。Neutral＝色を素直に出す。ACES＝映画の業界標準（コントラストが強くドラマチック）。AgX＝強い光でも色が飛ばず、自然で写真的（最近のBlenderの標準）。フィルム＝昔のフィルムのような、やわらかく少しくすんだ色。露出は、写真の露出補正と同じで、＋で明るく、−で暗くします（1で2倍の明るさ）。画面・静止画・動画・パストレーシングのすべてに効きます。</div>
+  <div class="pnote">明るい所・色の濃い所を、画面に収まる明るさに直す方法です。オフ＝何も直さない素の状態（明るい所は白く飛びます。仕上げの違いを比べる時の基準に）。Neutral＝色を素直に出す（初期設定）。ACES＝映画の業界標準（コントラストが強くドラマチック）。AgX＝強い光でも色が飛ばず、自然で写真的（最近のBlenderの標準）。フィルム＝昔のフィルムのような、やわらかく少しくすんだ色。露出は、写真の露出補正と同じで、＋で明るく、−で暗くします（1で2倍の明るさ）。画面・静止画・動画・パストレーシングのすべてに効きます。</div>
   <div class="subh">材質（モデルの質感をまとめて変える）</div>
   <div class="chips" id="stMatChips"></div>
   <div class="prow"><label><input type="checkbox" id="stMatKeep"> 元の色や模様を生かす</label></div>
@@ -4531,7 +4531,7 @@ function disposeComposer() {
 // 組み直しが同時に走ると、効果が二重にかかる（白っぽくなる・ボケが残る）ので、1つずつ順番に行う
 let _rbBusy = null, _rbAgain = false;
 let toneFx = null;
-const STU_TONE = { neutral: ['NeutralToneMapping', 'NEUTRAL'], aces: ['ACESFilmicToneMapping', 'ACES_FILMIC'], agx: ['AgXToneMapping', 'AGX'], cineon: ['CineonToneMapping', 'CINEON'] };
+const STU_TONE = { off: ['NoToneMapping', 'LINEAR'], neutral: ['NeutralToneMapping', 'NEUTRAL'], aces: ['ACESFilmicToneMapping', 'ACES_FILMIC'], agx: ['AgXToneMapping', 'AGX'], cineon: ['CineonToneMapping', 'CINEON'] };
 function rebuildEffects() {
   if (_rbBusy) { _rbAgain = true; return _rbBusy; }
   _rbBusy = (async () => { try { do { _rbAgain = false; await rebuildEffectsNow(); } while (_rbAgain); } finally { _rbBusy = null; } })();
@@ -18281,7 +18281,7 @@ function initFXPanel() {
   chipRow2('stMBSubChips', { 4: '4枚', 6: '6枚', 10: '10枚（なめらか）' }, 'stMBSub');
   chipRow2('stStyleChips', STU_STYLES, 'stStyle');
   chipRow2('stPtTilesChips', { auto: '自動', 4: 'ふつう（4×4）', 8: '細かく（8×8）', 16: 'とても細かく（16×16）' }, 'stPtTiles');
-  chipRow2('stToneChips', { neutral: 'Neutral（素直）', aces: 'ACES（映画）', agx: 'AgX（写真的）', cineon: 'フィルム' }, 'stTone');
+  chipRow2('stToneChips', { off: 'オフ（素の状態）', neutral: 'Neutral（素直）', aces: 'ACES（映画）', agx: 'AgX（写真的）', cineon: 'フィルム' }, 'stTone');
   bind('fxStEV', 'stEV', v => (+v > 0 ? '+' : '') + (+v).toFixed(1) + ' EV', () => {});
   chipRow2('stMatChips', { off: 'そのまま', car: '車の塗装', velvet: 'ベルベット', pearl: '真珠・玉虫', glass: 'ガラス', gem: '宝石（分散）', brushed: 'ヘアライン金属', chrome: '鏡面の金属', gold: '金', ceramic: '陶器', wax: 'ろう（半透明）' }, 'stMat');
   $('stMatKeep').checked = fx.stMatKeep; fxRefreshers.push(() => { $('stMatKeep').checked = fx.stMatKeep; });
