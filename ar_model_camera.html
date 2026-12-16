@@ -2687,6 +2687,32 @@ $('fitBtn').addEventListener('click', () => {
 });
 
 // パソコン（マウス）かどうか。パソコンではマウス操作の説明を出す
+// 画面の描き方と同じ「スタジオの部屋の映り込み」（RoomEnvironment）を、光の計算でも使える形（正距円筒の画像）に作る
+// これがないと、金属や光沢のある物に映り込む明るい窓（ライトの板）がなく、光の計算の方がくすんで見える
+function ptRoomEquirect() {
+  if (studio.roomEq) return studio.roomEq;
+  const envScene = new RoomEnvironment();
+  const crt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
+  const cc = new THREE.CubeCamera(0.05, 100, crt); cc.update(renderer, envScene);
+  const W = 512, H = 256, rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType, depthBuffer: false });
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { envMap: { value: crt.texture } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `uniform samplerCube envMap; varying vec2 vUv;
+      void main(){ float phi = (vUv.x - 0.5) * 6.28318530718, th = (vUv.y - 0.5) * 3.14159265359;
+        vec3 d = vec3(cos(th) * cos(phi), sin(th), cos(th) * sin(phi)); gl_FragColor = vec4(textureCube(envMap, d).rgb, 1.0); }`,
+    depthTest: false, depthWrite: false, toneMapped: false,
+  });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat), sc = new THREE.Scene(); sc.add(q);
+  const prevRT = renderer.getRenderTarget(), prevTM = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setRenderTarget(rt); renderer.render(sc, new THREE.Camera()); 
+  const data = new Float32Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, data);
+  renderer.setRenderTarget(prevRT); renderer.toneMapping = prevTM;
+  const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat, THREE.FloatType);
+  tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.LinearSRGBColorSpace; tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+  rt.dispose(); crt.dispose(); mat.dispose(); q.geometry.dispose(); envScene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  return (studio.roomEq = tex);
+}
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isPC = !('ontouchstart' in window) && window.matchMedia && matchMedia('(pointer: fine)').matches;
 if (isPC) { const h = $('startPcHint'); if (h) h.hidden = false; }
@@ -10446,8 +10472,13 @@ async function stuPathTrace(opt = {}) {
     }
     if (!objs.length) throw new Error('モデルがありません');
     // 床
-    if (fx.stFloor || fx.stBg === 'cyc') {
-      const floor = new THREE.Mesh(new THREE.CircleGeometry(studio.R * 80, 96), new THREE.MeshStandardMaterial({ color: new THREE.Color(fx.stBg === "hdri" ? "#808080" : fx.stC2), roughness: 0.9 }));
+    // 単色の暗い背景では、画面の床は「影を受けるだけで見えない」ので、光の計算でも床を置かない
+    // （置くと、暗い床が金属などに映り込み、画面よりくすんで見える。暗い背景では影はもともと見えない）
+    const bgLum = fx.stBg === 'solid' ? new THREE.Color(fx.stC1).getHSL({}).l : 1;
+    if (fx.stBg === 'cyc' || (fx.stFloor && bgLum > 0.35)) {
+      // 床の色: 画面と同じに（ホリゾントは床の色、単色の背景は背景の色。単色の時の床は影を受けるだけで、色は背景と同じに見せている）
+      const fc = fx.stBg === 'hdri' ? '#808080' : fx.stBg === 'solid' ? fx.stC1 : fx.stC2;
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(studio.R * 80, 96), new THREE.MeshStandardMaterial({ color: new THREE.Color(fc), roughness: 0.9 }));
       floor.rotation.x = -Math.PI / 2; floor.position.copy(studio.floor.position); floor.updateMatrixWorld(true);
       objs.push(floor);
     }
@@ -10469,7 +10500,9 @@ async function stuPathTrace(opt = {}) {
     if (fx.stBg === 'hdri' && studio.hdr) { ptScene.background = studio.hdrEq || studio.hdr; ptScene.backgroundBlurriness = fx.stBlur * 0.6; }
     else if (fx.stBg === 'solid') ptScene.background = new THREE.Color(fx.stC1);
     else ptScene.background = grad;
-    ptScene.environment = fx.stHdrEnv && studio.hdr ? (studio.hdrEq || studio.hdr) : envGrad;
+    // 環境光: 画面と同じもの（360°写真、なければスタジオの部屋の映り込み）。作れない時だけ上下の色のグラデーション
+    let roomEq = null; if (!(fx.stHdrEnv && studio.hdr)) { try { roomEq = ptRoomEquirect(); } catch (e) { console.warn('roomEq', e); } }
+    ptScene.environment = fx.stHdrEnv && studio.hdr ? (studio.hdrEq || studio.hdr) : (roomEq || envGrad);
     ptScene.environmentIntensity = fx.stEnv;
     ptScene.backgroundRotation.set(0, -fx.stHdrYaw * Math.PI / 180, 0); ptScene.environmentRotation.set(0, -fx.stHdrYaw * Math.PI / 180, 0);
     // カメラ（レンズ）: 被写界深度がオンなら、F値とピントの距離を計算に入れる
