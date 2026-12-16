@@ -96,6 +96,9 @@
     box-sizing:border-box;padding-top:env(safe-area-inset-top);padding-bottom:var(--sab)}
   #resVideo,#resImg{flex:1 1 auto;min-height:0;width:100%;object-fit:contain;border-radius:10px;background:#000}
   .row{display:flex;gap:12px;flex:none}
+  #upRow{align-items:center;gap:8px;font-size:13px;color:#ddd}
+  #upRow button{height:36px;padding:0 14px;border-radius:18px;font-size:14px;background:#333;color:#fff}
+  #upRow[hidden]{display:none}
   .row button{height:44px;padding:0 20px;border-radius:22px;border:none;font-size:15px}
   #saveBtn{background:#2f7cf6;color:#fff}
   #closeBtn{background:#444;color:#fff}
@@ -1151,6 +1154,10 @@
   <h4>📸 スタジオ撮影：静止画の書き出し</h4>
   <div class="subh">大きさ・背景</div>
   <div class="chips" id="stStillChips"></div>
+  <div class="subh">AIで拡大（アップスケーリング）</div>
+  <div class="chips" id="stUpAIChips"></div>
+  <div class="chips" id="stUpKindChips"></div>
+  <div class="pnote">書き出した静止画（⚪ 白・🟡 黄のどちらも）を、AIで2倍・4倍の大きさに広げてから保存します。書き出した後の画面の「🔍 2倍」「🔍 4倍」でも、見てから広げられます。CG向け＝輪郭や平らな面をくっきり。写真向け＝ざらつきや圧縮の乱れも整えて自然に（写真から3D背景を使った場面に）。🟡を小さめ（1920×1080など）で計算してから2倍に広げると、4Kを直接計算するよりずっと早く仕上がります。AIは、ない細部を「それらしく描き足す」ので、大きく描いた本物の細部とは少し違います（細かい文字や模様が変わることがあります）。初回だけAIの部品を読み込みます（2倍・4倍・写真向けで別々。数十MB）。計算は端末の中だけで、画像は外に送りません。深度・マスク・奥行きレイヤーも、同じ大きさに（AIを使わず）引き伸ばします。<b>iPhone・iPadでは時間がかかり、大きな画像（約1600万画素を超える）は作れません</b>。パソコン（WebGPU）向けの機能です。</div>
   <div class="prow"><label><input type="checkbox" id="stTransparent"> 背景を透明にする（PNG）</label></div>
   <div class="pnote">書き出し方は2つあります。画面の右の丸いボタン（シャッター）と同じ色の印を付けています。<br>⚪ 白＝静止画（画面と同じ描き方＋累積）：速くて安定。iPhoneでもいつも書き出せます。<br>🟡 黄＝写真のような光の計算（パストレーシング）：光の反射まで計算して一番本物らしいが、とても重い。iPhoneでは失敗する（モデルが黒くなる）ことがあります。<br>（🔴 赤＝動画は「動画の書き出し」の欄）</div>
   <div class="subh">⚪ 白：静止画（画面と同じ描き方＋累積）</div>
@@ -1512,6 +1519,7 @@
       <button id="saveBtn">保存・共有</button>
       <button id="closeBtn">閉じる</button>
     </div>
+    <div class="row" id="upRow" hidden><span>AIで拡大</span><button id="upBtn2">🔍 2倍</button><button id="upBtn4">🔍 4倍</button><span id="upKindLbl"></span></div>
   </div>
 </div>
 <div id="editor" hidden>
@@ -4445,7 +4453,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'turn', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'turn', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
@@ -10325,6 +10333,104 @@ function stuStillSize() {
   if (fx.stStill === 'screen2') { const k = Math.min(2, 4096 / Math.max(window.innerWidth, window.innerHeight) / Math.min(window.devicePixelRatio, 2)); return [Math.round(window.innerWidth * Math.min(window.devicePixelRatio, 2) * k / 2) * 2, Math.round(window.innerHeight * Math.min(window.devicePixelRatio, 2) * k / 2) * 2]; }
   return STU_SIZE[fx.stStill] || [1920, 1080];
 }
+// ---- AIで拡大（アップスケーリング）: Swin2SR を transformers.js で動かす。画像を小さなマスに分けて広げ、つなぎ合わせる ----
+const UP_AI = { cg2: ['Xenova/swin2SR-classical-sr-x2-64', 2], cg4: ['Xenova/swin2SR-classical-sr-x4-64', 4], photo4: ['Xenova/swin2SR-realworld-sr-x4-64-bsrgan-psnr', 4] };
+const _upPipe = {};
+async function upLoad(key) {
+  if (_upPipe[key]) return _upPipe[key];
+  if (!_p3Tf) _p3Tf = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');
+  const tf = await _p3Tf; tf.env.allowLocalModels = false;
+  const files = {};
+  const prog = d => {
+    if (d.status === 'progress' && d.total) { files[d.file] = [d.loaded, d.total]; const L = Object.values(files).reduce((a, x) => a + x[0], 0), T = Object.values(files).reduce((a, x) => a + x[1], 0); procShow(`拡大のAIを読み込んでいます ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（初回だけ）`, 0.02 + 0.2 * L / T); }
+  };
+  const id = UP_AI[key][0], tries = navigator.gpu ? [['webgpu', 'fp16'], ['webgpu', 'fp32'], ['wasm', 'q8'], ['wasm', 'fp32']] : [['wasm', 'q8'], ['wasm', 'fp32']];
+  let err = null;
+  for (const [device, dtype] of tries) {
+    try { const pipe = await tf.pipeline('image-to-image', id, { device, dtype, progress_callback: prog }); _upPipe[key] = { pipe, tf, device }; return _upPipe[key]; }
+    catch (e) { err = e; console.warn('upscale load', device, dtype, e); }
+  }
+  throw err || new Error('拡大のAIを読み込めませんでした');
+}
+const _blobImg = b => new Promise((ok, ng) => { const u = URL.createObjectURL(b), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = e => { URL.revokeObjectURL(u); ng(new Error('画像を読めませんでした')); }; i.src = u; });
+// AIを使わずに、同じ大きさへ引き伸ばす（深度・マスク・レイヤー用）
+async function upResizePlain(blob, W, H) {
+  const im = await _blobImg(blob), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, H);
+  return await new Promise(r => c.toBlob(r, 'image/png'));
+}
+async function aiUpscale(blob, scale, kind) {
+  const key = kind === 'photo' ? 'photo4' : (scale === 4 ? 'cg4' : 'cg2'), mScale = UP_AI[key][1];
+  const im = await _blobImg(blob), W = im.naturalWidth, H = im.naturalHeight, OW = W * scale, OH = H * scale;
+  const maxPx = isIOS ? 16.7e6 : 64e6;
+  if (OW * OH > maxPx) throw new Error(`${OW}×${OH} は大きすぎます（${isIOS ? 'iPhone・iPadは約1600万画素まで' : '約6400万画素まで'}）。2倍にするか、小さいサイズで書き出してください`);
+  const { pipe, tf, device } = await upLoad(key);
+  let cancelled = false; const prevCancel = studio.cancel;
+  studio.cancel = () => { cancelled = true; }; $('procCancel').hidden = false;
+  const prevZ = $('proc').style.zIndex; $('proc').style.zIndex = 60;   // 結果の画面の上に出す
+  try {
+    const src = document.createElement('canvas'); src.width = W; src.height = H;
+    const sg = src.getContext('2d', { willReadFrequently: true }); sg.drawImage(im, 0, 0);
+    const sd = sg.getImageData(0, 0, W, H).data;
+    let hasA = false; for (let i = 3; i < sd.length; i += 4) if (sd[i] < 255) { hasA = true; break; }
+    const out = document.createElement('canvas'); out.width = OW; out.height = OH;
+    const og = out.getContext('2d');
+    // マス: 中身 T×T（8の倍数）＋まわりに重ね P（つなぎ目が出ないように、重ねた所は捨てる）
+    const T = isIOS ? 96 : (device === 'webgpu' ? 192 : 128), P = 16;
+    const nx = Math.ceil(W / T), ny = Math.ceil(H / T), N = nx * ny;
+    const tc = document.createElement('canvas'), tg = tc.getContext('2d', { willReadFrequently: true });
+    const t0 = performance.now(); let k = 0;
+    for (let ty = 0; ty < ny; ty++) for (let tx = 0; tx < nx; tx++) {
+      if (cancelled) throw new Error('やめました');
+      const x0 = tx * T, y0 = ty * T, x1 = Math.min(W, x0 + T), y1 = Math.min(H, y0 + T);
+      const ax = Math.max(0, x0 - P), ay = Math.max(0, y0 - P), bx = Math.min(W, x1 + P), by = Math.min(H, y1 + P);
+      const tw = bx - ax, th = by - ay;
+      tc.width = tw; tc.height = th; tg.clearRect(0, 0, tw, th);
+      tg.fillStyle = '#000'; tg.fillRect(0, 0, tw, th); tg.drawImage(src, ax, ay, tw, th, 0, 0, tw, th);   // 透明な所は黒で（透明度は後で別に付ける）
+      const td = tg.getImageData(0, 0, tw, th).data, rgb = new Uint8ClampedArray(tw * th * 3);
+      for (let i = 0, j = 0; i < td.length; i += 4, j += 3) { rgb[j] = td[i]; rgb[j + 1] = td[i + 1]; rgb[j + 2] = td[i + 2]; }
+      let r = await pipe(new tf.RawImage(rgb, tw, th, 3)); if (Array.isArray(r)) r = r[0];
+      const rw = r.width, ch = r.channels || 3, rd = r.data;
+      // AIの結果の中から、重ねた所を除いた中身だけを取り出す（AIは「8の倍数」に足して計算することがあるので、左上から必要な分だけ使う）
+      const cx = (x0 - ax) * mScale, cy = (y0 - ay) * mScale, cw = (x1 - x0) * mScale, chh = (y1 - y0) * mScale;
+      const id = og.createImageData(cw, chh), o = id.data;
+      for (let yy = 0; yy < chh; yy++) for (let xx = 0; xx < cw; xx++) {
+        const si = ((cy + yy) * rw + (cx + xx)) * ch, di = (yy * cw + xx) * 4;
+        o[di] = rd[si]; o[di + 1] = rd[si + 1]; o[di + 2] = rd[si + 2]; o[di + 3] = 255;
+      }
+      if (mScale === scale) og.putImageData(id, x0 * scale, y0 * scale);
+      else { const q = document.createElement('canvas'); q.width = cw; q.height = chh; q.getContext('2d').putImageData(id, 0, 0); og.imageSmoothingQuality = 'high'; og.drawImage(q, x0 * scale, y0 * scale, (x1 - x0) * scale, (y1 - y0) * scale); }   // 写真向けの2倍: 4倍で広げてから半分に
+      k++;
+      const el = (performance.now() - t0) / 1000, rest = el / k * (N - k);
+      procShow(`AIで${scale}倍に拡大しています ${k}/${N}（${OW}×${OH}・残り約${Math.ceil(rest)}秒）`, 0.22 + 0.76 * k / N);
+      await sleep(0);
+    }
+    if (hasA) {   // 透明度: AIを使わずに引き伸ばして付け直す
+      const a = document.createElement('canvas'); a.width = OW; a.height = OH; const ag = a.getContext('2d');
+      ag.imageSmoothingQuality = 'high'; ag.drawImage(src, 0, 0, OW, OH);
+      const ad = ag.getImageData(0, 0, OW, OH).data, od = og.getImageData(0, 0, OW, OH);
+      for (let i = 3; i < ad.length; i += 4) od.data[i] = ad[i];
+      og.putImageData(od, 0, 0);
+    }
+    procShow('拡大した画像を保存の形にしています…', 0.99); await sleep(20);
+    const res = await new Promise(r => out.toBlob(r, 'image/png'));
+    if (!res) throw new Error('画像にできませんでした（大きすぎる時は2倍で）');
+    return res;
+  } finally { studio.cancel = prevCancel; $('procCancel').hidden = true; $('proc').style.zIndex = prevZ; }
+}
+// 書き出した一式（本体＋深度・マスク・レイヤー）をまとめて拡大。本体はAI、ほかは同じ大きさに引き伸ばす
+async function upscaleSet(main, extras, scale, kind) {
+  const big = await aiUpscale(main, scale, kind);
+  const im = await _blobImg(big), out = [];
+  for (const f of extras) out.push(f.type && f.type.startsWith('image') ? new File([await upResizePlain(f, im.naturalWidth, im.naturalHeight)], f.name, { type: 'image/png' }) : f);
+  return { main: big, extras: out };
+}
+async function stuMaybeUpscale(blob, extras) {
+  const sc = fx.stUpAI === '4' ? 4 : fx.stUpAI === '2' ? 2 : 0;
+  if (!sc || !blob) return { main: blob, extras };
+  try { return await upscaleSet(blob, extras, sc, fx.stUpKind); }
+  catch (e) { procShow(''); if (e.message !== 'やめました') toast('AIで拡大できなかったので、元の大きさで出します: ' + (e.message || e), 5000); return { main: blob, extras }; }
+}
 async function stuExportStill() {
   if (!studio.on) setStudio(true);
   if (studio.exporting) return;
@@ -10363,7 +10469,9 @@ async function stuExportStill() {
     if (blob && fx.stDepthOut) { const b = await stuAuxPass('depth', W, H); if (b) extra.push(new File([b], 'depth.png', { type: 'image/png' })); }
     if (blob && fx.stMaskOut) { const b = await stuAuxPass('mask', W, H); if (b) extra.push(new File([b], 'mask.png', { type: 'image/png' })); }
     if (blob && fx.stLayerOut) { procShow('奥行きレイヤーに分けています…', 0.95); extra.push(...await stuDepthLayers(blob, W, H)); }
-    procShow(''); stuTimeEnd(); scene.background = prevBg; stuRestoreSize();
+    stuTimeEnd(); scene.background = prevBg; stuRestoreSize();
+    if (blob) { const u = await stuMaybeUpscale(blob, extra); blob = u.main; extra.splice(0, extra.length, ...u.extras); }
+    procShow('');
     if (blob && extra.length) showResults([new File([blob], 'render.png', { type: 'image/png' }), ...extra]);
     else if (blob) showResult(blob, 'image/png'); else toast('書き出せませんでした（大きすぎる時は小さいサイズで）', 3000);
   } catch (e) {
@@ -10774,7 +10882,8 @@ async function stuPathTrace(opt = {}) {
       const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(canvas, 0, 0, W, H);
       procShow(''); ptResult = c;
     } else {
-      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      let blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      if (blob && fx.stUpAI !== 'off') { stuRestoreSize(); blob = (await stuMaybeUpscale(blob, [])).main; }
       procShow('');
       if (blob) showResult(blob, 'image/png');
       if (cancelled) toast('途中までの画像を書き出しました', 2000);
@@ -18595,6 +18704,9 @@ function initFXPanel() {
   chipRow2('stAccumChips', { 0: 'オフ', 16: '16枚', 32: '32枚', 64: '64枚（最高）' }, 'stAccum');
   chipRow2('stMBSubChips', { 4: '4枚', 6: '6枚', 10: '10枚（なめらか）' }, 'stMBSub');
   chipRow2('stStyleChips', STU_STYLES, 'stStyle');
+  chipRow2('stUpAIChips', { off: '拡大しない', 2: 'AIで2倍', 4: 'AIで4倍' }, 'stUpAI');
+  chipRow2('stUpKindChips', { cg: 'CG向け（くっきり）', photo: '写真向け（自然）' }, 'stUpKind');
+  $('stUpAIChips').addEventListener('click', () => { if (fx.stUpAI !== 'off' && isIOS) toast('iPhone・iPadでは拡大に時間がかかります。大きな画像は作れないので、2倍・小さめのサイズで使ってください', 4500); });
   chipRow2('stKeyShapeChips', { round: '丸い光（今まで通り）', box: 'ソフトボックス（四角）', strip: 'ストリップ（細長い）' }, 'stKeyShape');
   $('stKeyShapeChips').addEventListener('click', () => { if (!studio.on) setStudio(true); });
   bind('fxStFogDen', 'stFogDen', v => Math.round(v * 100) + '%', () => {});
@@ -20490,6 +20602,7 @@ function showResult(blob, type) {
   if (isImg) { v.style.display = 'none'; v.removeAttribute('src'); img.style.display = 'block'; img.src = url; }
   else { img.style.display = 'none'; v.style.display = 'block'; v.muted = true; v.src = url; v.play().catch(() => {}); }
   $('editBtn').hidden = isImg;
+  upRowShow();
   if (isImg || ext !== 'mp4') $('saveBtn').textContent = '保存・共有';
   $('modal').hidden = false;
 }
@@ -20507,8 +20620,31 @@ function showResults(files) {
   fixTok++; $('saveBtn').disabled = false;
   $('saveBtn').textContent = `${files.length}枚を保存・共有`;
   $('editBtn').hidden = true;
+  upRowShow();
   $('modal').hidden = false;
 }
+
+// 書き出した後に「AIで拡大」: 1枚の画像、またはスタジオ撮影の一式（render.png ＋ 深度など）の時だけ出す
+function upRowShow() {
+  const f = resultFiles[0];
+  const ok = f && f.type && f.type.startsWith('image') && (resultFiles.length === 1 || f.name === 'render.png');
+  $('upRow').hidden = !ok;
+  $('upKindLbl').textContent = fx.stUpKind === 'photo' ? '（写真向け）' : '（CG向け）';
+}
+for (const sc of [2, 4]) $('upBtn' + sc).addEventListener('click', async () => {
+  const f = resultFiles[0]; if (!f || $('upRow').hidden) return;
+  if (studio.exporting) return toast('ほかの書き出しが終わってから押してください', 2000);
+  $('upRow').hidden = true;
+  try {
+    const u = await upscaleSet(f, resultFiles.slice(1), sc, fx.stUpKind);
+    procShow('');
+    if (u.extras.length) showResults([new File([u.main], 'render.png', { type: 'image/png' }), ...u.extras]); else showResult(u.main, 'image/png');
+    const im = await _blobImg(u.main); toast(`AIで${sc}倍に拡大しました（${im.naturalWidth}×${im.naturalHeight}）`, 2400);
+  } catch (e) {
+    procShow(''); upRowShow();
+    if (e.message !== 'やめました') toast('AIで拡大できませんでした: ' + (e.message || e), 5000);
+  }
+});
 
 // パソコン: 共有ではなく、保存先（デスクトップなど）を選んで保存する
 if (isPC) $('pcSaveBtn').hidden = false;
