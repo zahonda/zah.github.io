@@ -81,7 +81,7 @@
     background:rgba(0,0,0,.55);padding:6px 12px;border-radius:12px;font-size:12px;width:max-content;max-width:88vw;text-align:center;box-sizing:border-box;
     z-index:4;transition:opacity .6s;pointer-events:none}
   #toast{pointer-events:none;white-space:pre-line;position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);
-    padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;display:none;max-width:80vw;text-align:center}
+    padding:10px 16px;border-radius:10px;font-size:14px;z-index:80;display:none;max-width:80vw;text-align:center}
   #start{position:fixed;inset:0;z-index:30;background:#0b0f17;display:flex;flex-direction:column;
     align-items:center;justify-content:center;padding:24px;text-align:center;gap:14px}
   #start h1{font-size:22px;margin:0}
@@ -1520,6 +1520,7 @@
       <button id="closeBtn">閉じる</button>
     </div>
     <div class="row" id="upRow" hidden><span>AIで拡大</span><button id="upBtn2">🔍 2倍</button><button id="upBtn4">🔍 4倍</button><span id="upKindLbl"></span></div>
+    <div id="upMsg" hidden style="flex:none;max-width:94%;font-size:12px;line-height:1.5;color:#ffb4a8;background:#2a1412;border-radius:8px;padding:6px 10px;white-space:pre-wrap;word-break:break-all;user-select:text;-webkit-user-select:text"></div>
   </div>
 </div>
 <div id="editor" hidden>
@@ -10336,7 +10337,7 @@ function stuStillSize() {
 // ---- AIで拡大（アップスケーリング）: Swin2SR を transformers.js で動かす。画像を小さなマスに分けて広げ、つなぎ合わせる ----
 const UP_AI = { cg2: ['Xenova/swin2SR-classical-sr-x2-64', 2], cg4: ['Xenova/swin2SR-classical-sr-x4-64', 4], photo4: ['Xenova/swin2SR-realworld-sr-x4-64-bsrgan-psnr', 4] };
 const _upPipe = {};
-async function upLoad(key) {
+async function upLoad(key, opt) {
   if (_upPipe[key]) return _upPipe[key];
   if (!_p3Tf) _p3Tf = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');
   const tf = await _p3Tf; tf.env.allowLocalModels = false;
@@ -10345,12 +10346,12 @@ async function upLoad(key) {
     if (d.status === 'progress' && d.total) { files[d.file] = [d.loaded, d.total]; const L = Object.values(files).reduce((a, x) => a + x[0], 0), T = Object.values(files).reduce((a, x) => a + x[1], 0); procShow(`拡大のAIを読み込んでいます ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（初回だけ）`, 0.02 + 0.2 * L / T); }
   };
   const id = UP_AI[key][0], tries = navigator.gpu ? [['webgpu', 'fp16'], ['webgpu', 'fp32'], ['wasm', 'q8'], ['wasm', 'fp32']] : [['wasm', 'q8'], ['wasm', 'fp32']];
-  let err = null;
-  for (const [device, dtype] of tries) {
-    try { const pipe = await tf.pipeline('image-to-image', id, { device, dtype, progress_callback: prog }); _upPipe[key] = { pipe, tf, device }; return _upPipe[key]; }
-    catch (e) { err = e; console.warn('upscale load', device, dtype, e); }
+  const errs = [];
+  for (const [device, dtype] of (opt && opt.cpu ? tries.filter(t => t[0] === 'wasm') : tries)) {
+    try { procShow(`拡大のAIを準備しています（${device === 'webgpu' ? 'GPU' : 'CPU'}・${dtype}）…`, 0.02); const pipe = await tf.pipeline('image-to-image', id, { device, dtype, progress_callback: prog }); _upPipe[key] = { pipe, tf, device }; return _upPipe[key]; }
+    catch (e) { errs.push(`${device}/${dtype}: ${e && e.message ? e.message : e}`); console.warn('upscale load', device, dtype, e); }
   }
-  throw err || new Error('拡大のAIを読み込めませんでした');
+  throw new Error('拡大のAIを読み込めませんでした（' + id + '）\n' + errs.join('\n'));
 }
 const _blobImg = b => new Promise((ok, ng) => { const u = URL.createObjectURL(b), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = e => { URL.revokeObjectURL(u); ng(new Error('画像を読めませんでした')); }; i.src = u; });
 // AIを使わずに、同じ大きさへ引き伸ばす（深度・マスク・レイヤー用）
@@ -10364,7 +10365,7 @@ async function aiUpscale(blob, scale, kind) {
   const im = await _blobImg(blob), W = im.naturalWidth, H = im.naturalHeight, OW = W * scale, OH = H * scale;
   const maxPx = isIOS ? 16.7e6 : 64e6;
   if (OW * OH > maxPx) throw new Error(`${OW}×${OH} は大きすぎます（${isIOS ? 'iPhone・iPadは約1600万画素まで' : '約6400万画素まで'}）。2倍にするか、小さいサイズで書き出してください`);
-  const { pipe, tf, device } = await upLoad(key);
+  let { pipe, tf, device } = await upLoad(key);
   let cancelled = false; const prevCancel = studio.cancel;
   studio.cancel = () => { cancelled = true; }; $('procCancel').hidden = false;
   const prevZ = $('proc').style.zIndex; $('proc').style.zIndex = 60;   // 結果の画面の上に出す
@@ -10389,7 +10390,16 @@ async function aiUpscale(blob, scale, kind) {
       tg.fillStyle = '#000'; tg.fillRect(0, 0, tw, th); tg.drawImage(src, ax, ay, tw, th, 0, 0, tw, th);   // 透明な所は黒で（透明度は後で別に付ける）
       const td = tg.getImageData(0, 0, tw, th).data, rgb = new Uint8ClampedArray(tw * th * 3);
       for (let i = 0, j = 0; i < td.length; i += 4, j += 3) { rgb[j] = td[i]; rgb[j + 1] = td[i + 1]; rgb[j + 2] = td[i + 2]; }
-      let r = await pipe(new tf.RawImage(rgb, tw, th, 3)); if (Array.isArray(r)) r = r[0];
+      let r;
+      try { r = await pipe(new tf.RawImage(rgb, tw, th, 3)); }
+      catch (e) {   // GPUで計算できない時は、CPUで読み込み直してやり直す
+        if (device !== 'webgpu') throw new Error('AIの計算で失敗しました（CPU）: ' + (e && e.message ? e.message : e));
+        console.warn('upscale gpu run', e); delete _upPipe[key];
+        try { ({ pipe, tf, device } = await upLoad(key, { cpu: true })); } catch (e2) { throw new Error('AIの計算で失敗しました（GPU）: ' + (e && e.message ? e.message : e) + '\n' + (e2.message || e2)); }
+        r = await pipe(new tf.RawImage(rgb, tw, th, 3));
+      }
+      if (Array.isArray(r)) r = r[0];
+      if (!r || !r.data || !r.width) throw new Error('AIの結果が読めませんでした');
       const rw = r.width, ch = r.channels || 3, rd = r.data;
       // AIの結果の中から、重ねた所を除いた中身だけを取り出す（AIは「8の倍数」に足して計算することがあるので、左上から必要な分だけ使う）
       const cx = (x0 - ax) * mScale, cy = (y0 - ay) * mScale, cw = (x1 - x0) * mScale, chh = (y1 - y0) * mScale;
@@ -20569,7 +20579,7 @@ function stamp() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
-function clearResults() { resultURLs.forEach(u => URL.revokeObjectURL(u)); resultURLs = []; resultFiles = []; $('resGrid').innerHTML = ''; }
+function clearResults() { const um = document.getElementById('upMsg'); if (um) um.hidden = true; resultURLs.forEach(u => URL.revokeObjectURL(u)); resultURLs = []; resultFiles = []; $('resGrid').innerHTML = ''; }
 
 let fixTok = 0;
 function showResult(blob, type) {
@@ -20628,21 +20638,21 @@ function showResults(files) {
 function upRowShow() {
   const f = resultFiles[0];
   const ok = f && f.type && f.type.startsWith('image') && (resultFiles.length === 1 || f.name === 'render.png');
-  $('upRow').hidden = !ok;
+  $('upRow').hidden = !ok; if (!ok) $('upMsg').hidden = true;
   $('upKindLbl').textContent = fx.stUpKind === 'photo' ? '（写真向け）' : '（CG向け）';
 }
 for (const sc of [2, 4]) $('upBtn' + sc).addEventListener('click', async () => {
   const f = resultFiles[0]; if (!f || $('upRow').hidden) return;
   if (studio.exporting) return toast('ほかの書き出しが終わってから押してください', 2000);
-  $('upRow').hidden = true;
+  $('upRow').hidden = true; $('upMsg').hidden = true;
   try {
     const u = await upscaleSet(f, resultFiles.slice(1), sc, fx.stUpKind);
     procShow('');
     if (u.extras.length) showResults([new File([u.main], 'render.png', { type: 'image/png' }), ...u.extras]); else showResult(u.main, 'image/png');
     const im = await _blobImg(u.main); toast(`AIで${sc}倍に拡大しました（${im.naturalWidth}×${im.naturalHeight}）`, 2400);
   } catch (e) {
-    procShow(''); upRowShow();
-    if (e.message !== 'やめました') toast('AIで拡大できませんでした: ' + (e.message || e), 5000);
+    procShow(''); upRowShow(); console.error('upscale', e);
+    if (e.message !== 'やめました') { const m = $('upMsg'); m.textContent = 'AIで拡大できませんでした:\n' + (e && e.message ? e.message : e); m.hidden = false; }
   }
 });
 
