@@ -1046,15 +1046,24 @@
   <div class="prow"><span>キーの方位</span><input type="range" id="fxStKeyAz" min="-180" max="180" step="1"><output id="oStKeyAz"></output></div>
   <div class="prow"><span>キーの高さ</span><input type="range" id="fxStKeyEl" min="5" max="90" step="1"><output id="oStKeyEl"></output></div>
   <div class="prow"><span>キーの色</span><input type="color" id="stKeyC"></div>
+  <div class="prow"><span>光の形（面光源）</span></div>
+  <div class="chips" id="stKeyShapeChips"></div>
+  <div class="pnote">本物の照明は、大きさのある「面」から光が出ます。光の面が大きいほど影のふちがやわらかくなり、金属やつやのある物には、その形がそのまま映り込みます。丸い光＝丸い照明（今まで通り）。ソフトボックス＝撮影用の四角い箱の照明で、四角い映り込みになります。ストリップ＝縦に細長い照明で、車や瓶のふちに細長い光の線が入ります。光の面の大きさは「影」の欄の「光の大きさ（影のやわらかさ）」で変わります。画面・静止画・動画・光の計算（🟡）のすべてに効きます。</div>
   <div class="subh">フィル・リム</div>
   <div class="prow"><span>フィル</span><input type="range" id="fxStFill" min="0" max="3" step="0.05"><output id="oStFill"></output></div>
   <div class="prow"><span>リム（輪郭）</span><input type="range" id="fxStRim" min="0" max="4" step="0.05"><output id="oStRim"></output></div>
   <div class="subh">影</div>
-  <div class="prow"><span>影のやわらかさ</span><input type="range" id="fxStSoft" min="0" max="1" step="0.02"><output id="oStSoft"></output></div>
+  <div class="prow"><span>光の大きさ（影のやわらかさ）</span><input type="range" id="fxStSoft" min="0" max="1" step="0.02"><output id="oStSoft"></output></div>
   <div class="prow"><label><input type="checkbox" id="stFloor"> 床に影を落とす</label></div>
   <div class="prow"><span>影の濃さ</span><input type="range" id="fxStShadow" min="0" max="1" step="0.02"><output id="oStShadow"></output></div>
   <div class="prow"><span>接地の暗み</span><input type="range" id="fxStAO" min="0" max="1" step="0.02"><output id="oStAO"></output></div>
   <div class="pnote">キー（主光源・影を落とす）・フィル（影側を明るく）・リム（後ろから輪郭を光らせる）の3灯。向きはカメラから見た向きなので、カメラを回しても照らされ方の雰囲気は変わりません。</div>
+  <div class="subh">霧・光の筋（空気中の光）</div>
+  <div class="prow"><label><input type="checkbox" id="stFog"> 霧を出す（光の筋が見える）</label></div>
+  <div class="prow"><span>霧の濃さ</span><input type="range" id="fxStFogDen" min="0.02" max="1.5" step="0.01"><output id="oStFogDen"></output></div>
+  <div class="prow"><span>光の方を見ると明るく光る（前に散る強さ）</span><input type="range" id="fxStFogG" min="0" max="0.9" step="0.05"><output id="oStFogG"></output></div>
+  <div class="prow"><span>霧の色</span><input type="color" id="stFogC"></div>
+  <div class="pnote">空気中に細かい粒（霧・ほこり・煙）があると、キーライトの光が粒に当たって散り、光の通り道が見えます。モデルが光をさえぎった所は暗い筋になり、光の筋（天使のはしご）が見えます。キーライトを後ろや横に回して、カメラが光の方を向くようにすると、筋がよく見えます。濃いほど遠くがかすみます。「前に散る強さ」は、本物の霧のように、光の方を見た時ほど明るく光らせる強さです（光の計算では、全方向に同じように散ります）。画面・静止画・動画・光の計算（🟡）に入ります。光の計算では、霧の中を光が何度も散る様子まで計算するので、計算の回数を多め（パソコンで1024回以上）にしてください。</div>
   <h4>📸 スタジオ撮影：カメラとボケ</h4>
   <div class="subh">カメラの位置</div>
   <div class="prow"><span>方位</span><input type="range" id="fxStAz" min="-180" max="180" step="1"><output id="oStAz"></output></div>
@@ -1070,6 +1079,8 @@
   <div class="subh">被写界深度（ボケ）</div>
   <div class="prow"><label><input type="checkbox" id="stDof"> 被写界深度（ピントの前後をぼかす）</label></div>
   <div class="prow"><span>F値（ボケ）</span><input type="range" id="fxStFStop" min="0.9" max="22" step="0.1"><output id="oStFStop"></output></div>
+  <div class="prow"><span>モデルの実物の大きさ</span><input type="range" id="fxStRealLog" min="-2" max="1.3" step="0.01"><output id="oStRealLog"></output></div>
+  <div class="pnote">ボケの大きさを本物のレンズと同じに計算します（絞りは丸い形）。同じF値・焦点距離でも、小さい物を近くから撮るほど大きくぼけます。アリのような小さい物は数cm、人は1.7m、車は4.5mくらいにすると、本物のカメラで撮った時と同じボケになります。</div>
   <div class="chips"><button class="chip" id="stFocusReset">ピントをモデルの中心に戻す</button></div>
   <div class="pnote" id="stFocusInfo" style="margin-top:0">ピント: モデルの中心</div>
   <div class="pnote">カメラはモデルのまわりを回り、方位・回り込みの高さ（−にするとモデルより下から見上げる）・距離・焦点距離（35mm判換算）で決めます。さらに「見上げ・見下ろし（チルト）」「左右の向き（パン）」でカメラの首を振り、「上下の位置」でカメラと見る点をいっしょに上げ下げできます。画面を1本指でドラッグすると回り、2本指で寄る・離れる。被写界深度をオンにして画面の見たい所をタップすると、そこにピントが合い（黄色い輪が出ます）、そこから手前・奥へ離れるほどぼけていきます。ぼけ方は「F値」で決まり、小さいほど（F1.4など）大きくぼけてピントの合う範囲が狭く、大きいほど（F11など）全体がくっきりします。カメラを回してもピントはタップした所のまま。プレビュー・静止画・動画・光の計算（パストレーシング）のすべてに効きます。</div>
@@ -1739,6 +1750,7 @@ import { TGALoader } from 'three/addons/loaders/TGALoader.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $ = id => document.getElementById(id);
@@ -1758,7 +1770,7 @@ renderer.debug.onShaderError = (gl, program, vs, fs) => {
   window.__showErr('シェーダー作成エラー（モデルが正しく表示されない原因）: ' + log.trim().slice(0, 400));
 };
 // エフェクト用（resize() から参照するので先に宣言）
-let PP = null, composer = null, effectPass = null, bloomFx = null, usePP = false, bloomDirty = true, dofPass = null, dofFx = null, aoPass = null, filmPass = null, filmFx = null;
+let PP = null, composer = null, effectPass = null, bloomFx = null, usePP = false, bloomDirty = true, dofPass = null, dofFx = null, aoPass = null, filmPass = null, filmFx = null, fogPass = null;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111418);
@@ -4433,7 +4445,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'turn', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stLayerN: '3', stLayerMode: 'auto', p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'turn', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
@@ -4607,9 +4619,11 @@ async function rebuildEffectsNow() {
   if (composer && composerCompat !== fx.compat) disposeComposer();
   const dofOn = typeof studio !== 'undefined' && studio.on && fx.stDof;
   const aoOn = typeof studio !== 'undefined' && studio.on && fx.stAOx, filmOn = typeof studio !== 'undefined' && studio.on && fx.stFilm;
+  const fogOn = typeof studio !== 'undefined' && studio.on && fx.stFog && !fx.compat;
+  if (fogPass && composer) { composer.removePass(fogPass); fogPass.dispose(); fogPass = null; }
   if (aoPass && composer) { composer.removePass(aoPass); aoPass.dispose && aoPass.dispose(); aoPass = null; }
   if (filmPass && composer) { composer.removePass(filmPass); filmPass.dispose(); filmPass = null; filmFx = null; }
-  const need = dofOn || aoOn || filmOn || fx.bloom || fx.grain || fx.vig || (fx.grade !== 'none' && (fx.grade !== 'lut' || lutTex));
+  const need = dofOn || aoOn || fogOn || filmOn || fx.bloom || fx.grain || fx.vig || (fx.grade !== 'none' && (fx.grade !== 'lut' || lutTex));
   if (!need) { usePP = false; if (dofPass && composer) { composer.removePass(dofPass); dofPass.dispose(); dofPass = null; dofFx = null; } return; }
   try { await ensurePP(); } catch (e) { usePP = false; return; }
   if (effectPass) { composer.removePass(effectPass); effectPass.dispose(); effectPass = null; }
@@ -4625,8 +4639,13 @@ async function rebuildEffectsNow() {
     } catch (e) { aoPass = null; toast('AOを読み込めませんでした: ' + (e.message || e), 3000); }
   }
   // 被写界深度（スタジオ撮影の時だけ）: ピントの合う所から離れるほどぼける
+  // 霧・光の筋（ボケより前に＝霧の中の物もぼける）
+  if (fogOn) { try { fogPass = new PP.EffectPass(camera, stuFogEffect()); composer.addPass(fogPass); } catch (e) { fogPass = null; console.warn('fog', e); } }
   if (dofOn) {
     dofFx = new PP.DepthOfFieldEffect(camera, { focusDistance: 3, focusRange: 0.5, bokehScale: 3, resolutionScale: 0.75 });
+    // ぼけ方を本物のレンズと同じ形に（ピント面からの距離÷その点までの距離に比例。手前は遠くの2倍まで）
+    { const cm = dofFx.cocMaterial; const a = 'float magnitude=smoothstep(0.0,focusRange,abs(signedDistance));';
+      if (cm.fragmentShader.includes(a)) { cm.fragmentShader = cm.fragmentShader.replace(a, 'float magnitude=clamp(abs(signedDistance)/max(distance,1e-4)*0.5,0.0,1.0);'); cm.needsUpdate = true; } }
     dofFx.target = new THREE.Vector3();
     dofPass = new PP.EffectPass(camera, dofFx);
     composer.addPass(dofPass);
@@ -8351,6 +8370,10 @@ function stuBuild() {
   studio.contactTex = new THREE.CanvasTexture(c2);
   // フィル・リム（影なし）
   studio.fill = new THREE.DirectionalLight(0xffffff, 0.5); studio.rim = new THREE.DirectionalLight(0xffffff, 0.8);
+  // 面光源（ソフトボックス）: 照らす・映り込むのは四角い面の光。影は、影ありの平行光と、同じ向きの「マイナスの光（影なし）」を重ねて、影の所だけ暗くする
+  RectAreaLightUniformsLib.init();
+  studio.keyArea = new THREE.RectAreaLight(0xffffff, 0, 1, 1); studio.keyArea.visible = false; scene.add(studio.keyArea);
+  studio.sunNeg = new THREE.DirectionalLight(0xffffff, 0); studio.sunNeg.visible = false; scene.add(studio.sunNeg, studio.sunNeg.target);
   scene.add(studio.fill, studio.fill.target, studio.rim, studio.rim.target);
 }
 // ---------- 写真から3D背景（写真＋深度マップ → 奥行きのある網目）----------
@@ -9211,7 +9234,7 @@ function setStudio(on) {
     renderer.shadowMap.type = THREE.VSMShadowMap;
     studio.saved.mapSize = sun.shadow.mapSize.x; sun.shadow.mapSize.set(4096, 4096);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-    if (fx.stDof || fx.stAOx || fx.stFilm) rebuildEffects();
+    if (fx.stDof || fx.stAOx || fx.stFilm || fx.stFog) rebuildEffects();
     studio.turn = 0;
     // 前回のスタジオ撮影で写真から3D背景を置いていたら、その時のカメラの基準に戻す（写真とモデルの位置関係がそのまま再開できる）
     studio.frame = p3.img && studio.lastFrame ? { T: studio.lastFrame.T.clone(), R: studio.lastFrame.R } : null;
@@ -9225,7 +9248,8 @@ function setStudio(on) {
     if (studio.stage) studio.stage.visible = false;   // ターンテーブルの台も片づける
     studio.fill.intensity = studio.rim.intensity = 0;
     for (const s of studio.contact) s.visible = false;
-    if (dofPass || aoPass || filmPass) rebuildEffects();
+    if (dofPass || aoPass || filmPass || fogPass) rebuildEffects();
+    if (studio.keyArea) studio.keyArea.visible = studio.sunNeg.visible = false;
     studio.lastFrame = studio.frame ? { T: studio.frame.T.clone(), R: studio.frame.R } : null; if (p3.img) p3Persist();
     stuStyleRestore(); if (studio.refl) studio.refl.visible = false; if (studio.grid) studio.grid.visible = false; if (p3.group) p3.group.visible = false; if (sc3.group) sc3.group.visible = false; setTimeout(stuToneApply, 0); { const g = $('psCropGuide'); if (g) g.style.display = 'none'; }   // スタジオ撮影をやめたら点線の枠も消す
     if (hemiLight) hemiLight.intensity = 0.5;
@@ -9384,7 +9408,7 @@ function psNow() {
   psc.x += (psc.tx - psc.x) * 0.18; psc.y += (psc.ty - psc.y) * 0.18;   // 手ぶれを抑えてなめらかに
   return psc;
 }
-const STU_DEF = {}; for (const k of ['stBg', 'stC1', 'stC2', 'stBlur', 'stHdrEnv', 'stEnv', 'stKey', 'stKeyC', 'stKeyAz', 'stKeyEl', 'stFill', 'stRim', 'stSoft', 'stShadow', 'stFloor', 'stAO', 'stAz', 'stEl', 'stDist', 'stFocal', 'stTilt', 'stPan', 'stLift', 'stDof', 'stFStop', 'stStage', 'stStageC', 'stKeepSize', 'stChroma']) STU_DEF[k] = FX_DEFAULT[k];
+const STU_DEF = {}; for (const k of ['stBg', 'stC1', 'stC2', 'stBlur', 'stHdrEnv', 'stEnv', 'stKey', 'stKeyC', 'stKeyAz', 'stKeyEl', 'stFill', 'stRim', 'stSoft', 'stShadow', 'stFloor', 'stAO', 'stAz', 'stEl', 'stDist', 'stFocal', 'stTilt', 'stPan', 'stLift', 'stDof', 'stFStop', 'stStage', 'stStageC', 'stKeepSize', 'stChroma', 'stKeyShape', 'stFog', 'stFogDen', 'stFogC', 'stFogG']) STU_DEF[k] = FX_DEFAULT[k];
 const STU_PRESETS = {
   off: ['オフ', 'プリセットを使わない。プリセットを選ぶ前の自分の設定に戻す', null],
   product: ['📦 商品撮影（白）', '白い背景に柔らかい光。影は薄く、形と色がはっきり', { stBg: 'cyc', stC1: '#f6f7f9', stC2: '#dde1e6', stEnv: 1.1, stKey: 2.0, stKeyC: '#ffffff', stKeyAz: -35, stKeyEl: 50, stFill: 0.9, stRim: 0.8, stSoft: 0.85, stShadow: 0.3, stFloor: true, stAO: 0.45, stEl: 15, stDist: 1, stFocal: 70, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stStage: false }],
@@ -9411,20 +9435,20 @@ function stuApplyPreset(k) {
   if (k === 'off') {
     if (cur === 'off') return;
     // プリセットを選ぶ前の自分の設定に戻す
-    const dof0 = fx.stDof;
+    const dof0 = fx.stDof + '|' + fx.stFog;
     try { const u = JSON.parse(localStorage.getItem('arcam_stUser') || 'null'); if (u) Object.assign(fx, u); } catch (e) {}
-    if (fx.stDof !== dof0) rebuildEffects();
+    if (fx.stDof + '|' + fx.stFog !== dof0) rebuildEffects();
     fx.stPreset = 'off'; studio.focus = null; saveFX(); refreshFXPanel(); updateFxButtons(true); stuPresetMark();
     toast('プリセットをオフにしました（元の設定に戻しました）', 1600); return;
   }
   if (cur === 'off') { const u = {}; for (const key in STU_DEF) u[key] = fx[key]; localStorage.setItem('arcam_stUser', JSON.stringify(u)); }   // オフの時の自分の設定を覚えておく
   fx.stPreset = k === 'reset' ? 'off' : k;
-  const dof0 = fx.stDof;
+  const dof0 = fx.stDof + '|' + fx.stFog;
   // まず全部の項目を最初の設定に戻してから、プリセットの値をのせる（前に選んだプリセットのボケ・距離・360°写真のぼかし等が残らないように）
   const keepHdr = { stHdrYaw: fx.stHdrYaw, stAz: fx.stAz };   // 360°写真の向きと、回り込んだ角度はそのまま
   Object.assign(fx, STU_DEF, keepHdr, k !== 'outdoor' && k !== 'reset' ? { stHdrEnv: false } : {}, P[2] || {});   // 360°写真の光は「屋外」の時だけ（他は写真の明るさで白っぽくならないように）
   studio.focus = null; if (!studio.on) setStudio(true);
-  if (fx.stDof !== dof0) rebuildEffects();   // ボケの入り切りは描き方の組み直しが必要
+  if (fx.stDof + '|' + fx.stFog !== dof0) rebuildEffects();   // ボケの入り切りは描き方の組み直しが必要
   saveFX(); refreshFXPanel(); updateFxButtons(true);
   stuPresetMark();
   toast(P[0] + ' にしました', 1400);
@@ -9468,6 +9492,84 @@ function stuBoundsRaw() {
   _stBox.getCenter(studio.target); studio.R = Math.max(0.05, _stBox.getSize(_stV).length() / 2);
   return _stBox;
 }
+// キーライトの大きさ（光の計算と画面で同じ）: やわらかさの設定から。丸・ソフトボックス（4:3）・細長い（ストリップ）
+function stuKeySize(R) {
+  const rad = R * (0.15 + 2.5 * fx.stSoft), sh = fx.stKeyShape || 'round';
+  if (sh === 'box') return { w: rad * 2.3, h: rad * 1.74, A: rad * rad * 4.0, sh };
+  if (sh === 'strip') return { w: rad * 0.9, h: rad * 4.4, A: rad * rad * 3.96, sh };
+  return { w: rad * 2, h: rad * 2, A: Math.PI * rad * rad, sh };
+}
+// 1単位が何メートルか（モデルの実物の大きさから）。ボケの大きさを本物のレンズと同じにするのに使う
+function stuMetersPerUnit() { return Math.pow(10, fx.stRealLog || 0) / Math.max(1e-6, 2 * (studio.R || 1)); }
+// ---- 霧・光の筋（空気中の光）: 画面では、キーライトから見た奥行きの地図で「光が届くか」を調べながら、視線に沿って光を集める ----
+const stFog = { rt: null, cam: null, mat: null, frame: 0 };
+const STU_FOG_FRAG = `
+uniform mat4 uInvProj; uniform mat4 uCamWorld; uniform mat4 uShVP; uniform sampler2D uShDepth;
+uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uAmb; uniform vec3 uFogCol;
+uniform float uSigma; uniform float uMaxD; uniform float uG; uniform float uFrame;
+float fogIgn(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
+  vec4 vp = uInvProj * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0); vp /= vp.w;
+  vec3 co = (uCamWorld * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  vec3 wp = (uCamWorld * vec4(vp.xyz, 1.0)).xyz;
+  vec3 rd = wp - co; float dist = length(rd); rd /= max(dist, 1e-5);
+  if (depth >= 0.99999) dist = uMaxD;
+  dist = min(dist, uMaxD);
+  const int N = 40;
+  float dt = dist / float(N);
+  float j = fract(fogIgn(gl_FragCoord.xy) + uFrame * 0.618034);
+  float g = uG, ct = dot(rd, uSunDir);
+  float ph = (1.0 - g * g) / (12.566371 * pow(max(1e-4, 1.0 + g * g - 2.0 * g * ct), 1.5));   // 光の向きに強く散る（Henyey-Greenstein）
+  float acc = 0.0;
+  for (int i = 0; i < N; i++) {
+    float t = (float(i) + j) * dt;
+    vec3 p = co + rd * t;
+    vec4 sp = uShVP * vec4(p, 1.0); vec3 s = sp.xyz / sp.w * 0.5 + 0.5;
+    float vis = 1.0;
+    if (all(greaterThan(s, vec3(0.0))) && all(lessThan(s, vec3(1.0)))) vis = s.z - 0.0015 > texture2D(uShDepth, s.xy).r ? 0.0 : 1.0;
+    acc += vis * exp(-uSigma * t);
+  }
+  float T = exp(-uSigma * dist);
+  vec3 ins = uFogCol * (uSunCol * ph * uSigma * acc * dt + uAmb * (1.0 - T));
+  outputColor = vec4(inputColor.rgb * T + ins, inputColor.a);
+}`;
+function stuFogEffect() {
+  const U = (v) => new THREE.Uniform(v);
+  const e = new PP.Effect('StudioFog', STU_FOG_FRAG, {
+    attributes: PP.EffectAttribute.DEPTH,
+    uniforms: new Map([['uInvProj', U(new THREE.Matrix4())], ['uCamWorld', U(new THREE.Matrix4())], ['uShVP', U(new THREE.Matrix4())], ['uShDepth', U(null)],
+      ['uSunDir', U(new THREE.Vector3(0, 1, 0))], ['uSunCol', U(new THREE.Color())], ['uAmb', U(new THREE.Color())], ['uFogCol', U(new THREE.Color())],
+      ['uSigma', U(0)], ['uMaxD', U(10)], ['uG', U(0.5)], ['uFrame', U(0)]])
+  });
+  e.update = (rr) => stuFogUpdate(rr, e);
+  return e;
+}
+function stuFogUpdate(rr, e) {
+  if (!stFog.rt) {
+    stFog.rt = new THREE.WebGLRenderTarget(1024, 1024);
+    stFog.rt.depthTexture = new THREE.DepthTexture(1024, 1024); stFog.rt.depthTexture.type = THREE.UnsignedIntType;
+    stFog.cam = new THREE.OrthographicCamera(); stFog.mat = new THREE.MeshBasicMaterial({ colorWrite: false });
+  }
+  const R = studio.R || 1, T = studio.target, C = stFog.cam, ext = R * 6;
+  C.left = -ext; C.right = ext; C.top = ext; C.bottom = -ext; C.near = R * 0.3; C.far = R * 20;
+  C.position.copy(sun.position); C.lookAt(T); C.updateMatrixWorld(); C.updateProjectionMatrix();
+  // キーライトから見た奥行きの地図（光をさえぎる物）
+  const prevT = rr.getRenderTarget(), prevO = scene.overrideMaterial, prevBg = scene.background, au = rr.shadowMap.autoUpdate;
+  const hide = [studio.bg, studio.refl, studio.grid].filter(o => o && o.visible); for (const o of hide) o.visible = false;
+  scene.overrideMaterial = stFog.mat; scene.background = null; rr.shadowMap.autoUpdate = false;
+  try { rr.setRenderTarget(stFog.rt); rr.clear(); rr.render(scene, C); }
+  finally { scene.overrideMaterial = prevO; scene.background = prevBg; rr.shadowMap.autoUpdate = au; for (const o of hide) o.visible = true; rr.setRenderTarget(prevT); }
+  const u = e.uniforms;
+  u.get('uInvProj').value.copy(camera.projectionMatrixInverse); u.get('uCamWorld').value.copy(camera.matrixWorld);
+  u.get('uShVP').value.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse); u.get('uShDepth').value = stFog.rt.depthTexture;
+  u.get('uSunDir').value.copy(sun.position).sub(T).normalize();
+  u.get('uSunCol').value.set(fx.stKeyC).multiplyScalar(fx.stKey);
+  u.get('uAmb').value.setRGB(1, 1, 1).multiplyScalar(fx.stEnv * 0.3 + (fx.stFill + fx.stRim) * 0.06);
+  u.get('uFogCol').value.set(fx.stFogC);
+  u.get('uSigma').value = stuFogSigma(R); u.get('uMaxD').value = R * 12; u.get('uG').value = fx.stFogG;
+  u.get('uFrame').value = (stFog.frame = (stFog.frame + 1) % 997);
+}
+function stuFogSigma(R) { return fx.stFogDen * 0.12 / R; }   // 霧の濃さ（1単位あたりの、光が散る割合）。光の計算と同じ
 // 毎フレーム: カメラの位置・ライト・背景・床
 function updateStudio(dt) {
   if (!studio.on) return;
@@ -9574,6 +9676,20 @@ function updateStudio(dt) {
   sun.intensity = fx.stKey; sun.color.set(fx.stKeyC); sun.castShadow = fx.stFloor;
   place(sun, fx.stKeyAz, fx.stKeyEl, 6);
   sun.shadow.radius = 1 + fx.stSoft * 14; sun.shadow.blurSamples = 24; sun.shadow.bias = -0.0002;
+  // 面光源（ソフトボックス・ストリップ）: 照らす光と映り込みは四角い面の光、影は平行光
+  if (studio.keyArea) {
+    const ks = stuKeySize(R), area = ks.sh !== 'round';
+    studio.keyArea.visible = area; studio.sunNeg.visible = area && fx.stFloor;
+    if (area) {
+      const Dk = sun.position.distanceTo(T);
+      studio.keyArea.position.copy(sun.position); studio.keyArea.lookAt(T); studio.keyArea.updateMatrixWorld();
+      studio.keyArea.width = ks.w; studio.keyArea.height = ks.h; studio.keyArea.color.set(fx.stKeyC);
+      studio.keyArea.intensity = fx.stKey * Dk * Dk / ks.A;   // 光の計算と同じ明るさ（中心での照らす強さが同じ）
+      sun.intensity = fx.stFloor ? fx.stKey : 0;
+      studio.sunNeg.intensity = -sun.intensity; studio.sunNeg.color.copy(sun.color);
+      studio.sunNeg.position.copy(sun.position); studio.sunNeg.target.position.copy(T); studio.sunNeg.target.updateMatrixWorld();
+    }
+  }
   if (sun.shadow.intensity !== undefined) sun.shadow.intensity = 1;
   const sc = sun.shadow.camera, ext = R * 2.2;
   sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = R * 0.5; sc.far = R * 14; sc.updateProjectionMatrix();
@@ -9596,16 +9712,20 @@ function updateStudio(dt) {
     const FP = studio.focus || studio.af || T;
     dofFx.target.copy(FP);
     // ボケの量: ピント面から離れるほど大きく、「ピントの距離×F値」に比例する範囲で最大になる（F値が小さいほど浅い）
+    // 本物のレンズと同じ（光の計算と同じ式）: 絞りの穴の直径 A＝焦点距離÷F値。距離 d の点のぼけ（見込む角度）＝ A・|d−Dd| / (d・Dd)。
+    // 画面の縦の画角に対する割合 → 画素。遠く（無限遠）のぼけの大きさで合わせる
     const F = fx.stFStop, Dd = Math.max(0.01, camera.position.distanceTo(FP));
-    dofFx.cocMaterial.focusRange = Math.max(0.005, Dd * 1.2 * F / 2.8);
-    dofFx.bokehScale = THREE.MathUtils.clamp(8 / F, 0.3, 10);
+    const A = fx.stFocal / 1000 / F, Dm = Math.max(1e-4, Dd * stuMetersPerUnit());
+    const Hpx = renderer.getDrawingBufferSize(_stDofV).y;
+    const farR = A / Dm / (2 * Math.tan(camera.fov * Math.PI / 360)) * Hpx / 2;   // 無限遠のぼけの半径（画素）
+    dofFx.bokehScale = Math.min(Hpx * 0.12, farR) * 2 * (dofFx.resolution ? dofFx.resolution.scale : 0.75);
   }
 
 }
 // ---- 画面ドラッグで視点を回す（1本指: 回す、2本指: 寄る・離れる） ----
 // ---------- スタジオ撮影でモデルの置き方を直す ----------
 // 「✋ モデルを動かす」の時: 1本指 左右＝向きを回す／上下＝前後に傾ける。2本指 ひねり＝向き／つまむ＝大きさ／ずらす＝床の上で移動
-const _stW2 = new THREE.Vector3();
+const _stW2 = new THREE.Vector3(), _stDofV = new THREE.Vector2();
 // スタジオ撮影中に追加したモデルを、今あるモデルの横（同じ床の高さ・カメラの方を向けて）に置く
 // ---------- 3Dスキャン背景（フォトグラメトリで作ったGLBを、背景として置く）----------
 const sc3 = { root: null, group: null, inner: null, meshes: [], shadows: [], ready: false, floorY: 0, center: new THREE.Vector3(), size: new THREE.Vector3(), anchor: null, name: '', blob: null, uni: { uBase: { value: 1 }, uLit: { value: 0 } } };
@@ -10261,21 +10381,24 @@ async function stuAccumulate(W, H, S) {
   const sun0 = sun.position.clone(), rad0 = sun.shadow.radius;
   const tgt = sun.target ? sun.target.position : studio.target;
   const ld = sun0.clone().sub(tgt).normalize(), b1 = new THREE.Vector3().crossVectors(ld, Math.abs(ld.y) < 0.95 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)).normalize(), b2 = new THREE.Vector3().crossVectors(ld, b1);
-  const L = sun0.distanceTo(tgt) * (0.02 + fx.stSoft * 0.22);   // ライトの大きさ（やわらかさの設定から）
+  const ks = stuKeySize(studio.R || 1);   // ライトの大きさと形（光の計算と同じ）
+  if (ks.sh !== 'round' && studio.keyArea) { const e = studio.keyArea.matrixWorld.elements; b1.set(e[0], e[1], e[2]).normalize(); b2.set(e[4], e[5], e[6]).normalize(); }
   sun.shadow.radius = 1.5;
   try {
     for (let i = 0; i < S; i++) {
       const jx = _halton(i + 1, 2) - 0.5, jy = _halton(i + 1, 3) - 0.5;
       camera.setViewOffset(W, H, jx, jy, W, H);
-      const a = _halton(i + 1, 5) * Math.PI * 2, rr = Math.sqrt(_halton(i + 1, 7)) * L;
-      sun.position.copy(sun0).addScaledVector(b1, Math.cos(a) * rr).addScaledVector(b2, Math.sin(a) * rr);
+      const h5 = _halton(i + 1, 5), h7 = _halton(i + 1, 7);
+      if (ks.sh === 'round') { const a = h5 * Math.PI * 2, rr = Math.sqrt(h7) * ks.w / 2; sun.position.copy(sun0).addScaledVector(b1, Math.cos(a) * rr).addScaledVector(b2, Math.sin(a) * rr); }
+      else sun.position.copy(sun0).addScaledVector(b1, (h5 - 0.5) * ks.w).addScaledVector(b2, (h7 - 0.5) * ks.h);   // 四角い光の面の上の点から
+      if (studio.sunNeg && studio.sunNeg.visible) studio.sunNeg.position.copy(sun.position);
       renderFrame(0);
       g.drawImage(canvas, 0, 0, W, H);
       const d = g.getImageData(0, 0, W, H).data;
       for (let p = 0, q = 0; p < d.length; p += 4, q += 3) { sum[q] += d[p]; sum[q + 1] += d[p + 1]; sum[q + 2] += d[p + 2]; }
       procShow(`累積レンダリング ${i + 1}/${S}（${W}×${H}）`, (i + 1) / S); await sleep(0);
     }
-  } finally { camera.clearViewOffset(); sun.position.copy(sun0); sun.shadow.radius = rad0; capturing = false; }
+  } finally { camera.clearViewOffset(); sun.position.copy(sun0); if (studio.sunNeg) studio.sunNeg.position.copy(sun0); sun.shadow.radius = rad0; capturing = false; }
   const img = g.createImageData(W, H), o = img.data;
   for (let p = 0, q = 0; p < o.length; p += 4, q += 3) { o[p] = Math.round(sum[q] / S); o[p + 1] = Math.round(sum[q + 1] / S); o[p + 2] = Math.round(sum[q + 2] / S); o[p + 3] = 255; }
   g.putImageData(img, 0, 0);
@@ -10571,16 +10694,21 @@ async function stuPathTrace(opt = {}) {
       objs.push(floor);
     }
     // ライト: キーは大きさのある丸い面の光（やわらかさ＝光の大きさ）、フィル・リムは平行光
-    const D = studio.R * 6, rad = studio.R * (0.15 + 2.5 * fx.stSoft);
-    const key = new PTL.ShapedAreaLight(new THREE.Color(fx.stKeyC), 1, rad * 2, rad * 2); key.isCircular = true;
-    key.intensity = fx.stKey * D * D / (Math.PI * rad * rad);
+    const D = sun.position.distanceTo(studio.target), ks = stuKeySize(studio.R);
+    const key = new PTL.ShapedAreaLight(new THREE.Color(fx.stKeyC), 1, ks.w, ks.h); key.isCircular = ks.sh === 'round';   // 丸・ソフトボックス・ストリップ
+    key.intensity = fx.stKey * D * D / ks.A;
     key.position.copy(sun.position); key.lookAt(studio.target);
     const lg = new THREE.Group(); lg.add(key);
     const fl = studio.fill.clone(), rm = studio.rim.clone(); fl.target = studio.fill.target; rm.target = studio.rim.target;
     lg.add(fl, rm); lg.updateMatrixWorld(true);
-    objs.push(lg);
+    // 霧・光の筋: モデルとカメラを包む霧の箱（光の計算では、光が霧の粒に当たって散る様子を1つずつ計算する）
+    if (fx.stFog) {
+      const R = studio.R, fogBox = new THREE.Mesh(new THREE.BoxGeometry(R * 24, R * 24, R * 24), new PTL.FogVolumeMaterial({ color: new THREE.Color(fx.stFogC), density: stuFogSigma(R) }));
+      fogBox.position.copy(studio.target); fogBox.updateMatrixWorld(true); objs.push(fogBox);
+    }
     // 背景と環境光
     const ptScene = new THREE.Scene();
+    ptScene.add(lg);   // ライトは「場面」から読まれる（ここに入れないと、キー・フィル・リムが光の計算に入らない）
     const grad = new PTL.GradientEquirectTexture(256);
     grad.topColor.set(fx.stC1); grad.bottomColor.set(fx.stC2); grad.exponent = 2; grad.update();
     const envGrad = new PTL.GradientEquirectTexture(256);
@@ -10597,7 +10725,9 @@ async function stuPathTrace(opt = {}) {
     const cam = new PTL.PhysicalCamera(camera.fov, W / H, camera.near, camera.far);
     cam.position.copy(camera.position); cam.quaternion.copy(camera.quaternion);
     cam.focusDistance = camera.position.distanceTo(studio.focus || studio.target);
-    cam.fStop = fx.stDof ? fx.stFStop : 64; cam.apertureBlades = 6;
+    // 絞り: 丸い穴。穴の大きさ＝焦点距離÷F値（実物の大きさから、1単位が何mmかに直す）＝本物のレンズと同じボケ
+    if (fx.stDof) cam.bokehSize = (fx.stFocal / fx.stFStop) / stuMetersPerUnit(); else cam.fStop = 1e9;
+    cam.apertureBlades = 0; cam.anamorphicRatio = 1;
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     // 計算の準備
     pt = new PTL.WebGLPathTracer(renderer);
@@ -18375,7 +18505,7 @@ function initFXPanel() {
   STU_STILL.screen2 = s2txt(); chipRow2('stStillChips', STU_STILL, 'stStill');
   window.addEventListener('resize', () => setTimeout(() => { STU_STILL.screen2 = s2txt(); const b = $('stStillChips').firstElementChild; if (b) b.textContent = STU_STILL.screen2; }, 300)); chipRow2('stVidChips', STU_VID, 'stVid');
   chipRow2('stFpsChips', { 30: '30fps', 60: '60fps' }, 'stFps'); chipRow2('stDirChips', { cw: '↻ 右回り', ccw: '↺ 左回り' }, 'stDir');
-  for (const k of ['stC1', 'stC2', 'stKeyC']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; saveFX(); }); }
+  for (const k of ['stC1', 'stC2', 'stKeyC', 'stFogC']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; saveFX(); }); }
   chipRow2('stPanoChips', STU_PANO, 'stPano'); $('stPanoChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0));
   $('stHdrClr').addEventListener('click', () => stuClearHDRI());
   bind('fxStPanoH', 'stPanoH', v => +v > 0 ? Math.round(v) + '°' : '自動' + (studio.hdr ? ' ' + stuPanoAutoH(studio.pano.mode) + '°' : ''), () => {});
@@ -18465,6 +18595,13 @@ function initFXPanel() {
   chipRow2('stAccumChips', { 0: 'オフ', 16: '16枚', 32: '32枚', 64: '64枚（最高）' }, 'stAccum');
   chipRow2('stMBSubChips', { 4: '4枚', 6: '6枚', 10: '10枚（なめらか）' }, 'stMBSub');
   chipRow2('stStyleChips', STU_STYLES, 'stStyle');
+  chipRow2('stKeyShapeChips', { round: '丸い光（今まで通り）', box: 'ソフトボックス（四角）', strip: 'ストリップ（細長い）' }, 'stKeyShape');
+  $('stKeyShapeChips').addEventListener('click', () => { if (!studio.on) setStudio(true); });
+  bind('fxStFogDen', 'stFogDen', v => Math.round(v * 100) + '%', () => {});
+  bind('fxStFogG', 'stFogG', v => Math.round(v * 100) + '%', () => {});
+  bind('fxStRealLog', 'stRealLog', v => { const m = Math.pow(10, +v); return m < 1 ? (m * 100 < 10 ? (m * 100).toFixed(1) : Math.round(m * 100)) + 'cm' : (m < 10 ? m.toFixed(2) : m.toFixed(1)) + 'm'; }, () => {});
+  $('stFog').checked = fx.stFog; fxRefreshers.push(() => { $('stFog').checked = fx.stFog; });
+  $('stFog').addEventListener('change', e => { fx.stFog = e.target.checked; saveFX(); if (!studio.on && fx.stFog) setStudio(true); rebuildEffects(); });
   chipRow2('stPtDenoiseChips', { off: 'なし', low: '弱', mid: '中', high: '強', ai: 'AI（きれい・パソコン向け）' }, 'stPtDenoise');
   $('stPtDenoiseChips').addEventListener('click', () => {   // AIを選んだ時: 向かない端末なら知らせる
     if (fx.stPtDenoise !== 'ai') return;
