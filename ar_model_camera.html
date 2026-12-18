@@ -1191,6 +1191,10 @@
   <div class="subh">書き出し方</div>
   <div class="chips" id="stModeChips"></div>
   <div class="chips"><button class="chip" id="takeRecBtn">⏺ 動きを記録する</button></div>
+  <div class="subh">アニメーションのくり返し（▶ の時）</div>
+  <div class="chips" id="stAnimLoopsChips"></div>
+  <div class="prow"><label><input type="checkbox" id="stAnimTurn"> カメラも回す（「回る回数」の設定で。1回・2回など整数だと、つなぎ目なくくり返せます）</label></div>
+  <div class="pnote">「▶ アニメーションをくり返す」は、モデルに入っているアニメーション（リグの動き：歩く・走る・待機など）だけを、最初から最後まで動画にします。長さはアニメーション1回分の長さ×くり返す回数にぴったり合わせるので、動画の最後と最初がつながり、SNSや動画編集アプリでループ再生してもつなぎ目が出ません。アニメーションは選んでいるモデルの、今再生しているものを使います（複数のモデルがある時は、全部を最初からそろえて動かします）。アニメーションの種類は、モデルを選んで再生ボタンの横で切り替えます。</div>
   <div class="subh">大きさ・なめらかさ</div>
   <div class="chips" id="stVidChips"></div>
   <div class="chips" id="stFpsChips"></div>
@@ -1211,7 +1215,7 @@
   <div class="chips" id="stDirChips"></div>
   <div class="subh">書き出す</div>
   <div class="chips"><button class="chip" id="stVidBtn">🔴 動画を書き出す</button><button class="chip" id="stWavBtn" hidden>🎵 音声ファイルを保存</button></div>
-  <div class="pnote">時間を止めて1コマずつ描くので、重いモデルや効果でもカクつきません（書き出しには時間がかかります）。「🔄 ターンテーブル」はカメラがモデルのまわりを回る動画。「🛤 ウォークスルーを最初から」は、決めた道をモデルが最初から最後まで進む様子を、カメラが追いながら書き出します。「🎬 記録した動きを再現」は、あなたの操作を記録して、同じタイミングで流して動画にします。まず「⏺ 動きを記録する」を押し、ふだん通りに効果のボタン（撃つ・発射など）やウォークスルーの再生、スライダー、画面のタップやドラッグ（モデルを動かす・回す）を操作して「■ 止める」。記録するのは「操作」と「記録を始めた時の状態（位置・設定・アニメーションが何秒目か）」と音です。モデルに入っているアニメーション（リグの動き）そのものは記録せず、書き出しの時もその場で動かします。書き出す時は、記録を始めた時の状態に戻し、アニメーションも同じ秒から動かしながら、同じ操作を同じ時刻に流して描くので、「腕を振り上げた瞬間に発射」のようなタイミングもそのまま再現されます（記録はスタジオ撮影の状態で行います）。</div>
+  <div class="pnote">時間を止めて1コマずつ描くので、重いモデルや効果でもカクつきません（書き出しには時間がかかります）。「🔄 ターンテーブル」はカメラがモデルのまわりを回る動画。「▶ アニメーションをくり返す」は、モデルに入っているアニメーションだけを、1回分の長さ×回数でつなぎ目なく書き出します。「🛤 ウォークスルーを最初から」は、決めた道をモデルが最初から最後まで進む様子を、カメラが追いながら書き出します。「🎬 記録した動きを再現」は、あなたの操作を記録して、同じタイミングで流して動画にします。まず「⏺ 動きを記録する」を押し、ふだん通りに効果のボタン（撃つ・発射など）やウォークスルーの再生、スライダー、画面のタップやドラッグ（モデルを動かす・回す）を操作して「■ 止める」。記録するのは「操作」と「記録を始めた時の状態（位置・設定・アニメーションが何秒目か）」と音です。モデルに入っているアニメーション（リグの動き）そのものは記録せず、書き出しの時もその場で動かします。書き出す時は、記録を始めた時の状態に戻し、アニメーションも同じ秒から動かしながら、同じ操作を同じ時刻に流して描くので、「腕を振り上げた瞬間に発射」のようなタイミングもそのまま再現されます（記録はスタジオ撮影の状態で行います）。</div>
   <h4>🌟 ブルーム（モデルとパーティクルだけ光らせる）</h4>
   <div class="prow"><label><input type="checkbox" id="fxBloom"> オン</label><span id="fxState" style="margin-left:auto;color:#9aa6b8"></span></div>
   <div class="prow"><span>強さ</span><input type="range" id="fxBloomInt" min="0" max="4" step="0.05"><output id="oBloomInt"></output></div>
@@ -4454,7 +4458,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'turn', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'turn', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
@@ -10974,6 +10978,24 @@ async function stuPathTrace(opt = {}) {
   }
   return ptResult;
 }
+// ▶ アニメーションをくり返す: 基準にするモデル（選んでいるモデル、なければアニメのある最初のモデル）と、1回分の長さ（秒）
+function stuAnimBase() {
+  const ok = m => m && m.mixer && m.action && m.clips && m.clips.includes(m.action.getClip());
+  const m = ok(sel) ? sel : models.find(ok);
+  if (!m) return null;
+  const ts = Math.abs(m.mixer.timeScale) || 1;
+  return { m, dur: m.action.getClip().duration / ts };
+}
+// すべてのモデルのアニメーションを、今の種類のまま最初（0秒）からそろえて動かす
+function stuAnimRestart() {
+  for (const m of models) {
+    if (!m.mixer || !m.action || !m.clips) continue;
+    const i = m.clips.indexOf(m.action.getClip()); if (i < 0) continue;
+    m.mixer.stopAllAction(); m.action = null;
+    playClip(i, m); m.action.time = 0; m.playing = true; m.mixer.update(0);
+  }
+  if (sel) $('playBtn').innerHTML = icoTxt('❚❚');
+}
 async function stuExportVideo() {
   if (!studio.on) setStudio(true);
   if (studio.exporting) return;
@@ -10982,9 +11004,15 @@ async function stuExportVideo() {
   const mode = fx.stMode || 'turn';
   if (mode === 'walk' && !(walk.m && models.includes(walk.m) && walk.curve)) return toast('先にウォークスルーで道を決めてください', 2500);
   if (mode === 'take' && !take.snap) return toast('先に「⏺ 動きを記録する」で操作を記録してください', 2500);
+  const ab = mode === 'anim' ? stuAnimBase() : null;
+  if (mode === 'anim' && !ab) return toast('アニメーションの入ったモデルがありません（再生ボタンでアニメーションを選んでください）', 3000);
+  if (mode === 'anim' && ab.dur < 0.1) return toast('アニメーションが短すぎます', 2500);
   if (take.rec) takeStop();
   const [W, H] = STU_SIZE[fx.stVid] || [1920, 1080], fps = +fx.stFps || 30;
-  const N = Math.max(2, Math.round((mode === 'walk' ? wkDur() + 1.5 : mode === 'take' ? take.dur / 1000 + 0.5 : fx.stSec) * fps));
+  const N = Math.max(2, Math.round((mode === 'walk' ? wkDur() + 1.5 : mode === 'take' ? take.dur / 1000 + 0.5 : mode === 'anim' ? ab.dur * (+fx.stAnimLoops || 1) : fx.stSec) * fps));
+  // くり返し: 1コマの時間を「アニメの長さ×回数÷コマ数」にぴったり合わせる（最後のコマの次が最初のコマになる）
+  const animDt = mode === 'anim' ? ab.dur * (+fx.stAnimLoops || 1) / N : 0;
+  if (mode === 'anim' && ab.dur * (+fx.stAnimLoops || 1) > 120) return toast('アニメーションが長すぎます（2分まで）。くり返す回数を減らしてください', 3000);
   const bitrate = Math.round((W * H >= 3840 * 2160 ? 45e6 : W * H >= 1920 * 1080 ? 18e6 : 9e6) * (fps > 30 ? 1.5 : 1));
   const vc = await pickVideoCodec(W, H, fps, bitrate);
   if (!vc) return toast(`${W}×${H} を圧縮できる形式がこの端末にありません（小さいサイズで）`, 3500);
@@ -11004,7 +11032,7 @@ async function stuExportVideo() {
   const mute = sfxMaster ? sfxMaster.gain.value : null;
   if (sfxMaster) sfxMaster.gain.value = 0;   // 書き出し中は効果音を鳴らさない（動画は音なし）
   const turn0 = studio.turn;
-  let cancelled = false;
+  let cancelled = false, animFroze = false;
   studio.cancel = () => { cancelled = true; };
   $('procCancel') && ($('procCancel').hidden = false);
   try {
@@ -11018,6 +11046,8 @@ async function stuExportVideo() {
     canvas.setPointerCapture = () => {}; canvas.releasePointerCapture = () => {};
     const rp = { i: 0 }; let mbCv = null, mbG = null;
     if (mode === 'take') takeRestore();
+    // アニメのくり返し: カメラの構図を書き出しの間だけ固定する（アニメでモデルの大きさが変わっても、カメラが寄ったり引いたりしない＝最後と最初がつながる）
+    if (mode === 'anim') { if (!studio.frame) { stuFreezeFrame(); animFroze = true; } stuAnimRestart(); }
     if (mode === 'walk') { if (walk.run) wkStop(); wkGo(true); }
     try {
     for (let i = 0; i < N; i++) {
@@ -11029,19 +11059,20 @@ async function stuExportVideo() {
         if (!mbCv) { mbCv = document.createElement('canvas'); mbCv.width = W; mbCv.height = H; mbG = mbCv.getContext('2d'); }
         for (let k = 0; k < S; k++) {
           const tt = i - sh + sh * (k + 1) / S;   // このコマの終わりに向かってシャッターが開いている
-          if (mode === 'turn') studio.turn = turn0 + dir * 360 * fx.stTurns * tt / N;
+          if (mode === 'turn' || (mode === 'anim' && fx.stAnimTurn)) studio.turn = turn0 + dir * 360 * fx.stTurns * tt / N;
           if (mode === 'ps') psc.exp = psCycles * tt / N;
           if (mode === 'take') takeReplayUntil(rp, tt * 1000 / fps);
-          const step = k === 0 ? (1 / fps - span + span / S) : span / S;
+          const f1 = mode === 'anim' ? animDt * fps : 1;   // アニメのくり返しでは、1コマの時間をぴったりに
+          const step = (k === 0 ? (1 / fps - span + span / S) : span / S) * f1;
           capturing = true; stuStep(step); capturing = false;
           mbG.globalAlpha = 1 / (k + 1); mbG.drawImage(canvas, 0, 0, W, H);
         }
         mbG.globalAlpha = 1; src = mbCv;
       } else {
-        if (mode === 'turn') studio.turn = turn0 + dir * 360 * fx.stTurns * i / N;
+        if (mode === 'turn' || (mode === 'anim' && fx.stAnimTurn)) studio.turn = turn0 + dir * 360 * fx.stTurns * i / N;
         if (mode === 'ps') psc.exp = psCycles * i / N;
         if (mode === 'take') takeReplayUntil(rp, i * 1000 / fps);
-        capturing = true; stuStep(i === 0 ? 0 : 1 / fps); capturing = false;
+        capturing = true; stuStep(i === 0 ? 0 : (mode === 'anim' ? animDt : 1 / fps)); capturing = false;
       }
       const vf = new VideoFrame(src, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
       venc.encode(vf, { keyFrame: i % (fps * 2) === 0 }); vf.close();
@@ -11079,7 +11110,7 @@ async function stuExportVideo() {
     if (stuClock !== null) stuTimeEnd(); studio.turn = turn0; psc.exp = null; stuRestoreSize(); procShow('');
     if (sfxMaster && mute !== null) sfxMaster.gain.value = mute;
     toast('動画を書き出せませんでした: ' + (e.message || e), 4000);
-  } finally { studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true);  updateFxButtons(true); }
+  } finally { if (animFroze) studio.frame = null; studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true);  updateFxButtons(true); }
 }
 
 // ================= 🌌 星空・月・太陽を本当の方角に重ねる =================
@@ -18875,7 +18906,10 @@ function initFXPanel() {
   $('psPivotReset').addEventListener('click', () => { psc.pivot = null; psc.picking = false; psPickMark(); toast('回り込みの中心をモデルに戻しました', 1500); });
   psPickMark();
   $('psCenterBtn').addEventListener('click', () => { psc.b0 = psc.g0 = null; psc.tx = psc.ty = 0; toast('今の傾きを正面にしました', 1200); });
-  chipRow2('stModeChips', { turn: '🔄 ターンテーブル', walk: '🛤 ウォークスルーを最初から', take: '🎬 記録した動きを再現', ps: '🌀 空間シーン風（くり返しつながる）' }, 'stMode');
+  chipRow2('stModeChips', { turn: '🔄 ターンテーブル', anim: '▶ アニメーションをくり返す', walk: '🛤 ウォークスルーを最初から', take: '🎬 記録した動きを再現', ps: '🌀 空間シーン風（くり返しつながる）' }, 'stMode');
+  chipRow2('stAnimLoopsChips', { 1: 'くり返し 1回', 2: '2回', 3: '3回', 4: '4回' }, 'stAnimLoops');
+  $('stAnimTurn').checked = fx.stAnimTurn; fxRefreshers.push(() => { $('stAnimTurn').checked = fx.stAnimTurn; });
+  $('stAnimTurn').addEventListener('change', e => { fx.stAnimTurn = e.target.checked; saveFX(); });
   $('takeRecBtn').addEventListener('click', () => take.rec ? takeStop() : takeStart());
   $('takeBadge').addEventListener('click', () => takeStop());
   for (const [id, key, fmt] of [['fxStTakeVol', 'stTakeVol', v => Math.round(v * 100) + '%'], ['fxStMusicVol', 'stMusicVol', v => Math.round(v * 100) + '%']]) bind(id, key, fmt, () => {});
