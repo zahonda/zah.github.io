@@ -1211,7 +1211,7 @@
   <div class="chips" id="stDirChips"></div>
   <div class="subh">書き出す</div>
   <div class="chips"><button class="chip" id="stVidBtn">🔴 動画を書き出す</button><button class="chip" id="stWavBtn" hidden>🎵 音声ファイルを保存</button></div>
-  <div class="pnote">時間を止めて1コマずつ描くので、重いモデルや効果でもカクつきません（書き出しには時間がかかります）。「🔄 ターンテーブル」はカメラがモデルのまわりを回る動画。「🛤 ウォークスルーを最初から」は、決めた道をモデルが最初から最後まで進む様子を、カメラが追いながら書き出します。「🎬 記録した動きを再現」は、まず「⏺ 動きを記録する」を押し、ふだん通りに効果のボタン（撃つ・発射など）やウォークスルーの再生、画面のタップやドラッグを操作して「■ 止める」。書き出す時に、記録した時の状態に戻してから、同じ操作を同じ時刻に流して描きます（記録はスタジオ撮影の状態で行います）。</div>
+  <div class="pnote">時間を止めて1コマずつ描くので、重いモデルや効果でもカクつきません（書き出しには時間がかかります）。「🔄 ターンテーブル」はカメラがモデルのまわりを回る動画。「🛤 ウォークスルーを最初から」は、決めた道をモデルが最初から最後まで進む様子を、カメラが追いながら書き出します。「🎬 記録した動きを再現」は、あなたの操作を記録して、同じタイミングで流して動画にします。まず「⏺ 動きを記録する」を押し、ふだん通りに効果のボタン（撃つ・発射など）やウォークスルーの再生、スライダー、画面のタップやドラッグ（モデルを動かす・回す）を操作して「■ 止める」。記録するのは「操作」と「記録を始めた時の状態（位置・設定・アニメーションが何秒目か）」と音です。モデルに入っているアニメーション（リグの動き）そのものは記録せず、書き出しの時もその場で動かします。書き出す時は、記録を始めた時の状態に戻し、アニメーションも同じ秒から動かしながら、同じ操作を同じ時刻に流して描くので、「腕を振り上げた瞬間に発射」のようなタイミングもそのまま再現されます（記録はスタジオ撮影の状態で行います）。</div>
   <h4>🌟 ブルーム（モデルとパーティクルだけ光らせる）</h4>
   <div class="prow"><label><input type="checkbox" id="fxBloom"> オン</label><span id="fxState" style="margin-left:auto;color:#9aa6b8"></span></div>
   <div class="prow"><span>強さ</span><input type="range" id="fxBloomInt" min="0" max="4" step="0.05"><output id="oBloomInt"></output></div>
@@ -10184,7 +10184,9 @@ for (const ty of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) w
 function takeStart() {
   if (studio.exporting) return;
   if (!studio.on) setStudio(true);   // 書き出しと同じカメラで記録する
-  take.snap = { fx: JSON.parse(JSON.stringify(fx)), models: models.map(m => ({ m, p: m.pivot.position.clone(), q: m.pivot.quaternion.clone(), s: m.pivot.scale.clone(), v: m.pivot.visible })), sel };
+  // モデルに入っているアニメーション（リグの動き）の、種類・何秒目か・再生中か・速さも覚える（書き出しを同じ所から始めるため）
+  take.snap = { fx: JSON.parse(JSON.stringify(fx)), models: models.map(m => ({ m, p: m.pivot.position.clone(), q: m.pivot.quaternion.clone(), s: m.pivot.scale.clone(), v: m.pivot.visible,
+    clip: m.action && m.clips ? m.clips.indexOf(m.action.getClip()) : -1, at: m.action ? m.action.time : 0, playing: !!m.playing, ts: m.mixer ? m.mixer.timeScale : 1 })), sel };
   take.ev = []; take.rec = true; take.t0 = _realNow();
   takeAudioStart();
   $('takeBadge').hidden = false;
@@ -10278,7 +10280,17 @@ function takeRestore() {
   const S = take.snap; if (!S) return;
   if (walk.run) wkStop();
   Object.assign(fx, JSON.parse(JSON.stringify(S.fx))); saveFX(); refreshFXPanel();
-  for (const r of S.models) if (models.includes(r.m)) { r.m.pivot.position.copy(r.p); r.m.pivot.quaternion.copy(r.q); r.m.pivot.scale.copy(r.s); r.m.pivot.visible = r.v; }
+  for (const r of S.models) if (models.includes(r.m)) {
+    const m = r.m;
+    m.pivot.position.copy(r.p); m.pivot.quaternion.copy(r.q); m.pivot.scale.copy(r.s); m.pivot.visible = r.v;
+    // アニメーションを、記録を始めた時と同じ種類・同じ秒・同じ速さに戻す（混ぜ合わせの途中から始まらないように、いったん全部止めてから）
+    if (m.mixer && r.clip >= 0 && m.clips && m.clips[r.clip]) {
+      m.mixer.stopAllAction(); m.action = null;
+      playClip(r.clip, m); m.action.time = r.at; m.mixer.timeScale = r.ts;
+      m.playing = r.playing; m.mixer.update(0);
+      if (m === sel) $('playBtn').innerHTML = icoTxt(m.playing ? '❚❚' : '▶');
+    }
+  }
   if (S.sel && models.includes(S.sel)) sel = S.sel;
 }
 // 時刻 ms までの操作を流す
