@@ -505,7 +505,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 l（ボタンの並びを動かせる・iPhoneは図柄だけ）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 m（床の四角・輪の線を修正）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1819,6 +1819,11 @@ sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.bias = -0.0005;
 sun.shadow.normalBias = 0.02;
 sun.shadow.radius = 3;
+// 影を「受けるだけ」の面（床・写真の背景など）を、影の地図に描かないための材質。
+// three.js の VSM（ぼけた影）は、影を受ける物まで影の地図に描く。床が自分の影を受けると、
+// 床の上に四角（影の地図の範囲）や輪・ギザギザの線が出る（iPhone・iPadは影の地図の精度が低く、特に目立つ）
+const NO_SHADOW_DEPTH = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+const receiveOnly = o => { o.receiveShadow = true; o.castShadow = false; o.customDepthMaterial = NO_SHADOW_DEPTH; return o; };
 scene.add(sun);
 scene.add(sun.target);
 
@@ -1925,7 +1930,7 @@ function addModel(obj, animations, name) {
   // 影だけを受ける透明な面（モデルごと）
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
     new THREE.ShadowMaterial({ color: 0x000000, opacity: light.opacity, depthWrite: false }));   // 床の面で炎などの粒が欠けないように
-  ground.receiveShadow = true;
+  receiveOnly(ground);
   scene.add(ground);
 
   // 2体目以降は左右に少しずらして置く
@@ -8401,7 +8406,7 @@ function stuBuild() {
   studio.floorMat = new THREE.MeshStandardMaterial({ color: 0x808080, roughness: 0.85, metalness: 0, transparent: true, alphaMap: fade, depthWrite: true });
   studio.shadowMat = new THREE.ShadowMaterial({ opacity: 0.35, transparent: true });
   studio.floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64), studio.floorMat);
-  studio.floor.rotation.x = -Math.PI / 2; studio.floor.receiveShadow = true; studio.floor.renderOrder = -5;
+  studio.floor.rotation.x = -Math.PI / 2; receiveOnly(studio.floor); studio.floor.renderOrder = -5;
   scene.add(studio.floor);
   // 接地の暗み（モデルの真下を少し暗く）
   const c2 = document.createElement('canvas'); c2.width = c2.height = 128; const g2 = c2.getContext('2d');
@@ -8949,7 +8954,7 @@ function p3Build() {
     mat.normalMap = p3.ntex; mat.normalMapType = THREE.ObjectSpaceNormalMap;
   }
   // 写真の網目は影を「受ける」だけにする（自分で自分に影を落とすと、深度の細かいデコボコが黒い点々＝影のノイズになるため）
-  p3.mesh = new THREE.Mesh(geo, mat); p3.mesh.receiveShadow = true; p3.mesh.castShadow = false; p3.mesh.frustumCulled = false;
+  p3.mesh = new THREE.Mesh(geo, mat); receiveOnly(p3.mesh); p3.mesh.frustumCulled = false;
   p3.group.add(p3.mesh);
   // 穴うめ: 境目で切り離した所に、背景（周りでいちばん奥の深さ）へ伸ばした写真をもう1枚うしろに置く。
   // 手前の物の後ろの見えない所が、ぽっかり空かずに、まわりの背景の続きのように見える
@@ -8991,7 +8996,7 @@ function p3Build() {
       const fgF = new Float32Array(nv); for (let k = 0; k < nv; k++) fgF[k] = fgM[k] ? 1 : 0;
       p3.btex = p3BackTexture(nx, ny, fgF, inner); mat2.map = mat2.emissiveMap = p3.btex; } catch (e) { console.warn('back tex', e); }
     mat2.polygonOffset = true; mat2.polygonOffsetFactor = 2; mat2.polygonOffsetUnits = 4;   // 手前の網目とちらつかないよう、少し奥に描く
-    p3.back = new THREE.Mesh(g2, mat2); p3.back.receiveShadow = true; p3.back.castShadow = false; p3.back.frustumCulled = false;
+    p3.back = new THREE.Mesh(g2, mat2); receiveOnly(p3.back); p3.back.frustumCulled = false;
     p3.group.add(p3.back);
   }
 }
@@ -10144,7 +10149,7 @@ async function sc3Load(file, opts = {}) {
       if (o.geometry.attributes.color && src) src.vertexColors = true;
       o.material = sc3Mat(src); o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; sc3.meshes.push(o);
       const sh = new THREE.Mesh(o.geometry, new THREE.ShadowMaterial({ opacity: fx.sc3Shadow, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
-      sh.receiveShadow = true; sh.renderOrder = 1; sh.raycast = () => {}; sh.frustumCulled = false; o.add(sh); sc3.shadows.push(sh);
+      receiveOnly(sh); sh.renderOrder = 1; sh.raycast = () => {}; sh.frustumCulled = false; o.add(sh); sc3.shadows.push(sh);
     }
     sc3.inner = new THREE.Group(); sc3.inner.add(root); sc3.inner.position.set(-fl.center.x, -fl.center.y, -fl.center.z);   // 床の真ん中を原点に
     sc3.group = new THREE.Group(); sc3.group.add(sc3.inner); scene.add(sc3.group);
