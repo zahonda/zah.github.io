@@ -499,7 +499,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 e（カメラのガイド・影の修正入り）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 f（ガイドボタン・床のXYZ軸入り）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1085,7 +1085,8 @@
   <div class="prow"><label><input type="checkbox" id="stGuideFrame"> 書き出し範囲の枠</label></div>
   <div class="chips" id="stGuideBaseChips"></div>
   <div class="prow"><label><input type="checkbox" id="stGuideInfo"> カメラ情報と向き（XYZ）</label></div>
-  <div class="pnote">CGソフトのカメラビューと同じように、書き出した時に写る範囲を、画面の中央に枠で示します。枠の外も少し暗くして見えるので、枠の外に何があるかを確かめながら構図を決められます。枠は「静止画の大きさ」か「動画の大きさ」の縦横比で決まり、書き出しと同じカメラで計算するので、縦長・横長でもぴったり同じ範囲です。「カメラ情報と向き」は、焦点距離・画角・F値・モデルまでの距離・カメラの高さ・見下ろす角度と、X（赤）・Y（緑）・Z（青）の向きの矢印を出します。距離と高さは「モデルの実物の大きさ」の設定で、本当の長さに直して出します。画面の録画中は、枠は自動で消えます（録画は画面そのままのため）。</div>
+  <div class="prow"><label><input type="checkbox" id="stGuideAxes"> 床のXYZ軸（3D）</label></div>
+  <div class="pnote">CGソフトのカメラビューと同じように、書き出した時に写る範囲を、画面の中央に枠で示します。枠の外も少し暗くして見えるので、枠の外に何があるかを確かめながら構図を決められます。枠は「静止画の大きさ」か「動画の大きさ」の縦横比で決まり、書き出しと同じカメラで計算するので、縦長・横長でもぴったり同じ範囲です。「床のXYZ軸」は、CGソフトのように、モデルの足元の床にX（赤）・Y（緑・上向き）・Z（青）の軸の矢印を3Dで出します（モデルの向きや、カメラがどちらから見ているかが分かります）。画面の左上の「⌖ ガイド」ボタンで、ガイドをまとめてオン・オフできます。「カメラ情報と向き」は、焦点距離・画角・F値・モデルまでの距離・カメラの高さ・見下ろす角度と、X（赤）・Y（緑）・Z（青）の向きの矢印を出します。距離と高さは「モデルの実物の大きさ」の設定で、本当の長さに直して出します。画面の録画中は、枠は自動で消えます（録画は画面そのままのため）。</div>
   <div class="prow"><label><input type="checkbox" id="stDof"> 被写界深度（ピントの前後をぼかす）</label></div>
   <div class="prow"><span>F値（ボケ）</span><input type="range" id="fxStFStop" min="0.9" max="22" step="0.1"><output id="oStFStop"></output></div>
   <div class="prow"><span>モデルの実物の大きさ</span><input type="range" id="fxStRealLog" min="-2" max="1.3" step="0.01"><output id="oStRealLog"></output></div>
@@ -4464,7 +4465,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: false, stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
@@ -4508,6 +4509,8 @@ async function diskFreeMB() {
 }
 try { Object.assign(fx, JSON.parse(localStorage.getItem('arcam_fx') || '{}')); } catch (e) {}
 // 動画の書き出し方の初期設定を「アニメーションのみ（カメラ固定）」に変えた（前の版の初期設定「ターンテーブル」のままだった人も、1回だけ切り替える）
+// カメラのガイド: 向きの表示（XYZ）と床のXYZ軸を、初めからオンにした（前の版の設定でオフのままの人も、1回だけオンにする）
+try { if (!localStorage.getItem('arcam_guide1')) { fx.stGuideInfo = true; fx.stGuideAxes = true; localStorage.setItem('arcam_guide1', '1'); } } catch (e) {}
 try { if (!localStorage.getItem('arcam_mode_anim1')) { if (fx.stMode === 'turn') fx.stMode = 'anim'; localStorage.setItem('arcam_mode_anim1', '1'); } } catch (e) {}
 // 写真から3D背景の明るさの初期値を「元の写真のまま」に変更（前の初期値のままの人だけ置き換える）
 if (!localStorage.getItem('arcam_p3v2')) { if (fx.p3Base === 0.55 && fx.p3Lit === 0.35) { fx.p3Base = 1; fx.p3Lit = 0; } localStorage.setItem('arcam_p3v2', '1'); }
@@ -9277,6 +9280,7 @@ function setStudio(on) {
     if (dofPass || aoPass || filmPass || fogPass) rebuildEffects();
     if (studio.keyArea) studio.keyArea.visible = studio.sunNeg.visible = false;
     for (const id of ['camGuide', 'camInfo']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
+    if (studio.axes) studio.axes.visible = false;
     studio.lastFrame = studio.frame ? { T: studio.frame.T.clone(), R: studio.frame.R } : null; if (p3.img) p3Persist();
     stuStyleRestore(); if (studio.refl) studio.refl.visible = false; if (studio.grid) studio.grid.visible = false; if (p3.group) p3.group.visible = false; if (sc3.group) sc3.group.visible = false; setTimeout(stuToneApply, 0); { const g = $('psCropGuide'); if (g) g.style.display = 'none'; }   // スタジオ撮影をやめたら点線の枠も消す
     if (hemiLight) hemiLight.intensity = 0.5;
@@ -9582,7 +9586,7 @@ function stuFogUpdate(rr, e) {
   C.position.copy(sun.position); C.lookAt(T); C.updateMatrixWorld(); C.updateProjectionMatrix();
   // キーライトから見た奥行きの地図（光をさえぎる物）
   const prevT = rr.getRenderTarget(), prevO = scene.overrideMaterial, prevBg = scene.background, au = rr.shadowMap.autoUpdate;
-  const hide = [studio.bg, studio.refl, studio.grid].filter(o => o && o.visible); for (const o of hide) o.visible = false;
+  const hide = [studio.bg, studio.refl, studio.grid, studio.axes].filter(o => o && o.visible); for (const o of hide) o.visible = false;
   scene.overrideMaterial = stFog.mat; scene.background = null; rr.shadowMap.autoUpdate = false;
   try { rr.setRenderTarget(stFog.rt); rr.clear(); rr.render(scene, C); }
   finally { scene.overrideMaterial = prevO; scene.background = prevBg; rr.shadowMap.autoUpdate = au; for (const o of hide) o.visible = true; rr.setRenderTarget(prevT); }
@@ -9632,7 +9636,7 @@ function stuGuideDraw(gR, fovE, aspE) {
   inf.style.display = 'block';
   // 置き場所: 枠があれば枠の左下の内側、なければ画面の左上
   if (gR) { inf.style.left = (gR.x + 8) + 'px'; inf.style.top = ''; inf.style.bottom = (window.innerHeight - gR.y - gR.fh + 6) + 'px'; }
-  else { inf.style.left = '10px'; inf.style.bottom = ''; inf.style.top = '64px'; }
+  else { inf.style.left = 'calc(env(safe-area-inset-left) + 12px)'; inf.style.bottom = ''; inf.style.top = 'calc(env(safe-area-inset-top) + 122px)'; }   // 左上のボタン（視点を回す・中心・ガイド）の下
   // 向きの矢印（X 赤・Y 緑・Z 青）: 世界の軸を、カメラから見た向きに直して描く
   const cv = $('camGizmo'), c = cv.getContext('2d'); c.clearRect(0, 0, 120, 120);
   _gzQ.copy(camera.quaternion).invert();
@@ -9661,6 +9665,36 @@ function stuGuideDraw(gR, fovE, aspE) {
     + `${fx.stDof ? 'F' + fx.stFStop : 'ボケなし'}・${fx.stDof ? 'ピント' : '見る点'}まで ${len(dist)}<br>`
     + `カメラの高さ ${len(hgt)}・${down >= 0 ? '見下ろし' : '見上げ'} ${Math.abs(down).toFixed(1)}°<br>`
     + `向き ${az.toFixed(0)}°・水平の傾き ${roll.toFixed(1)}°`;
+}
+// 床のXYZ軸（3D）: モデルの足元に、X 赤・Y 緑・Z 青の矢印。画面にだけ出す（書き出し・光の計算・録画には写さない）
+function stuAxesUpdate() {
+  const show = studio.on && fx.stGuideAxes && !studio.exporting && !capturing && !psRecording() && !(typeof recorder !== 'undefined' && recorder && recorder.state === 'recording');
+  if (!studio.axes) {
+    if (!show) return;
+    const g = new THREE.Group(); g.name = 'studioAxes';
+    const mkLabel = (t, col) => {
+      const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+      x.fillStyle = col; x.beginPath(); x.arc(32, 32, 26, 0, 7); x.fill();
+      x.fillStyle = '#111'; x.font = 'bold 38px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 32, 34);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); sp.renderOrder = 999; return sp;
+    };
+    for (const [t, col, d] of [['X', '#ff4d4d', [1, 0, 0]], ['Y', '#5ee35e', [0, 1, 0]], ['Z', '#4da3ff', [0, 0, 1]]]) {
+      const dir = new THREE.Vector3(...d), cc = new THREE.Color(col);
+      const ar = new THREE.ArrowHelper(dir, new THREE.Vector3(), 1, cc, 0.16, 0.07);
+      ar.line.material.transparent = ar.cone.material.transparent = true; ar.line.material.opacity = 0.95;   // モデルに隠れる所は隠す（どちらが手前か分かるように）
+      ar.line.renderOrder = ar.cone.renderOrder = 998;
+      // 反対側（マイナス）はうすい線
+      const neg = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), dir.clone().multiplyScalar(-1)]), new THREE.LineBasicMaterial({ color: cc, transparent: true, opacity: 0.35 }));
+      neg.renderOrder = 997;
+      const lb = mkLabel(t, col); lb.position.copy(dir).multiplyScalar(1.12); lb.scale.setScalar(0.13);
+      g.add(ar, neg, lb);
+    }
+    g.traverse(o => { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; o.userData.stGuide = true; });
+    scene.add(g); studio.axes = g;
+  }
+  const g = studio.axes; g.visible = show; if (!show) return;
+  const R = studio.R || 1, fy = studio.floor ? studio.floor.position.y : 0, T = studio.target;
+  g.position.set(T.x, fy + R * 0.004, T.z); g.scale.setScalar(R * 0.8);
 }
 // 毎フレーム: カメラの位置・ライト・背景・床
 function updateStudio(dt) {
@@ -9711,7 +9745,7 @@ function updateStudio(dt) {
     camera.position.sub(P).applyQuaternion(q).add(P); camera.quaternion.premultiply(q);
   }
   camera.updateMatrixWorld();
-  stuGuideDraw(gR, fovE, gR ? gR.A : camera.aspect);
+  stuGuideDraw(gR, fovE, gR ? gR.A : camera.aspect); stuAxesUpdate();
   // 背景
   const bgMode = { solid: 0, grad: 1, cyc: 2, hdri: 3 }[fx.stBg];
   const B = studio.bg; B.visible = fx.stBg !== 'camera' && !studio.transparentPass;
@@ -18893,7 +18927,7 @@ function initFXPanel() {
   chipRow2('stMBSubChips', { 4: '4枚', 6: '6枚', 10: '10枚（なめらか）' }, 'stMBSub');
   chipRow2('stStyleChips', STU_STYLES, 'stStyle');
   chipRow2('stGuideBaseChips', { still: '静止画の大きさで', vid: '動画の大きさで' }, 'stGuideBase');
-  for (const k of ['stGuideFrame', 'stGuideInfo']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); if (fx[k] && !studio.on) setStudio(true); }); }
+  for (const k of ['stGuideFrame', 'stGuideInfo', 'stGuideAxes']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); if (fx[k] && !studio.on) setStudio(true); }); }
   chipRow2('stUpAIChips', { off: '拡大しない', 2: 'AIで2倍', 4: 'AIで4倍' }, 'stUpAI');
   chipRow2('stUpKindChips', { cg: 'CG向け（くっきり）', photo: '写真向け（自然）' }, 'stUpKind');
   $('stUpAIChips').addEventListener('click', () => { if (fx.stUpAI !== 'off' && isIOS) toast('iPhone・iPadでは拡大に時間がかかります。大きな画像は作れないので、2倍・小さめのサイズで使ってください', 4500); });
@@ -18944,7 +18978,13 @@ function initFXPanel() {
     xb.addEventListener('click', e => { e.stopPropagation(); fx.stDragFloat = false; saveFX(); refreshFXPanel(); stuSetDrag('view'); updateFxButtons(true); toast('切り替えボタンを隠しました（視点を回すに戻しました）。「ターンテーブル」の欄でまた出せます', 2800); });
     const cb = document.createElement('button'); cb.id = 'stCenterFloat'; cb.className = 'btn'; cb.innerHTML = ICO.target + '<span>中心</span>'; cb.title = '選んだモデルを画面の中心に戻す';
     cb.addEventListener('click', e => { e.stopPropagation(); stuCenterModel(); });
-    wrap.appendChild(fb); wrap.appendChild(cb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
+    // ⌖ ガイド: 書き出し範囲の枠・カメラ情報と向き・床のXYZ軸を、まとめてオン・オフ
+    const gb = document.createElement('button'); gb.id = 'stGuideFloat'; gb.className = 'btn'; gb.title = 'カメラのガイド（枠・カメラ情報・XYZ軸）をまとめてオン・オフ';
+    const gbIco = '<svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V5"/><path d="M5 19h14"/><path d="M5 19l9-6"/><path d="M3 7l2-2 2 2"/><path d="M17 17l2 2-2 2"/></svg>';
+    const gbSet = () => { const on = fx.stGuideFrame || fx.stGuideInfo || fx.stGuideAxes; gb.innerHTML = gbIco + '<span>ガイド</span>'; gb.style.background = on ? 'rgba(60,140,255,.85)' : ''; };
+    gb.addEventListener('click', e => { e.stopPropagation(); const on = !(fx.stGuideFrame || fx.stGuideInfo || fx.stGuideAxes); fx.stGuideFrame = fx.stGuideInfo = fx.stGuideAxes = on; saveFX(); refreshFXPanel(); gbSet(); toast(on ? 'ガイドを出しました（書き出し範囲の枠・カメラ情報・床のXYZ軸）。画面にだけ出て、書き出しには写りません' : 'ガイドを隠しました', 2400); });
+    fxRefreshers.push(gbSet); gbSet();
+    wrap.appendChild(fb); wrap.appendChild(cb); wrap.appendChild(gb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
   stuSetDrag('view');
   $('stCenterBtn').addEventListener('click', () => { if (!studio.on) setStudio(true); stuCenterModel(); });
   chipRow2('stMoveSpdChips', { slow: '🐢 ゆっくり', mid: 'ふつう', fast: '🐇 速い（指にぴったり）' }, 'stMoveSpd');
