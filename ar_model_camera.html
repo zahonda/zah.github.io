@@ -505,7 +505,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 m（床の四角・輪の線を修正）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 n（床の影を影絵方式に変更）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -8406,8 +8406,31 @@ function stuBuild() {
   studio.floorMat = new THREE.MeshStandardMaterial({ color: 0x808080, roughness: 0.85, metalness: 0, transparent: true, alphaMap: fade, depthWrite: true });
   studio.shadowMat = new THREE.ShadowMaterial({ opacity: 0.35, transparent: true });
   studio.floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64), studio.floorMat);
-  studio.floor.rotation.x = -Math.PI / 2; receiveOnly(studio.floor); studio.floor.renderOrder = -5;
+  studio.floor.rotation.x = -Math.PI / 2; receiveOnly(studio.floor); studio.floor.receiveShadow = false; studio.floor.renderOrder = -5;
   scene.add(studio.floor);
+  // 床の影は影の地図（奥行きの比べっこ）を使わず、キーライトから見たモデルの「影絵」を床に映して作る。
+  // 奥行きの比べっこは iPhone・iPad で精度が足りず、床に四角・輪・波の模様が出るため
+  studio.fsh = { rt: new THREE.WebGLRenderTarget(1024, 1024, { depthBuffer: true }), cam: new THREE.OrthographicCamera(), mats: new Map() };
+  studio.fsh.mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, toneMapped: false,
+    uniforms: { uMask: { value: studio.fsh.rt.texture }, uVP: { value: new THREE.Matrix4() }, uOp: { value: 0.4 }, uRad: { value: 0.01 } },
+    vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `precision highp float; uniform sampler2D uMask; uniform mat4 uVP; uniform float uOp, uRad; varying vec3 vW;
+      void main(){
+        vec4 c = uVP * vec4(vW, 1.0); vec2 uv = c.xy / c.w * 0.5 + 0.5;
+        float edge = smoothstep(0.0, 0.06, min(min(uv.x, uv.y), min(1.0 - uv.x, 1.0 - uv.y)));   // 影絵の範囲の端は少しずつ消す（四角い境目を出さない）
+        if (edge <= 0.0) discard;
+        float lit = 0.0;
+        for (int i = 0; i < 48; i++) { float fi = float(i) + 0.5; float r = sqrt(fi / 48.0) * uRad; float a = fi * 2.39996323;
+          lit += texture2D(uMask, uv + vec2(cos(a), sin(a)) * r).r; }
+        float sh = (1.0 - lit / 48.0) * edge;
+        if (sh < 0.002) discard;
+        gl_FragColor = vec4(0.0, 0.0, 0.0, uOp * sh);
+      }`
+  });
+  studio.fsh.mesh = new THREE.Mesh(studio.floor.geometry, studio.fsh.mat); studio.fsh.mesh.renderOrder = -4.5; studio.fsh.mesh.castShadow = false; studio.fsh.mesh.receiveShadow = false;
+  studio.fsh.mesh.customDepthMaterial = NO_SHADOW_DEPTH; studio.fsh.mesh.raycast = () => {}; studio.fsh.mesh.frustumCulled = false;
+  studio.floor.add(studio.fsh.mesh);   // 床の子にする（床と一緒に動き、床を隠すと一緒に隠れる）
   // 接地の暗み（モデルの真下を少し暗く）
   const c2 = document.createElement('canvas'); c2.width = c2.height = 128; const g2 = c2.getContext('2d');
   // 床に触れている真ん中だけ濃く、離れると急に薄くなる（物の下に光が回り込まない所＝本物の接地の暗みの形）。広く暗くすると、キーライトの影と別の「2つ目の影」に見える
@@ -9880,6 +9903,39 @@ function stuAxesUpdate() {
   g.position.set(T.x, fy + R * 0.004, T.z); g.scale.setScalar(R * 0.8);
 }
 // 毎フレーム: カメラの位置・ライト・背景・床
+// 床の影（影絵方式）: キーライトの向きから、影を落とすモデルだけを黒、ほかを白で描いた絵を作り、床に映す
+const _fshKeep = [];
+function stuFloorShadow(R, T) {
+  const S = studio.fsh; if (!S) return;
+  const F = studio.floor, on = fx.stFloor && F && F.visible && sun.castShadow;
+  S.mesh.visible = on; if (!on) return;
+  const ext = R * 3, C = S.cam;
+  C.left = -ext; C.right = ext; C.top = ext; C.bottom = -ext; C.near = R * 0.2; C.far = R * 20;
+  C.position.copy(sun.position); C.up.set(0, 1, 0); if (Math.abs(sun.position.clone().sub(T).normalize().y) > 0.999) C.up.set(0, 0, 1);
+  C.lookAt(T); C.updateMatrixWorld(); C.updateProjectionMatrix();
+  S.mat.uniforms.uVP.value.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse);
+  S.mat.uniforms.uOp.value = fx.stShadow;
+  S.mat.uniforms.uRad.value = (R * (0.01 + fx.stSoft * 0.22)) / (2 * ext);   // ぼかしの広さ（影の柔らかさ）
+  // 影を落とす物だけを黒で描く（髪などの透かし模様は切り抜いたまま）
+  _fshKeep.length = 0;
+  for (const ch of scene.children) if (ch.visible && !models.some(m => m.pivot === ch)) { _fshKeep.push([ch, 'v', true]); ch.visible = false; }
+  for (const m of models) m.pivot.traverse(o => {
+    if (!o.visible || !(o.isMesh || o.isSkinnedMesh)) return;
+    if (!o.castShadow) { _fshKeep.push([o, 'v', true]); o.visible = false; return; }
+    const om = o.material, one = src => { if (!src) return src; let k = S.mats.get(src.uuid);
+      if (!k) { k = new THREE.MeshBasicMaterial({ color: 0x000000, map: src.alphaTest > 0 ? src.map : null, alphaMap: src.alphaTest > 0 ? src.alphaMap : null, alphaTest: src.alphaTest || 0, side: THREE.DoubleSide, toneMapped: false, fog: false }); S.mats.set(src.uuid, k); }
+      return k; };
+    _fshKeep.push([o, 'm', om]); o.material = Array.isArray(om) ? om.map(one) : one(om);
+  });
+  const rr = renderer, prevT = rr.getRenderTarget(), prevBg = scene.background, prevFog = scene.fog, prevO = scene.overrideMaterial, au = rr.shadowMap.autoUpdate, cc = rr.getClearColor(new THREE.Color()), ca = rr.getClearAlpha();
+  scene.background = null; scene.fog = null; scene.overrideMaterial = null; rr.shadowMap.autoUpdate = false;
+  try { rr.setRenderTarget(S.rt); rr.setClearColor(0xffffff, 1); rr.clear(); rr.render(scene, C); }
+  finally {
+    rr.setRenderTarget(prevT); rr.setClearColor(cc, ca); scene.background = prevBg; scene.fog = prevFog; scene.overrideMaterial = prevO; rr.shadowMap.autoUpdate = au;
+    for (let i = _fshKeep.length - 1; i >= 0; i--) { const [o, k, v] = _fshKeep[i]; if (k === 'v') o.visible = v; else o.material = v; }
+    _fshKeep.length = 0;
+  }
+}
 function updateStudio(dt) {
   if (!studio.on) return;
   const box = stuBounds();
@@ -9956,7 +10012,7 @@ function updateStudio(dt) {
   F.position.set(T.x, floorY - stTh - (stTh ? R * 0.003 : 0), T.z); F.scale.setScalar(R * 14);
   const _dark = { blue: '#163d74', holo: '#04070d', xray: '#020308' }[fx.stStyle];
   if (fx.stBg === 'cyc') { F.material = studio.floorMat; studio.floorMat.color.set(_dark || fx.stC2); }
-  else { F.material = studio.shadowMat; studio.shadowMat.opacity = fx.stShadow; }
+  else { F.material = studio.shadowMat; studio.shadowMat.opacity = 0; }   // 単色の背景: 床そのものは見せない（影は影絵で描く）
   // 接地の暗み
   let ci = 0;
   for (const m of (p3Vis ? [] : models)) {
@@ -10013,6 +10069,7 @@ function updateStudio(dt) {
   if (sun.shadow.intensity !== undefined) sun.shadow.intensity = 1;
   const sc = sun.shadow.camera, ext = R * 2.2;
   sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = R * 0.5; sc.far = R * 14; sc.updateProjectionMatrix();
+  stuFloorShadow(R, T);
   studio.fill.intensity = fx.stFill; place(studio.fill, -fx.stKeyAz * 0.8 - 10, 15, 6);
   studio.rim.intensity = fx.stRim; place(studio.rim, 180 + fx.stKeyAz * 0.3, 35, 6);
   lightArrow.visible = false; selHelper.visible = false;
