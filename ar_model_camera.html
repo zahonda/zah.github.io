@@ -1080,6 +1080,11 @@
   <div class="pnote">焦点距離は本物のカメラと同じで、大きくすると望遠（ズームアップ）、小さくすると広角（引いて広く写る）。「大きさを保つ」をオンにすると、カメラが前後に動いてモデルの大きさは変わらず、背景の写り方と遠近感（広角ほど迫力、望遠ほど平ら）だけが変わります。</div>
   <div class="prow"><label><input type="checkbox" id="stOrbit"> 画面ドラッグで視点を回す（2本指で寄る・離れる）</label></div>
   <div class="subh">被写界深度（ボケ）</div>
+  <div class="subh">カメラのガイド（画面にだけ出ます。書き出しには写りません）</div>
+  <div class="prow"><label><input type="checkbox" id="stGuideFrame"> 書き出し範囲の枠</label></div>
+  <div class="chips" id="stGuideBaseChips"></div>
+  <div class="prow"><label><input type="checkbox" id="stGuideInfo"> カメラ情報と向き（XYZ）</label></div>
+  <div class="pnote">CGソフトのカメラビューと同じように、書き出した時に写る範囲を、画面の中央に枠で示します。枠の外も少し暗くして見えるので、枠の外に何があるかを確かめながら構図を決められます。枠は「静止画の大きさ」か「動画の大きさ」の縦横比で決まり、書き出しと同じカメラで計算するので、縦長・横長でもぴったり同じ範囲です。「カメラ情報と向き」は、焦点距離・画角・F値・モデルまでの距離・カメラの高さ・見下ろす角度と、X（赤）・Y（緑）・Z（青）の向きの矢印を出します。距離と高さは「モデルの実物の大きさ」の設定で、本当の長さに直して出します。画面の録画中は、枠は自動で消えます（録画は画面そのままのため）。</div>
   <div class="prow"><label><input type="checkbox" id="stDof"> 被写界深度（ピントの前後をぼかす）</label></div>
   <div class="prow"><span>F値（ボケ）</span><input type="range" id="fxStFStop" min="0.9" max="22" step="0.1"><output id="oStFStop"></output></div>
   <div class="prow"><span>モデルの実物の大きさ</span><input type="range" id="fxStRealLog" min="-2" max="1.3" step="0.01"><output id="oStRealLog"></output></div>
@@ -4458,7 +4463,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: false, stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
@@ -9269,6 +9274,7 @@ function setStudio(on) {
     for (const s of studio.contact) s.visible = false;
     if (dofPass || aoPass || filmPass || fogPass) rebuildEffects();
     if (studio.keyArea) studio.keyArea.visible = studio.sunNeg.visible = false;
+    for (const id of ['camGuide', 'camInfo']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
     studio.lastFrame = studio.frame ? { T: studio.frame.T.clone(), R: studio.frame.R } : null; if (p3.img) p3Persist();
     stuStyleRestore(); if (studio.refl) studio.refl.visible = false; if (studio.grid) studio.grid.visible = false; if (p3.group) p3.group.visible = false; if (sc3.group) sc3.group.visible = false; setTimeout(stuToneApply, 0); { const g = $('psCropGuide'); if (g) g.style.display = 'none'; }   // スタジオ撮影をやめたら点線の枠も消す
     if (hemiLight) hemiLight.intensity = 0.5;
@@ -9589,6 +9595,71 @@ function stuFogUpdate(rr, e) {
   u.get('uFrame').value = (stFog.frame = (stFog.frame + 1) % 997);
 }
 function stuFogSigma(R) { return fx.stFogDen * 0.12 / R; }   // 霧の濃さ（1単位あたりの、光が散る割合）。光の計算と同じ
+// ---- カメラのガイド（書き出し範囲の枠・カメラ情報）: CGソフトのカメラビューのように ----
+// 枠を出している時は、書き出しと同じカメラ（同じ縦横比で距離を決め、同じ縦の画角）を、画面の中央の枠に写し、
+// 画面全体はそれより広い画角で描く（中心が同じなので、枠の中は書き出しとぴったり同じ）
+function stuGuideRect() {
+  if (!studio.on || studio.exporting || !fx.stGuideFrame || psRecording() || (typeof recorder !== 'undefined' && recorder && recorder.state === 'recording')) return null;
+  const z = fx.stGuideBase === 'vid' ? (STU_SIZE[fx.stVid] || [1920, 1080]) : stuStillSize();
+  const A = z[0] / z[1], sw = window.innerWidth, sh = window.innerHeight;
+  const fw = Math.min(sw * 0.86, sh * 0.8 * A), fh = fw / A;
+  return { A, W: z[0], H: z[1], fw, fh, k: sh / fh, x: (sw - fw) / 2, y: (sh - fh) / 2 };
+}
+const _gzQ = new THREE.Quaternion(), _gzV = new THREE.Vector3();
+let _gInfoT = 0;
+function stuGuideDraw(gR, fovE, aspE) {
+  const D2 = Math.PI / 180;
+  let g = $('camGuide'), inf = $('camInfo');
+  const on = studio.on && !studio.exporting;
+  if (!g) {
+    g = document.createElement('div'); g.id = 'camGuide';
+    g.style.cssText = 'position:fixed;pointer-events:none;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 0 9999px rgba(0,0,0,.38);z-index:5;display:none';
+    g.innerHTML = '<div id="camGuideLbl" style="position:absolute;left:-1px;bottom:100%;margin-bottom:3px;font:600 11px/1.3 system-ui;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap"></div>'
+      + '<div style="position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-left:1px solid rgba(255,255,255,.7);border-top:1px solid rgba(255,255,255,.7);transform:rotate(45deg) scale(.7)"></div>';
+    document.body.appendChild(g);
+    inf = document.createElement('div'); inf.id = 'camInfo';
+    inf.style.cssText = 'position:fixed;pointer-events:none;z-index:5;display:none;font:500 11px/1.45 system-ui;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap';
+    inf.innerHTML = '<canvas id="camGizmo" width="120" height="120" style="width:60px;height:60px;display:block;margin-bottom:2px"></canvas><div id="camInfoTxt"></div>';
+    document.body.appendChild(inf);
+  }
+  if (on && gR) {
+    g.style.display = 'block'; g.style.left = gR.x + 'px'; g.style.top = gR.y + 'px'; g.style.width = gR.fw + 'px'; g.style.height = gR.fh + 'px';
+    $('camGuideLbl').textContent = `書き出し範囲 ${gR.W}×${gR.H}（${fx.stGuideBase === 'vid' ? '動画' : '静止画'}）`;
+  } else g.style.display = 'none';
+  if (!(on && fx.stGuideInfo)) { inf.style.display = 'none'; return; }
+  inf.style.display = 'block';
+  // 置き場所: 枠があれば枠の左下の内側、なければ画面の左上
+  if (gR) { inf.style.left = (gR.x + 8) + 'px'; inf.style.top = ''; inf.style.bottom = (window.innerHeight - gR.y - gR.fh + 6) + 'px'; }
+  else { inf.style.left = '10px'; inf.style.bottom = ''; inf.style.top = '64px'; }
+  // 向きの矢印（X 赤・Y 緑・Z 青）: 世界の軸を、カメラから見た向きに直して描く
+  const cv = $('camGizmo'), c = cv.getContext('2d'); c.clearRect(0, 0, 120, 120);
+  _gzQ.copy(camera.quaternion).invert();
+  const ax = [['X', '#ff4d4d', 1, 0, 0], ['Y', '#5ee35e', 0, 1, 0], ['Z', '#4da3ff', 0, 0, 1]].map(a => { _gzV.set(a[2], a[3], a[4]).applyQuaternion(_gzQ); return { n: a[0], col: a[1], x: _gzV.x, y: _gzV.y, z: _gzV.z }; }).sort((p, q) => p.z - q.z);
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(60, 60, 56, 0, 7); c.fill();
+  for (const a of ax) {
+    const ex = 60 + a.x * 40, ey = 60 - a.y * 40;
+    c.strokeStyle = a.col; c.lineWidth = 5; c.globalAlpha = a.z < -0.2 ? 0.45 : 1;
+    c.beginPath(); c.moveTo(60, 60); c.lineTo(ex, ey); c.stroke();
+    c.fillStyle = a.col; c.beginPath(); c.arc(ex, ey, 11, 0, 7); c.fill();
+    c.fillStyle = '#111'; c.font = 'bold 15px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(a.n, ex, ey + 1);
+  }
+  c.globalAlpha = 1;
+  // 文字（毎コマでなく少し間をあけて）
+  const now = performance.now(); if (now - _gInfoT < 120) return; _gInfoT = now;
+  const s = stuMetersPerUnit(), len = m => m < 1 ? (m * 100 < 10 ? (m * 100).toFixed(1) : Math.round(m * 100)) + 'cm' : (m < 10 ? m.toFixed(2) : m.toFixed(1)) + 'm';
+  const vf = fovE, hf = 2 * Math.atan(Math.tan(fovE * D2 / 2) * aspE) / D2;
+  const fwd = _gzV.set(0, 0, -1).applyQuaternion(camera.quaternion);
+  const down = Math.asin(THREE.MathUtils.clamp(-fwd.y, -1, 1)) / D2;
+  const up = _stV.set(0, 1, 0).applyQuaternion(camera.quaternion), right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+  const roll = Math.atan2(right.y, up.y) / D2;
+  const FP = studio.focus || studio.target, dist = camera.position.distanceTo(FP) * s;
+  const fy = studio.floor ? studio.floor.position.y : 0, hgt = (camera.position.y - fy) * s;
+  const az = ((fx.stAz + studio.turn) % 360 + 540) % 360 - 180;
+  $('camInfoTxt').innerHTML = `${fx.stFocal}mm（35mm判）・画角 横${hf.toFixed(0)}°×縦${vf.toFixed(0)}°<br>`
+    + `${fx.stDof ? 'F' + fx.stFStop : 'ボケなし'}・${fx.stDof ? 'ピント' : '見る点'}まで ${len(dist)}<br>`
+    + `カメラの高さ ${len(hgt)}・${down >= 0 ? '見下ろし' : '見上げ'} ${Math.abs(down).toFixed(1)}°<br>`
+    + `向き ${az.toFixed(0)}°・水平の傾き ${roll.toFixed(1)}°`;
+}
 // 毎フレーム: カメラの位置・ライト・背景・床
 function updateStudio(dt) {
   if (!studio.on) return;
@@ -9609,13 +9680,17 @@ function updateStudio(dt) {
   const fovNoCrop = fov;
   if (psCropActive()) { const fr = studio.exporting ? psFrameRect(window.innerWidth, window.innerHeight) : { f: 1 / (1 + psCropAmt()) }; fov = 2 * Math.atan(Math.tan(fov * D2 / 2) * fr.f) / D2; }   // 端を切る＝画面の点線の枠の中だけを、書き出しの大きさいっぱいに描く
   psGuide();
+  // 書き出し範囲の枠: 画面は、枠が書き出しの画角になるように、それより広い画角で描く
+  const gR = stuGuideRect(), fovE = fov;
+  if (gR) fov = 2 * Math.atan(Math.tan(fov * D2 / 2) * gR.k) / D2;
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const pz = psNow();
   const az = (fx.stAz + studio.turn) * D2, el = fx.stEl * D2;
   // カメラの距離は 50mm の時にモデルがちょうど収まる距離が基準（焦点距離を変えるとズームする＝本物のカメラと同じ）。
   // 「大きさを保つ」の時だけ、焦点距離に合わせて距離も変え、モデルの大きさはそのままで遠近感だけが変わる
   const fBase = fx.stKeepSize ? fovNoCrop * D2 : 2 * Math.atan(12 / 50);   // 端を切るズームは距離に影響させない
-  const hfov = 2 * Math.atan(Math.tan(fBase / 2) * camera.aspect);   // 縦長の画面では横の画角で収める
+  // 書き出し範囲の枠を出している時は、書き出しの縦横比で距離を決める（書き出しと同じカメラ）
+  const hfov = 2 * Math.atan(Math.tan(fBase / 2) * (gR ? gR.A : camera.aspect));   // 縦長の画面では横の画角で収める
   let dist = R / Math.sin(Math.min(1.4, Math.min(fBase, hfov) / 2)) * fx.stDist;
   if (p3Lim) { const dmax = Math.hypot(fx.p3Dist, fx.p3Y) * R; if (dist > dmax) { fx.stDist *= dmax / dist; dist = dmax; } }   // 写真の視点より後ろに下がると枠の外が見えるので止める
   camera.position.set(T.x + Math.sin(az) * Math.cos(el) * dist, T.y + Math.sin(el) * dist, T.z + Math.cos(az) * Math.cos(el) * dist);
@@ -9634,6 +9709,7 @@ function updateStudio(dt) {
     camera.position.sub(P).applyQuaternion(q).add(P); camera.quaternion.premultiply(q);
   }
   camera.updateMatrixWorld();
+  stuGuideDraw(gR, fovE, gR ? gR.A : camera.aspect);
   // 背景
   const bgMode = { solid: 0, grad: 1, cyc: 2, hdri: 3 }[fx.stBg];
   const B = studio.bg; B.visible = fx.stBg !== 'camera' && !studio.transparentPass;
@@ -18812,6 +18888,8 @@ function initFXPanel() {
   chipRow2('stAccumChips', { 0: 'オフ', 16: '16枚', 32: '32枚', 64: '64枚（最高）' }, 'stAccum');
   chipRow2('stMBSubChips', { 4: '4枚', 6: '6枚', 10: '10枚（なめらか）' }, 'stMBSub');
   chipRow2('stStyleChips', STU_STYLES, 'stStyle');
+  chipRow2('stGuideBaseChips', { still: '静止画の大きさで', vid: '動画の大きさで' }, 'stGuideBase');
+  for (const k of ['stGuideFrame', 'stGuideInfo']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); if (fx[k] && !studio.on) setStudio(true); }); }
   chipRow2('stUpAIChips', { off: '拡大しない', 2: 'AIで2倍', 4: 'AIで4倍' }, 'stUpAI');
   chipRow2('stUpKindChips', { cg: 'CG向け（くっきり）', photo: '写真向け（自然）' }, 'stUpKind');
   $('stUpAIChips').addEventListener('click', () => { if (fx.stUpAI !== 'off' && isIOS) toast('iPhone・iPadでは拡大に時間がかかります。大きな画像は作れないので、2倍・小さめのサイズで使ってください', 4500); });
