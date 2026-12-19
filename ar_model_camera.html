@@ -499,7 +499,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 g（方眼・4画面・原点合わせ入り）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 i（4画面のタップで1画面・カメラに戻るボタン）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1092,7 +1092,7 @@
   <div class="chips" id="stQuadSideChips"></div>
   <div class="prow"><label><input type="checkbox" id="stAlignAxes"> モデルを読み込んだら、XYZ軸と原点に合わせる</label></div>
   <div class="chips"><button class="chip" id="stAlignBtn">⊹ 選んだモデルを原点・XYZ軸に合わせる</button><button class="chip" id="stOriginBtn">⊹ 原点を今の見る点に置き直す</button></div>
-  <div class="pnote">CGソフトのカメラビューと同じように、書き出した時に写る範囲を、画面の中央に枠で示します。枠の外も少し暗くして見えるので、枠の外に何があるかを確かめながら構図を決められます。枠は「静止画の大きさ」か「動画の大きさ」の縦横比で決まり、書き出しと同じカメラで計算するので、縦長・横長でもぴったり同じ範囲です。「床の方眼」は、原点（XYZ軸の根もと）から広がるマス目で、1マスの大きさは「モデルの実物の大きさ」から、1・2・5cm／10・20・50cm／1・2・5mのきりのよい長さに自動で決まります（カメラ情報に「方眼 1マス ○cm」と出ます）。5マスごとに太い線です。「4画面」は、CGソフトのように画面を4つに分け、左上＝上面、右上＝正面（または背面）、左下＝右側面（または左側面）、右下＝カメラ（レンダリングの構図。白い枠が書き出し範囲）を同時に出します。上面・正面・側面には、カメラの位置と写る範囲（四角すい）も出ます。画面のドラッグでカメラを回すと、ほかの3つの画面でカメラが動く様子が見えます。初期設定は1画面（レンダリングの構図）です。「XYZ軸と原点に合わせる」は、読み込んだモデルを、いちばん上を向いている軸をY（上）にまっすぐ立て、向きを90°ごとのきりのよい角度（正面が＋Z）にそろえ、足元の中心を原点に置きます（2体目からは横に並べます）。「床のXYZ軸」は、CGソフトのように、モデルの足元の床にX（赤）・Y（緑・上向き）・Z（青）の軸の矢印を3Dで出します（モデルの向きや、カメラがどちらから見ているかが分かります）。画面の左上の「⌖ ガイド」ボタンで、ガイドをまとめてオン・オフできます。「カメラ情報と向き」は、焦点距離・画角・F値・モデルまでの距離・カメラの高さ・見下ろす角度と、X（赤）・Y（緑）・Z（青）の向きの矢印を出します。距離と高さは「モデルの実物の大きさ」の設定で、本当の長さに直して出します。画面の録画中は、枠は自動で消えます（録画は画面そのままのため）。</div>
+  <div class="pnote">CGソフトのカメラビューと同じように、書き出した時に写る範囲を、画面の中央に枠で示します。枠の外も少し暗くして見えるので、枠の外に何があるかを確かめながら構図を決められます。枠は「静止画の大きさ（大きさ・背景）」か「動画の大きさ（大きさ・なめらかさ）」の縦横比で決まります。どちらかの大きさを選ぶと、枠は自動でその大きさに切り替わります（最後に触った方に合わせます）。書き出しと同じカメラで計算するので、縦長・横長でもぴったり同じ範囲です。「床の方眼」は、原点（XYZ軸の根もと）から広がるマス目で、1マスの大きさは「モデルの実物の大きさ」から、1・2・5cm／10・20・50cm／1・2・5mのきりのよい長さに自動で決まります（カメラ情報に「方眼 1マス ○cm」と出ます）。5マスごとに太い線です。「4画面」は、CGソフトのように画面を4つに分け、左上＝上面、右上＝正面（または背面）、左下＝右側面（または左側面）、右下＝カメラ（レンダリングの構図。白い枠が書き出し範囲）を同時に出します。上面・正面・側面には、カメラの位置と写る範囲（四角すい）も出ます。画面のドラッグでカメラを回すと、ほかの3つの画面でカメラが動く様子が見えます。初期設定は1画面（レンダリングの構図）です。「XYZ軸と原点に合わせる」は、読み込んだモデルを、いちばん上を向いている軸をY（上）にまっすぐ立て、向きを90°ごとのきりのよい角度（正面が＋Z）にそろえ、足元の中心を原点に置きます（2体目からは横に並べます）。「床のXYZ軸」は、CGソフトのように、モデルの足元の床にX（赤）・Y（緑・上向き）・Z（青）の軸の矢印を3Dで出します（モデルの向きや、カメラがどちらから見ているかが分かります）。画面の左上の「⌖ ガイド」ボタンで、ガイドをまとめてオン・オフできます。「カメラ情報と向き」は、焦点距離・画角・F値・モデルまでの距離・カメラの高さ・見下ろす角度と、X（赤）・Y（緑）・Z（青）の向きの矢印を出します。距離と高さは「モデルの実物の大きさ」の設定で、本当の長さに直して出します。画面の録画中は、枠は自動で消えます（録画は画面そのままのため）。</div>
   <div class="prow"><label><input type="checkbox" id="stDof"> 被写界深度（ピントの前後をぼかす）</label></div>
   <div class="prow"><span>F値（ボケ）</span><input type="range" id="fxStFStop" min="0.9" max="22" step="0.1"><output id="oStFStop"></output></div>
   <div class="prow"><span>モデルの実物の大きさ</span><input type="range" id="fxStRealLog" min="-2" max="1.3" step="0.01"><output id="oStRealLog"></output></div>
@@ -4528,7 +4528,8 @@ let composerCompat = null;
 let ppLoading = null;
 
 function renderFrame(dt) {
-  if (typeof studio !== 'undefined' && studio.on && stuQuadActive()) { stuRenderQuad(); if (recCopy) recCopy(); return; }   // 4画面（画面だけ。書き出し・録画は1画面）
+  if (typeof studio !== 'undefined' && studio.on && stuQuadActive()) { stuRenderQuad(); if (recCopy) recCopy(); return; }
+  if (typeof studio !== 'undefined' && studio.on && stuViewMaxActive()) { stuRenderOrthoMax(); if (recCopy) recCopy(); return; }   // 4画面（画面だけ。書き出し・録画は1画面）
   if (usePP && composer) {
     renderer.autoClear = false;   // エフェクト使用中は postprocessing が画面の消去を管理する
     composer.render(dt);
@@ -9272,7 +9273,7 @@ function setStudio(on) {
     studio.saved.mapSize = sun.shadow.mapSize.x; sun.shadow.mapSize.set(4096, 4096);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
     if (fx.stDof || fx.stAOx || fx.stFilm || fx.stFog) rebuildEffects();
-    studio.turn = 0; studio.origin = null;
+    studio.turn = 0; studio.origin = null; studio.viewMax = null;
     // 前回のスタジオ撮影で写真から3D背景を置いていたら、その時のカメラの基準に戻す（写真とモデルの位置関係がそのまま再開できる）
     studio.frame = p3.img && studio.lastFrame ? { T: studio.lastFrame.T.clone(), R: studio.lastFrame.R } : null;
     studio.pose0 = models.map(m => ({ m, p: m.pivot.position.clone(), q: m.pivot.quaternion.clone(), s: m.pivot.scale.clone() }));
@@ -9614,7 +9615,7 @@ function stuFogSigma(R) { return fx.stFogDen * 0.12 / R; }   // 霧の濃さ（1
 // 枠を出している時は、書き出しと同じカメラ（同じ縦横比で距離を決め、同じ縦の画角）を、画面の中央の枠に写し、
 // 画面全体はそれより広い画角で描く（中心が同じなので、枠の中は書き出しとぴったり同じ）
 function stuGuideRect() {
-  if (!studio.on || studio.exporting || !fx.stGuideFrame || stuQuadActive() || psRecording() || (typeof recorder !== 'undefined' && recorder && recorder.state === 'recording')) return null;
+  if (!studio.on || studio.exporting || !fx.stGuideFrame || stuQuadActive() || stuViewMaxActive() || psRecording() || (typeof recorder !== 'undefined' && recorder && recorder.state === 'recording')) return null;
   const z = fx.stGuideBase === 'vid' ? (STU_SIZE[fx.stVid] || [1920, 1080]) : stuStillSize();
   const A = z[0] / z[1], sw = window.innerWidth, sh = window.innerHeight;
   const fw = Math.min(sw * 0.86, sh * 0.8 * A), fh = fw / A;
@@ -9639,13 +9640,13 @@ function stuGuideDraw(gR, fovE, aspE) {
   }
   if (on && gR) {
     g.style.display = 'block'; g.style.left = gR.x + 'px'; g.style.top = gR.y + 'px'; g.style.width = gR.fw + 'px'; g.style.height = gR.fh + 'px';
-    $('camGuideLbl').textContent = `書き出し範囲 ${gR.W}×${gR.H}（${fx.stGuideBase === 'vid' ? '動画' : '静止画'}）`;
+    $('camGuideLbl').textContent = `書き出し範囲 ${gR.W}×${gR.H}（${fx.stGuideBase === 'vid' ? '動画：大きさ・なめらかさ' : '静止画：大きさ・背景'}）`;
   } else g.style.display = 'none';
   if (!(on && fx.stGuideInfo)) { inf.style.display = 'none'; return; }
   inf.style.display = 'block';
   // 置き場所: 枠があれば枠の左下の内側、なければ画面の左上
   if (gR) { inf.style.left = (gR.x + 8) + 'px'; inf.style.top = ''; inf.style.bottom = (window.innerHeight - gR.y - gR.fh + 6) + 'px'; }
-  else { inf.style.left = 'calc(env(safe-area-inset-left) + 12px)'; inf.style.bottom = ''; inf.style.top = 'calc(env(safe-area-inset-top) + 122px)'; }   // 左上のボタン（視点を回す・中心・ガイド）の下
+  else { inf.style.left = 'calc(env(safe-area-inset-left) + 12px)'; inf.style.bottom = ''; inf.style.top = `calc(env(safe-area-inset-top) + ${stuViewMaxActive() ? 158 : 122}px)`; }   // 上面などを大きく出している時は、画面の名前の下   // 左上のボタン（視点を回す・中心・ガイド）の下
   // 向きの矢印（X 赤・Y 緑・Z 青）: 世界の軸を、カメラから見た向きに直して描く
   const cv = $('camGizmo'), c = cv.getContext('2d'); c.clearRect(0, 0, 120, 120);
   _gzQ.copy(camera.quaternion).invert();
@@ -9715,26 +9716,50 @@ function stuExportAspect() { const z = fx.stGuideBase === 'vid' ? (STU_SIZE[fx.s
 function stuQuadActive() { return fx.stQuad && stuGuideShow(); }
 // 4画面: 左上＝上面、右上＝正面/背面、左下＝右/左側面、右下＝カメラ（書き出し範囲の枠つき）
 const _quadV = { cams: null, helper: null, proxy: null };
-function stuRenderQuad() {
-  const W = window.innerWidth, H = window.innerHeight, w = Math.floor(W / 2), h = Math.floor(H / 2);
+// 上面・正面（背面）・右（左）側面のカメラと、カメラの写る範囲（四角すい）を用意する。A: 画面の縦横比
+function stuOrthoSetup(A) {
   if (!_quadV.cams) {
     _quadV.cams = [new THREE.OrthographicCamera(), new THREE.OrthographicCamera(), new THREE.OrthographicCamera()];
     _quadV.proxy = new THREE.PerspectiveCamera(50, 1.5, 0.01, 10);
     _quadV.helper = new THREE.CameraHelper(_quadV.proxy); _quadV.helper.visible = false; scene.add(_quadV.helper);
   }
-  const R = studio.R || 1, T = studio.target, O = studio.origin || T;
+  const R = studio.R || 1, T = studio.target;
   const camD = camera.position.distanceTo(T);
   const half = Math.max(R * 1.6, camD * 0.62 + R * 0.4);   // カメラも画面に入る大きさ
   const far = (camD + R * 10) * 4;
-  const A = w / h, back = fx.stQuadFront === 'back', left = fx.stQuadSide === 'left';
+  const back = fx.stQuadFront === 'back', left = fx.stQuadSide === 'left';
   const setO = (c, pos, up) => { c.left = -half * A; c.right = half * A; c.top = half; c.bottom = -half; c.near = 0.01 * R; c.far = far; c.position.copy(T).add(pos); c.up.copy(up); c.lookAt(T); c.updateProjectionMatrix(); c.updateMatrixWorld(); };
   setO(_quadV.cams[0], new THREE.Vector3(0, far * 0.5, 0), new THREE.Vector3(0, 0, -1));               // 上面（X 右・Z 下）
   setO(_quadV.cams[1], new THREE.Vector3(0, 0, (back ? -1 : 1) * far * 0.5), new THREE.Vector3(0, 1, 0));   // 正面（＋Zから）／背面
   setO(_quadV.cams[2], new THREE.Vector3((left ? -1 : 1) * far * 0.5, 0, 0), new THREE.Vector3(0, 1, 0));   // 右側面（＋Xから）／左側面
-  // カメラの写る範囲（四角すい）: 書き出しと同じ画角・縦横比
-  const Ae = stuExportAspect(), P = _quadV.proxy;
-  P.fov = studio.fovE || camera.fov; P.aspect = Ae; P.near = R * 0.05; P.far = Math.max(R * 0.5, camD * 1.15); P.updateProjectionMatrix();
+  const P = _quadV.proxy;
+  P.fov = studio.fovE || camera.fov; P.aspect = stuExportAspect(); P.near = R * 0.05; P.far = Math.max(R * 0.5, camD * 1.15); P.updateProjectionMatrix();
   P.position.copy(camera.position); P.quaternion.copy(camera.quaternion); P.updateMatrixWorld(); _quadV.helper.update();
+}
+const QV_NAME = () => ['上面', fx.stQuadFront === 'back' ? '背面' : '正面', fx.stQuadSide === 'left' ? '左側面' : '右側面'];
+// 1画面で、上面・正面・側面のどれかを大きく出す（4画面でその画面をタップした時）
+function stuViewMaxActive() { return studio.viewMax != null && !fx.stQuad && stuGuideShow(); }
+function stuRenderOrthoMax() {
+  const W = window.innerWidth, H = window.innerHeight; stuOrthoSetup(W / H);
+  const prevBg = scene.background, bgVis = studio.bg ? studio.bg.visible : false, prevCC = renderer.getClearColor(new THREE.Color()), prevCA = renderer.getClearAlpha(), prevAuto = renderer.autoClear;
+  try {
+    scene.background = null; if (studio.bg) studio.bg.visible = false; _quadV.helper.visible = true;
+    renderer.autoClear = true; renderer.setClearColor(0x2a2d33, 1); renderer.render(scene, _quadV.cams[studio.viewMax]);
+  } finally { scene.background = prevBg; if (studio.bg) studio.bg.visible = bgVis; _quadV.helper.visible = false; renderer.setClearColor(prevCC, prevCA); renderer.autoClear = prevAuto; }
+  stuQuadOverlay(true, { single: studio.viewMax });
+}
+// 4画面でタップ: カメラの画面 → 1画面（カメラ）、ほかの画面 → その画面を1画面で大きく
+function stuQuadTap(x, y) {
+  if (!stuQuadActive()) return false;
+  const W = window.innerWidth, H = window.innerHeight, c = (x >= W / 2 ? 1 : 0) + (y >= H / 2 ? 2 : 0);   // 0 上面 1 正面 2 側面 3 カメラ
+  fx.stQuad = false; studio.viewMax = c === 3 ? null : c; saveFX(); refreshFXPanel();
+  toast(c === 3 ? 'カメラ（レンダリングの構図）を1画面にしました' : `${QV_NAME()[c]}を1画面にしました。左上の「カメラ」でレンダリングの構図に戻ります`, 2400);
+  return true;
+}
+function stuRenderQuad() {
+  const W = window.innerWidth, H = window.innerHeight, w = Math.floor(W / 2), h = Math.floor(H / 2);
+  const A = w / h, Ae = stuExportAspect();
+  stuOrthoSetup(A);
   const prevAuto = renderer.autoClear, prevBg = scene.background, bgVis = studio.bg ? studio.bg.visible : false, prevCC = renderer.getClearColor(new THREE.Color()), prevCA = renderer.getClearAlpha();
   renderer.autoClear = false; renderer.setScissorTest(true);
   const vp = (x, y, cam, ortho) => {
@@ -9769,12 +9794,24 @@ function stuQuadOverlay(on, r) {
       + '<div id="qlv" style="position:absolute;top:0;bottom:0;width:2px;background:#111"></div><div id="qlh" style="position:absolute;left:0;right:0;height:2px;background:#111"></div>'
       + '<div id="qlf" style="position:absolute;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.5)"></div>';
     document.body.appendChild(o);
-    for (const e of o.querySelectorAll('.ql')) e.style.cssText = 'position:absolute;font:600 12px/1.3 system-ui;color:#fff;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:5px';
+    for (const e of o.querySelectorAll('.ql')) {
+      e.style.cssText = 'position:absolute;font:600 13px/1.3 system-ui;color:#fff;background:rgba(0,0,0,.55);padding:4px 9px;border-radius:6px';
+      e.addEventListener('pointerdown', ev => ev.stopPropagation());
+      e.addEventListener('click', ev => { ev.stopPropagation(); const k = +e.dataset.k;
+        if (k === 1) fx.stQuadFront = fx.stQuadFront === 'back' ? 'front' : 'back';
+        else if (k === 2) fx.stQuadSide = fx.stQuadSide === 'left' ? 'right' : 'left'; else return;
+        saveFX(); refreshFXPanel(); toast(`${QV_NAME()[k]}にしました`, 1200); });
+    }
   }
   o.style.display = 'block';
-  const W = window.innerWidth, H = window.innerHeight;
-  const L = [['上面', 0, 0], [fx.stQuadFront === 'back' ? '背面' : '正面', r.w, 0], [fx.stQuadSide === 'left' ? '左側面' : '右側面', 0, r.h], ['カメラ（レンダリングの構図）', r.w, r.h]];
-  L.forEach(([t, x, y], i) => { const e = $('ql' + i); e.textContent = t; e.style.left = (x + 8) + 'px'; e.style.top = (y + (i < 2 ? 118 : 8)) + 'px'; });
+  const N = QV_NAME(), single = r.single != null;
+  // 名前: 正面・側面は押すと 背面・左側面 に切り替わる（⇄）
+  const L = single ? [[r.single, N[r.single] + (r.single ? ' ⇄' : '') + '（左上の「カメラ」で戻る）', 0, 0]]
+    : [[0, N[0], 0, 0], [1, N[1] + ' ⇄', r.w, 0], [2, N[2] + ' ⇄', 0, r.h], [3, 'カメラ（レンダリングの構図）', r.w, r.h]];
+  for (let i = 0; i < 4; i++) $('ql' + i).style.display = 'none';
+  L.forEach(([k, t, x, y], i) => { const e = $('ql' + i); e.style.display = 'block'; e.textContent = t; e.dataset.k = k; e.style.left = (x + 8) + 'px'; e.style.top = (single ? 118 : k < 2 ? r.h - 36 : r.h + 8) + 'px'; /* 4画面: 上の2つは画面の下の端、下の2つは上の端（カメラ情報と重ならないように） */ e.style.pointerEvents = (k === 1 || k === 2) ? 'auto' : 'none'; e.style.cursor = (k === 1 || k === 2) ? 'pointer' : ''; });
+  $('qlv').style.display = $('qlh').style.display = $('qlf').style.display = single ? 'none' : 'block';
+  if (single) return;
   $('qlv').style.left = (r.w - 1) + 'px'; $('qlh').style.top = (r.h - 1) + 'px';
   const f = $('qlf'); f.style.left = r.x + 'px'; f.style.top = r.y + 'px'; f.style.width = r.fw + 'px'; f.style.height = r.fh + 'px';
 }
@@ -9857,7 +9894,7 @@ function updateStudio(dt) {
   // 「大きさを保つ」の時だけ、焦点距離に合わせて距離も変え、モデルの大きさはそのままで遠近感だけが変わる
   const fBase = fx.stKeepSize ? fovNoCrop * D2 : 2 * Math.atan(12 / 50);   // 端を切るズームは距離に影響させない
   // 書き出し範囲の枠を出している時は、書き出しの縦横比で距離を決める（書き出しと同じカメラ）
-  const hfov = 2 * Math.atan(Math.tan(fBase / 2) * (gR ? gR.A : stuQuadActive() ? stuExportAspect() : camera.aspect));   // 縦長の画面では横の画角で収める
+  const hfov = 2 * Math.atan(Math.tan(fBase / 2) * (gR ? gR.A : (stuQuadActive() || stuViewMaxActive()) ? stuExportAspect() : camera.aspect));   // 縦長の画面では横の画角で収める
   let dist = R / Math.sin(Math.min(1.4, Math.min(fBase, hfov) / 2)) * fx.stDist;
   if (p3Lim) { const dmax = Math.hypot(fx.p3Dist, fx.p3Y) * R; if (dist > dmax) { fx.stDist *= dmax / dist; dist = dmax; } }   // 写真の視点より後ろに下がると枠の外が見えるので止める
   camera.position.set(T.x + Math.sin(az) * Math.cos(el) * dist, T.y + Math.sin(el) * dist, T.z + Math.cos(az) * Math.cos(el) * dist);
@@ -9878,7 +9915,7 @@ function updateStudio(dt) {
   camera.updateMatrixWorld();
   studio.fovE = fovE;
   stuGuideDraw(gR, fovE, gR ? gR.A : camera.aspect); stuAxesUpdate(); stuGridUpdate(studio.floor ? studio.floor.position.y : (studio.origin ? studio.origin.y : 0));
-  if (!stuQuadActive()) stuQuadOverlay(false);
+  if (!stuQuadActive() && !stuViewMaxActive()) stuQuadOverlay(false);
   // 背景
   const bgMode = { solid: 0, grad: 1, cyc: 2, hdri: 3 }[fx.stBg];
   const B = studio.bg; B.visible = fx.stBg !== 'camera' && !studio.transparentPass;
@@ -10351,6 +10388,7 @@ function stuPointer() {
     const p = pts2.get(e.pointerId); pts2.delete(e.pointerId);
     // 動かさずに軽くタップ → そこにピントを合わせる（被写界深度がオンの時）
     const tap = !pts2.size && !studio.pinch && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 10 && performance.now() - p.t0 < 400 && e.type === 'pointerup';
+    if (tap && stuQuadTap(e.clientX, e.clientY)) { if (pts2.size < 2) studio.pinch = null; studio.mdrag = null; e.stopImmediatePropagation(); return; }   // 4画面: タップした画面を1画面に
     if (tap && psc.picking) { psPickAt(e.clientX, e.clientY); if (pts2.size < 2) studio.pinch = null; studio.mdrag = null; e.stopImmediatePropagation(); return; }
     // タップしたモデルを選ぶ（モデルを動かす時。視点を回す時もボケを使っていなければ）。選んだモデルが動かす対象になる
     if (tap && (studio.drag === 'model' || !fx.stDof)) {
@@ -19063,7 +19101,11 @@ function initFXPanel() {
   chipRow2('stAccumChips', { 0: 'オフ', 16: '16枚', 32: '32枚', 64: '64枚（最高）' }, 'stAccum');
   chipRow2('stMBSubChips', { 4: '4枚', 6: '6枚', 10: '10枚（なめらか）' }, 'stMBSub');
   chipRow2('stStyleChips', STU_STYLES, 'stStyle');
-  chipRow2('stGuideBaseChips', { still: '静止画の大きさで', vid: '動画の大きさで' }, 'stGuideBase');
+  chipRow2('stGuideBaseChips', { still: '静止画の大きさ（大きさ・背景）', vid: '動画の大きさ（大きさ・なめらかさ）' }, 'stGuideBase');
+  // 枠は、最後に触った方の大きさ（静止画の「大きさ・背景」か、動画の「大きさ・なめらかさ」）に自動で合わせる
+  const guideBase = b => { if (fx.stGuideBase !== b) { fx.stGuideBase = b; saveFX(); refreshFXPanel(); } };
+  $('stStillChips').addEventListener('click', () => guideBase('still'));
+  $('stVidChips').addEventListener('click', () => guideBase('vid'));
   for (const k of ['stGuideFrame', 'stGuideInfo', 'stGuideAxes', 'stGuideGrid', 'stQuad', 'stAlignAxes']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); if (fx[k] && !studio.on) setStudio(true); }); }
   chipRow2('stQuadFrontChips', { front: '正面（＋Zから）', back: '背面（−Zから）' }, 'stQuadFront');
   chipRow2('stQuadSideChips', { right: '右側面（＋Xから）', left: '左側面（−Xから）' }, 'stQuadSide');
@@ -19128,8 +19170,12 @@ function initFXPanel() {
     // 4画面: 上面・正面・側面・カメラ（もう一度押すと1画面に戻る）
     const qb = document.createElement('button'); qb.id = 'stQuadFloat'; qb.className = 'btn'; qb.title = '4画面（上面・正面・側面・カメラ）と1画面を切り替え';
     const qbIco = '<svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M12 3.5v17"/><path d="M3.5 12h17"/></svg>';
-    const qbSet = () => { qb.innerHTML = qbIco + '<span>' + (fx.stQuad ? '1画面' : '4画面') + '</span>'; qb.style.background = fx.stQuad ? 'rgba(60,140,255,.85)' : ''; };
-    qb.addEventListener('click', e => { e.stopPropagation(); fx.stQuad = !fx.stQuad; saveFX(); refreshFXPanel(); qbSet(); toast(fx.stQuad ? '4画面にしました（左上 上面・右上 正面・左下 側面・右下 カメラ）。書き出しはいつもカメラの構図です' : '1画面（レンダリングの構図）に戻しました', 2600); });
+    const qbSet = () => { const alt = fx.stQuad || studio.viewMax != null; qb.innerHTML = qbIco + '<span>' + (fx.stQuad ? '1画面' : studio.viewMax != null ? 'カメラ' : '4画面') + '</span>'; qb.style.background = alt ? 'rgba(60,140,255,.85)' : ''; };
+    qb.addEventListener('click', e => { e.stopPropagation();
+      // 4画面・大きく出した画面 → カメラ（レンダリングの構図）に戻る。カメラ → 4画面
+      if (fx.stQuad || studio.viewMax != null) { fx.stQuad = false; studio.viewMax = null; toast('カメラ（レンダリングの構図）に戻しました', 1800); }
+      else { fx.stQuad = true; toast('4画面にしました（左上 上面・右上 正面・左下 側面・右下 カメラ）。画面をタップするとその画面を1画面に、「正面 ⇄」「右側面 ⇄」を押すと背面・左側面に切り替わります', 3600); }
+      saveFX(); refreshFXPanel(); qbSet(); });
     fxRefreshers.push(qbSet); qbSet();
     wrap.appendChild(fb); wrap.appendChild(cb); wrap.appendChild(gb); wrap.appendChild(qb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
   stuSetDrag('view');
