@@ -34,6 +34,12 @@
   #stDragWrap{align-items:center}
   #stDragWrap .btn{height:36px;display:inline-flex;align-items:center;justify-content:center;line-height:1;white-space:nowrap;margin:0}   /* 他のボタン（.btn）と同じ高さ・角の丸み・文字の大きさ */
   #stDragWrap .btn.x{width:36px;min-width:36px;padding:0}
+  /* 視点を回す・中心・ガイド・4画面・✕ の並び: 画面からはみ出す時は横にスライド。つまみで好きな場所へ動かせる */
+  #stDragWrap{max-width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px;border-radius:20px}
+  #stDragWrap::-webkit-scrollbar{display:none}
+  #stDragWrap .dgrip{flex:none;width:22px;height:36px;display:inline-flex;align-items:center;justify-content:center;color:#fff;opacity:.85;cursor:grab;touch-action:none;background:rgba(0,0,0,.35);border-radius:10px}
+  #stDragWrap.dragging{outline:2px solid rgba(60,140,255,.9)}
+  @media (max-width:640px){ #stDragWrap .btn:not(.x) span{display:none} #stDragWrap .btn:not(.x){padding:0 10px;min-width:40px} }   /* iPhoneなど幅の狭い画面は図柄だけ */
   #moreRow select{max-width:34vw}
   select:disabled{opacity:.4}
   :root{--lower:0px;--bgap:18px;--sab:max(0px, calc(env(safe-area-inset-bottom) - var(--lower)));
@@ -499,7 +505,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 k（1画面からボタン1回で4画面）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 l（ボタンの並びを動かせる・iPhoneは図柄だけ）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -9647,7 +9653,7 @@ function stuGuideDraw(gR, fovE, aspE) {
   inf.style.display = 'block';
   // 置き場所: 枠があれば枠の左下の内側、なければ画面の左上
   if (gR) { inf.style.left = (gR.x + 8) + 'px'; inf.style.top = ''; inf.style.bottom = (window.innerHeight - gR.y - gR.fh + 6) + 'px'; }
-  else { inf.style.left = 'calc(env(safe-area-inset-left) + 12px)'; inf.style.bottom = ''; inf.style.top = `calc(env(safe-area-inset-top) + ${stuViewMaxActive() ? 158 : 122}px)`; }   // 上面などを大きく出している時は、画面の名前の下   // 左上のボタン（視点を回す・中心・ガイド）の下
+  else { inf.style.left = 'calc(env(safe-area-inset-left) + 12px)'; inf.style.bottom = ''; inf.style.top = (stuDragWrapBottom() + (stuViewMaxActive() ? 44 : 8)) + 'px'; }   // ボタンの並びの下（上面などを大きく出している時は、画面の名前の下）   // 左上のボタン（視点を回す・中心・ガイド）の下
   // 向きの矢印（X 赤・Y 緑・Z 青）: 世界の軸を、カメラから見た向きに直して描く
   const cv = $('camGizmo'), c = cv.getContext('2d'); c.clearRect(0, 0, 120, 120);
   _gzQ.copy(camera.quaternion).invert();
@@ -9813,7 +9819,7 @@ function stuQuadOverlay(on, r) {
   const L = single ? [[r.single, N[r.single] + (r.single ? ' ⇄' : '') + '（タップか左上の「4画面」で戻る）', 0, 0]]
     : [[0, N[0], 0, 0], [1, N[1] + ' ⇄', r.w, 0], [2, N[2] + ' ⇄', 0, r.h], [3, 'カメラ（レンダリングの構図）', r.w, r.h]];
   for (let i = 0; i < 4; i++) $('ql' + i).style.display = 'none';
-  L.forEach(([k, t, x, y], i) => { const e = $('ql' + i); e.style.display = 'block'; e.textContent = t; e.dataset.k = k; e.style.left = (x + 8) + 'px'; e.style.top = (single ? 118 : k < 2 ? r.h - 36 : r.h + 8) + 'px'; /* 4画面: 上の2つは画面の下の端、下の2つは上の端（カメラ情報と重ならないように） */ e.style.pointerEvents = (k === 1 || k === 2) ? 'auto' : 'none'; e.style.cursor = (k === 1 || k === 2) ? 'pointer' : ''; });
+  L.forEach(([k, t, x, y], i) => { const e = $('ql' + i); e.style.display = 'block'; e.textContent = t; e.dataset.k = k; e.style.left = (x + 8) + 'px'; e.style.top = (single ? stuDragWrapBottom() + 6 : k < 2 ? r.h - 36 : r.h + 8) + 'px'; /* 4画面: 上の2つは画面の下の端、下の2つは上の端（カメラ情報と重ならないように） */ e.style.pointerEvents = (k === 1 || k === 2) ? 'auto' : 'none'; e.style.cursor = (k === 1 || k === 2) ? 'pointer' : ''; });
   $('qlv').style.display = $('qlh').style.display = $('qlf').style.display = single ? 'none' : 'block';
   if (single) return;
   $('qlv').style.left = (r.w - 1) + 'px'; $('qlh').style.top = (r.h - 1) + 'px';
@@ -18319,6 +18325,25 @@ function setBtn(id, text, state) {
   b.classList.toggle('on', state === 'on');
   b.classList.toggle('wait', state === 'wait');
 }
+// ボタンの並び（視点を回す・中心・ガイド・4画面）の置き場所: 動かした場所があればそこ。なければ上のバーの下（「その他」の行が開いている時はその下）
+function stuDragWrapPlace() {
+  const w = $('stDragWrap'); if (!w || w.style.display === 'none' || w.classList.contains('dragging')) return;   // ドラッグ中は動かさない
+  let pos = null; try { pos = JSON.parse(localStorage.getItem('arcam_dragpos') || 'null'); } catch (e) {}
+  if (pos && isFinite(pos.x) && isFinite(pos.y)) {
+    w.style.left = Math.max(4, Math.min(window.innerWidth - 60, pos.x)) + 'px'; w.style.top = Math.max(4, Math.min(window.innerHeight - 44, pos.y)) + 'px'; return;
+  }
+  w.style.left = 'calc(env(safe-area-inset-left) + 10px)';
+  const mr = $('moreRow'); let below = 0;
+  for (const el of [mr, $('fxPanel')]) if (el && !el.hidden) { const r = el.getBoundingClientRect(); if (r.height && r.top < window.innerHeight * 0.4) below = Math.max(below, r.bottom + 8); }
+  w.style.top = below ? below + 'px' : 'calc(env(safe-area-inset-top) + 74px)';
+}
+// ボタンの並びの下の端（カメラ情報などを、その下に置くため）
+function stuDragWrapBottom() {
+  const w = $('stDragWrap'); let base = 74;
+  const mr = $('moreRow'); if (mr && !mr.hidden) { const r = mr.getBoundingClientRect(); if (r.height) base = Math.max(base, r.bottom + 8); }
+  if (!w || w.style.display === 'none') return base;
+  const r = w.getBoundingClientRect(); return r.top > window.innerHeight * 0.45 ? base : r.bottom;   // ボタンの並びを下の方へ動かした時は、上に出す
+}
 function updateFxButtons(force) {
   if (!force && (++fxBtnFrame % 6)) return;   // 毎フレームは不要
   const ba = boomActive();
@@ -18356,7 +18381,7 @@ function updateFxButtons(force) {
     const ph = $('oStPanoH'); if (ph && !(fx.stPanoH > 0)) ph.textContent = '自動' + (ok ? ' ' + stuPanoAutoH(studio.pano.mode) + '°' : '');
     const r3 = $('stHdrRow3'); if (r3) r3.classList.toggle('dis', !ok);
     const h = $('stHdrHint'); if (h) h.textContent = !ok ? '↑「360°写真を読み込む」で全天球の写真を読み込むと、ぼかし・回転・映り込みが使えます（背景は「🌐 360°写真」に切り替わります）' : !show ? 'ぼかしと回転は、背景が「🌐 360°写真」の時に使えます（映り込みはどの背景でも使えます）' : 'ぼかしで背景の写真だけをぼかし（モデルはくっきり）、回転で写真をぐるっと回します（映り込みもいっしょに回ります）。iPadのパノラマや普通の写真は「パノラマ（円筒）」「普通の写真」で貼ると、上下に引き伸ばされず、はみ出した所は写真のふちの色でうめます。横の広さを小さくすると写真が小さく（遠く）、大きくすると大きく写ります'; }
-  { const fb = $('stDragWrap'); if (fb) fb.style.display = studio.on && !studio.exporting && fx.stDragFloat ? 'flex' : 'none'; }
+  { const fb = $('stDragWrap'); if (fb) { fb.style.display = studio.on && !studio.exporting && fx.stDragFloat ? 'flex' : 'none'; stuDragWrapPlace(); } }
   { const sb = $('stShut'); if (sb) sb.style.display = studio.on && !studio.exporting && fx.stShutFloat ? 'flex' : 'none'; }
   setBtn('stBtn', studio.on ? '📸 スタジオ撮影をやめる（カメラ映像に戻す）' : '📸 スタジオ撮影にする', studio.on ? 'on' : '');
   setBtn('rfBtn', rf.on ? '🐠 海の中から出る' : '🐠 サンゴ礁の海に入る', rf.on ? 'on' : '');
@@ -19182,7 +19207,22 @@ function initFXPanel() {
       else { fx.stQuad = true; studio.viewMax = null; toast('4画面にしました（左上 上面・右上 正面・左下 側面・右下 カメラ）。画面をタップするとその画面を1画面に、もう一度タップで4画面に戻ります。「正面 ⇄」「右側面 ⇄」を押すと背面・左側面に切り替わります', 3800); }
       saveFX(); refreshFXPanel(); qbSet(); });
     fxRefreshers.push(qbSet); qbSet();
-    wrap.appendChild(fb); wrap.appendChild(cb); wrap.appendChild(gb); wrap.appendChild(qb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
+    // つまみ: ドラッグで好きな場所へ。ダブルタップで元の場所へ
+    const grip = document.createElement('div'); grip.className = 'dgrip'; grip.title = 'ドラッグで動かす（ダブルタップで元の場所）';
+    grip.innerHTML = '<svg width="10" height="18" viewBox="0 0 10 18" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="9" r="1.5"/><circle cx="7.5" cy="9" r="1.5"/><circle cx="2.5" cy="15" r="1.5"/><circle cx="7.5" cy="15" r="1.5"/></g></svg>';
+    let gd = null, lastTap = 0;
+    grip.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); grip.setPointerCapture(e.pointerId); const r = wrap.getBoundingClientRect(); gd = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moved: false }; wrap.classList.add('dragging'); });
+    grip.addEventListener('pointermove', e => { if (!gd) return; if (Math.hypot(e.clientX - gd.x0, e.clientY - gd.y0) > 4) gd.moved = true; if (!gd.moved) return;
+      const x = Math.max(4, Math.min(window.innerWidth - 60, e.clientX - gd.dx)), y = Math.max(4, Math.min(window.innerHeight - 44, e.clientY - gd.dy));
+      wrap.style.left = x + 'px'; wrap.style.top = y + 'px'; });
+    const gEnd = e => { if (!gd) return; wrap.classList.remove('dragging');
+      if (gd.moved) { try { localStorage.setItem('arcam_dragpos', JSON.stringify({ x: parseFloat(wrap.style.left), y: parseFloat(wrap.style.top) })); } catch (er) {} }
+      else { const now = performance.now(); if (now - lastTap < 400) { try { localStorage.removeItem('arcam_dragpos'); } catch (er) {} stuDragWrapPlace(); toast('ボタンの並びを元の場所に戻しました', 1400); } else toast('つまみをドラッグすると、ボタンの並びを動かせます（ダブルタップで元の場所）', 2200); lastTap = now; }
+      gd = null; };
+    grip.addEventListener('pointerup', gEnd); grip.addEventListener('pointercancel', gEnd);
+    for (const b of [fb, cb, gb, qb]) b.addEventListener('pointerdown', e => e.stopPropagation());
+    cb.title = '選んだモデルを画面の中心に戻す'; fb.title = '画面ドラッグ: 視点を回す／モデルを動かす';
+    wrap.appendChild(grip); wrap.appendChild(fb); wrap.appendChild(cb); wrap.appendChild(gb); wrap.appendChild(qb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
   stuSetDrag('view');
   $('stCenterBtn').addEventListener('click', () => { if (!studio.on) setStudio(true); stuCenterModel(); });
   chipRow2('stMoveSpdChips', { slow: '🐢 ゆっくり', mid: 'ふつう', fast: '🐇 速い（指にぴったり）' }, 'stMoveSpd');
