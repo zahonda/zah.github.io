@@ -8385,7 +8385,8 @@ function stuBuild() {
   scene.add(studio.floor);
   // 接地の暗み（モデルの真下を少し暗く）
   const c2 = document.createElement('canvas'); c2.width = c2.height = 128; const g2 = c2.getContext('2d');
-  const gr2 = g2.createRadialGradient(64, 64, 0, 64, 64, 64); gr2.addColorStop(0, 'rgba(0,0,0,1)'); gr2.addColorStop(0.5, 'rgba(0,0,0,0.5)'); gr2.addColorStop(1, 'rgba(0,0,0,0)');
+  // 床に触れている真ん中だけ濃く、離れると急に薄くなる（物の下に光が回り込まない所＝本物の接地の暗みの形）。広く暗くすると、キーライトの影と別の「2つ目の影」に見える
+  const gr2 = g2.createRadialGradient(64, 64, 0, 64, 64, 64); gr2.addColorStop(0, 'rgba(0,0,0,1)'); gr2.addColorStop(0.18, 'rgba(0,0,0,0.6)'); gr2.addColorStop(0.42, 'rgba(0,0,0,0.18)'); gr2.addColorStop(0.7, 'rgba(0,0,0,0.04)'); gr2.addColorStop(1, 'rgba(0,0,0,0)');
   g2.fillStyle = gr2; g2.fillRect(0, 0, 128, 128);
   studio.contactTex = new THREE.CanvasTexture(c2);
   // フィル・リム（影なし）
@@ -9741,8 +9742,10 @@ function updateStudio(dt) {
     let s = studio.contact[ci];
     if (!s) { s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: studio.contactTex, transparent: true, depthWrite: false, color: 0x000000 })); s.rotation.x = -Math.PI / 2; s.renderOrder = -4; scene.add(s); studio.contact.push(s); }
     boxOf(m, _box); const sz = _box.getSize(_stV), c = _box.getCenter(_stW);
-    s.position.set(c.x, floorY + R * 0.001, c.z); s.scale.set(sz.x * 1.25 + 1e-3, sz.z * 1.25 + 1e-3, 1);
-    s.material.opacity = fx.stAO; s.visible = fx.stFloor && fx.stAO > 0.01;
+    // 大きさは足元の広さ（下の方ほど床に近い物の幅）くらい。床から浮いているほど薄く小さく（浮いた物の下は暗くならない）
+    const gap = Math.max(0, _box.min.y - floorY), hs = Math.max(1e-3, Math.max(sz.x, sz.z)), lift = THREE.MathUtils.clamp(1 - gap / (hs * 0.35), 0, 1);
+    s.position.set(c.x, floorY + R * 0.001, c.z); s.scale.set(sz.x * 0.9 + 1e-3, sz.z * 0.9 + 1e-3, 1);
+    s.material.opacity = fx.stAO * lift; s.visible = fx.stFloor && fx.stAO > 0.01 && lift > 0.01;
     ci++;
   }
   for (; ci < studio.contact.length; ci++) studio.contact[ci].visible = false;
