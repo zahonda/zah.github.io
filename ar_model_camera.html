@@ -499,7 +499,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 j（4画面→1画面→4画面をタップで）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 k（1画面からボタン1回で4画面）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -9810,7 +9810,7 @@ function stuQuadOverlay(on, r) {
   o.style.display = 'block';
   const N = QV_NAME(), single = r.single != null;
   // 名前: 正面・側面は押すと 背面・左側面 に切り替わる（⇄）
-  const L = single ? [[r.single, N[r.single] + (r.single ? ' ⇄' : '') + '（タップで4画面に戻る）', 0, 0]]
+  const L = single ? [[r.single, N[r.single] + (r.single ? ' ⇄' : '') + '（タップか左上の「4画面」で戻る）', 0, 0]]
     : [[0, N[0], 0, 0], [1, N[1] + ' ⇄', r.w, 0], [2, N[2] + ' ⇄', 0, r.h], [3, 'カメラ（レンダリングの構図）', r.w, r.h]];
   for (let i = 0; i < 4; i++) $('ql' + i).style.display = 'none';
   L.forEach(([k, t, x, y], i) => { const e = $('ql' + i); e.style.display = 'block'; e.textContent = t; e.dataset.k = k; e.style.left = (x + 8) + 'px'; e.style.top = (single ? 118 : k < 2 ? r.h - 36 : r.h + 8) + 'px'; /* 4画面: 上の2つは画面の下の端、下の2つは上の端（カメラ情報と重ならないように） */ e.style.pointerEvents = (k === 1 || k === 2) ? 'auto' : 'none'; e.style.cursor = (k === 1 || k === 2) ? 'pointer' : ''; });
@@ -19174,11 +19174,12 @@ function initFXPanel() {
     // 4画面: 上面・正面・側面・カメラ（もう一度押すと1画面に戻る）
     const qb = document.createElement('button'); qb.id = 'stQuadFloat'; qb.className = 'btn'; qb.title = '4画面（上面・正面・側面・カメラ）と1画面を切り替え';
     const qbIco = '<svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M12 3.5v17"/><path d="M3.5 12h17"/></svg>';
-    const qbSet = () => { const alt = fx.stQuad || studio.viewMax != null; qb.innerHTML = qbIco + '<span>' + (fx.stQuad ? '1画面' : studio.viewMax != null ? 'カメラ' : '4画面') + '</span>'; qb.style.background = alt ? 'rgba(60,140,255,.85)' : ''; };
+    // 1画面（上面・正面・側面・カメラのどれでも）→「4画面」、4画面 →「カメラ」
+    const qbSet = () => { qb.innerHTML = qbIco + '<span>' + (fx.stQuad ? 'カメラ' : '4画面') + '</span>'; qb.style.background = fx.stQuad ? 'rgba(60,140,255,.85)' : ''; };
     qb.addEventListener('click', e => { e.stopPropagation();
-      // 4画面・大きく出した画面 → カメラ（レンダリングの構図）に戻る。カメラ → 4画面
-      if (fx.stQuad || studio.viewMax != null) { fx.stQuad = false; studio.viewMax = null; toast('カメラ（レンダリングの構図）に戻しました', 1800); }
-      else { fx.stQuad = true; toast('4画面にしました（左上 上面・右上 正面・左下 側面・右下 カメラ）。画面をタップするとその画面を1画面に、もう一度タップで4画面に戻ります。「正面 ⇄」「右側面 ⇄」を押すと背面・左側面に切り替わります', 3800); }
+      // 4画面 → カメラ（レンダリングの構図）。1画面（上面・正面・側面・カメラ）→ 4画面
+      if (fx.stQuad) { fx.stQuad = false; studio.viewMax = null; toast('カメラ（レンダリングの構図）にしました', 1800); }
+      else { fx.stQuad = true; studio.viewMax = null; toast('4画面にしました（左上 上面・右上 正面・左下 側面・右下 カメラ）。画面をタップするとその画面を1画面に、もう一度タップで4画面に戻ります。「正面 ⇄」「右側面 ⇄」を押すと背面・左側面に切り替わります', 3800); }
       saveFX(); refreshFXPanel(); qbSet(); });
     fxRefreshers.push(qbSet); qbSet();
     wrap.appendChild(fb); wrap.appendChild(cb); wrap.appendChild(gb); wrap.appendChild(qb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
