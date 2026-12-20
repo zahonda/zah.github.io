@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 a（右ドラッグで回す・Shiftで上下・床の下から見る）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 b（写真の貼り方を先に選べる）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -965,10 +965,11 @@
   <div class="subh">背景</div>
   <div class="chips" id="stBgChips"></div>
   <div class="prow"><span>色1（上）</span><input type="color" id="stC1"><span style="width:auto">色2（下・床）</span><input type="color" id="stC2"></div>
-  <div class="chips"><button class="chip" id="stHdrBtn">🌐 360°写真を読み込む（.hdr／.jpg）</button><button class="chip" id="stHdrClr">🗑 写真を消す</button></div>
+  <div class="chips"><button class="chip" id="stHdrBtn">🌐 背景の写真を読み込む（360°・パノラマ・普通の写真）</button><button class="chip" id="stHdrClr">🗑 写真を消す</button></div>
   <input type="file" id="stHdrFile" accept=".hdr,image/*" hidden>
   <div class="prow" id="stHdrRow0"><span>写真の貼り方</span></div>
   <div class="chips" id="stPanoChips"></div>
+  <div class="pnote" id="stPanoNote"></div>
   <div class="prow" id="stHdrRow4"><span>写真の横の広さ</span><input type="range" id="fxStPanoH" min="0" max="360" step="5"><output id="oStPanoH"></output></div>
   <div class="prow" id="stHdrRow5"><span>写真の上下位置</span><input type="range" id="fxStPanoV" min="-60" max="60" step="1"><output id="oStPanoV"></output></div>
   <div class="prow" id="stHdrRow1"><span>360°写真のぼかし</span><input type="range" id="fxStBlur" min="0" max="1" step="0.02"><output id="oStBlur"></output></div>
@@ -18876,11 +18877,14 @@ function updateFxButtons(force) {
   { stuPanoUpdate(); const ok = !!studio.hdr, show = fx.stBg === 'hdri';
     for (const id of ['stHdrRow1', 'stHdrRow2']) { const r = $(id); if (r) r.classList.toggle('dis', !(ok && show)); }
     const sph = ok && studio.pano.mode === 'sphere';
-    for (const id of ['stHdrRow0', 'stPanoChips', 'stHdrClr']) { const r = $(id); if (r) r.classList.toggle('dis', !ok); }
+    // 写真の貼り方は、写真を読み込む前でも選べる（先に「普通の写真」を選んでから読み込める）。.hdr は全天球に決まっているので選べない
+    for (const id of ['stHdrRow0', 'stPanoChips']) { const r = $(id); if (r) r.classList.toggle('dis', ok && studio.hdrIsHDR); }
+    { const r = $('stHdrClr'); if (r) r.classList.toggle('dis', !ok); }
+    { const n = $('stPanoNote'); if (n) n.textContent = ok && studio.hdrIsHDR ? '.hdr の写真は全天球（360°カメラ）として貼ります（貼り方は選べません）' : '普通の写真は「🖼 普通の写真」、横長のパノラマは「🎞 パノラマ」、360°カメラの写真は「🌐 全天球」。「自動」は写真の縦横の比から選びます。読み込む前に選んでもかまいません。'; }
     for (const id of ['stHdrRow4', 'stHdrRow5']) { const r = $(id); if (r) r.classList.toggle('dis', !ok || sph); }
     const ph = $('oStPanoH'); if (ph && !(fx.stPanoH > 0)) ph.textContent = '自動' + (ok ? ' ' + stuPanoAutoH(studio.pano.mode) + '°' : '');
     const r3 = $('stHdrRow3'); if (r3) r3.classList.toggle('dis', !ok);
-    const h = $('stHdrHint'); if (h) h.textContent = !ok ? '↑「360°写真を読み込む」で全天球の写真を読み込むと、ぼかし・回転・映り込みが使えます（背景は「🌐 360°写真」に切り替わります）' : !show ? 'ぼかしと回転は、背景が「🌐 360°写真」の時に使えます（映り込みはどの背景でも使えます）' : 'ぼかしで背景の写真だけをぼかし（モデルはくっきり）、回転で写真をぐるっと回します（映り込みもいっしょに回ります）。iPadのパノラマや普通の写真は「パノラマ（円筒）」「普通の写真」で貼ると、上下に引き伸ばされず、はみ出した所は写真のふちの色でうめます。横の広さを小さくすると写真が小さく（遠く）、大きくすると大きく写ります'; }
+    const h = $('stHdrHint'); if (h) h.textContent = !ok ? '↑「背景の写真を読み込む」で写真（360°・パノラマ・普通の写真）を読み込むと、ぼかし・回転・映り込みが使えます（背景は「🌐 360°写真」に切り替わります）' : !show ? 'ぼかしと回転は、背景が「🌐 360°写真」の時に使えます（映り込みはどの背景でも使えます）' : 'ぼかしで背景の写真だけをぼかし（モデルはくっきり）、回転で写真をぐるっと回します（映り込みもいっしょに回ります）。iPadのパノラマや普通の写真は「パノラマ（円筒）」「普通の写真」で貼ると、上下に引き伸ばされず、はみ出した所は写真のふちの色でうめます。横の広さを小さくすると写真が小さく（遠く）、大きくすると大きく写ります'; }
   { const fb = $('stDragWrap'); if (fb) {
       // 普段のAR画面でも、モデルがあれば「中心」だけ出す（視点・ガイド・4画面はスタジオ撮影の時だけ）
       const ar = !studio.on && models.length > 0 && !capturing && !(typeof recorder !== 'undefined' && recorder && recorder.state === 'recording');
