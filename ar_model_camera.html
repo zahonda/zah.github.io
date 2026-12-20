@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 e（枠の中心を＋印に）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 f（中心に戻す・視点を戻す）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -3589,6 +3589,7 @@ canvas.addEventListener('wheel', e => {
   if (!studio.on || studio.exporting) return;
   e.preventDefault(); e.stopImmediatePropagation();
   const dy = e.deltaY || e.deltaX;
+  if (stuViewMaxActive() && studio.drag !== 'model' && studio.ov) { const o = studio.ov[studio.viewMax]; o.z = THREE.MathUtils.clamp(o.z * Math.exp(-dy * 0.0015), 0.2, 30); return; }   // 上面などの拡大・縮小
   if (studio.drag === 'model') {
     const m = stuDragTarget(); if (!m) return; stuFreezeFrame();
     const f = stuFootOf(m), P = m.pivot;
@@ -10023,7 +10024,14 @@ function stuOrthoSetup(A) {
   const half = Math.max(R * 1.6, camD * 0.62 + R * 0.4);   // カメラも画面に入る大きさ
   const far = (camD + R * 10) * 4;
   const back = fx.stQuadFront === 'back', left = fx.stQuadSide === 'left';
-  const setO = (c, pos, up) => { c.left = -half * A; c.right = half * A; c.top = half; c.bottom = -half; c.near = 0.01 * R; c.far = far; c.position.copy(T).add(pos); c.up.copy(up); c.lookAt(T); c.updateProjectionMatrix(); c.updateMatrixWorld(); };
+  // 上面・正面・側面の拡大と移動（studio.ov[画面]: x 右・y 上へずらす量、z 拡大率）
+  if (!studio.ov) studio.ov = [0, 1, 2].map(() => ({ x: 0, y: 0, z: 1 }));
+  _quadV.half = half;
+  let _oi = 0;
+  const setO = (c, pos, up) => { const o = studio.ov[_oi++], h = half / o.z;
+    c.left = -h * A; c.right = h * A; c.top = h; c.bottom = -h; c.near = 0.01 * R; c.far = far; c.position.copy(T).add(pos); c.up.copy(up); c.lookAt(T);
+    if (o.x || o.y) { c.position.addScaledVector(_stV.set(1, 0, 0).applyQuaternion(c.quaternion), o.x).addScaledVector(_stW.set(0, 1, 0).applyQuaternion(c.quaternion), o.y); }
+    c.updateProjectionMatrix(); c.updateMatrixWorld(); };
   setO(_quadV.cams[0], new THREE.Vector3(0, far * 0.5, 0), new THREE.Vector3(0, 0, -1));               // 上面（X 右・Z 下）
   setO(_quadV.cams[1], new THREE.Vector3(0, 0, (back ? -1 : 1) * far * 0.5), new THREE.Vector3(0, 1, 0));   // 正面（＋Zから）／背面
   setO(_quadV.cams[2], new THREE.Vector3((left ? -1 : 1) * far * 0.5, 0, 0), new THREE.Vector3(0, 1, 0));   // 右側面（＋Xから）／左側面
@@ -10567,6 +10575,27 @@ function stuDropToPhoto(m, quiet) {
   if (!quiet) toast('モデルを写真の床に下ろしました', 1400); return true;
 }
 // 選んだモデルを画面の中心に戻す（写真がある時は、画面の中心の少し下の写真の床へ）
+// 上面・正面・側面の表示を中心（見る点）と元の大きさに戻す。i を省くと3つとも
+function stuOrthoReset(i) {
+  if (!studio.ov) return;
+  for (const k of i == null ? [0, 1, 2] : [i]) studio.ov[k] = { x: 0, y: 0, z: 1 };
+}
+// スタジオのカメラの視点を、最初の構図（向き・高さ・距離・首振り）に戻し、モデル全体に合わせ直す
+function stuViewReset() {
+  Object.assign(fx, { stAz: 20, stEl: 15, stDist: 1.0, stPan: 0, stTilt: 0, stLift: 0 });
+  studio.turn = 0; studio.frame = null; _stLockKey = ''; saveFX(); stuSyncSliders(); refreshFXPanel();
+  toast('視点を最初の構図に戻しました（モデル全体に合わせ直しました）', 1800);
+}
+// 普段のAR画面: 選んだモデルを、今の距離のまま画面の中心に戻す（大きさ・向きはそのまま）
+function arCenterModel() {
+  const m = sel && models.includes(sel) ? sel : models[0]; if (!m) { toast('モデルを読み込んでください', 1500); return; }
+  camera.updateMatrixWorld();
+  const b = new THREE.Box3(); boxOf(m, b); const c = b.getCenter(new THREE.Vector3());
+  const pc = camera.worldToLocal(c.clone()); const z = pc.z < -0.2 ? pc.z : BASE_Z;   // カメラの後ろ・近すぎる時は、最初に置いた距離
+  const to = camera.localToWorld(new THREE.Vector3(0, 0, z));
+  m.pivot.position.add(to.sub(c)); m.pivot.updateMatrixWorld(true);
+  toast(`${models.length > 1 ? (models.indexOf(m) + 1) + '体目を' : 'モデルを'}画面の中心に戻しました`, 1500);
+}
 function stuCenterModel() {
   const m = stuDragTarget(); if (!m) { toast('モデルを読み込んでください', 1500); return; }
   stuFreezeFrame(); camera.updateMatrixWorld();
@@ -10708,6 +10737,13 @@ function stuPointer() {
     if (!studio.on || !pts2.has(e.pointerId)) return;
     const p = pts2.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
+    // 上面・正面・側面を1画面で出している時: 1本指＝表示を動かす、2本指＝拡大・縮小
+    if (stuViewMaxActive() && studio.drag !== 'model' && studio.ov) {
+      const o = studio.ov[studio.viewMax], wpp = 2 * (_quadV.half || 1) / o.z / window.innerHeight;
+      if (pts2.size === 1) { o.x -= dx * wpp; o.y += dy * wpp; }
+      else if (pts2.size === 2 && studio.pinch) { const [a, b] = [...pts2.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (studio.pinch.oz == null) studio.pinch.oz = o.z; o.z = THREE.MathUtils.clamp(studio.pinch.oz * d / Math.max(10, studio.pinch.d), 0.2, 30); }
+      e.stopImmediatePropagation(); e.preventDefault(); return;
+    }
     if (studio.drag === 'model') { stuModelDrag(pts2, dx, dy); e.stopImmediatePropagation(); e.preventDefault(); return; }
     if (!fx.stOrbit) { e.stopImmediatePropagation(); e.preventDefault(); return; }
     if (pts2.size === 1) { fx.stAz = ((fx.stAz - dx * 0.4) % 360 + 540) % 360 - 180; fx.stEl = THREE.MathUtils.clamp(fx.stEl + dy * 0.3, -45, 85); }
@@ -18703,7 +18739,12 @@ function updateFxButtons(force) {
     const ph = $('oStPanoH'); if (ph && !(fx.stPanoH > 0)) ph.textContent = '自動' + (ok ? ' ' + stuPanoAutoH(studio.pano.mode) + '°' : '');
     const r3 = $('stHdrRow3'); if (r3) r3.classList.toggle('dis', !ok);
     const h = $('stHdrHint'); if (h) h.textContent = !ok ? '↑「360°写真を読み込む」で全天球の写真を読み込むと、ぼかし・回転・映り込みが使えます（背景は「🌐 360°写真」に切り替わります）' : !show ? 'ぼかしと回転は、背景が「🌐 360°写真」の時に使えます（映り込みはどの背景でも使えます）' : 'ぼかしで背景の写真だけをぼかし（モデルはくっきり）、回転で写真をぐるっと回します（映り込みもいっしょに回ります）。iPadのパノラマや普通の写真は「パノラマ（円筒）」「普通の写真」で貼ると、上下に引き伸ばされず、はみ出した所は写真のふちの色でうめます。横の広さを小さくすると写真が小さく（遠く）、大きくすると大きく写ります'; }
-  { const fb = $('stDragWrap'); if (fb) { fb.style.display = studio.on && !studio.exporting && fx.stDragFloat ? 'flex' : 'none'; stuDragWrapPlace(); } }
+  { const fb = $('stDragWrap'); if (fb) {
+      // 普段のAR画面でも、モデルがあれば「中心」だけ出す（視点・ガイド・4画面はスタジオ撮影の時だけ）
+      const ar = !studio.on && models.length > 0 && !capturing && !(typeof recorder !== 'undefined' && recorder && recorder.state === 'recording');
+      fb.style.display = fx.stDragFloat && ((studio.on && !studio.exporting) || ar) ? 'flex' : 'none';
+      for (const id of ['stDragFloatBtn', 'stViewResetFloat', 'stGuideFloat', 'stQuadFloat']) { const b = $(id); if (b) b.style.display = studio.on ? '' : 'none'; }
+      stuDragWrapPlace(); } }
   { const sb = $('stShut'); if (sb) sb.style.display = studio.on && !studio.exporting && fx.stShutFloat ? 'flex' : 'none'; }
   setBtn('stBtn', studio.on ? '📸 スタジオ撮影をやめる（カメラ映像に戻す）' : '📸 スタジオ撮影にする', studio.on ? 'on' : '');
   setBtn('rfBtn', rf.on ? '🐠 海の中から出る' : '🐠 サンゴ礁の海に入る', rf.on ? 'on' : '');
@@ -19606,7 +19647,16 @@ function initFXPanel() {
     const xb = document.createElement('button'); xb.className = 'btn x'; xb.innerHTML = ICO.close; xb.title = 'このボタンを隠す'; xb.setAttribute('aria-label', 'このボタンを隠す');
     xb.addEventListener('click', e => { e.stopPropagation(); fx.stDragFloat = false; saveFX(); refreshFXPanel(); stuSetDrag('view'); updateFxButtons(true); toast('切り替えボタンを隠しました（視点を回すに戻しました）。「ターンテーブル」の欄でまた出せます', 2800); });
     const cb = document.createElement('button'); cb.id = 'stCenterFloat'; cb.className = 'btn'; cb.innerHTML = ICO.target + '<span>中心</span>'; cb.title = '選んだモデルを画面の中心に戻す';
-    cb.addEventListener('click', e => { e.stopPropagation(); stuCenterModel(); });
+    cb.addEventListener('click', e => { e.stopPropagation();
+      if (!studio.on) { arCenterModel(); return; }   // 普段のAR画面
+      if (stuViewMaxActive()) { stuOrthoReset(studio.viewMax); toast(QV_NAME()[studio.viewMax] + 'を中心に戻しました', 1400); return; }   // 上面・正面・側面
+      if (stuQuadActive()) { stuOrthoReset(); toast('上面・正面・側面を中心に戻しました', 1400); return; }
+      stuCenterModel(); });
+    // 視点を戻す: スタジオのカメラを最初の構図に
+    const vb = document.createElement('button'); vb.id = 'stViewResetFloat'; vb.className = 'btn'; vb.title = 'カメラの視点を最初の構図に戻す';
+    vb.innerHTML = '<svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><rect x="9" y="10" width="7" height="5" rx="1"/><path d="M16 11.5l2-1v4l-2-1"/></svg><span>視点</span>';
+    vb.addEventListener('click', e => { e.stopPropagation(); stuViewReset(); });
+    vb.addEventListener('pointerdown', e => e.stopPropagation());
     // ⌖ ガイド: 書き出し範囲の枠・カメラ情報と向き・床のXYZ軸を、まとめてオン・オフ
     const gb = document.createElement('button'); gb.id = 'stGuideFloat'; gb.className = 'btn'; gb.title = 'カメラのガイド（枠・カメラ情報・XYZ軸）をまとめてオン・オフ';
     const gbIco = '<svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V5"/><path d="M5 19h14"/><path d="M5 19l9-6"/><path d="M3 7l2-2 2 2"/><path d="M17 17l2 2-2 2"/></svg>';
@@ -19639,7 +19689,7 @@ function initFXPanel() {
     grip.addEventListener('pointerup', gEnd); grip.addEventListener('pointercancel', gEnd);
     for (const b of [fb, cb, gb, qb]) b.addEventListener('pointerdown', e => e.stopPropagation());
     cb.title = '選んだモデルを画面の中心に戻す'; fb.title = '画面ドラッグ: 視点を回す／モデルを動かす';
-    wrap.appendChild(grip); wrap.appendChild(fb); wrap.appendChild(cb); wrap.appendChild(gb); wrap.appendChild(qb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
+    wrap.appendChild(grip); wrap.appendChild(fb); wrap.appendChild(cb); wrap.appendChild(vb); wrap.appendChild(gb); wrap.appendChild(qb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
   stuSetDrag('view');
   $('stCenterBtn').addEventListener('click', () => { if (!studio.on) setStudio(true); stuCenterModel(); });
   chipRow2('stMoveSpdChips', { slow: '🐢 ゆっくり', mid: 'ふつう', fast: '🐇 速い（指にぴったり）' }, 'stMoveSpd');
