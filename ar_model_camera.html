@@ -269,6 +269,17 @@
   .chip{min-height:30px;padding:4px 12px;line-height:1.3;border-radius:15px;border:1px solid rgba(255,255,255,.35);
     background:rgba(255,255,255,.08);color:#fff;font-size:13px}
   .chip.on{background:#ffcc33;border-color:#ffcc33;color:#1a1a1a;font-weight:bold}
+  .matSw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+  .matSw.big{width:22px;height:22px;margin:0 8px 0 0;flex:none}
+  .matDn{margin-left:4px;opacity:.7;font-size:11px}
+  #matPop{position:fixed;z-index:90;background:rgba(24,28,36,.97);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#fff}
+  #matPop[hidden]{display:none}
+  #matPop .matPopH{display:flex;align-items:center;gap:4px;margin:0 2px 8px;font-size:14px}
+  #matPop .matPopH span{opacity:.75;font-size:12px}
+  #matPop .matPopX{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:14px}
+  #matPop .matPopG{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #matPop .matOpt{display:flex;align-items:center;text-align:left;min-height:40px;padding:6px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:13px;line-height:1.25}
+  #matPop .matOpt.on{border-color:#ffcc33;background:rgba(255,204,51,.18);font-weight:bold}
   .chip.wait{background:#ff9f0a;border-color:#ff9f0a;color:#1a1a1a;font-weight:bold;animation:blink 1s infinite}
   @keyframes blink{50%{opacity:.6}}
   #psCv{position:fixed;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none;display:none}
@@ -505,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-19 n（床の影を影絵方式に変更）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 b（材質の種類・ガイド枠の外を暗く）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1142,7 +1153,7 @@
   <div class="subh">材質（モデルの質感をまとめて変える）</div>
   <div class="chips" id="stMatChips"></div>
   <div class="prow"><label><input type="checkbox" id="stMatKeep"> 元の色や模様を生かす</label></div>
-  <div class="pnote">最近の物理ベースの材質（光の当たり方を現実の物と同じに計算する材質）で、モデルの質感をまとめて変えます。車の塗装＝塗装の上の透明な層（クリアコート）に映り込みが乗る。ベルベット＝布のふちが白っぽく光る（シーン）。真珠・玉虫＝薄い膜で虹色に光る（薄膜干渉）。ガラス＝向こうが透けて曲がって見える（透過・屈折）。宝石＝光が虹色に分かれる（分散）。ヘアライン金属＝流れるような映り込み（異方性）。鏡面の金属・金・陶器・ろう（半透明）もあります。表現スタイルが「通常」の時に効きます。ガラス・宝石・ろうは、パストレーシングで書き出すと一番本物らしくなります。</div>
+  <div class="pnote">最近の物理ベースの材質（光の当たり方を現実の物と同じに計算する材質）で、モデルの質感をまとめて変えます。車の塗装＝塗装の上の透明な層（クリアコート）に映り込みが乗る。ベルベット＝布のふちが白っぽく光る（シーン）。真珠・玉虫＝薄い膜で虹色に光る（薄膜干渉）。ガラス＝向こうが透けて曲がって見える（透過・屈折）。宝石＝光が虹色に分かれる（分散）。ヘアライン金属＝流れるような映り込み（異方性）。鏡面の金属・金属（金・銀・チタン・アルミなど）・陶器・ろう（半透明）もあります。ボタンを押すと小窓が出て、その中の種類（例：金属なら金・銀・プラチナ・チタン・アルミ・銅…、宝石ならダイヤモンド・ルビー・サファイア…）を選べます。金属の色は、本物の金属の反射率の実測値を使っています。表現スタイルが「通常」の時に効きます。ガラス・宝石・ろうは、パストレーシングで書き出すと一番本物らしくなります。</div>
   <div class="subh">表現スタイル</div>
   <div class="chips" id="stStyleChips"></div>
   <div class="prow"><span>線の太さ</span><input type="range" id="fxStLine" min="0.3" max="4" step="0.05"><output id="oStLine"></output></div>
@@ -4482,7 +4493,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
@@ -9144,8 +9155,62 @@ function stuStyleRestore() {
   if (studio.grid) studio.grid.visible = false;
 }
 const _stEdgeCache = new Map();
+// 材質の種類（バリエーション）。l = 金属の色（反射率・リニア値。physicallybased.info などの実測値）、c = 色（sRGB）、a = 透ける物の中の色（吸収色）
+// 残りは MeshPhysicalMaterial の値（thickR・attDR はモデルの大きさに対する倍率）
+const STU_MAT_VARS = {
+  car: { label: '車の塗装', v: {
+    red: { n: 'ソリッドレッド', c: '#b0141c' },
+    silver: { n: 'メタリックシルバー', c: '#a8adb4', metalness: 0.6, roughness: 0.35 },
+    blue: { n: 'ミッドナイトブルー', c: '#13285a', metalness: 0.5, roughness: 0.38 },
+    pearlw: { n: 'パールホワイト', c: '#f2f0ea', metalness: 0.1, roughness: 0.3, iridescence: 0.35, iridescenceIOR: 1.4, iridescenceThicknessRange: [250, 500] },
+    black: { n: 'ピアノブラック', c: '#060607', metalness: 0.1, roughness: 0.3, clearcoatRoughness: 0.02 },
+    matte: { n: 'マット（つや消し）', c: '#3c4a3e', metalness: 0.2, roughness: 0.65, clearcoat: 0 } } },
+  velvet: { label: 'ベルベット', v: {
+    purple: { n: '紫', c: '#5a1a6e' }, wine: { n: 'ワインレッド', c: '#5e0f1f' }, royal: { n: 'ロイヤルブルー', c: '#1c2d7a' },
+    emerald: { n: 'エメラルドグリーン', c: '#0f5a3c' }, black: { n: '黒', c: '#141414' },
+    silk: { n: 'シルク（つやのある布）', c: '#e8d9c4', roughness: 0.45, sheen: 0.7, sheenRoughness: 0.2 } } },
+  pearl: { label: '真珠・玉虫', v: {
+    white: { n: '白い真珠', c: '#f4f1ea' }, pink: { n: 'ピンクの真珠', c: '#f3d6d8' },
+    black: { n: '黒真珠', c: '#3a3a44', iridescenceThicknessRange: [300, 800] },
+    beetle: { n: '玉虫（甲虫）', c: '#1d5e33', metalness: 0.7, roughness: 0.18, iridescenceIOR: 1.8, iridescenceThicknessRange: [350, 800] },
+    bubble: { n: 'シャボン玉', c: '#ffffff', noKeep: true, noTex: true, metalness: 0, roughness: 0, transmission: 1, ior: 1.0, thickR: 0.01, clearcoat: 0, iridescenceIOR: 1.33, iridescenceThicknessRange: [200, 650] } } },
+  glass: { label: 'ガラス', v: {
+    clear: { n: '透明なガラス' }, frosted: { n: 'すりガラス', roughness: 0.35 },
+    blue: { n: '青いガラス', a: '#3a7bd5', attDR: 0.35 }, green: { n: '緑のびん', a: '#3f8f3a', attDR: 0.3 },
+    amber: { n: '琥珀色', a: '#c77a14', attDR: 0.3 }, crystal: { n: 'クリスタル', ior: 1.6, dispersion: 1.5 },
+    water: { n: '水', ior: 1.33 } } },
+  gem: { label: '宝石（分散）', v: {
+    diamond: { n: 'ダイヤモンド', ior: 2.42, dispersion: 6 },
+    ruby: { n: 'ルビー', ior: 1.77, dispersion: 2, a: '#e0115f', attDR: 0.25 },
+    sapphire: { n: 'サファイア', ior: 1.77, dispersion: 2, a: '#1f4fd6', attDR: 0.25 },
+    emerald: { n: 'エメラルド', ior: 1.57, dispersion: 1.5, a: '#1f9e5a', attDR: 0.25 },
+    amethyst: { n: 'アメジスト', ior: 1.54, dispersion: 1.2, a: '#8a4fc9', attDR: 0.3 },
+    quartz: { n: '水晶', ior: 1.54, dispersion: 1.2 } } },
+  brushed: { label: 'ヘアライン金属', v: {
+    stainless: { n: 'ステンレス', l: [0.62, 0.6, 0.58] }, aluminum: { n: 'アルミ', l: [0.913, 0.922, 0.924] },
+    titanium: { n: 'チタン', l: [0.542, 0.497, 0.449] }, brass: { n: '真鍮', l: [0.91, 0.778, 0.423] },
+    copper: { n: '銅', l: [0.955, 0.638, 0.538] }, gunmetal: { n: 'ガンメタル', l: [0.2, 0.2, 0.22] } } },
+  chrome: { label: '鏡面の金属', v: {
+    chrome: { n: 'クローム', l: [0.55, 0.556, 0.554], roughness: 0.03 }, silver: { n: '銀の鏡', l: [0.972, 0.96, 0.915], roughness: 0.03 },
+    gold: { n: '鏡面の金', l: [1, 0.766, 0.336], roughness: 0.03 }, black: { n: 'ブラッククローム', l: [0.12, 0.12, 0.13], roughness: 0.05 } } },
+  gold: { label: '金・銀・チタンなど', v: {
+    gold: { n: '金', l: [1, 0.766, 0.336] }, rose: { n: 'ローズゴールド', l: [0.98, 0.7, 0.5] }, white: { n: 'ホワイトゴールド', l: [0.8, 0.78, 0.74] },
+    silver: { n: '銀', l: [0.972, 0.96, 0.915] }, platinum: { n: 'プラチナ', l: [0.673, 0.637, 0.585] },
+    titanium: { n: 'チタン', l: [0.542, 0.497, 0.449], roughness: 0.28 }, aluminum: { n: 'アルミ', l: [0.913, 0.922, 0.924], roughness: 0.3 },
+    copper: { n: '銅', l: [0.955, 0.638, 0.538] }, brass: { n: '真鍮', l: [0.91, 0.778, 0.423] }, iron: { n: '鉄', l: [0.562, 0.565, 0.578], roughness: 0.35 } } },
+  ceramic: { label: '陶器', v: {
+    white: { n: '白磁', c: '#f2efe8' }, celadon: { n: '青磁', c: '#a9c7b8' }, kuro: { n: '黒釉', c: '#1b1a1a' },
+    ruri: { n: '瑠璃釉', c: '#1d3d8f' }, terracotta: { n: '素焼き（テラコッタ）', c: '#b5603c', roughness: 0.85, clearcoat: 0 } } },
+  wax: { label: 'ろう（半透明）', v: {
+    wax: { n: 'ろう', c: '#f3dcb8' }, soap: { n: '石けん', c: '#e9f0f2', transmission: 0.4, attDR: 0.4 },
+    jade: { n: '翡翠', c: '#5fa26e', roughness: 0.25, transmission: 0.5, ior: 1.66, clearcoat: 0.5 },
+    marble: { n: '大理石', c: '#eeeae3', roughness: 0.3, transmission: 0.25, attDR: 0.5, clearcoat: 0.3 },
+    skin: { n: '肌（シリコン）', c: '#e7b99a', roughness: 0.45, transmission: 0.45, attDR: 0.2 } } },
+};
+const stuMatVarKey = fam => { const V = STU_MAT_VARS[fam]; if (!V) return null; const k = fx.stMatVar && fx.stMatVar[fam]; return V.v[k] ? k : Object.keys(V.v)[0]; };
+const stuVarColor = d => d.l ? new THREE.Color().setRGB(d.l[0], d.l[1], d.l[2], THREE.LinearSRGBColorSpace) : d.c ? new THREE.Color(d.c) : d.a ? new THREE.Color(d.a) : null;
 // 材質プリセット: 元の材質（色・模様・凹凸）をもとに、物理ベースの材質（MeshPhysicalMaterial）を作る
-function stuMatPreset(kind, src, R) {
+function stuMatPreset(kind, src, R, varKey) {
   const keep = fx.stMatKeep, c0 = src && src.color ? src.color.clone() : new THREE.Color(1, 1, 1);
   const m = new THREE.MeshPhysicalMaterial({
     map: keep && src && src.map || null, normalMap: src && src.normalMap || null, alphaMap: src && src.alphaMap || null,
@@ -9166,6 +9231,27 @@ function stuMatPreset(kind, src, R) {
     case 'ceramic': m.color.copy(col('#f2efe8')); m.metalness = 0; m.roughness = 0.4; m.clearcoat = 0.9; m.clearcoatRoughness = 0.08; break;
     case 'wax': m.color.copy(col('#f3dcb8', 0.7)); m.metalness = 0; m.roughness = 0.5; m.transmission = 0.55; m.thickness = R * 0.3; m.ior = 1.45; m.attenuationColor = m.color.clone(); m.attenuationDistance = R * 0.25; m.transparent = false; break;
   }
+  // 種類（バリエーション）の上書き
+  const V = STU_MAT_VARS[kind] && STU_MAT_VARS[kind].v[varKey || stuMatVarKey(kind)];
+  if (V) {
+    const KEEP = { car: 1, velvet: 1, pearl: 0.4, ceramic: 1, wax: 0.7, brushed: 0.5, chrome: 0.15 };
+    if (V.noTex) { m.map = null; m.vertexColors = false; }
+    if (V.c || V.l) {
+      const vc = stuVarColor({ c: V.c, l: V.l });
+      m.color.copy(keep && !V.noKeep && !V.l && KEEP[kind] != null ? c0.clone().lerp(vc, 1 - KEEP[kind]) : vc);
+      if (V.l) { m.map = null; m.vertexColors = false; }
+    }
+    if (V.a) { m.attenuationColor = new THREE.Color(V.a); }
+    for (const [k, v] of Object.entries(V)) {
+      if (k === 'thickR') m.thickness = R * v;
+      else if (k === 'attDR') m.attenuationDistance = R * v;
+      else if (k === 'n' || k === 'c' || k === 'l' || k === 'a' || k === 'noKeep' || k === 'noTex') continue;
+      else if (k in m) m[k] = Array.isArray(v) ? v.slice() : v;
+    }
+    if (kind === 'velvet') m.sheenColor.copy(m.color.clone().lerp(new THREE.Color(1, 1, 1), 0.55));
+    if (kind === 'wax') m.attenuationColor = m.color.clone();
+    if (m.transmission > 0) m.transparent = false;
+  }
   return m;
 }
 function stuStyleApply() {
@@ -9180,7 +9266,7 @@ function stuStyleApply() {
       const orig = o.material; o.userData.stOrig = orig;
       // ヘアライン（異方性）は、模様の座標（UV）がない形だと白黒に崩れるので、その時は普通の金属にする
       const kind = fx.stMat === 'brushed' && !o.geometry.attributes.uv ? 'brushedNoUV' : fx.stMat;
-      const conv = one => { const ck = one.uuid + kind; let nm = cache.get(ck); if (!nm) { nm = stuMatPreset(kind === 'brushedNoUV' ? 'brushed' : kind, one, R); if (kind === 'brushedNoUV' && 'anisotropy' in nm) { nm.anisotropy = 0; nm.roughness = 0.38; } cache.set(ck, nm); } return nm; };
+      const vk = stuMatVarKey(fx.stMat), conv = one => { const ck = one.uuid + kind + vk; let nm = cache.get(ck); if (!nm) { nm = stuMatPreset(kind === 'brushedNoUV' ? 'brushed' : kind, one, R, vk); if (kind === 'brushedNoUV' && 'anisotropy' in nm) { nm.anisotropy = 0; nm.roughness = 0.38; } cache.set(ck, nm); } return nm; };
       o.material = Array.isArray(orig) ? orig.map(conv) : conv(orig);
     });
     return;
@@ -9240,7 +9326,7 @@ function stuToneApply() {
 }
 function stuStyleUpdate(dt, floorY, R) {
   stuToneApply();
-  const key = fx.stStyle + '|' + fx.stMat + '|' + fx.stMatKeep + '|' + fx.stLine.toFixed(2) + '|' + models.length + '|' + models.map(m => m.holder.uuid).join(',') + '|' + (studio.R || 1).toFixed(3);
+  const key = fx.stStyle + '|' + fx.stMat + ':' + stuMatVarKey(fx.stMat) + '|' + fx.stMatKeep + '|' + fx.stLine.toFixed(2) + '|' + models.length + '|' + models.map(m => m.holder.uuid).join(',') + '|' + (studio.R || 1).toFixed(3);
   if (key !== studio.styleKey) { stuStyleRestore(); stuStyleApply(); studio.styleKey = key; }
   if ((studio.styleMats || []).length) {
     // 奥ほど暗くする範囲: カメラからモデル全体の、いちばん近い所〜いちばん遠い所
@@ -9675,7 +9761,11 @@ function stuGuideDraw(gR, fovE, aspE) {
   }
   if (on && gR) {
     g.style.display = 'block'; g.style.left = gR.x + 'px'; g.style.top = gR.y + 'px'; g.style.width = gR.fw + 'px'; g.style.height = gR.fh + 'px';
-    $('camGuideLbl').textContent = `書き出し範囲 ${gR.W}×${gR.H}（${fx.stGuideBase === 'vid' ? '動画：大きさ・なめらかさ' : '静止画：大きさ・背景'}）`;
+    // 縦長の画面に横長の枠・広角のレンズの時は、枠の外側を描く画角がとても広くなり、外側は大きく引き伸ばされて見える。
+    // 枠の中（書き出しと同じ）に目が行くよう、外側を暗くする（画面の縦の画角 100°→ふだん、140°以上→ほぼ黒）
+    const ext = THREE.MathUtils.clamp((camera.fov - 100) / 40, 0, 1), dim = 0.38 + 0.5 * ext;
+    g.style.boxShadow = `0 0 0 1px rgba(0,0,0,.5),0 0 0 9999px rgba(0,0,0,${dim.toFixed(2)})`;
+    $('camGuideLbl').textContent = `書き出し範囲 ${gR.W}×${gR.H}（${fx.stGuideBase === 'vid' ? '動画：大きさ・なめらかさ' : '静止画：大きさ・背景'}）` + (ext > 0 ? '・外側は広角で伸びて見えます' : '');
   } else g.style.display = 'none';
   if (!(on && fx.stGuideInfo)) { inf.style.display = 'none'; return; }
   inf.style.display = 'block';
@@ -19221,7 +19311,47 @@ function initFXPanel() {
   chipRow2('stPtTilesChips', { auto: '自動', 4: 'ふつう（4×4）', 8: '細かく（8×8）', 16: 'とても細かく（16×16）' }, 'stPtTiles');
   chipRow2('stToneChips', { off: 'オフ（素の状態）', neutral: 'Neutral（素直）', aces: 'ACES（映画）', agx: 'AgX（写真的）', cineon: 'フィルム' }, 'stTone');
   bind('fxStEV', 'stEV', v => (+v > 0 ? '+' : '') + (+v).toFixed(1) + ' EV', () => {});
-  chipRow2('stMatChips', { off: 'そのまま', car: '車の塗装', velvet: 'ベルベット', pearl: '真珠・玉虫', glass: 'ガラス', gem: '宝石（分散）', brushed: 'ヘアライン金属', chrome: '鏡面の金属', gold: '金', ceramic: '陶器', wax: 'ろう（半透明）' }, 'stMat');
+  // 材質: 種類ごとのボタン。押すと、その中のバリエーション（金→銀・チタン・アルミなど）を選ぶ小窓が出る
+  {
+    const box = $('stMatChips');
+    const draw = () => {
+      box.innerHTML = '';
+      const off = document.createElement('button'); off.className = 'chip' + (fx.stMat === 'off' ? ' on' : ''); off.textContent = 'そのまま';
+      off.addEventListener('click', () => { fx.stMat = 'off'; saveFX(); draw(); }); box.appendChild(off);
+      for (const [fam, F] of Object.entries(STU_MAT_VARS)) {
+        const b = document.createElement('button'), sel = fx.stMat === fam, vk = stuMatVarKey(fam), V = F.v[vk];
+        b.className = 'chip matChip' + (sel ? ' on' : '');
+        const sw = stuVarColor(V) || new THREE.Color(0xe8f0f8);
+        b.innerHTML = `<i class="matSw" style="background:#${sw.getHexString()}"></i>${sel ? V.n : F.label}<span class="matDn">▾</span>`;
+        b.title = F.label + '（押すと種類を選べます）';
+        b.addEventListener('click', () => { if (!sel) { fx.stMat = fam; saveFX(); draw(); } matPopOpen(fam, box.querySelectorAll('.matChip')[Object.keys(STU_MAT_VARS).indexOf(fam)]); });
+        box.appendChild(b);
+      }
+    };
+    const pop = document.createElement('div'); pop.id = 'matPop'; pop.hidden = true; document.body.appendChild(pop);
+    const close = () => { pop.hidden = true; };
+    const matPopOpen = (fam, anchor) => {
+      const F = STU_MAT_VARS[fam], cur = stuMatVarKey(fam);
+      pop.innerHTML = `<div class="matPopH"><b>${F.label}</b><span>の種類</span><button class="matPopX" aria-label="閉じる">✕</button></div><div class="matPopG"></div>`;
+      const g = pop.querySelector('.matPopG');
+      for (const [k, d] of Object.entries(F.v)) {
+        const c = stuVarColor(d), bt = document.createElement('button'); bt.className = 'matOpt' + (k === cur ? ' on' : '');
+        const sw = c ? '#' + c.getHexString() : 'linear-gradient(135deg,#ffffff,#cfe3f5 55%,#9fc4e6)';
+        bt.innerHTML = `<i class="matSw big" style="background:${sw}"></i><span>${d.n}</span>`;
+        bt.addEventListener('click', () => { fx.stMatVar = Object.assign({}, fx.stMatVar, { [fam]: k }); fx.stMat = fam; saveFX(); draw(); close(); toast(F.label + '：' + d.n, 1200); });
+        g.appendChild(bt);
+      }
+      pop.querySelector('.matPopX').addEventListener('click', close);
+      pop.hidden = false;
+      const r = anchor ? anchor.getBoundingClientRect() : { left: 20, bottom: 120, top: 100 };
+      const W = Math.min(360, window.innerWidth - 20); pop.style.width = W + 'px';
+      pop.style.left = Math.max(10, Math.min(window.innerWidth - W - 10, r.left)) + 'px';
+      const h = pop.offsetHeight, below = r.bottom + 6;
+      pop.style.top = (below + h < window.innerHeight - 10 ? below : Math.max(10, r.top - h - 6)) + 'px';
+    };
+    document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('.matChip')) close(); }, true);
+    draw(); fxRefreshers.push(draw);
+  }
   $('stMatKeep').checked = fx.stMatKeep; fxRefreshers.push(() => { $('stMatKeep').checked = fx.stMatKeep; });
   $('stMatKeep').addEventListener('change', e => { fx.stMatKeep = e.target.checked; saveFX(); });
   bind('fxStAOInt', 'stAOInt', v => (+v).toFixed(2) + '×', () => {});
