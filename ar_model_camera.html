@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 h（AI拡大の黒い穴・紫のふちを修正）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 i（映り込みをライトに合わせる・フィルとリムの向きと色）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -976,7 +976,11 @@
   <div class="prow" id="stHdrRow3"><label><input type="checkbox" id="stHdrEnv"> 360°写真を映り込み（環境光）にも使う</label></div>
   <div class="pnote" id="stHdrHint" style="margin-top:0"></div>
   <div class="subh">環境光（映り込み）</div>
+  <div class="prow"><span>映り込みの元</span></div>
+  <div class="chips" id="stEnvModeChips"></div>
   <div class="prow"><span>環境光</span><input type="range" id="fxStEnv" min="0" max="3" step="0.05"><output id="oStEnv"></output></div>
+  <div class="prow" id="stEnvYawRow"><span>映り込みの向き</span><input type="range" id="fxStEnvYaw" min="-180" max="180" step="1"><output id="oStEnvYaw"></output></div>
+  <div class="pnote">映り込みの元＝金属やつやのある物に映る周りの景色と、そこから来るやわらかい光。<b>標準の部屋</b>は今までどおりの白い照明パネルのある部屋で、向き・色は3灯とつながっていません（向きは「映り込みの向き」で回せます）。<b>ライトに合わせる</b>は、キー・フィル・リムと同じ向き・色・強さの光の面だけが映る暗い部屋です。ライトを動かすと映り込みも一緒に動き、キーをピンクにすれば映り込みもピンクになります（このとき「環境光」は部屋の明るさだけを決めます）。</div>
   <div class="pnote">背景は単色・グラデーション・ホリゾント（床と奥の壁が継ぎ目なくつながる撮影スタジオ風）・360°写真（.hdr か、横長の全天球写真 .jpg）・カメラ映像から。360°写真は映り込み（環境光）にも使えるので、金属やガラスが本物らしくなります。</div>
   <h4>📸 スタジオ撮影：写真から3D背景</h4>
   <div class="chips"><button class="chip" id="p3PhotoBtn">🖼 写真</button><button class="chip" id="p3DepthBtn">🌗 深度マップ</button><button class="chip" id="p3NormBtn">🔷 法線マップ（任意）</button><button class="chip" id="p3ClrBtn">🗑 全部消す</button><button class="chip" id="p3ResetBtn">🔘 設定を最初に戻す</button></div>
@@ -1072,7 +1076,17 @@
   <div class="pnote">本物の照明は、大きさのある「面」から光が出ます。光の面が大きいほど影のふちがやわらかくなり、金属やつやのある物には、その形がそのまま映り込みます。丸い光＝丸い照明（今まで通り）。ソフトボックス＝撮影用の四角い箱の照明で、四角い映り込みになります。ストリップ＝縦に細長い照明で、車や瓶のふちに細長い光の線が入ります。光の面の大きさは「影」の欄の「光の大きさ（影のやわらかさ）」で変わります。画面・静止画・動画・光の計算（🟡）のすべてに効きます。</div>
   <div class="subh">フィル・リム</div>
   <div class="prow"><span>フィル</span><input type="range" id="fxStFill" min="0" max="3" step="0.05"><output id="oStFill"></output></div>
+  <div class="prow"><span>フィルの向き（ずらす）</span><input type="range" id="fxStFillAz" min="-180" max="180" step="1"><output id="oStFillAz"></output></div>
+  <div class="prow"><span>フィルの高さ</span><input type="range" id="fxStFillEl" min="-30" max="90" step="1"><output id="oStFillEl"></output></div>
+  <div class="prow"><span>フィルの色</span><input type="color" id="stFillC"></div>
   <div class="prow"><span>リム（輪郭）</span><input type="range" id="fxStRim" min="0" max="4" step="0.05"><output id="oStRim"></output></div>
+  <div class="prow"><span>リムの向き（ずらす）</span><input type="range" id="fxStRimAz" min="-180" max="180" step="1"><output id="oStRimAz"></output></div>
+  <div class="prow"><span>リムの高さ</span><input type="range" id="fxStRimEl" min="-30" max="90" step="1"><output id="oStRimEl"></output></div>
+  <div class="prow"><span>リムの色</span><input type="color" id="stRimC"></div>
+  <div class="pnote">フィルはキーの反対側、リムは真後ろ寄りに自動で置かれます。「向き（ずらす）」は、その自動の位置から左右に回す角度です（＋で右回り、0で今までどおり）。</div>
+  <div class="prow"><span>光を1つずつ見る</span></div>
+  <div class="chips" id="stSoloChips"></div>
+  <div class="pnote">どの光がどこを照らしているか調べる時に。選んだ光だけを残して、ほかを消します（設定は変わりません）。書き出しにもそのまま効くので、調べ終わったら「すべて」に戻してください。</div>
   <div class="subh">影</div>
   <div class="prow"><span>光の大きさ（影のやわらかさ）</span><input type="range" id="fxStSoft" min="0" max="1" step="0.02"><output id="oStSoft"></output></div>
   <div class="prow"><label><input type="checkbox" id="stFloor"> 床に影を落とす</label></div>
@@ -2785,7 +2799,11 @@ $('fitBtn').addEventListener('click', () => {
 // これがないと、金属や光沢のある物に映り込む明るい窓（ライトの板）がなく、光の計算の方がくすんで見える
 function ptRoomEquirect() {
   if (studio.roomEq) return studio.roomEq;
-  const envScene = new RoomEnvironment();
+  const envScene = new RoomEnvironment(); const tex = ptSceneEquirect(envScene);
+  envScene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  return (studio.roomEq = tex);
+}
+function ptSceneEquirect(envScene) {
   const crt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
   const cc = new THREE.CubeCamera(0.05, 100, crt); cc.update(renderer, envScene);
   const W = 512, H = 256, rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType, depthBuffer: false });
@@ -2804,8 +2822,8 @@ function ptRoomEquirect() {
   renderer.setRenderTarget(prevRT); renderer.toneMapping = prevTM;
   const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat, THREE.FloatType);
   tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.LinearSRGBColorSpace; tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
-  rt.dispose(); crt.dispose(); mat.dispose(); q.geometry.dispose(); envScene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
-  return (studio.roomEq = tex);
+  rt.dispose(); crt.dispose(); mat.dispose(); q.geometry.dispose();
+  return tex;
 }
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isPC = !('ontouchstart' in window) && window.matchMedia && matchMedia('(pointer: fine)').matches;
@@ -4528,7 +4546,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
@@ -10171,6 +10189,50 @@ function stuAxesUpdate() {
   g.position.set(T.x, fy + R * 0.004, T.z); g.scale.setScalar(R * 0.8);
 }
 // 毎フレーム: カメラの位置・ライト・背景・床
+// 映り込み「ライトに合わせる」: キー・フィル・リムと同じ向き・色・強さの光の面を、暗い部屋に置いた環境を作る。
+// 向きはカメラの方位を 0 とした向きで作り、画面では scene.environmentRotation でカメラの方位だけ回す（カメラを回すたびに作り直さない）
+const _lenv = { key: '', tex: null, eq: null, eqKey: '' };
+function stuLightEnvScene() {
+  const sc = new THREE.Scene(), d = 20, D2 = Math.PI / 180;
+  const room = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uA: { value: fx.stEnv * 0.35 } },
+    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uA; varying vec3 vP; void main(){ float t = vP.y * 0.5 + 0.5; gl_FragColor = vec4(vec3(uA * mix(0.25, 1.0, t)), 1.0); }' }));
+  sc.add(room);
+  // 光の面: 立体角 Ω に対して、明るさ（放射輝度）＝ 強さ × k ÷ Ω（面が大きいほど、映り込みは大きく淡く）
+  const panel = (I, col, azDeg, elDeg, wDeg, hDeg, round) => {
+    if (!(I > 0)) return;
+    const w = 2 * d * Math.tan(wDeg * D2 / 2), h = 2 * d * Math.tan(hDeg * D2 / 2), area = round ? Math.PI * w * h / 4 : w * h, Om = area / (d * d);
+    const L = I * 0.6 / Math.max(1e-3, Om);
+    const g = round ? new THREE.CircleGeometry(0.5, 48) : new THREE.PlaneGeometry(1, 1);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(L), side: THREE.DoubleSide, toneMapped: false }));
+    m.scale.set(w, h, 1);
+    const A = azDeg * D2, E = elDeg * D2; m.position.set(Math.sin(A) * Math.cos(E) * d, Math.sin(E) * d, Math.cos(A) * Math.cos(E) * d); m.lookAt(0, 0, 0);
+    sc.add(m);
+  };
+  const ks = fx.stKeyShape || 'round', ka = 4 + fx.stSoft * 22;
+  panel(fx.stKey, fx.stKeyC, fx.stKeyAz, fx.stKeyEl, ks === 'strip' ? ka * 0.5 : ka, ks === 'strip' ? ka * 2 : ka, ks === 'round');
+  panel(fx.stFill, fx.stFillC, -fx.stKeyAz * 0.8 - 10 + fx.stFillAz, fx.stFillEl, 34, 34, true);
+  panel(fx.stRim, fx.stRimC, 180 + fx.stKeyAz * 0.3 + fx.stRimAz, fx.stRimEl, 8, 28, false);
+  return sc;
+}
+function stuLightEnvKey() { return [fx.stEnv, fx.stKey, fx.stKeyC, fx.stKeyAz, fx.stKeyEl, fx.stSoft, fx.stKeyShape, fx.stFill, fx.stFillC, fx.stFillAz, fx.stFillEl, fx.stRim, fx.stRimC, fx.stRimAz, fx.stRimEl].join('|'); }
+function stuLightEnv() {
+  const k = stuLightEnvKey(); if (_lenv.tex && _lenv.key === k) return _lenv.tex;
+  if (_lenv.busy && performance.now() - _lenv.busy < 120 && _lenv.tex) return _lenv.tex;   // つまみを動かしている間は作り直しを間引く
+  _lenv.busy = performance.now();
+  const sc = stuLightEnvScene(), rt = pmrem.fromScene(sc, 0.02);
+  sc.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  if (_lenv.rt) _lenv.rt.dispose();
+  _lenv.rt = rt; _lenv.tex = rt.texture; _lenv.key = k; return _lenv.tex;
+}
+// 光の計算（🟡）用: 同じ環境を、カメラの方位で回した全天の絵にする
+function stuLightEnvEquirect(camAzRad) {
+  const k = stuLightEnvKey() + '|' + camAzRad.toFixed(4); if (_lenv.eq && _lenv.eqKey === k) return _lenv.eq;
+  const sc = stuLightEnvScene(); const grp = new THREE.Group(); while (sc.children.length) grp.add(sc.children[0]); grp.rotation.y = camAzRad; sc.add(grp); sc.updateMatrixWorld(true);
+  const tex = ptSceneEquirect(sc);
+  sc.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  if (_lenv.eq) _lenv.eq.dispose(); _lenv.eq = tex; _lenv.eqKey = k; return tex;
+}
 // 床の影（影絵方式）: キーライトの向きから、影を落とすモデルだけを黒、ほかを白で描いた絵を作り、床に映す
 const _fshKeep = [];
 function stuFloorShadow(R, T) {
@@ -10265,10 +10327,12 @@ function updateStudio(dt) {
     if (dk && fx.stBg !== 'camera') { u.uMode.value = 1; u.uC1.value.set(dk[0]); u.uC2.value.set(dk[1]); } }
   stuPanoUpdate(); u.uTex.value = studio.hdrBg || studio.hdr; u.uUse.value = studio.hdr ? 1 : 0; { const P = studio.pano; u.uPM.value = P.mode === 'sphere' ? 0 : 1; u.uPH.value = P.H * D2; u.uPV.value = fx.stPanoV * D2; u.uPA.value = P.asp; u.uTop.value.copy(P.top); u.uBot.value.copy(P.bot); } u.uBlur.value = fx.stBlur * 0.45; u.uYaw.value = fx.stHdrYaw * D2; u.uExp.value = studio.hdrIsHDR ? 1 : 1;
   // 環境光（映り込み）: 360°写真か、標準のスタジオ照明
-  scene.environment = fx.stHdrEnv && studio.hdrEnv ? studio.hdrEnv : studio.roomEnv;
-  scene.environmentIntensity = fx.stEnv;
-  scene.environmentRotation && scene.environmentRotation.set(0, -fx.stHdrYaw * D2, 0);
-  if (hemiLight) hemiLight.intensity = fx.stEnv * 0.25;
+  const solo = studio.solo || null, sOn = k => !solo || solo === k;
+  if (fx.stHdrEnv && studio.hdrEnv) { scene.environment = studio.hdrEnv; scene.environmentIntensity = fx.stEnv; scene.environmentRotation && scene.environmentRotation.set(0, -fx.stHdrYaw * D2, 0); }
+  else if (fx.stEnvMode === 'lights') { scene.environment = stuLightEnv(); scene.environmentIntensity = 1; scene.environmentRotation && scene.environmentRotation.set(0, az, 0); }
+  else { scene.environment = studio.roomEnv; scene.environmentIntensity = fx.stEnv; scene.environmentRotation && scene.environmentRotation.set(0, -fx.stEnvYaw * D2, 0); }
+  if (!sOn('env')) scene.environmentIntensity = 0;
+  if (hemiLight) hemiLight.intensity = sOn('env') ? fx.stEnv * 0.25 : 0;
   // 床: ホリゾントは床の色＝背景の下の色（ふちは背景に溶ける）。それ以外は影だけの床
   const floorY = box.min.y - R * 0.002 + fx.stFloorOff * R;   // 床の高さは、モデルの足元から別に上下できる
   // 台を出す時は、床を台の厚みの分だけ下げる（台の上面と床が同じ高さで重なってちらつかないように）
@@ -10315,7 +10379,7 @@ function updateStudio(dt) {
   if (filmFx) filmFx.uniforms.get('uAmt').value = fx.stFilmAmt;
   for (const m of models) m.ground.visible = false;   // ふだんの影の板は使わない
   // ライト: 方位はカメラから見た向き（ターンテーブルで回してもライトはカメラと一緒＝被写体が回るのと同じ）
-  const camAz = az;
+  const camAz = az; studio.camAz = az;
   const place = (Lt, a, e, k) => { const A = camAz + a * D2, E = e * D2; Lt.position.set(T.x + Math.sin(A) * Math.cos(E) * R * k, T.y + Math.sin(E) * R * k, T.z + Math.cos(A) * Math.cos(E) * R * k); Lt.target.position.copy(T); Lt.target.updateMatrixWorld(); };
   sun.intensity = fx.stKey; sun.color.set(fx.stKeyC); sun.castShadow = fx.stFloor;
   place(sun, fx.stKeyAz, fx.stKeyEl, 6);
@@ -10338,8 +10402,9 @@ function updateStudio(dt) {
   const sc = sun.shadow.camera, ext = R * 2.2;
   sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = R * 0.5; sc.far = R * 14; sc.updateProjectionMatrix();
   stuFloorShadow(R, T);
-  studio.fill.intensity = fx.stFill; place(studio.fill, -fx.stKeyAz * 0.8 - 10, 15, 6);
-  studio.rim.intensity = fx.stRim; place(studio.rim, 180 + fx.stKeyAz * 0.3, 35, 6);
+  studio.fill.intensity = sOn('fill') ? fx.stFill : 0; studio.fill.color.set(fx.stFillC); place(studio.fill, -fx.stKeyAz * 0.8 - 10 + fx.stFillAz, fx.stFillEl, 6);
+  studio.rim.intensity = sOn('rim') ? fx.stRim : 0; studio.rim.color.set(fx.stRimC); place(studio.rim, 180 + fx.stKeyAz * 0.3 + fx.stRimAz, fx.stRimEl, 6);
+  if (!sOn('key')) { sun.intensity = 0; if (studio.keyArea) studio.keyArea.intensity = 0; if (studio.sunNeg) studio.sunNeg.intensity = 0; }
   lightArrow.visible = false; selHelper.visible = false;
   // 被写界深度: ピントはタップした所（なければモデルの中心）。F値が小さいほど大きくぼけ、ピントの合う幅が狭い
   if (dofFx) {
@@ -11570,10 +11635,12 @@ async function stuPathTrace(opt = {}) {
     else if (fx.stBg === 'solid') ptScene.background = new THREE.Color(fx.stC1);
     else ptScene.background = grad;
     // 環境光: 画面と同じもの（360°写真、なければスタジオの部屋の映り込み）。作れない時だけ上下の色のグラデーション
-    let roomEq = null; if (!(fx.stHdrEnv && studio.hdr)) { try { roomEq = ptRoomEquirect(); } catch (e) { console.warn('roomEq', e); } }
+    let roomEq = null, lightsEnv = false;
+    if (!(fx.stHdrEnv && studio.hdr)) { try { if (fx.stEnvMode === 'lights') { roomEq = stuLightEnvEquirect(studio.camAz || 0); lightsEnv = true; } else roomEq = ptRoomEquirect(); } catch (e) { console.warn('roomEq', e); } }
     ptScene.environment = fx.stHdrEnv && studio.hdr ? (studio.hdrEq || studio.hdr) : (roomEq || envGrad);
-    ptScene.environmentIntensity = fx.stEnv;
-    ptScene.backgroundRotation.set(0, -fx.stHdrYaw * Math.PI / 180, 0); ptScene.environmentRotation.set(0, -fx.stHdrYaw * Math.PI / 180, 0);
+    ptScene.environmentIntensity = lightsEnv ? 1 : fx.stEnv;
+    ptScene.backgroundRotation.set(0, -fx.stHdrYaw * Math.PI / 180, 0);
+    ptScene.environmentRotation.set(0, fx.stHdrEnv && studio.hdr ? -fx.stHdrYaw * Math.PI / 180 : lightsEnv ? 0 : -fx.stEnvYaw * Math.PI / 180, 0);
     // カメラ（レンズ）: 被写界深度がオンなら、F値とピントの距離を計算に入れる
     const cam = new PTL.PhysicalCamera(camera.fov, W / H, camera.near, camera.far);
     cam.position.copy(camera.position); cam.quaternion.copy(camera.quaternion);
@@ -19421,7 +19488,16 @@ function initFXPanel() {
     ['fxStKey', 'stKey', v => (+v).toFixed(2)], ['fxStKeyAz', 'stKeyAz', v => Math.round(v) + '°'], ['fxStKeyEl', 'stKeyEl', v => Math.round(v) + '°'], ['fxStFill', 'stFill', v => (+v).toFixed(2)], ['fxStRim', 'stRim', v => (+v).toFixed(2)],
     ['fxStSoft', 'stSoft', v => Math.round(v * 100) + '%'], ['fxStShadow', 'stShadow', v => Math.round(v * 100) + '%'], ['fxStAO', 'stAO', v => Math.round(v * 100) + '%'],
     ['fxStAz', 'stAz', v => Math.round(v) + '°'], ['fxStEl', 'stEl', v => Math.round(v) + '°'], ['fxStDist', 'stDist', v => (+v).toFixed(2) + '×'], ['fxStFocal', 'stFocal', v => Math.round(v) + 'mm' + (v < 24 ? ' 超広角' : v < 40 ? ' 広角' : v < 70 ? ' 標準' : v < 135 ? ' 中望遠' : ' 望遠')],
-    ['fxStSec', 'stSec', v => Math.round(v) + '秒'], ['fxStTurns', 'stTurns', v => (+v).toFixed(2) + '回']]) bind(id, key, fmt, () => {});
+    ['fxStSec', 'stSec', v => Math.round(v) + '秒'], ['fxStTurns', 'stTurns', v => (+v).toFixed(2) + '回'],
+    ['fxStEnvYaw', 'stEnvYaw', v => Math.round(v) + '°'], ['fxStFillAz', 'stFillAz', v => (v > 0 ? '+' : '') + Math.round(v) + '°'], ['fxStFillEl', 'stFillEl', v => Math.round(v) + '°'],
+    ['fxStRimAz', 'stRimAz', v => (v > 0 ? '+' : '') + Math.round(v) + '°'], ['fxStRimEl', 'stRimEl', v => Math.round(v) + '°']]) bind(id, key, fmt, () => {});
+  for (const k of ['stFillC', 'stRimC']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; saveFX(); }); }
+  chipRow2('stEnvModeChips', { room: '標準の部屋（今まで）', lights: 'ライトに合わせる' }, 'stEnvMode');
+  { const vis = () => { $('stEnvYawRow').hidden = fx.stEnvMode === 'lights'; }; vis(); fxRefreshers.push(vis); $('stEnvModeChips').addEventListener('click', () => setTimeout(vis, 0)); }
+  { const box = $('stSoloChips'), L = { all: 'すべて', key: 'キーだけ', fill: 'フィルだけ', rim: 'リムだけ', env: '映り込み・環境光だけ' };
+    const draw = () => { box.innerHTML = ''; for (const [k, t] of Object.entries(L)) { const b = document.createElement('button'); b.className = 'chip' + ((studio.solo || 'all') === k ? ' on' : ''); b.textContent = t;
+      b.addEventListener('click', () => { studio.solo = k === 'all' ? null : k; draw(); if (studio.solo) toast(t + 'を表示しています（調べ終わったら「すべて」に）', 1800); }); box.appendChild(b); } };
+    draw(); fxRefreshers.push(draw); }
   { const box = $('stPresetChips'); for (const [k, P] of Object.entries(STU_PRESETS)) { const b = document.createElement('button'); b.className = 'chip'; b.dataset.k = k; b.textContent = P[0]; b.addEventListener('click', () => stuApplyPreset(k)); box.appendChild(b); } stuPresetMark(); fxRefreshers.push(stuPresetMark); }
   for (const [btn, inp] of [['p3PhotoBtn', 'p3PhotoFile'], ['p3DepthBtn', 'p3DepthFile'], ['p3NormBtn', 'p3NormFile']]) $(btn).addEventListener('click', () => $(inp).click());
   for (const [inp, key] of [['p3PhotoFile', 'img'], ['p3DepthFile', 'dimg'], ['p3NormFile', 'nimg']]) $(inp).addEventListener('change', async e => {
