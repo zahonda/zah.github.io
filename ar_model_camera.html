@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 b（材質の種類・ガイド枠の外を暗く）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 c（トゥーンの調整）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1157,6 +1157,23 @@
   <div class="subh">表現スタイル</div>
   <div class="chips" id="stStyleChips"></div>
   <div class="prow"><span>線の太さ</span><input type="range" id="fxStLine" min="0.3" max="4" step="0.05"><output id="oStLine"></output></div>
+  <div id="stToonBox">
+    <div class="subh">トゥーンの調整</div>
+    <div class="chips" id="stToonPresetChips"></div>
+    <div class="prow"><span>影の段数</span><input type="range" id="fxStToonSteps" min="2" max="6" step="1"><output id="oStToonSteps"></output></div>
+    <div class="prow"><span>影の暗さ</span><input type="range" id="fxStToonShade" min="0" max="0.9" step="0.01"><output id="oStToonShade"></output></div>
+    <div class="prow"><span>影の範囲（−狭い／＋広い）</span><input type="range" id="fxStToonPos" min="-0.3" max="0.3" step="0.01"><output id="oStToonPos"></output></div>
+    <div class="prow"><span>影の境目のぼかし</span><input type="range" id="fxStToonSoft" min="0" max="1" step="0.02"><output id="oStToonSoft"></output></div>
+    <div class="prow"><span>影の色</span><input type="color" id="stToonShadeC"></div>
+    <div class="prow"><span>ハイライト（つやの点）</span><input type="range" id="fxStToonSpec" min="0" max="1" step="0.02"><output id="oStToonSpec"></output></div>
+    <div class="prow"><span>ハイライトの大きさ</span><input type="range" id="fxStToonSpecSize" min="0.05" max="1" step="0.01"><output id="oStToonSpecSize"></output></div>
+    <div class="prow"><span>リムライト（ふちの光）</span><input type="range" id="fxStToonRim" min="0" max="1" step="0.02"><output id="oStToonRim"></output></div>
+    <div class="prow"><span>リムライトの幅</span><input type="range" id="fxStToonRimW" min="0.05" max="0.8" step="0.01"><output id="oStToonRimW"></output></div>
+    <div class="prow"><span>色の鮮やかさ</span><input type="range" id="fxStToonSat" min="0" max="2" step="0.02"><output id="oStToonSat"></output></div>
+    <div class="prow"><span>輪郭線の色</span><input type="color" id="stToonLineC"></div>
+    <div class="prow"><label><input type="checkbox" id="stToonTex"> 元の模様（テクスチャ）を残す</label></div>
+    <div class="pnote">影の段数＝明るい所から暗い所までを何段に塗り分けるか（2段がいちばんセル画らしい）。影の暗さ＝いちばん暗い段の明るさ。影の色＝影の部分に乗せる色（白で色なし。青紫にするとアニメの影らしくなります）。ハイライト＝キーライトが当たって光る、くっきりした点。リムライト＝輪郭のふちが光る、アニメ調の逆光。模様を残すをオフにすると、色だけの平らな塗りになります。</div>
+  </div>
   <div class="prow"><span>ホログラムの色</span><input type="color" id="stHoloC"></div>
   <div class="prow"><span>奥ほど暗くする（ホログラム・X線）</span><input type="range" id="fxStDepthCue" min="0" max="1" step="0.05"><output id="oStDepthCue"></output></div>
   <div class="pnote">ホログラム・X線は透けて見えるので、手前と奥の区別がつかず、回すと顔などが逆回転して見える錯覚（ホロウマスク錯視）が起きます。奥の面ほど暗く、裏側の面ほど薄くすると、どちらが手前か分かり、回る向きがはっきりします。0%で今までと同じ見え方です。</div>
@@ -4493,7 +4510,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stRim: 1.2, stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
@@ -9112,7 +9129,7 @@ function p3FloorAlign() {
 // モデルの材質を一時的に差し替え、輪郭線（裏返した一回り大きい殻）や稜線を足す。通常に戻すと元の材質に戻る
 const STU_STYLES = { normal: '📷 通常', toon: '🎨 トゥーン', line: '✏️ 線画', blue: '📐 設計図', holo: '💠 ホログラム', xray: '🦴 X線' };
 let _stToonGrad = null;
-function stuToonGrad(levels) {
+function stuToonGradLv(levels) {
   const d = new Uint8Array(levels.map(v => [v, v, v, 255]).flat());
   const t = new THREE.DataTexture(d, levels.length, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
 }
@@ -9155,6 +9172,65 @@ function stuStyleRestore() {
   if (studio.grid) studio.grid.visible = false;
 }
 const _stEdgeCache = new Map();
+// トゥーンの調整: 影の段・暗さ・範囲・ぼかし・影の色を、256段の帯（グラデーションの表）に焼き込む。ハイライト・リム・鮮やかさは共通の値で
+const TOON_U = { uSpec: { value: 0 }, uSpecSize: { value: 0.3 }, uRim: { value: 0 }, uRimW: { value: 0.3 }, uSat: { value: 1 } };
+let _toonTex = null, _toonKey = '';
+function stuToonGrad() {
+  if (!_toonTex) { _toonTex = new THREE.DataTexture(new Uint8Array(256 * 4), 256, 1, THREE.RGBAFormat); _toonTex.minFilter = _toonTex.magFilter = THREE.LinearFilter; _toonTex.generateMipmaps = false; _toonTex.wrapS = THREE.ClampToEdgeWrapping; }
+  const key = [fx.stToonSteps, fx.stToonShade, fx.stToonPos, fx.stToonSoft, fx.stToonShadeC].join('|');
+  if (key !== _toonKey) {
+    _toonKey = key;
+    const n = Math.max(2, Math.round(fx.stToonSteps)), d = _toonTex.image.data, sc = new THREE.Color(fx.stToonShadeC);   // 色はリニア値
+    const lo = [sc.r * fx.stToonShade, sc.g * fx.stToonShade, sc.b * fx.stToonShade], w = Math.max(0.002, fx.stToonSoft * 0.5 / n);
+    const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    for (let i = 0; i < 256; i++) {
+      const x = i / 255; let t = 0;
+      // 帯の境目: 光の向きとの角度（−1〜1を0〜1にした値）で、1/n ごと。範囲のつまみで全体をずらす
+      for (let k = 1; k < n; k++) { const b = k / n + fx.stToonPos; t += sm(b - w, b + w, x); }
+      t /= (n - 1);
+      for (let c = 0; c < 3; c++) d[i * 4 + c] = Math.round(255 * (lo[c] + (1 - lo[c]) * t));
+      d[i * 4 + 3] = 255;
+    }
+    _toonTex.needsUpdate = true;
+  }
+  TOON_U.uSpec.value = fx.stToonSpec; TOON_U.uSpecSize.value = fx.stToonSpecSize; TOON_U.uRim.value = fx.stToonRim; TOON_U.uRimW.value = fx.stToonRimW; TOON_U.uSat.value = fx.stToonSat;
+  return _toonTex;
+}
+function stuToonPatch(m) {
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, TOON_U);
+    sh.fragmentShader = 'uniform float uSpec, uSpecSize, uRim, uRimW, uSat;\n' + sh.fragmentShader
+      .replace('#include <gradientmap_pars_fragment>', `#ifdef USE_GRADIENTMAP
+  uniform sampler2D gradientMap;
+#endif
+vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
+  float dotNL = dot( normal, lightDirection );
+  vec2 coord = vec2( dotNL * 0.5 + 0.5, 0.5 );
+  #ifdef USE_GRADIENTMAP
+    return texture2D( gradientMap, coord ).rgb;   // 影の色も使う（元は明るさだけ）
+  #else
+    return vec3( 1.0 );
+  #endif
+}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  { float l = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ); diffuseColor.rgb = max( mix( vec3( l ), diffuseColor.rgb, uSat ), 0.0 ); }`)
+      .replace('#include <opaque_fragment>', `{
+    vec3 nn = normalize( normal ), vd = normalize( geometryViewDir );
+    float fr = 1.0 - max( dot( nn, vd ), 0.0 );
+    float rim = smoothstep( 1.0 - uRimW, 1.0 - uRimW + 0.03, fr ) * uRim;   // ふちの光（くっきり）
+    outgoingLight += ( diffuseColor.rgb * 0.6 + 0.4 ) * rim;
+    #if NUM_DIR_LIGHTS > 0
+      vec3 hv = normalize( directionalLights[ 0 ].direction + vd );
+      float c0 = 1.0 - 0.16 * uSpecSize * uSpecSize;   // 大きさ → 光る点の広さ
+      float sp = smoothstep( c0 - 0.003, c0 + 0.003, max( dot( nn, hv ), 0.0 ) ) * uSpec;
+      outgoingLight += vec3( sp );
+    #endif
+  }
+  #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'stToon2';
+  return m;
+}
 // 材質の種類（バリエーション）。l = 金属の色（反射率・リニア値。physicallybased.info などの実測値）、c = 色（sRGB）、a = 透ける物の中の色（吸収色）
 // 残りは MeshPhysicalMaterial の値（thickR・attDR はモデルの大きさに対する倍率）
 const STU_MAT_VARS = {
@@ -9256,7 +9332,7 @@ function stuMatPreset(kind, src, R, varKey) {
 }
 function stuStyleApply() {
   const st = fx.stStyle, R = studio.R || 1;
-  studio.styleAdds = []; studio.styleMats = [];
+  studio.styleAdds = []; studio.styleMats = []; studio.hullMats = [];
   if (st === 'normal') {
     if (fx.stMat === 'off') return;
     // 材質プリセット（表現スタイルが通常の時だけ）
@@ -9272,8 +9348,8 @@ function stuStyleApply() {
     return;
   }
   const cache = new Map();
-  const lineC = st === 'blue' ? 0xeaf4ff : 0x111111;
-  const grad = st === 'toon' ? stuToonGrad([70, 160, 255]) : stuToonGrad([215, 255]);
+  const lineC = st === 'blue' ? 0xeaf4ff : st === 'toon' ? new THREE.Color(fx.stToonLineC).getHex() : 0x111111;
+  const grad = st === 'toon' ? stuToonGrad() : stuToonGradLv([215, 255]);
   const glow = (st === 'holo' || st === 'xray') ? stuGlowMat(st) : null;
   if (glow) studio.styleMats.push(glow);
   const ws = new THREE.Vector3();
@@ -9287,7 +9363,7 @@ function stuStyleApply() {
       const key = one.uuid;
       nm = cache.get(key);
       if (!nm) {
-        if (st === 'toon') nm = new THREE.MeshToonMaterial({ color: one.color ? one.color.clone() : 0xffffff, map: one.map || null, gradientMap: grad, transparent: !!one.transparent, opacity: one.opacity ?? 1, alphaTest: one.alphaTest || 0, side: one.side });
+        if (st === 'toon') nm = stuToonPatch(new THREE.MeshToonMaterial({ color: one.color ? one.color.clone() : 0xffffff, map: fx.stToonTex ? one.map || null : null, vertexColors: !!one.vertexColors, gradientMap: grad, transparent: !!one.transparent, opacity: one.opacity ?? 1, alphaTest: one.alphaTest || 0, side: one.side }));
         else if (st === 'line') nm = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, side: one.side });
         else nm = new THREE.MeshBasicMaterial({ color: 0x1d4f8f, transparent: true, opacity: 0.55, depthWrite: true, side: one.side });
         cache.set(key, nm);
@@ -9298,7 +9374,7 @@ function stuStyleApply() {
     // 輪郭線
     o.getWorldScale(ws); const sc = Math.max(1e-6, (Math.abs(ws.x) + Math.abs(ws.y) + Math.abs(ws.z)) / 3);
     if (o.geometry.attributes.normal) {
-      const hm = stuHullMat(lineC, R * 0.009 * fx.stLine / sc);
+      const hm = stuHullMat(lineC, R * 0.009 * fx.stLine / sc); (studio.hullMats = studio.hullMats || []).push(hm);
       let hull;
       if (o.isSkinnedMesh) { hull = new THREE.SkinnedMesh(o.geometry, hm); hull.bind(o.skeleton, o.bindMatrix); }
       else hull = new THREE.Mesh(o.geometry, hm);
@@ -9326,8 +9402,9 @@ function stuToneApply() {
 }
 function stuStyleUpdate(dt, floorY, R) {
   stuToneApply();
-  const key = fx.stStyle + '|' + fx.stMat + ':' + stuMatVarKey(fx.stMat) + '|' + fx.stMatKeep + '|' + fx.stLine.toFixed(2) + '|' + models.length + '|' + models.map(m => m.holder.uuid).join(',') + '|' + (studio.R || 1).toFixed(3);
+  const key = fx.stStyle + '|' + (fx.stStyle === 'toon' ? (fx.stToonTex ? 'T' : 'F') : '') + '|' + fx.stMat + ':' + stuMatVarKey(fx.stMat) + '|' + fx.stMatKeep + '|' + fx.stLine.toFixed(2) + '|' + models.length + '|' + models.map(m => m.holder.uuid).join(',') + '|' + (studio.R || 1).toFixed(3);
   if (key !== studio.styleKey) { stuStyleRestore(); stuStyleApply(); studio.styleKey = key; }
+  if (fx.stStyle === 'toon') { stuToonGrad(); const lc = fx.stToonLineC; for (const h of studio.hullMats || []) h.color.set(lc); }   // つまみはすぐ反映（作り直さない）
   if ((studio.styleMats || []).length) {
     // 奥ほど暗くする範囲: カメラからモデル全体の、いちばん近い所〜いちばん遠い所
     const dC = camera.position.distanceTo(studio.frame ? studio.frame.T : studio.target), Rr = (studio.frame ? studio.frame.R : studio.R) || 1;
@@ -19282,6 +19359,35 @@ function initFXPanel() {
   chipRow2('stAccumChips', { 0: 'オフ', 16: '16枚', 32: '32枚', 64: '64枚（最高）' }, 'stAccum');
   chipRow2('stMBSubChips', { 4: '4枚', 6: '6枚', 10: '10枚（なめらか）' }, 'stMBSub');
   chipRow2('stStyleChips', STU_STYLES, 'stStyle');
+  // トゥーンの調整（トゥーンを選んだ時だけ出す）
+  {
+    const P = {
+      anime: ['🎬 アニメ', { stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111' }],
+      cel2: ['🖌 セル2段（青紫の影）', { stToonSteps: 2, stToonShade: 0.55, stToonPos: 0.02, stToonSoft: 0, stToonShadeC: '#8a80c8', stToonSpec: 0.8, stToonSpecSize: 0.25, stToonRim: 0.35, stToonRimW: 0.22, stToonSat: 1.15, stToonLineC: '#2a1f3a' }],
+      soft: ['☁️ やわらか', { stToonSteps: 3, stToonShade: 0.5, stToonPos: -0.03, stToonSoft: 0.6, stToonShadeC: '#f0d8d0', stToonSpec: 0.3, stToonSpecSize: 0.5, stToonRim: 0.2, stToonRimW: 0.35, stToonSat: 0.9, stToonLineC: '#5a4a48' }],
+      comic: ['💥 劇画（強い陰影）', { stToonSteps: 2, stToonShade: 0.08, stToonPos: 0.08, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 1, stToonSpecSize: 0.2, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1.25, stToonLineC: '#000000' }],
+      pastel: ['🌸 パステル', { stToonSteps: 2, stToonShade: 0.72, stToonPos: -0.05, stToonSoft: 0.15, stToonShadeC: '#c8d4ff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0.4, stToonRimW: 0.4, stToonSat: 0.65, stToonLineC: '#7b7f9a' }],
+      game: ['🎮 ゲーム風（ふちの光）', { stToonSteps: 3, stToonShade: 0.35, stToonPos: 0, stToonSoft: 0.1, stToonShadeC: '#9fb8ff', stToonSpec: 0.6, stToonSpecSize: 0.35, stToonRim: 0.7, stToonRimW: 0.25, stToonSat: 1.2, stToonLineC: '#101018' }],
+    };
+    const box = $('stToonPresetChips');
+    const draw = () => { box.innerHTML = ''; for (const [k, [lbl, v]] of Object.entries(P)) { const b = document.createElement('button'); b.className = 'chip' + (fx.stToonPreset === k ? ' on' : ''); b.textContent = lbl; b.addEventListener('click', () => { Object.assign(fx, v); fx.stToonPreset = k; saveFX(); refreshFXPanel(); }); box.appendChild(b); } };
+    draw(); fxRefreshers.push(draw);
+    const mark = () => { if (fx.stToonPreset !== 'custom') { fx.stToonPreset = 'custom'; draw(); } };
+    const pct = v => Math.round(v * 100) + '%';
+    bind('fxStToonSteps', 'stToonSteps', v => v + '段', mark);
+    bind('fxStToonShade', 'stToonShade', pct, mark);
+    bind('fxStToonPos', 'stToonPos', v => (v > 0 ? '+' : '') + (+v).toFixed(2), mark);
+    bind('fxStToonSoft', 'stToonSoft', pct, mark);
+    bind('fxStToonSpec', 'stToonSpec', pct, mark);
+    bind('fxStToonSpecSize', 'stToonSpecSize', pct, mark);
+    bind('fxStToonRim', 'stToonRim', pct, mark);
+    bind('fxStToonRimW', 'stToonRimW', pct, mark);
+    bind('fxStToonSat', 'stToonSat', pct, mark);
+    for (const k of ['stToonShadeC', 'stToonLineC']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; mark(); saveFX(); }); }
+    $('stToonTex').checked = fx.stToonTex; fxRefreshers.push(() => { $('stToonTex').checked = fx.stToonTex; }); $('stToonTex').addEventListener('change', e => { fx.stToonTex = e.target.checked; saveFX(); });
+    const vis = () => { $('stToonBox').hidden = fx.stStyle !== 'toon'; }; vis(); fxRefreshers.push(vis);
+    box.closest('#stToonBox') && document.getElementById('stStyleChips').addEventListener('click', () => setTimeout(vis, 0));
+  }
   chipRow2('stGuideBaseChips', { still: '静止画の大きさ（大きさ・背景）', vid: '動画の大きさ（大きさ・なめらかさ）' }, 'stGuideBase');
   // 枠は、最後に触った方の大きさ（静止画の「大きさ・背景」か、動画の「大きさ・なめらかさ」）に自動で合わせる
   const guideBase = b => { if (fx.stGuideBase !== b) { fx.stGuideBase = b; saveFX(); refreshFXPanel(); } };
