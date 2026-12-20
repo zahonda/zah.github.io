@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 g（中心＝原点に戻す）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 h（AI拡大の黒い穴・紫のふちを修正）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -11070,7 +11070,9 @@ async function upLoad(key, opt) {
   const prog = d => {
     if (d.status === 'progress' && d.total) { files[d.file] = [d.loaded, d.total]; const L = Object.values(files).reduce((a, x) => a + x[0], 0), T = Object.values(files).reduce((a, x) => a + x[1], 0); procShow(cached ? `保存してある拡大のAIを読み込んでいます ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（通信なし）` : `拡大のAIをダウンロードしています ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（初回だけ）`, 0.02 + 0.2 * L / T); }
   };
-  const tries = navigator.gpu ? [['webgpu', 'fp16'], ['webgpu', 'fp32'], ['wasm', 'q8'], ['wasm', 'fp32']] : [['wasm', 'q8'], ['wasm', 'fp32']];
+  // fp16（半分の精度）・q8（8ビットに縮めた版）は、Swin2SR の注意の計算であふれて、黒い四角の穴や紫のふち・ブロック状のにじみが出る。
+  // 拡大のAIは小さいので、GPUでもCPUでも、いつも本来の精度（fp32）で計算する
+  const tries = navigator.gpu ? [['webgpu', 'fp32'], ['wasm', 'fp32']] : [['wasm', 'fp32']];
   const errs = [];
   for (const [device, dtype] of (opt && opt.cpu ? tries.filter(t => t[0] === 'wasm') : tries)) {
     try { procShow(`${cached ? '保存してある' : ''}拡大のAIを準備しています（${device === 'webgpu' ? 'GPU' : 'CPU'}・${dtype}）…`, 0.02); const pipe = await tf.pipeline('image-to-image', id, { device, dtype, progress_callback: prog }); _upPipe[key] = { pipe, tf, device }; return _upPipe[key]; }
@@ -11125,6 +11127,14 @@ async function aiUpscale(blob, scale, kind) {
       }
       if (Array.isArray(r)) r = r[0];
       if (!r || !r.data || !r.width) throw new Error('AIの結果が読めませんでした');
+      // 念のための確認: 入力は明るいのに、結果が真っ黒になった点が多い時は、計算があふれている。GPUならCPUでやり直す
+      { const rw0 = r.width, ch0 = r.channels || 3, rd0 = r.data; let bad = 0, cnt = 0;
+        for (let y = 0; y < th; y += 2) for (let x = 0; x < tw; x += 2) { const i = (y * tw + x) * 3, L = rgb[i] + rgb[i + 1] + rgb[i + 2]; if (L < 60) continue; cnt++;
+          const o = ((y * mScale + (mScale >> 1)) * rw0 + x * mScale + (mScale >> 1)) * ch0; if (rd0[o] + rd0[o + 1] + rd0[o + 2] < 6) bad++; }
+        if (cnt > 50 && bad / cnt > 0.003) {
+          console.warn('upscale overflow', device, bad, cnt);
+          if (device === 'webgpu') { delete _upPipe[key]; ({ pipe, tf, device } = await upLoad(key, { cpu: true })); r = await pipe(new tf.RawImage(rgb, tw, th, 3)); if (Array.isArray(r)) r = r[0]; }
+        } }
       const rw = r.width, ch = r.channels || 3, rd = r.data;
       // AIの結果の中から、重ねた所を除いた中身だけを取り出す（AIは「8の倍数」に足して計算することがあるので、左上から必要な分だけ使う）
       const cx = (x0 - ax) * mScale, cy = (y0 - ay) * mScale, cw = (x1 - x0) * mScale, chh = (y1 - y0) * mScale;
