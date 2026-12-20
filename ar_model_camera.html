@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 l（材質の欄をレンダリングのタブに）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 a（右ドラッグで回す・Shiftで上下・床の下から見る）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1102,7 +1102,7 @@
   <h4>📸 スタジオ撮影：カメラとボケ</h4>
   <div class="subh">カメラの位置</div>
   <div class="prow"><span>方位</span><input type="range" id="fxStAz" min="-180" max="180" step="1"><output id="oStAz"></output></div>
-  <div class="prow"><span>回り込みの高さ</span><input type="range" id="fxStEl" min="-45" max="85" step="1"><output id="oStEl"></output></div>
+  <div class="prow"><span>回り込みの高さ</span><input type="range" id="fxStEl" min="-85" max="85" step="1"><output id="oStEl"></output></div>
   <div class="prow"><span>距離</span><input type="range" id="fxStDist" min="0.3" max="6" step="0.01"><output id="oStDist"></output></div>
   <div class="prow"><span>見上げ・見下ろし（チルト）</span><input type="range" id="fxStTilt" min="-45" max="45" step="0.5"><output id="oStTilt"></output></div>
   <div class="prow"><span>左右の向き（パン）</span><input type="range" id="fxStPan" min="-45" max="45" step="0.5"><output id="oStPan"></output></div>
@@ -10848,7 +10848,7 @@ function stuPointer() {
   const pts2 = new Map();
   const down = e => {
     if (!studio.on || !(fx.stOrbit || fx.stDof || studio.drag === 'model' || psc.picking) || studio.exporting) return;
-    pts2.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() }); studio.mdrag = null;
+    pts2.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), btn: e.button, shift: e.shiftKey, mouse: e.pointerType === 'mouse' }); studio.mdrag = null;
     if (pts2.size === 2) { const [a, b] = [...pts2.values()]; studio.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), dist: fx.stDist, ang: Math.atan2(b.y - a.y, b.x - a.x), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; }
     e.stopImmediatePropagation(); e.preventDefault();
   };
@@ -10863,9 +10863,20 @@ function stuPointer() {
       else if (pts2.size === 2 && studio.pinch) { const [a, b] = [...pts2.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (studio.pinch.oz == null) studio.pinch.oz = o.z; o.z = THREE.MathUtils.clamp(studio.pinch.oz * d / Math.max(10, studio.pinch.d), 0.2, 30); }
       e.stopImmediatePropagation(); e.preventDefault(); return;
     }
-    if (studio.drag === 'model') { stuModelDrag(pts2, dx, dy); e.stopImmediatePropagation(); e.preventDefault(); return; }
+    if (studio.drag === 'model') {
+      // パソコン: 右ボタンを押しながら左右に動かす＝その場で回す。Shift＋ドラッグ＝上下に動かす（床より下にも）
+      if (p.mouse && pts2.size === 1 && (p.btn === 2 || p.shift || e.shiftKey)) {
+        const m = stuDragTarget();
+        if (m) { stuFreezeFrame();
+          if (p.btn === 2) stuRotModel(m, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dx * 0.01));
+          else { const b = new THREE.Box3(); boxOf(m, b); const dist = Math.max(0.05, camera.position.distanceTo(b.getCenter(new THREE.Vector3())));
+            const wpp = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / window.innerHeight; m.pivot.position.y -= dy * wpp * ({ slow: 0.35, mid: 0.6, fast: 1 }[fx.stMoveSpd] || 0.35); m.pivot.updateMatrixWorld(true); }
+          _stLockKey = ''; }
+        e.stopImmediatePropagation(); e.preventDefault(); return;
+      }
+      stuModelDrag(pts2, dx, dy); e.stopImmediatePropagation(); e.preventDefault(); return; }
     if (!fx.stOrbit) { e.stopImmediatePropagation(); e.preventDefault(); return; }
-    if (pts2.size === 1) { fx.stAz = ((fx.stAz - dx * 0.4) % 360 + 540) % 360 - 180; fx.stEl = THREE.MathUtils.clamp(fx.stEl + dy * 0.3, -45, 85); }
+    if (pts2.size === 1) { fx.stAz = ((fx.stAz - dx * 0.4) % 360 + 540) % 360 - 180; fx.stEl = THREE.MathUtils.clamp(fx.stEl + dy * 0.3, -85, 85); }
     else if (pts2.size === 2 && studio.pinch) { const [a, b] = [...pts2.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); fx.stDist = THREE.MathUtils.clamp(studio.pinch.dist * studio.pinch.d / Math.max(10, d), 0.3, 6); }
     stuSyncSliders();
     e.stopImmediatePropagation(); e.preventDefault();
