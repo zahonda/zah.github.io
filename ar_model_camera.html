@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 j（モデルの材質を調べて直す）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 k（材質：Mixamo向けのてかり補正）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1307,7 +1307,7 @@
     <div class="prow"><span>発光の強さ（Emission Strength）</span><input type="range" id="miEmis" min="0" max="5" step="0.05"><output id="oMiEmis"></output></div>
     <div class="prow"><span>ノーマルマップの強さ</span><input type="range" id="miNorm" min="0" max="2" step="0.05"><output id="oMiNorm"></output></div>
     <div class="prow"><label><input type="checkbox" id="miFlipG"> ノーマルマップの緑（G）を反転（DirectX形式の時）</label></div>
-    <div class="chips"><button class="chip" id="miReset">↺ この材質を元に戻す</button><button class="chip" id="miResetAll">↺ すべての材質を元に戻す</button></div>
+    <div class="chips"><button class="chip" id="miTame">🧹 てかりを抑える（Mixamo向け）</button><button class="chip" id="miReset">↺ この材質を元に戻す</button><button class="chip" id="miResetAll">↺ すべての材質を元に戻す</button></div>
   </div>
   <div class="pnote">「すべての材質」を選ぶと、つまみはモデルの全部の材質に効きます。シーン・クリアコート・スペキュラーは、元が普通の材質（Standard）の時は、自動で上位の材質（Physical）に置き換えてから効かせます。FBXなどの古い材質（Phong）は、粗さ→つや、スペキュラー→てかりの色として効きます。上書きはアプリを開いている間だけで、モデルのファイルは変わりません。表現スタイルや「材質（まとめて変える）」がオンの時は、そちらが優先されます。</div>
   <h4>🌟 ブルーム（モデルとパーティクルだけ光らせる）</h4>
@@ -2075,7 +2075,7 @@ function miMats(m) {
 function miSaveOrig(m, x) {
   m.miOrig = m.miOrig || {}; if (m.miOrig[x.uuid]) return;
   m.miOrig[x.uuid] = { roughness: x.roughness, metalness: x.metalness, specularIntensity: x.specularIntensity, sheen: x.sheen, clearcoat: x.clearcoat, emissiveIntensity: x.emissiveIntensity,
-    normalScale: x.normalScale ? x.normalScale.clone() : null, shininess: x.shininess, specular: x.specular ? x.specular.clone() : null };
+    normalScale: x.normalScale ? x.normalScale.clone() : null, shininess: x.shininess, specular: x.specular ? x.specular.clone() : null, specularColor: x.specularColor ? x.specularColor.clone() : null };
 }
 // 普通の材質（Standard）を上位の材質（Physical）に置き換える（シーン・クリアコート・スペキュラーを使うため）
 function miUpgrade(m, x) {
@@ -2097,7 +2097,8 @@ function miRestore(m, x) {
       if (o.userData.stOrig) o.userData.stOrig = sw(o.userData.stOrig); else o.material = sw(o.material); });
     x.dispose(); t = f; studio.styleKey = '';
   }
-  for (const k of ['roughness', 'metalness', 'emissiveIntensity', 'shininess']) if (o0[k] !== undefined && k in t) t[k] = o0[k];
+  for (const k of ['roughness', 'metalness', 'emissiveIntensity', 'shininess', 'specularIntensity', 'sheen', 'clearcoat']) if (o0[k] !== undefined && k in t) t[k] = o0[k];
+  if (o0.specularColor && t.specularColor) t.specularColor.copy(o0.specularColor);
   if (o0.normalScale && t.normalScale) t.normalScale.copy(o0.normalScale);
   if (o0.specular && t.specular) t.specular.copy(o0.specular);
   t.needsUpdate = true; return t;
@@ -19549,6 +19550,7 @@ function initFXPanel() {
   chipRow2('stEnvModeChips', { room: '標準の部屋（今まで）', lights: 'ライトに合わせる' }, 'stEnvMode');
   // 材質を調べて直す（UI）
   {
+    const SL0 = 0;
     const SL = [['miRough', 'roughness', v => (+v).toFixed(2)], ['miMetal', 'metalness', v => (+v).toFixed(2)], ['miSpec', 'specularIntensity', v => (+v).toFixed(2)], ['miSheen', 'sheen', v => (+v).toFixed(2)],
       ['miCoat', 'clearcoat', v => (+v).toFixed(2)], ['miEmis', 'emissiveIntensity', v => (+v).toFixed(2)], ['miNorm', 'normal', v => (+v).toFixed(2)]];
     const targets = () => { const m = miModel(); if (!m) return []; const L = miMats(m); const v = $('miSel').value; return v === 'all' ? L.map(e => e.mat) : L.filter(e => e.mat.uuid === v).map(e => e.mat); };
@@ -19572,6 +19574,8 @@ function initFXPanel() {
         if (y.isMeshPhysicalMaterial && y.clearcoat > 0.3) warn.push(`・${y.name || '材質'}：クリアコート ${f(y.clearcoat)}＝白いてかりが乗る`);
         if (y.isMeshPhysicalMaterial && y.specularIntensity > 0.8 && (y.metalness || 0) < 0.5) warn.push(`・${y.name || '材質'}：スペキュラー ${f(y.specularIntensity)}＝てかりが強い`);
         if (y.isMeshBasicMaterial) warn.push(`・${y.name || '材質'}：光の影響を受けない材質（明るさはライトで変わらない）`);
+        if (y.isMeshPhongMaterial && y.specular && Math.max(y.specular.r, y.specular.g, y.specular.b) > 0.3) warn.push(`・${y.name || '材質'}：古い材質（Phong）のてかりの色が明るい（${f(Math.max(y.specular.r, y.specular.g, y.specular.b))}）＝Mixamo などのFBXでよくある、全体が白っぽく光る原因`);
+        if (y.isMeshPhysicalMaterial && y.specularColor && Math.max(y.specularColor.r, y.specularColor.g, y.specularColor.b) > 1.2) warn.push(`・${y.name || '材質'}：スペキュラーの色が強い＝てかりが強い`);
       }
       const first = `模様 ${x.map ? 'あり' : 'なし'}・ノーマルマップ ${x.normalMap ? 'あり' : 'なし'}・粗さの画像 ${x.roughnessMap ? 'あり' : 'なし'}` + (x.roughnessMap ? '（粗さの値は画像に掛け算）' : '');
       $('miInfo').textContent = (T.length > 1 ? `${T.length}個の材質（値は1つ目）\n` : '') + first + (warn.length ? '\n気になる所：\n' + [...new Set(warn)].slice(0, 8).join('\n') : '\n気になる所はありません');
@@ -19601,6 +19605,13 @@ function initFXPanel() {
       if (changed) fill();
     });
     $('miFlipG').addEventListener('change', e => { const m = miModel(); if (!m) return; for (const x of targets()) { if (!x.normalMap || !x.normalScale) continue; miSaveOrig(m, x); const o0 = m.miOrig[x.uuid].normalScale; x.normalScale.y = Math.abs(x.normalScale.x) * (e.target.checked ? -Math.sign(o0.y || 1) : Math.sign(o0.y || 1)); } });
+    // てかりを抑える: Mixamo を通したFBXなどの「白いてかり」を、布や肌らしい値にまとめて直す（金属はそのまま）
+    $('miTame').addEventListener('click', () => { const m = miModel(); if (!m) return; let n = 0;
+      for (let x of targets()) { miSaveOrig(m, x);
+        if (x.isMeshPhongMaterial) { if (x.specular) x.specular.setScalar(Math.min(0.08, Math.max(x.specular.r, x.specular.g, x.specular.b))); x.shininess = Math.min(x.shininess, 12); n++; }
+        else if (x.isMeshStandardMaterial && (x.metalness || 0) < 0.5) { x.roughness = Math.max(x.roughness, 0.6); if (x.isMeshPhysicalMaterial) { x.specularIntensity = Math.min(x.specularIntensity, 0.5); if (x.specularColor) x.specularColor.setScalar(Math.min(1, x.specularColor.r)); x.sheen = Math.min(x.sheen, 0.2); x.clearcoat = Math.min(x.clearcoat, 0.2); } n++; }
+      }
+      fill(); toast(n ? `${n}個の材質のてかりを抑えました（元に戻すボタンで戻せます）` : '直す材質がありませんでした（金属はそのままにしています）', 1800); });
     $('miReset').addEventListener('click', () => { const m = miModel(); if (!m) return; for (const x of targets()) miRestore(m, x); fill(); toast('材質を元の値に戻しました', 1200); });
     $('miResetAll').addEventListener('click', () => { const m = miModel(); if (!m) return; for (const e of miMats(m)) miRestore(m, e.mat); fill(); toast('すべての材質を元の値に戻しました', 1200); });
     fill();
