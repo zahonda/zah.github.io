@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 i（映り込みをライトに合わせる・フィルとリムの向きと色）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-20 j（モデルの材質を調べて直す）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1294,6 +1294,22 @@
   <div class="subh">書き出す</div>
   <div class="chips"><button class="chip" id="stVidBtn">🔴 動画を書き出す</button><button class="chip" id="stWavBtn" hidden>🎵 音声ファイルを保存</button></div>
   <div class="pnote">時間を止めて1コマずつ描くので、重いモデルや効果でもカクつきません（書き出しには時間がかかります）。「🔄 ターンテーブル」はカメラがモデルのまわりを回る動画。「▶ アニメーションのみ（カメラ固定）」は、モデルに入っているアニメーションだけを、1回分の長さ×回数でつなぎ目なく書き出します（アニメーションの入ったモデルがない時は、カメラを固定して「長さ」の秒数だけ書き出します）。書き出しを始める時に、どの書き出し方で書き出すかが画面に出ます。「🛤 ウォークスルーを最初から」は、決めた道をモデルが最初から最後まで進む様子を、カメラが追いながら書き出します。「🎬 記録した動きを再現」は、あなたの操作を記録して、同じタイミングで流して動画にします。まず「⏺ 動きを記録する」を押し、ふだん通りに効果のボタン（撃つ・発射など）やウォークスルーの再生、スライダー、画面のタップやドラッグ（モデルを動かす・回す）を操作して「■ 止める」。記録するのは「操作」と「記録を始めた時の状態（位置・設定・アニメーションが何秒目か）」と音です。モデルに入っているアニメーション（リグの動き）そのものは記録せず、書き出しの時もその場で動かします。書き出す時は、記録を始めた時の状態に戻し、アニメーションも同じ秒から動かしながら、同じ操作を同じ時刻に流して描くので、「腕を振り上げた瞬間に発射」のようなタイミングもそのまま再現されます（記録はスタジオ撮影の状態で行います）。</div>
+  <h4>🎨 モデルの材質を調べて直す（選択中のモデル）</h4>
+  <div class="pnote" style="margin-top:0">Blenderの材質（Principled BSDF）と同じ項目を、材質ごとに調べて上書きできます。ライトを変えても白く光ったままの時などに。</div>
+  <div class="prow"><span>材質</span><select id="miSel" style="flex:1;min-width:0"></select><button class="chip" id="miReload" style="margin-left:6px">↻</button></div>
+  <div class="pnote" id="miInfo" style="white-space:pre-line;margin-top:2px"></div>
+  <div id="miRows">
+    <div class="prow"><span>粗さ（Roughness）</span><input type="range" id="miRough" min="0" max="1" step="0.01"><output id="oMiRough"></output></div>
+    <div class="prow"><span>メタリック（Metallic）</span><input type="range" id="miMetal" min="0" max="1" step="0.01"><output id="oMiMetal"></output></div>
+    <div class="prow"><span>スペキュラー（IOR Level）</span><input type="range" id="miSpec" min="0" max="1" step="0.01"><output id="oMiSpec"></output></div>
+    <div class="prow"><span>シーン（Sheen・布のふちの光）</span><input type="range" id="miSheen" min="0" max="1" step="0.01"><output id="oMiSheen"></output></div>
+    <div class="prow"><span>クリアコート（Coat）</span><input type="range" id="miCoat" min="0" max="1" step="0.01"><output id="oMiCoat"></output></div>
+    <div class="prow"><span>発光の強さ（Emission Strength）</span><input type="range" id="miEmis" min="0" max="5" step="0.05"><output id="oMiEmis"></output></div>
+    <div class="prow"><span>ノーマルマップの強さ</span><input type="range" id="miNorm" min="0" max="2" step="0.05"><output id="oMiNorm"></output></div>
+    <div class="prow"><label><input type="checkbox" id="miFlipG"> ノーマルマップの緑（G）を反転（DirectX形式の時）</label></div>
+    <div class="chips"><button class="chip" id="miReset">↺ この材質を元に戻す</button><button class="chip" id="miResetAll">↺ すべての材質を元に戻す</button></div>
+  </div>
+  <div class="pnote">「すべての材質」を選ぶと、つまみはモデルの全部の材質に効きます。シーン・クリアコート・スペキュラーは、元が普通の材質（Standard）の時は、自動で上位の材質（Physical）に置き換えてから効かせます。FBXなどの古い材質（Phong）は、粗さ→つや、スペキュラー→てかりの色として効きます。上書きはアプリを開いている間だけで、モデルのファイルは変わりません。表現スタイルや「材質（まとめて変える）」がオンの時は、そちらが優先されます。</div>
   <h4>🌟 ブルーム（モデルとパーティクルだけ光らせる）</h4>
   <div class="prow"><label><input type="checkbox" id="fxBloom"> オン</label><span id="fxState" style="margin-left:auto;color:#9aa6b8"></span></div>
   <div class="prow"><span>強さ</span><input type="range" id="fxBloomInt" min="0" max="4" step="0.05"><output id="oBloomInt"></output></div>
@@ -2049,12 +2065,50 @@ function removeModel(m) {
   bloomDirty = true;
 }
 
+// 材質を調べて直す: 選択中のモデルの材質を集め、値を表示・上書きする（元の値は m.miOrig に取っておく）
+function miModel() { return sel && models.includes(sel) ? sel : models[0] || null; }
+function miMats(m) {
+  const out = new Map(); if (!m) return [];
+  m.holder.traverse(o => { if (!o.isMesh || o.userData.stAdd) return; const mm = o.userData.stOrig || o.material; for (const x of Array.isArray(mm) ? mm : [mm]) if (x && !out.has(x.uuid)) out.set(x.uuid, { mat: x, n: 0 }); const e = out.get((Array.isArray(mm) ? mm[0] : mm).uuid); if (e) e.n++; });
+  return [...out.values()];
+}
+function miSaveOrig(m, x) {
+  m.miOrig = m.miOrig || {}; if (m.miOrig[x.uuid]) return;
+  m.miOrig[x.uuid] = { roughness: x.roughness, metalness: x.metalness, specularIntensity: x.specularIntensity, sheen: x.sheen, clearcoat: x.clearcoat, emissiveIntensity: x.emissiveIntensity,
+    normalScale: x.normalScale ? x.normalScale.clone() : null, shininess: x.shininess, specular: x.specular ? x.specular.clone() : null };
+}
+// 普通の材質（Standard）を上位の材質（Physical）に置き換える（シーン・クリアコート・スペキュラーを使うため）
+function miUpgrade(m, x) {
+  if (!x.isMeshStandardMaterial || x.isMeshPhysicalMaterial) return x;
+  const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, x);
+  p.defines = { STANDARD: '', PHYSICAL: '' }; p.name = x.name; p.userData = Object.assign({}, x.userData, { miFrom: x });
+  p.sheen = 0; p.clearcoat = 0; p.specularIntensity = 1; p.ior = 1.5;
+  m.holder.traverse(o => { if (!o.isMesh) return; const sw = mm => Array.isArray(mm) ? mm.map(y => y === x ? p : y) : mm === x ? p : mm;
+    if (o.userData.stOrig) o.userData.stOrig = sw(o.userData.stOrig); else o.material = sw(o.material); });
+  m.miOrig = m.miOrig || {}; if (m.miOrig[x.uuid]) m.miOrig[p.uuid] = m.miOrig[x.uuid];
+  studio.styleKey = '';   // 材質プリセット・スタイルを使っている時は作り直す
+  return p;
+}
+function miRestore(m, x) {
+  const o0 = m.miOrig && m.miOrig[x.uuid]; if (!o0) return x;
+  let t = x;
+  if (x.userData && x.userData.miFrom) {   // 上位の材質に置き換えた物は、元の材質に戻す
+    const f = x.userData.miFrom; m.holder.traverse(o => { if (!o.isMesh) return; const sw = mm => Array.isArray(mm) ? mm.map(y => y === x ? f : y) : mm === x ? f : mm;
+      if (o.userData.stOrig) o.userData.stOrig = sw(o.userData.stOrig); else o.material = sw(o.material); });
+    x.dispose(); t = f; studio.styleKey = '';
+  }
+  for (const k of ['roughness', 'metalness', 'emissiveIntensity', 'shininess']) if (o0[k] !== undefined && k in t) t[k] = o0[k];
+  if (o0.normalScale && t.normalScale) t.normalScale.copy(o0.normalScale);
+  if (o0.specular && t.specular) t.specular.copy(o0.specular);
+  t.needsUpdate = true; return t;
+}
 function selectModel(m) {
   if (m !== sel && modeModel) setMode('normal');
   sel = m;
   selFlashUntil = m ? performance.now() + 1200 : 0;
   refreshUI();
   syncVideoUI();
+  if (typeof miRefresh === 'function') miRefresh();
 }
 
 function refreshUI() {
@@ -19493,6 +19547,64 @@ function initFXPanel() {
     ['fxStRimAz', 'stRimAz', v => (v > 0 ? '+' : '') + Math.round(v) + '°'], ['fxStRimEl', 'stRimEl', v => Math.round(v) + '°']]) bind(id, key, fmt, () => {});
   for (const k of ['stFillC', 'stRimC']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; saveFX(); }); }
   chipRow2('stEnvModeChips', { room: '標準の部屋（今まで）', lights: 'ライトに合わせる' }, 'stEnvMode');
+  // 材質を調べて直す（UI）
+  {
+    const SL = [['miRough', 'roughness', v => (+v).toFixed(2)], ['miMetal', 'metalness', v => (+v).toFixed(2)], ['miSpec', 'specularIntensity', v => (+v).toFixed(2)], ['miSheen', 'sheen', v => (+v).toFixed(2)],
+      ['miCoat', 'clearcoat', v => (+v).toFixed(2)], ['miEmis', 'emissiveIntensity', v => (+v).toFixed(2)], ['miNorm', 'normal', v => (+v).toFixed(2)]];
+    const targets = () => { const m = miModel(); if (!m) return []; const L = miMats(m); const v = $('miSel').value; return v === 'all' ? L.map(e => e.mat) : L.filter(e => e.mat.uuid === v).map(e => e.mat); };
+    const nm = (x, i) => (x.name || '材質' + (i + 1)) + '（' + (x.isMeshPhysicalMaterial ? 'Physical' : x.isMeshStandardMaterial ? 'Standard' : x.isMeshPhongMaterial ? 'Phong' : x.isMeshLambertMaterial ? 'Lambert' : x.isMeshBasicMaterial ? '光の影響なし' : x.type) + '）';
+    const val = (x, k) => {
+      if (k === 'normal') return x.normalMap && x.normalScale ? Math.abs(x.normalScale.x) : null;
+      if (x.isMeshPhongMaterial) { if (k === 'roughness') return 1 - Math.sqrt(Math.min(1, x.shininess / 200)); if (k === 'specularIntensity') return x.specular ? x.specular.r : null; if (k === 'emissiveIntensity') return x.emissiveIntensity; return null; }
+      if (!x.isMeshStandardMaterial) return null;
+      if ((k === 'specularIntensity' || k === 'sheen' || k === 'clearcoat') && !x.isMeshPhysicalMaterial) return k === 'specularIntensity' ? 1 : 0;
+      return x[k];
+    };
+    const info = () => {
+      const T = targets(), x = T[0]; if (!x) { $('miInfo').textContent = 'モデルを読み込んで選んでください'; return; }
+      const f = v => v == null ? '—' : (+v).toFixed(2), warn = [];
+      for (const y of T) {
+        const r = val(y, 'roughness'), mt = val(y, 'metalness'), em = y.emissive && (y.emissive.r + y.emissive.g + y.emissive.b) > 0.01 ? y.emissiveIntensity : 0;
+        if (r != null && r < 0.25) warn.push(`・${y.name || '材質'}：粗さ ${f(r)}＝つるつる（周りが白く映り込みやすい）`);
+        if (mt != null && mt > 0.5) warn.push(`・${y.name || '材質'}：メタリック ${f(mt)}＝金属（映り込みが強い）`);
+        if (em > 0) warn.push(`・${y.name || '材質'}：発光 ${f(em)}＝自分で光る（ライトを消しても明るい）`);
+        if (y.isMeshPhysicalMaterial && y.sheen > 0.3) warn.push(`・${y.name || '材質'}：シーン ${f(y.sheen)}＝ふちが白く光る`);
+        if (y.isMeshPhysicalMaterial && y.clearcoat > 0.3) warn.push(`・${y.name || '材質'}：クリアコート ${f(y.clearcoat)}＝白いてかりが乗る`);
+        if (y.isMeshPhysicalMaterial && y.specularIntensity > 0.8 && (y.metalness || 0) < 0.5) warn.push(`・${y.name || '材質'}：スペキュラー ${f(y.specularIntensity)}＝てかりが強い`);
+        if (y.isMeshBasicMaterial) warn.push(`・${y.name || '材質'}：光の影響を受けない材質（明るさはライトで変わらない）`);
+      }
+      const first = `模様 ${x.map ? 'あり' : 'なし'}・ノーマルマップ ${x.normalMap ? 'あり' : 'なし'}・粗さの画像 ${x.roughnessMap ? 'あり' : 'なし'}` + (x.roughnessMap ? '（粗さの値は画像に掛け算）' : '');
+      $('miInfo').textContent = (T.length > 1 ? `${T.length}個の材質（値は1つ目）\n` : '') + first + (warn.length ? '\n気になる所：\n' + [...new Set(warn)].slice(0, 8).join('\n') : '\n気になる所はありません');
+      for (const [id, k, fmt] of SL) { const v = val(x, k), el = $(id); el.disabled = v == null; if (v != null) { el.value = v; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = fmt(v); } else $('o' + id[0].toUpperCase() + id.slice(1)).textContent = '—'; }
+      $('miFlipG').disabled = !x.normalMap; $('miFlipG').checked = !!(x.normalMap && x.normalScale && (() => { const m = miModel(), o0 = m && m.miOrig && m.miOrig[x.uuid]; return o0 && o0.normalScale && Math.sign(o0.normalScale.y) !== Math.sign(x.normalScale.y); })());
+    };
+    const fill = () => {
+      const m = miModel(), L = miMats(m), sel0 = $('miSel').value;
+      $('miSel').innerHTML = (L.length > 1 ? '<option value="all">すべての材質（' + L.length + '）</option>' : '') + L.map((e, i) => `<option value="${e.mat.uuid}">${nm(e.mat, i).replace(/</g, '&lt;')}</option>`).join('');
+      if ([...$('miSel').options].some(o => o.value === sel0)) $('miSel').value = sel0;
+      info();
+    };
+    window.miRefresh = fill;
+    $('miSel').addEventListener('change', info); $('miReload').addEventListener('click', fill); fxRefreshers.push(fill);
+    for (const [id, k, fmt] of SL) $(id).addEventListener('input', e => {
+      const v = +e.target.value, m = miModel(); if (!m) return; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = fmt(v);
+      let changed = false;
+      for (let x of targets()) {
+        miSaveOrig(m, x);
+        if (k === 'normal') { if (x.normalMap && x.normalScale) { const sy = Math.sign(x.normalScale.y) || 1; x.normalScale.set(v, v * sy); } continue; }
+        if (x.isMeshPhongMaterial) { if (k === 'roughness') x.shininess = Math.pow(1 - v, 2) * 200; else if (k === 'specularIntensity' && x.specular) x.specular.setScalar(v); else if (k === 'emissiveIntensity') x.emissiveIntensity = v; continue; }
+        if (!x.isMeshStandardMaterial) continue;
+        if ((k === 'specularIntensity' || k === 'sheen' || k === 'clearcoat') && !x.isMeshPhysicalMaterial) { x = miUpgrade(m, x); changed = true; if (k === 'sheen') x.sheenColor.set(1, 1, 1); }
+        if (k === 'emissiveIntensity' && v > 0 && x.emissive && x.emissive.r + x.emissive.g + x.emissive.b < 0.01 && !x.emissiveMap) continue;   // 発光の色が黒なら光らない
+        x[k] = v;
+      }
+      if (changed) fill();
+    });
+    $('miFlipG').addEventListener('change', e => { const m = miModel(); if (!m) return; for (const x of targets()) { if (!x.normalMap || !x.normalScale) continue; miSaveOrig(m, x); const o0 = m.miOrig[x.uuid].normalScale; x.normalScale.y = Math.abs(x.normalScale.x) * (e.target.checked ? -Math.sign(o0.y || 1) : Math.sign(o0.y || 1)); } });
+    $('miReset').addEventListener('click', () => { const m = miModel(); if (!m) return; for (const x of targets()) miRestore(m, x); fill(); toast('材質を元の値に戻しました', 1200); });
+    $('miResetAll').addEventListener('click', () => { const m = miModel(); if (!m) return; for (const e of miMats(m)) miRestore(m, e.mat); fill(); toast('すべての材質を元の値に戻しました', 1200); });
+    fill();
+  }
   { const vis = () => { $('stEnvYawRow').hidden = fx.stEnvMode === 'lights'; }; vis(); fxRefreshers.push(vis); $('stEnvModeChips').addEventListener('click', () => setTimeout(vis, 0)); }
   { const box = $('stSoloChips'), L = { all: 'すべて', key: 'キーだけ', fill: 'フィルだけ', rim: 'リムだけ', env: '映り込み・環境光だけ' };
     const draw = () => { box.innerHTML = ''; for (const [k, t] of Object.entries(L)) { const b = document.createElement('button'); b.className = 'chip' + ((studio.solo || 'all') === k ? ' on' : ''); b.textContent = t;
