@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 j（🟡の静止画に前のレイヤーも）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 k（🟡＋写真の背景が止まる問題を修正）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -991,7 +991,7 @@
     <div class="prow"><span>不透明度</span><input type="range" id="layerOp" min="0" max="1" step="0.01"><output id="oLayerOp"></output></div>
     <div class="chips"><button class="chip" id="layerUp">▲ 手前へ</button><button class="chip" id="layerDn">▼ 奥へ</button><button class="chip" id="layerHide">👁 隠す</button><button class="chip" id="layerDel">🗑 消す</button></div>
   </div>
-  <div class="pnote">背景の写真の上に、2D画像を何枚でも重ねられます（PNGの透明な部分は透けます）。どれも書き出しの枠に、引き伸ばさずに貼ります。「モデルの後ろ」は背景として、「モデルの前」は前景（額縁・文字・手前の葉など）として重なります。並びは下のボタンが手前です。「✋ 画面で動かす」をオンにすると、選んだ画像（背景の写真も選べます）を、ドラッグで移動、2本指でつまむ（パソコンはホイール）と拡大・縮小できます（その間はモデルや視点は動きません）。重ねた画像はアプリを開いている間だけで、🟡の光の計算の静止画にも、「モデルの後ろ」「モデルの前」の両方が入ります（🟡の動画には「モデルの後ろ」だけ）。</div>
+  <div class="pnote">背景の写真の上に、2D画像を何枚でも重ねられます（PNGの透明な部分は透けます）。どれも書き出しの枠に、引き伸ばさずに貼ります。「モデルの後ろ」は背景として、「モデルの前」は前景（額縁・文字・手前の葉など）として重なります。並びは下のボタンが手前です。「✋ 画面で動かす」をオンにすると、選んだ画像（背景の写真も選べます）を、ドラッグで移動、2本指でつまむ（パソコンはホイール）と拡大・縮小できます（その間はモデルや視点は動きません）。重ねた画像はアプリを開いている間だけで、🟡の光の計算の静止画にも、「モデルの後ろ」「モデルの前」の両方が入ります（🟡の動画には入りません）。</div>
   <div class="prow" id="stHdrRow4"><span>写真の横の広さ</span><input type="range" id="fxStPanoH" min="0" max="360" step="5"><output id="oStPanoH"></output></div>
   <div class="prow" id="stHdrRow5"><span>写真の上下位置</span><input type="range" id="fxStPanoV" min="-60" max="60" step="1"><output id="oStPanoV"></output></div>
   <div class="prow" id="stHdrRow1"><span>360°写真のぼかし</span><input type="range" id="fxStBlur" min="0" max="1" step="0.02"><output id="oStBlur"></output></div>
@@ -8706,6 +8706,46 @@ function stuLayersDraw2D(g, W, H, list) {
     g.save(); g.globalAlpha = Math.max(0, Math.min(1, L.op)); g.drawImage(img, cx - rw / 2, cy - rh / 2, rw, rh); g.restore();
   }
 }
+// 光の計算の結果に、背景の2D画像・重ねた画像・床の影を合成する
+async function stuPTComposite(W, H, plate, backL, frontL) {
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const pt = mk(); pt.getContext('2d').drawImage(canvas, 0, 0, W, H);   // 光の計算の結果（モデル＋背景の色）
+  const needMask = plate || backL.length;
+  let maskA = null;
+  if (needMask) {   // モデルの形（画面と同じ書き出しのカメラで描く）
+    const mb = await stuAuxPass('mask', W, H); const bm = await createImageBitmap(mb); const mc = mk(), mg = mc.getContext('2d', { willReadFrequently: true }); mg.drawImage(bm, 0, 0, W, H); bm.close && bm.close();
+    maskA = mg.getImageData(0, 0, W, H).data;
+  }
+  let shadow = null;
+  if (plate && fx.stFloor) shadow = stuShadowPass(W, H);   // 床の影だけを白の上に描いた絵（掛け算で重ねる）
+  const out = mk(), g = out.getContext('2d');
+  if (plate) {
+    g.fillStyle = fx.stC1; g.fillRect(0, 0, W, H);
+    const img = (studio.hdrBg || studio.hdr).image, IA = 1 / (studio.pano.asp || 1), FA = W / H, fit = fx.stPlateFit;
+    const h = fit === 'cover' ? Math.max(1, FA / IA) : Math.min(1, FA / IA) * (fit === 'manual' ? fx.stPlateZoom : 1), w = h * IA / FA;
+    const x = fit === 'manual' ? fx.stPlateX : 0, y = fit === 'manual' ? fx.stPlateY : 0, rw = w * W, rh = h * H;
+    g.save(); if (fx.stBlur > 0.001) g.filter = `blur(${(fx.stBlur * 0.45 * 0.03 * H / 2).toFixed(1)}px)`; g.drawImage(img, (1 + x) / 2 * W - rw / 2, (1 - y) / 2 * H - rh / 2, rw, rh); g.restore();
+  } else g.drawImage(pt, 0, 0);
+  stuLayersDraw2D(g, W, H, backL);
+  if (shadow) { g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(shadow, 0, 0); g.restore(); }
+  if (maskA) {   // モデルだけを、形の通りに上に重ねる（ふちはなめらかに）
+    const pg = pt.getContext('2d', { willReadFrequently: true }), id = pg.getImageData(0, 0, W, H), d = id.data;
+    for (let i = 0; i < d.length; i += 4) d[i + 3] = maskA[i];
+    pg.putImageData(id, 0, 0); g.drawImage(pt, 0, 0);
+  }
+  stuLayersDraw2D(g, W, H, frontL);
+  return out;
+}
+// 床の影だけを描く（白の上に影の色）: 光の計算と2D画像の背景を合成する時に使う
+function stuShadowPass(W, H) {
+  const hid = []; for (const c of scene.children) if (c.visible && c !== studio.floor && !c.isLight) { c.visible = false; hid.push(c); }
+  // 光の計算の間は床と影の板が隠されているので、ここだけ出す
+  const fv = studio.floor.visible, mv = studio.fsh && studio.fsh.mesh.visible; studio.floor.visible = true; if (studio.fsh) studio.fsh.mesh.visible = true;
+  const bg0 = scene.background, fog0 = scene.fog, ac0 = renderer.autoClear, sm = studio.shadowMat.opacity;
+  scene.background = new THREE.Color(1, 1, 1); scene.fog = null; renderer.autoClear = true; renderer.setRenderTarget(null);
+  try { renderer.render(scene, camera); const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(canvas, 0, 0, W, H); return c; }
+  finally { scene.background = bg0; scene.fog = fog0; renderer.autoClear = ac0; studio.shadowMat.opacity = sm; for (const o of hid) o.visible = true; studio.floor.visible = fv; if (studio.fsh) studio.fsh.mesh.visible = mv; }
+}
 function stuLayerSync() {   // 並び順・前後・見え方を、モデルの描く順に反映
   studio.layers.forEach((L, i) => {
     if (!L.mesh) { L.mesh = stuLayerMesh(L); scene.add(L.mesh); }
@@ -12002,7 +12042,7 @@ async function stuPathTrace(opt = {}) {
     // 単色の暗い背景では、画面の床は「影を受けるだけで見えない」ので、光の計算でも床を置かない
     // （置くと、暗い床が金属などに映り込み、画面よりくすんで見える。暗い背景では影はもともと見えない）
     const bgLum = fx.stBg === 'solid' ? new THREE.Color(fx.stC1).getHSL({}).l : 1;
-    if (fx.stBg === 'cyc' || (fx.stFloor && bgLum > 0.35)) {
+    if (fx.stBg === 'cyc' || (fx.stFloor && bgLum > 0.35 && !(fx.stBg === 'hdri' && studio.hdr && studio.pano.mode === 'plate'))) {   // 2D画像の背景では床を置かない（影はあとで合成）
       // 床の色: 画面と同じに（ホリゾントは床の色、単色の背景は背景の色。単色の時の床は影を受けるだけで、色は背景と同じに見せている）
       const fc = fx.stBg === 'hdri' ? '#808080' : fx.stBg === 'solid' ? fx.stC1 : fx.stC2;
       const floor = new THREE.Mesh(new THREE.CircleGeometry(studio.R * 80, 96), new THREE.MeshStandardMaterial({ color: new THREE.Color(fc), roughness: 0.9 }));
@@ -12029,15 +12069,11 @@ async function stuPathTrace(opt = {}) {
     grad.topColor.set(fx.stC1); grad.bottomColor.set(fx.stC2); grad.exponent = 2; grad.update();
     const envGrad = new PTL.GradientEquirectTexture(256);
     envGrad.topColor.set('#ffffff'); envGrad.bottomColor.set(fx.stChroma ? '#8a8a8a' : fx.stC2); envGrad.exponent = 1.5; envGrad.update();
-    const backL = studio.layers.filter(L => !L.front && L.vis !== false);
-    if ((fx.stBg === 'hdri' && studio.hdr && studio.pano.mode === 'plate') || backL.length) {
-      // 2D画像・モデルの後ろに重ねた画像: 書き出しのカメラから見た通りに貼った「全天の絵」を作って背景にする（画面と同じ位置・大きさになる）
-      const bm = studio.bg.material; camera.updateMatrixWorld(); studio.bg.onBeforeRender(renderer, scene, camera);
-      for (const L of backL) L.mesh.onBeforeRender(renderer, scene, camera);
-      studio.bgFreeze = true; const tmp = new THREE.Scene(), sph = new THREE.Mesh(new THREE.SphereGeometry(10, 64, 32), bm); sph.frustumCulled = false; sph.renderOrder = -1000; tmp.add(sph);
-      const lm = backL.map((L, i) => { const q = new THREE.Mesh(new THREE.SphereGeometry(9, 64, 32), L.mesh.material); q.frustumCulled = false; q.renderOrder = -999 + i; tmp.add(q); return q; });
-      try { const big = Math.min(renderer.capabilities.maxTextureSize, 8192); ptScene.background = ptSceneEquirect(tmp, Math.min(2048, big / 2), Math.min(8192, big)); ptScene.backgroundBlurriness = 0; }
-      finally { studio.bgFreeze = false; sph.geometry.dispose(); for (const q of lm) q.geometry.dispose(); }
+    const ptPlate = fx.stBg === 'hdri' && studio.hdr && studio.pano.mode === 'plate';
+    if (ptPlate) {
+      // 2D画像の背景: 光の計算では背景を写真の平均の色にしておき、あとで写真（くっきりしたまま）と合成する
+      //（前は全天の大きな絵を作っていたが、とても重く、途中で止まることがあった）
+      ptScene.background = studio.bgStats ? studio.bgStats.mean.clone() : studio.pano.top.clone();
     }
     else if (fx.stBg === 'hdri' && studio.hdr) { ptScene.background = studio.hdrEq || studio.hdr; ptScene.backgroundBlurriness = fx.stBlur * 0.6; }
     else if (fx.stBg === 'solid') ptScene.background = new THREE.Color(fx.stC1);
@@ -12099,9 +12135,11 @@ async function stuPathTrace(opt = {}) {
       q.material = old; dm.dispose();
     }
     // 「モデルの前」に重ねた画像を、光の計算の結果の上に重ねる（画面と同じ位置・大きさ・不透明度）
-    const frontL = studio.layers.filter(L => L.front && L.vis !== false);
+    // 2D画像の背景・重ねた画像: 光の計算の結果に、写真・重ねた画像・床の影を合成する（画面と同じ位置・大きさ）
     let outCv = canvas;
-    if (frontL.length) { outCv = document.createElement('canvas'); outCv.width = W; outCv.height = H; const g = outCv.getContext('2d'); g.drawImage(canvas, 0, 0, W, H); stuLayersDraw2D(g, W, H, frontL); }
+    { const frontL = studio.layers.filter(L => L.front && L.vis !== false), backL2 = studio.layers.filter(L => !L.front && L.vis !== false);
+      const plate = fx.stBg === 'hdri' && studio.hdr && studio.pano.mode === 'plate';
+      if (plate || backL2.length || frontL.length) { procShow('写真・重ねた画像と合成しています…', 0.995); await sleep(20); outCv = await stuPTComposite(W, H, plate, backL2, frontL); } }
     if (opt.keep) {   // 3D写真に使う: 描いた画像を返す
       const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(outCv, 0, 0, W, H);
       procShow(''); ptResult = c;
