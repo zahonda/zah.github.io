@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 f（重ねる画像・背景を画面で動かす）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 h（背景になじませる）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1088,6 +1088,20 @@
   <div class="chips"><button class="chip" id="sc3SaveDel">🗑 保存した3Dスキャンを消去</button></div>
   <div class="pnote">スキャンは、色々な角度から撮って作った立体なので、カメラを大きく回り込んでも隙間が出ません（スキャンした範囲の中なら）。読み込むと、スキャンの床（いちばん広い水平な面）を自動で見つけ、モデルの足元にそろえて置きます。大きさの基準「人の背に合わせる」は、選んでいるモデルを身長1.6mの人として、スキャン（実寸）の大きさを合わせます。人形やフィギュアを小さく置きたい時は「大きさ」で調整してください。モデルは「✋ モデルを動かす」でスキャンの床に沿って動きます。元の明るさ＝スキャンの色のまま、新しいライトの効き＝スタジオのライトで照らす強さ。モデルの影はスキャンの上に重ねて描きます。写真から3D背景と一緒に出すこともできますが、ふつうはどちらか一方だけにしてください。スキャンアプリでは、書き出し形式に「GLB」（または glTF バイナリ）を選んでください。</div>
 
+  <h4>📸 スタジオ撮影：背景になじませる</h4>
+  <div class="pnote" style="margin-top:0">背景に写真を読み込んだ時に、CGのモデルを写真になじませます（実写の合成と同じ手順）。</div>
+  <div class="chips"><button class="chip" id="matchAuto">🪄 自動でなじませる（写真から読み取る）</button><button class="chip" id="matchUndo">↺ 元に戻す</button></div>
+  <div class="pnote" id="matchInfo"></div>
+  <div class="prow"><label><input type="checkbox" id="stMatchOn"> なじませる処理（色合わせ・ライトラップ・粒子など）</label></div>
+  <div class="prow"><span>色合わせ（黒・色かぶり・鮮やかさ）</span><input type="range" id="fxStMatchGrade" min="0" max="1" step="0.01"><output id="oStMatchGrade"></output></div>
+  <div class="prow"><span>ライトラップ（ふちに背景の光）</span><input type="range" id="fxStMatchWrap" min="0" max="1" step="0.01"><output id="oStMatchWrap"></output></div>
+  <div class="prow"><span>粒子（写真のざらつきに合わせる）</span><input type="range" id="fxStMatchGrain" min="0" max="1.5" step="0.01"><output id="oStMatchGrain"></output></div>
+  <div class="prow"><span>ぼかし（写真のシャープさに合わせる）</span><input type="range" id="fxStMatchBlur" min="0" max="1" step="0.01"><output id="oStMatchBlur"></output></div>
+  <div class="prow"><span>距離のかすみ（空の色）</span><input type="range" id="fxStMatchHaze" min="0" max="1" step="0.01"><output id="oStMatchHaze"></output></div>
+  <div class="prow"><span>影の色</span><input type="color" id="stShadowC"></div>
+  <div class="subh">遠近を合わせる（カメラ合わせ）</div>
+  <div class="chips"><button class="chip" id="horizBtn">📐 地平線を合わせる</button><button class="chip" id="focalBtn">📷 写真の焦点距離にする</button></div>
+  <div class="pnote">「🪄 自動でなじませる」は、写真の明るい所の色→キーライトの色と強さ、空の色→リムの色、全体の色→フィル、暗い所の色→影の色と濃さを決め、写真を映り込みにも使い、なじませる処理をオンにします（どれも後からつまみで変えられ、「元に戻す」で全部戻せます）。<b>色合わせ</b>＝モデルの黒の明るさ・色かぶり・鮮やかさを写真に寄せる。<b>ライトラップ</b>＝輪郭のすぐ外の背景の光を、ふちににじませる（逆光で効く）。<b>粒子</b>＝写真のざらつきと同じくらいの粒をモデルに乗せる。<b>ぼかし</b>＝写真が少し甘い時に、モデルも同じくらいに。<b>かすみ</b>＝遠くに置くほど空の色でかすむ。これらはモデルだけにかかり、背景・床の影にはかかりません。<b>📐 地平線を合わせる</b>＝出てくる黄色い線を写真の地平線に重ねると、カメラの見下ろす角度がそれに合います（床の奥が写真の地平線に消えていく）。<b>📷 写真の焦点距離にする</b>＝写真の撮影情報に35mm判の焦点距離があれば、カメラをそれに合わせます。</div>
   <h4>📸 スタジオ撮影：ライトと影</h4>
   <div class="subh">キーライト（主光源・影を落とす）</div>
   <div class="prow"><span>キーの強さ</span><input type="range" id="fxStKey" min="0" max="6" step="0.05"><output id="oStKey"></output></div>
@@ -1903,7 +1917,7 @@ renderer.debug.onShaderError = (gl, program, vs, fs) => {
   window.__showErr('シェーダー作成エラー（モデルが正しく表示されない原因）: ' + log.trim().slice(0, 400));
 };
 // エフェクト用（resize() から参照するので先に宣言）
-let PP = null, composer = null, effectPass = null, bloomFx = null, usePP = false, bloomDirty = true, dofPass = null, dofFx = null, aoPass = null, filmPass = null, filmFx = null, fogPass = null;
+let PP = null, composer = null, effectPass = null, bloomFx = null, usePP = false, bloomDirty = true, dofPass = null, dofFx = null, aoPass = null, filmPass = null, filmFx = null, fogPass = null, matchPass = null;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111418);
@@ -4628,7 +4642,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
@@ -4811,10 +4825,12 @@ async function rebuildEffectsNow() {
   const dofOn = typeof studio !== 'undefined' && studio.on && fx.stDof;
   const aoOn = typeof studio !== 'undefined' && studio.on && fx.stAOx, filmOn = typeof studio !== 'undefined' && studio.on && fx.stFilm;
   const fogOn = typeof studio !== 'undefined' && studio.on && fx.stFog && !fx.compat;
+  const matchOn = typeof studio !== 'undefined' && studio.on && fx.stMatchOn && !fx.compat;
+  if (matchPass && composer) { composer.removePass(matchPass); matchPass.dispose(); matchPass = null; }
   if (fogPass && composer) { composer.removePass(fogPass); fogPass.dispose(); fogPass = null; }
   if (aoPass && composer) { composer.removePass(aoPass); aoPass.dispose && aoPass.dispose(); aoPass = null; }
   if (filmPass && composer) { composer.removePass(filmPass); filmPass.dispose(); filmPass = null; filmFx = null; }
-  const need = dofOn || aoOn || fogOn || filmOn || fx.bloom || fx.grain || fx.vig || (fx.grade !== 'none' && (fx.grade !== 'lut' || lutTex));
+  const need = dofOn || aoOn || fogOn || filmOn || matchOn || fx.bloom || fx.grain || fx.vig || (fx.grade !== 'none' && (fx.grade !== 'lut' || lutTex));
   if (!need) { usePP = false; if (dofPass && composer) { composer.removePass(dofPass); dofPass.dispose(); dofPass = null; dofFx = null; } return; }
   try { await ensurePP(); } catch (e) { usePP = false; return; }
   if (effectPass) { composer.removePass(effectPass); effectPass.dispose(); effectPass = null; }
@@ -4841,6 +4857,8 @@ async function rebuildEffectsNow() {
     dofPass = new PP.EffectPass(camera, dofFx);
     composer.addPass(dofPass);
   }
+  // 背景になじませる（色合わせ・ライトラップ・ぼかし・かすみ・粒子）: ボケのあと、トーンマッピングの前
+  if (matchOn) { try { matchPass = new PP.EffectPass(camera, stuMatchEffect()); composer.addPass(matchPass); } catch (e) { matchPass = null; console.warn('match', e); } }
   const list = [];
   bloomFx = null;
   if (fx.bloom) {
@@ -8514,6 +8532,142 @@ function stuPlateU(u, cam, IA, fit, zoom, x, y) {
   const FA = u.uFA.value, h = fit === 'cover' ? Math.max(1, FA / IA) : Math.min(1, FA / IA) * (fit === 'manual' ? zoom : 1);
   u.uIA.value = IA; u.uPS.value.set(h, fit === 'manual' ? x : 0, fit === 'manual' ? y : 0);
 }
+// ---- 背景になじませる ----
+// 背景の写真を調べる: 平均の色・明るさ、いちばん暗い所と明るい所の色、鮮やかさ、上の方（空）の色、ざらつき、シャープさ（どれもリニア値）
+function stuBgAnalyze(src, tex) {
+  const N = 96, lin = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  let px = [], W = N, H = N;
+  if (src) {
+    const a = src.width / src.height; W = a >= 1 ? N : Math.max(8, Math.round(N * a)); H = a >= 1 ? Math.max(8, Math.round(N / a)) : N;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(src, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) px.push([lin(d[i * 4] / 255), lin(d[i * 4 + 1] / 255), lin(d[i * 4 + 2] / 255)]);
+  } else if (tex && tex.image && tex.image.data) {   // .hdr（全天の写真）: 数値のまま
+    const im = tex.image, d = im.data, half = d instanceof Uint16Array, f = half ? THREE.DataUtils.fromHalfFloat : v => v, ch = d.length / (im.width * im.height);
+    W = N; H = N / 2; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (Math.floor(y / H * im.height) * im.width + Math.floor(x / W * im.width)) * ch; px.push([f(d[i]), f(d[i + 1]), f(d[i + 2])]); }
+  } else return null;
+  const L = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const lum = px.map(L), idx = lum.map((v, i) => i).sort((a, b) => lum[a] - lum[b]);
+  const avgOf = ids => { const a = [0, 0, 0]; for (const i of ids) { a[0] += px[i][0]; a[1] += px[i][1]; a[2] += px[i][2]; } const n = Math.max(1, ids.length); return new THREE.Color(a[0] / n, a[1] / n, a[2] / n); };
+  const n = idx.length, k = Math.max(1, Math.round(n * 0.04));
+  const mean = avgOf(idx), dark = avgOf(idx.slice(0, k)), bright = avgOf(idx.slice(n - k)), sky = avgOf(px.map((v, i) => i).filter(i => Math.floor(i / W) < H * 0.22));
+  let sat = 0, sn = 0; for (const c of px) { const mx = Math.max(...c), mn = Math.min(...c); if (mx > 0.02) { sat += (mx - mn) / mx; sn++; } } sat = sn ? sat / sn : 0;
+  // ざらつきとシャープさ（大きめの絵で、となりとの差から）
+  let noise = 0, sharp = 0;
+  if (src) {
+    const M = 256, a = src.width / src.height, w = a >= 1 ? M : Math.round(M * a), h = a >= 1 ? Math.round(M / a) : M, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(src, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, G = (x, y) => { const i = (y * w + x) * 4; return (d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722) / 255; };
+    const res = []; let sh = 0, cnt = 0;
+    for (let y = 1; y < h - 1; y += 2) for (let x = 1; x < w - 1; x += 2) { const v = G(x, y), m = (G(x - 1, y) + G(x + 1, y) + G(x, y - 1) + G(x, y + 1)) / 4; res.push(Math.abs(v - m)); sh += Math.abs(G(x + 1, y) - G(x - 1, y)) + Math.abs(G(x, y + 1) - G(x, y - 1)); cnt++; }
+    res.sort((p, q) => p - q); noise = res[Math.floor(res.length * 0.5)] || 0;   // 真ん中の値＝なめらかな所のざらつき
+    sharp = cnt ? sh / cnt : 0;
+  }
+  return { mean, dark, bright, sky, sat, noise, sharp, meanL: L([mean.r, mean.g, mean.b]), darkL: L([dark.r, dark.g, dark.b]), brightL: L([bright.r, bright.g, bright.b]), skyL: L([sky.r, sky.g, sky.b]) };
+}
+// JPEGの撮影情報（EXIF）から、35mm判に直した焦点距離を読む（無ければ null）
+function stuExifFocal(buf) {
+  const v = new DataView(buf); if (v.getUint16(0) !== 0xFFD8) return null;
+  let o = 2;
+  while (o < v.byteLength - 4) {
+    const mk = v.getUint16(o), len = v.getUint16(o + 2);
+    if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+      const t = o + 10, le = v.getUint16(t) === 0x4949, u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
+      const readIFD = (p, want) => { const out = {}; const n = u16(p); for (let i = 0; i < n; i++) { const e = p + 2 + i * 12, tag = u16(e); if (want.includes(tag)) { const type = u16(e + 2); out[tag] = type === 3 ? u16(e + 8) : type === 4 ? u32(e + 8) : type === 5 ? (() => { const q = t + u32(e + 8); return u32(q) / Math.max(1, u32(q + 4)); })() : null; } } return out; };
+      const i0 = readIFD(t + u32(t + 4), [0x8769]); if (!i0[0x8769]) return null;
+      const ex = readIFD(t + i0[0x8769], [0xA405, 0x920A]);
+      return ex[0xA405] ? ex[0xA405] : null;   // 35mm判の焦点距離が書かれている時だけ（センサーの大きさが分からないと換算できないため）
+    }
+    o += 2 + len;
+  }
+  return null;
+}
+// なじませる処理（画面全体の後処理）: モデル（奥行きのある所）だけに、色合わせ・ライトラップ・ぼかし・かすみ・粒子をかける。背景・見えない床・影はそのまま
+const STU_MATCH_FRAG = `
+uniform vec3 uBlack, uTint, uHazeC; uniform float uGrade, uSat, uWrap, uWrapR, uGrainA, uBlur, uBlurR, uHaze, uHazeD, uNear, uFar, uSeed;
+float mh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
+  if (depth > 0.99999) { outputColor = inputColor; return; }
+  vec3 c = inputColor.rgb;
+  // ぼかし（モデルの中だけ）
+  if (uBlur > 0.001) { vec3 s = c; float n = 1.0;
+    for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398; vec2 o = vec2(cos(a), sin(a)) * texelSize * uBlurR; if (readDepth(uv + o) < 0.99999) { s += texture2D(inputBuffer, uv + o).rgb; n += 1.0; } }
+    c = mix(c, s / n, uBlur); }
+  // 色合わせ: 背景の黒の明るさ・色かぶり・鮮やかさに寄せる
+  { float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 g = mix(vec3(l), c, uSat); g = g * uTint; g = uBlack + g * (1.0 - uBlack * 0.5); c = mix(c, g, uGrade); }
+  // ライトラップ: 輪郭のすぐ外の背景の色を、ふちににじませる
+  if (uWrap > 0.001) { vec3 s = vec3(0.0); float n = 0.0;
+    for (int i = 0; i < 12; i++) { float a = float(i) * 0.523599; for (int j = 1; j <= 2; j++) { vec2 o = vec2(cos(a), sin(a)) * texelSize * uWrapR * float(j) * 0.5; if (readDepth(uv + o) > 0.99999) { s += texture2D(inputBuffer, uv + o).rgb; n += 1.0; } } }
+    if (n > 0.0) { float f = n / 24.0; c = mix(c, c + s / n * 0.6, uWrap * f * 1.6); c = mix(c, s / n, uWrap * f * 0.35); } }
+  // かすみ（遠いほど背景の空の色に）
+  if (uHaze > 0.001) { float z = depth * 2.0 - 1.0, vz = 2.0 * uNear * uFar / ((uFar + uNear) - z * (uFar - uNear)); c = mix(c, uHazeC, (1.0 - exp(-vz * uHazeD)) * uHaze); }
+  // 粒子（背景の写真のざらつきに合わせる。動画ではコマごとに変わる）
+  if (uGrainA > 0.0001) { float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c += (mh(uv * resolution + uSeed) - 0.5) * uGrainA * (0.35 + sqrt(max(l, 0.0))); }
+  outputColor = vec4(max(c, 0.0), inputColor.a);
+}`;
+function stuMatchEffect() {
+  const U = v => new THREE.Uniform(v);
+  const e = new PP.Effect('StudioMatch', STU_MATCH_FRAG, {
+    attributes: PP.EffectAttribute.DEPTH | PP.EffectAttribute.CONVOLUTION,
+    uniforms: new Map([['uBlack', U(new THREE.Color())], ['uTint', U(new THREE.Color(1, 1, 1))], ['uHazeC', U(new THREE.Color())], ['uGrade', U(0)], ['uSat', U(1)], ['uWrap', U(0)], ['uWrapR', U(8)],
+      ['uGrainA', U(0)], ['uBlur', U(0)], ['uBlurR', U(1.5)], ['uHaze', U(0)], ['uHazeD', U(0.1)], ['uNear', U(0.1)], ['uFar', U(100)], ['uSeed', U(0)]])
+  });
+  e.update = () => stuMatchUpdate(e);
+  return e;
+}
+function stuMatchUpdate(e) {
+  const u = e.uniforms, S = studio.bgStats, R = studio.R || 1, on = !!(S && fx.stBg === 'hdri' && studio.hdr);
+  const H = renderer.getRenderTarget() ? renderer.getRenderTarget().height : renderer.domElement.height, px = Math.max(0.5, H / 1000);   // 書き出しの大きさが変わっても同じ見え方に
+  u.get('uNear').value = camera.near; u.get('uFar').value = camera.far; u.get('uSeed').value = (performance.now() % 1000) * 0.37;
+  if (!on) { u.get('uGrade').value = 0; u.get('uWrap').value = 0; u.get('uGrainA').value = 0; u.get('uBlur').value = 0; u.get('uHaze').value = 0; return; }
+  const nm = c => { const m = Math.max(c.r, c.g, c.b, 1e-4); return new THREE.Color(c.r / m, c.g / m, c.b / m); };
+  u.get('uBlack').value.copy(S.dark).multiplyScalar(0.9);
+  u.get('uTint').value.copy(nm(S.mean)).lerp(new THREE.Color(1, 1, 1), 0.55);
+  u.get('uSat').value = THREE.MathUtils.clamp(S.sat / 0.45, 0.35, 1.2);
+  u.get('uGrade').value = fx.stMatchGrade;
+  u.get('uWrap').value = fx.stMatchWrap; u.get('uWrapR').value = 10 * px;
+  u.get('uGrainA').value = fx.stMatchGrain * THREE.MathUtils.clamp(S.noise * 2.2 + 0.004, 0, 0.12);
+  u.get('uBlur').value = fx.stMatchBlur; u.get('uBlurR').value = 1.6 * px;
+  u.get('uHaze').value = fx.stMatchHaze; u.get('uHazeD').value = 0.35 / (R * 8); u.get('uHazeC').value.copy(S.sky);
+}
+// 自動でなじませる: 背景の写真から読み取った値で、ライト・影・映り込み・なじませる処理をまとめて設定する（元に戻せる）
+const MATCH_KEYS = ['stKey', 'stKeyC', 'stFill', 'stFillC', 'stRim', 'stRimC', 'stEnv', 'stHdrEnv', 'stEnvMode', 'stShadow', 'stShadowC', 'stMatchOn', 'stMatchGrade', 'stMatchWrap', 'stMatchGrain', 'stMatchBlur', 'stMatchHaze'];
+function stuAutoMatch() {
+  const S = studio.bgStats; if (!S || fx.stBg !== 'hdri' || !studio.hdr) { toast('背景に写真を読み込んでから使ってください', 2000); return; }
+  studio.matchUndo = Object.fromEntries(MATCH_KEYS.map(k => [k, fx[k]]));
+  const hex = (c, desat) => { const m = Math.max(c.r, c.g, c.b, 1e-4); return new THREE.Color(c.r / m, c.g / m, c.b / m).lerp(new THREE.Color(1, 1, 1), desat).getHexString(); };
+  const contrast = THREE.MathUtils.clamp(S.brightL - S.darkL, 0, 1), backlit = S.skyL > S.meanL * 1.6;
+  Object.assign(fx, {
+    stKeyC: '#' + hex(S.bright, 0.35), stRimC: '#' + hex(S.sky, 0.3), stFillC: '#' + hex(S.mean, 0.3),
+    stKey: THREE.MathUtils.clamp(0.8 + 3.2 * Math.sqrt(S.brightL), 0.6, 4), stFill: THREE.MathUtils.clamp(0.15 + 1.6 * Math.sqrt(S.meanL), 0.1, 1.6), stRim: backlit ? 1.6 : 0.8,
+    stHdrEnv: true, stEnv: 1,
+    stShadow: THREE.MathUtils.clamp(0.3 + contrast * 0.55, 0.25, 0.85), stShadowC: '#' + new THREE.Color(S.dark.r, S.dark.g, S.dark.b).multiplyScalar(0.7).getHexString(),   // 写真のいちばん暗い所の色（リニア値のまま）
+    stMatchOn: true, stMatchGrade: 0.6, stMatchWrap: backlit ? 0.6 : 0.35, stMatchGrain: S.noise > 0.004 ? 0.8 : 0.3,
+    stMatchBlur: THREE.MathUtils.clamp((0.09 - S.sharp) / 0.08, 0, 0.6), stMatchHaze: 0.15,
+  });
+  saveFX(); refreshFXPanel(); rebuildEffects(); updateFxButtons(true);
+  toast('背景の写真に合わせて、光の色と強さ・影の色・映り込み・色合わせ・ライトラップ・粒子を設定しました（「元に戻す」で戻せます）', 3000);
+}
+function stuMatchUndo() { if (!studio.matchUndo) { toast('戻す設定がありません', 1200); return; } Object.assign(fx, studio.matchUndo); studio.matchUndo = null; saveFX(); refreshFXPanel(); rebuildEffects(); updateFxButtons(true); toast('なじませる前の設定に戻しました', 1400); }
+// 地平線を合わせる: 画面に出した線を写真の地平線に重ねると、カメラの見下ろす角度をそれに合わせる（床の遠い先が、その線に消えていくように）
+function stuHorizonSet(clientY) {
+  const gR = stuGuideRect(), top = gR ? gR.y : 0, fh = gR ? gR.fh : window.innerHeight, h = ((top + fh / 2) - clientY) / (fh / 2);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(studio.fovE || camera.fov) / 2), pitch = Math.atan(h * tanV) * 180 / Math.PI;
+  fx.stEl = THREE.MathUtils.clamp(pitch, -85, 85); fx.stTilt = 0; stuSyncSliders();
+}
+function stuHorizonUI(on) {
+  let L = $('horizLine');
+  if (!L) {
+    L = document.createElement('div'); L.id = 'horizLine';
+    L.style.cssText = 'position:fixed;left:0;right:0;height:44px;margin-top:-22px;z-index:7;display:none;touch-action:none;cursor:ns-resize';
+    L.innerHTML = '<div style="position:absolute;left:0;right:0;top:21px;height:2px;background:#ffd23a;box-shadow:0 0 3px #000"></div><div style="position:absolute;left:12px;top:0;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.6);color:#ffd23a;font-size:12px">地平線：写真の地平線（遠い地面と空の境目）に合わせてドラッグ</div>';
+    document.body.appendChild(L);
+    let drag = false; L.addEventListener('pointerdown', e => { drag = true; L.setPointerCapture(e.pointerId); e.stopPropagation(); e.preventDefault(); });
+    L.addEventListener('pointermove', e => { if (!drag) return; L.style.top = e.clientY + 'px'; stuHorizonSet(e.clientY); e.stopPropagation(); });
+    const end = () => { drag = false; saveFX(); }; L.addEventListener('pointerup', end); L.addEventListener('pointercancel', end);
+  }
+  L.style.display = on ? 'block' : 'none';
+  if (on) { const gR = stuGuideRect(), top = gR ? gR.y : 0, fh = gR ? gR.fh : window.innerHeight; const tanV = Math.tan(THREE.MathUtils.degToRad(studio.fovE || camera.fov) / 2);
+    L.style.top = ((top + fh / 2) - Math.tan(THREE.MathUtils.degToRad(fx.stEl)) / tanV * fh / 2) + 'px'; }
+}
 // 重ねる画像（レイヤー）: 背景の写真の上に、2D画像を何枚でも重ねる。「モデルの後ろ」か「モデルの前」に置ける
 const LAYER_GLSL = {
   vs: 'varying vec3 vD; uniform float uFront; void main(){ vD = (modelMatrix * vec4(position, 0.0)).xyz; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
@@ -8651,7 +8805,7 @@ function stuBuild() {
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
   const fade = new THREE.CanvasTexture(c);
   studio.floorMat = new THREE.MeshStandardMaterial({ color: 0x808080, roughness: 0.85, metalness: 0, transparent: true, alphaMap: fade, depthWrite: true });
-  studio.shadowMat = new THREE.ShadowMaterial({ opacity: 0.35, transparent: true });
+  studio.shadowMat = new THREE.ShadowMaterial({ opacity: 0.35, transparent: true, depthWrite: false });   // 見えない床は奥行きを書かない（なじませる処理で、床を背景として扱うため）
   studio.floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64), studio.floorMat);
   studio.floor.rotation.x = -Math.PI / 2; receiveOnly(studio.floor); studio.floor.receiveShadow = false; studio.floor.renderOrder = -5;
   scene.add(studio.floor);
@@ -8660,9 +8814,9 @@ function stuBuild() {
   studio.fsh = { rt: new THREE.WebGLRenderTarget(1024, 1024, { depthBuffer: true }), cam: new THREE.OrthographicCamera(), mats: new Map() };
   studio.fsh.mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, toneMapped: false,
-    uniforms: { uMask: { value: studio.fsh.rt.texture }, uVP: { value: new THREE.Matrix4() }, uOp: { value: 0.4 }, uRad: { value: 0.01 } },
+    uniforms: { uMask: { value: studio.fsh.rt.texture }, uVP: { value: new THREE.Matrix4() }, uOp: { value: 0.4 }, uRad: { value: 0.01 }, uShC: { value: new THREE.Color(0, 0, 0) } },
     vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `precision highp float; uniform sampler2D uMask; uniform mat4 uVP; uniform float uOp, uRad; varying vec3 vW;
+    fragmentShader: `precision highp float; uniform sampler2D uMask; uniform mat4 uVP; uniform float uOp, uRad; uniform vec3 uShC; varying vec3 vW;
       void main(){
         vec4 c = uVP * vec4(vW, 1.0); vec2 uv = c.xy / c.w * 0.5 + 0.5;
         float edge = smoothstep(0.0, 0.06, min(min(uv.x, uv.y), min(1.0 - uv.x, 1.0 - uv.y)));   // 影絵の範囲の端は少しずつ消す（四角い境目を出さない）
@@ -8672,7 +8826,7 @@ function stuBuild() {
           lit += texture2D(uMask, uv + vec2(cos(a), sin(a)) * r).r; }
         float sh = (1.0 - lit / 48.0) * edge;
         if (sh < 0.002) discard;
-        gl_FragColor = vec4(0.0, 0.0, 0.0, uOp * sh);
+        gl_FragColor = vec4(uShC, uOp * sh);   // 影の色（背景の写真の影の色に合わせられる）
       }`
   });
   studio.fsh.mesh = new THREE.Mesh(studio.floor.geometry, studio.fsh.mat); studio.fsh.mesh.renderOrder = -4.5; studio.fsh.mesh.castShadow = false; studio.fsh.mesh.receiveShadow = false;
@@ -9863,6 +10017,8 @@ async function stuLoadHDRI(file) {
     }
     studio.hdrBg = tex;
     stuPanoUpdate(); P.dirty = false; stuPanoEnv();
+    try { studio.bgStats = stuBgAnalyze(src, tex); } catch (e) { studio.bgStats = null; console.warn('bgStats', e); }
+    studio.photoFocal = null; if (!studio.hdrIsHDR) { try { studio.photoFocal = stuExifFocal(await file.arrayBuffer()); } catch (e) {} }
     fx.stBg = 'hdri'; saveFX(); refreshFXPanel(); updateFxButtons(true);
     const m = studio.pano.mode;
     toast('写真を背景にしました（貼り方：' + (m === 'sphere' ? '全天球' : m === 'cyl' ? 'パノラマ・円筒' : m === 'plate' ? '2D画像・画面にそのまま' : '普通の写真・遠くの景色') + '）。貼り方は下で変えられます', 2600);
@@ -10427,7 +10583,7 @@ function stuFloorShadow(R, T) {
   C.position.copy(sun.position); C.up.set(0, 1, 0); if (Math.abs(sun.position.clone().sub(T).normalize().y) > 0.999) C.up.set(0, 0, 1);
   C.lookAt(T); C.updateMatrixWorld(); C.updateProjectionMatrix();
   S.mat.uniforms.uVP.value.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse);
-  S.mat.uniforms.uOp.value = fx.stShadow;
+  S.mat.uniforms.uOp.value = fx.stShadow; S.mat.uniforms.uShC.value.set(fx.stShadowC || '#000000');
   S.mat.uniforms.uRad.value = (R * (0.01 + fx.stSoft * 0.22)) / (2 * ext);   // ぼかしの広さ（影の柔らかさ）
   // 影を落とす物だけを黒で描く（髪などの透かし模様は切り抜いたまま）
   _fshKeep.length = 0;
@@ -10967,6 +11123,7 @@ function stuSetDrag(mode) {
   const b = $('stDragFloatBtn'); if (b) { b.innerHTML = mode === 'model' ? ICO.move + '<span>モデルを動かす' + nth + '</span>' : ICO.orbit + '<span>視点を回す</span>'; b.classList.toggle('on', mode === 'model'); }
   const c = $('stDragBtn'); if (c) { c.textContent = '画面ドラッグ: ' + (mode === 'model' ? '✋ モデルを動かす' : '👁 視点を回す'); c.classList.toggle('on', mode === 'model'); }
   { const y = $('stMoveYFloat'); if (y) { y.style.display = studio.on && mode === 'model' ? '' : 'none'; if (mode !== 'model' && studio.moveY) { studio.moveY = false; y.classList.remove('on'); y.style.background = ''; } } }
+  for (const b of document.querySelectorAll('.moveYN')) b.style.display = studio.on && mode === 'model' && studio.moveY ? '' : 'none';
 }
 function stuResetPose() {
   if (!studio.pose0) return;
@@ -10977,6 +11134,8 @@ function stuPointer() {
   const pts2 = new Map();
   const down = e => {
     if (!studio.on || !(fx.stOrbit || fx.stDof || studio.drag === 'model' || psc.picking) || studio.exporting) return;
+    // 新しく触り始めた指（最初の1本）の時は、前の指の記録を消す（iPhoneで指を離した知らせが届かないと、指が2本あると思い込んで動かなくなるため）
+    if (e.isPrimary) { pts2.clear(); studio.pinch = null; }
     pts2.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), btn: e.button, shift: e.shiftKey, mouse: e.pointerType === 'mouse' }); studio.mdrag = null;
     if (pts2.size === 2) { const [a, b] = [...pts2.values()]; studio.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), dist: fx.stDist, ang: Math.atan2(b.y - a.y, b.x - a.x), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; }
     e.stopImmediatePropagation(); e.preventDefault();
@@ -11005,7 +11164,7 @@ function stuPointer() {
     }
     if (studio.drag === 'model') {
       // パソコン: 右ボタンを押しながら左右に動かす＝その場で回す。Shift＋ドラッグ＝上下に動かす（床より下にも）
-      if (pts2.size === 1 && ((p.mouse && (p.btn === 2 || p.shift || e.shiftKey)) || studio.moveY)) {
+      if ((pts2.size === 1 && p.mouse && (p.btn === 2 || p.shift || e.shiftKey)) || (studio.moveY && (pts2.size === 1 || e.isPrimary))) {
         const m = stuDragTarget();
         if (m) { stuFreezeFrame();
           if (p.mouse && p.btn === 2) stuRotModel(m, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dx * 0.01));
@@ -19043,6 +19202,7 @@ function updateFxButtons(force) {
       fb.style.display = fx.stDragFloat && ((studio.on && !studio.exporting) || ar) ? 'flex' : 'none';
       for (const id of ['stDragFloatBtn', 'stViewResetFloat', 'stGuideFloat', 'stQuadFloat']) { const b = $(id); if (b) b.style.display = studio.on ? '' : 'none'; }
       { const b = $('stMoveYFloat'); if (b) b.style.display = studio.on && studio.drag === 'model' ? '' : 'none'; }
+      for (const b of document.querySelectorAll('.moveYN')) b.style.display = studio.on && studio.drag === 'model' && studio.moveY ? '' : 'none';
       stuDragWrapPlace(); } }
   { const sb = $('stShut'); if (sb) sb.style.display = studio.on && !studio.exporting && fx.stShutFloat ? 'flex' : 'none'; }
   setBtn('stBtn', studio.on ? '📸 スタジオ撮影をやめる（カメラ映像に戻す）' : '📸 スタジオ撮影にする', studio.on ? 'on' : '');
@@ -19706,6 +19866,23 @@ function initFXPanel() {
   chipRow2('stPlateFitChips', { contain: '全体が入る（書き出しの大きさに合わせる）', cover: '枠いっぱい（はみ出しは切る）', manual: '手動で拡大・縮小・移動' }, 'stPlateFit'); $('stPlateFitChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0));
   bind('fxStPlateZoom', 'stPlateZoom', v => (+v).toFixed(2) + '倍', () => {}); bind('fxStPlateX', 'stPlateX', v => (+v).toFixed(2), () => {}); bind('fxStPlateY', 'stPlateY', v => (+v).toFixed(2), () => {});
   chipRow2('stPanoChips', STU_PANO, 'stPano');
+  // 背景になじませる（UI）
+  {
+    const pct = v => Math.round(v * 100) + '%';
+    for (const [id, k] of [['fxStMatchGrade', 'stMatchGrade'], ['fxStMatchWrap', 'stMatchWrap'], ['fxStMatchGrain', 'stMatchGrain'], ['fxStMatchBlur', 'stMatchBlur'], ['fxStMatchHaze', 'stMatchHaze']]) bind(id, k, pct, () => {});
+    const syncM = () => { $('stMatchOn').checked = fx.stMatchOn; $('stShadowC').value = fx.stShadowC || '#000000';
+      const S = studio.bgStats, ok = S && fx.stBg === 'hdri' && studio.hdr;
+      $('matchInfo').textContent = ok ? `写真：明るさ ${S.meanL.toFixed(2)}・鮮やかさ ${Math.round(S.sat * 100)}%・ざらつき ${(S.noise * 100).toFixed(1)}・シャープさ ${(S.sharp * 10).toFixed(2)}${studio.photoFocal ? '・焦点距離 ' + studio.photoFocal + 'mm（35mm判）' : ''}` : '背景に写真を読み込むと使えます';
+      $('focalBtn').classList.toggle('dis', !studio.photoFocal); $('focalBtn').textContent = studio.photoFocal ? `📷 写真の焦点距離にする（${studio.photoFocal}mm）` : '📷 写真の焦点距離にする（撮影情報なし）';
+      $('horizBtn').classList.toggle('on', !!studio.horizOn); };
+    $('stMatchOn').addEventListener('change', e => { fx.stMatchOn = e.target.checked; saveFX(); rebuildEffects(); });
+    $('stShadowC').addEventListener('input', e => { fx.stShadowC = e.target.value; saveFX(); });
+    $('matchAuto').addEventListener('click', () => { stuAutoMatch(); syncM(); });
+    $('matchUndo').addEventListener('click', () => { stuMatchUndo(); syncM(); });
+    $('horizBtn').addEventListener('click', () => { studio.horizOn = !studio.horizOn; stuHorizonUI(studio.horizOn); syncM(); if (studio.horizOn) toast('黄色い線を、写真の地平線（遠い地面と空の境目）に重ねてください。合わせ終わったら、もう一度押して線を消します', 3000); });
+    $('focalBtn').addEventListener('click', () => { if (!studio.photoFocal) return; fx.stFocal = THREE.MathUtils.clamp(studio.photoFocal, 8, 600); saveFX(); refreshFXPanel(); toast(`カメラを ${studio.photoFocal}mm（35mm判）にしました`, 1500); });
+    syncM(); fxRefreshers.push(syncM);
+  }
   // 重ねる画像（レイヤー）の操作
   {
     $('layerAdd').addEventListener('click', () => { $('layerFile').value = ''; $('layerFile').click(); });
@@ -20075,6 +20252,19 @@ function initFXPanel() {
     yb.addEventListener('click', e => { e.stopPropagation(); studio.moveY = !studio.moveY; yb.classList.toggle('on', studio.moveY); yb.style.background = studio.moveY ? 'rgba(60,140,255,.85)' : '';
       toast(studio.moveY ? '上下（Y軸）に動かします：上下にドラッグ（もう一度押すと床の上の移動に戻ります）' : '床の上で動かします', 1800); });
     yb.addEventListener('pointerdown', e => e.stopPropagation());
+    // ▲▼: 上下（Y）の時だけ出る。押している間、真上・真下に動き続ける（ドラッグが苦手な時や、細かく合わせたい時に）
+    const nudge = (dir, lbl) => { const b = document.createElement('button'); b.className = 'btn x moveYN'; b.textContent = lbl; b.title = dir > 0 ? '真上へ（押している間）' : '真下へ（押している間）'; b.style.display = 'none';
+      let t = null, t0 = 0, tl = 0; const stop = () => { if (t) { cancelAnimationFrame(t); t = null; } };
+      // 速さは時間で決める（1秒にモデルの大きさの約2割。押し続けると最大3倍まで速くなる）
+      const step = () => { const now = performance.now(), dt = Math.min(0.1, (now - tl) / 1000); tl = now; const m = stuDragTarget();
+        if (m) { stuFreezeFrame(); const k = Math.min(3, 0.5 + (now - t0) / 1500); m.pivot.position.y += dir * (studio.R || 1) * 0.2 * dt * k * ({ slow: 0.5, mid: 1, fast: 2 }[fx.stMoveSpd] || 0.5); m.pivot.updateMatrixWorld(true); _stLockKey = ''; }
+        t = requestAnimationFrame(step); };
+      b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); t0 = tl = performance.now(); stop(); step(); });
+      for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, stop);
+      return b; };
+    const nUp = nudge(1, '▲'), nDn = nudge(-1, '▼');
+    const yShow = () => { const on = studio.on && studio.drag === 'model' && studio.moveY; nUp.style.display = nDn.style.display = on ? '' : 'none'; };
+    yb.addEventListener('click', () => setTimeout(yShow, 0));
     // 視点を戻す: スタジオのカメラを最初の構図に
     const vb = document.createElement('button'); vb.id = 'stViewResetFloat'; vb.className = 'btn'; vb.title = 'カメラの視点を最初の構図に戻す';
     vb.innerHTML = '<svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><rect x="9" y="10" width="7" height="5" rx="1"/><path d="M16 11.5l2-1v4l-2-1"/></svg><span>視点</span>';
@@ -20112,7 +20302,7 @@ function initFXPanel() {
     grip.addEventListener('pointerup', gEnd); grip.addEventListener('pointercancel', gEnd);
     for (const b of [fb, cb, gb, qb]) b.addEventListener('pointerdown', e => e.stopPropagation());
     cb.title = '選んだモデルを原点（0,0,0）に戻す（上面などでは原点を中心に）'; fb.title = '画面ドラッグ: 視点を回す／モデルを動かす';
-    wrap.appendChild(grip); wrap.appendChild(fb); wrap.appendChild(yb); wrap.appendChild(cb); wrap.appendChild(vb); wrap.appendChild(gb); wrap.appendChild(qb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
+    wrap.appendChild(grip); wrap.appendChild(fb); wrap.appendChild(yb); wrap.appendChild(nUp); wrap.appendChild(nDn); wrap.appendChild(cb); wrap.appendChild(vb); wrap.appendChild(gb); wrap.appendChild(qb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
   stuSetDrag('view');
   $('stCenterBtn').addEventListener('click', () => { if (!studio.on) setStudio(true); stuCenterModel(); });
   chipRow2('stMoveSpdChips', { slow: '🐢 ゆっくり', mid: 'ふつう', fast: '🐇 速い（指にぴったり）' }, 'stMoveSpd');
