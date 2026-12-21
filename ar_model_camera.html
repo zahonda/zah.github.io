@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 k（🟡＋写真の背景が止まる問題を修正）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 l（🟡＋写真で落ちる問題を修正）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -2892,6 +2892,37 @@ $('fitBtn').addEventListener('click', () => {
 // パソコン（マウス）かどうか。パソコンではマウス操作の説明を出す
 // 画面の描き方と同じ「スタジオの部屋の映り込み」（RoomEnvironment）を、光の計算でも使える形（正距円筒の画像）に作る
 // これがないと、金属や光沢のある物に映り込む明るい窓（ライトの板）がなく、光の計算の方がくすんで見える
+// 全天の絵を、光の計算用に小さくする（同じ元の絵・同じ大きさなら作り直さない）
+function ptEqSmall(src, MW, prev, asData) {
+  const iw = src.image && (src.image.width || 0), ih = src.image && (src.image.height || 0);
+  if (!iw) return { tex: src, key: null };
+  if (iw <= MW && !(asData && !src.image.data)) return { tex: src, key: null };
+  MW = Math.min(MW, iw);
+  const key = src.uuid + '|' + MW + '|' + (asData ? 'd' : 'c'); if (prev && prev.key === key) return prev;
+  if (prev && prev.tex && prev.key) prev.tex.dispose();
+  const W = MW, H = MW / 2; let tex;
+  if (src.image.data) {   // .hdr: 数値のまま平均して縮める
+    const d = src.image.data, half = d instanceof Uint16Array, f = half ? THREE.DataUtils.fromHalfFloat : v => v, ch = d.length / (iw * ih), out = new Float32Array(W * H * 4);
+    const sx = iw / W, sy = ih / H;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let r = 0, g = 0, b = 0, n = 0; const x0 = Math.floor(x * sx), y0 = Math.floor(y * sy), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx)), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+      for (let yy = y0; yy < y1; yy += Math.max(1, (y1 - y0) >> 2)) for (let xx = x0; xx < x1; xx += Math.max(1, (x1 - x0) >> 2)) { const i = (yy * iw + xx) * ch; r += f(d[i]); g += f(d[i + 1]); b += f(d[i + 2]); n++; }
+      const o = (y * W + x) * 4; out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n; out[o + 3] = 1;
+    }
+    tex = new THREE.DataTexture(out, W, H, THREE.RGBAFormat, THREE.FloatType); tex.flipY = src.flipY; tex.colorSpace = THREE.LinearSRGBColorSpace;
+  } else if (asData) {   // 映り込み用: 光の計算は数値の絵（リニア値）しか読めないので、写真を数値に直す
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src.image, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data, out = new Float32Array(W * H * 4), lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const LUT = new Float32Array(256); for (let i = 0; i < 256; i++) LUT[i] = lin(i);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, o = ((H - 1 - y) * W + x) * 4; out[o] = LUT[d[i]]; out[o + 1] = LUT[d[i + 1]]; out[o + 2] = LUT[d[i + 2]]; out[o + 3] = 1; }   // 上下を数値の絵の向きに
+    tex = new THREE.DataTexture(out, W, H, THREE.RGBAFormat, THREE.FloatType); tex.colorSpace = THREE.LinearSRGBColorSpace;
+  } else {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(src.image, 0, 0, W, H);
+    tex = new THREE.CanvasTexture(c); tex.colorSpace = src.colorSpace || THREE.SRGBColorSpace;
+  }
+  tex.mapping = THREE.EquirectangularReflectionMapping; tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+  return { tex, key };
+}
 function ptRoomEquirect() {
   if (studio.roomEq) return studio.roomEq;
   const envScene = new RoomEnvironment(); const tex = ptSceneEquirect(envScene);
@@ -12081,7 +12112,14 @@ async function stuPathTrace(opt = {}) {
     // 環境光: 画面と同じもの（360°写真、なければスタジオの部屋の映り込み）。作れない時だけ上下の色のグラデーション
     let roomEq = null, lightsEnv = false;
     if (!(fx.stHdrEnv && studio.hdr)) { try { if (fx.stEnvMode === 'lights') { roomEq = stuLightEnvEquirect(studio.camAz || 0); lightsEnv = true; } else roomEq = ptRoomEquirect(); } catch (e) { console.warn('roomEq', e); } }
-    ptScene.environment = fx.stHdrEnv && studio.hdr ? (studio.hdrEq || studio.hdr) : (roomEq || envGrad);
+    // 写真の映り込み・背景は、光の計算用に小さくした絵を使う（大きいままだと、光の当たり具合の表を作る時にメモリが足りず、iPhoneなどで落ちる）
+    const ptMob = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
+    if (studio.hdr && (fx.stHdrEnv || (fx.stBg === 'hdri' && !ptPlate))) {
+      const src = studio.hdrEq || studio.hdr;
+      if (fx.stHdrEnv) studio.ptEnvSmall = ptEqSmall(src, ptMob ? 512 : 1024, studio.ptEnvSmall, true);
+      if (fx.stBg === 'hdri' && !ptPlate && ptScene.background === src) { studio.ptBgSmall = ptEqSmall(src, ptMob ? 2048 : 4096, studio.ptBgSmall); ptScene.background = studio.ptBgSmall.tex; }
+    }
+    ptScene.environment = fx.stHdrEnv && studio.hdr ? studio.ptEnvSmall.tex : (roomEq || envGrad);
     ptScene.environmentIntensity = lightsEnv ? 1 : fx.stEnv;
     ptScene.backgroundRotation.set(0, -fx.stHdrYaw * Math.PI / 180, 0);
     ptScene.environmentRotation.set(0, fx.stHdrEnv && studio.hdr ? -fx.stHdrYaw * Math.PI / 180 : lightsEnv ? 0 : -fx.stEnvYaw * Math.PI / 180, 0);
