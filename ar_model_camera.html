@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 m（指で回す・アフターバーナー）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 n（ノズルをタップで合わせる）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -714,11 +714,13 @@
   <div class="prow"><span>ゆらぎ</span><input type="range" id="abFlick" min="0" max="1" step="0.01"><output id="oAbFlick"></output></div>
   <div class="prow"><span>炎の色（温度）</span><input type="range" id="abTemp" min="0" max="1" step="0.01"><output id="oAbTemp"></output></div>
   <div class="subh">ノズルの位置</div>
+  <div class="chips"><button class="chip" id="abPickBtn">🎯 燃焼口をタップ・ドラッグで合わせる</button></div>
+  <div class="pnote" style="margin-top:0">押すとパネルが閉じます。モデルの燃焼口（ノズル）をタップ（パソコンは左クリック）すると、そこに炎の根もとが吸い付きます。押したまま動かすと、炎がモデルの表面について動きます。双発は1つ目・2つ目のノズルを順にタップすると、真ん中と間隔を自動で決めます。</div>
   <div class="chips" id="abDirChips"></div>
   <div class="prow"><span>ノズルの間隔（双発）</span><input type="range" id="abGap" min="0" max="0.6" step="0.005"><output id="oAbGap"></output></div>
-  <div class="prow"><span>ノズルの高さ</span><input type="range" id="abY" min="-0.5" max="0.5" step="0.005"><output id="oAbY"></output></div>
-  <div class="prow"><span>ノズルの前後</span><input type="range" id="abZ" min="-0.5" max="0.5" step="0.005"><output id="oAbZ"></output></div>
-  <div class="prow"><span>ノズルの左右</span><input type="range" id="abX" min="-0.5" max="0.5" step="0.005"><output id="oAbX"></output></div>
+  <div class="prow"><span>ノズルの高さ</span><input type="range" id="abY" min="-1" max="1" step="0.005"><output id="oAbY"></output></div>
+  <div class="prow"><span>ノズルの前後</span><input type="range" id="abZ" min="-1" max="1" step="0.005"><output id="oAbZ"></output></div>
+  <div class="prow"><span>ノズルの左右</span><input type="range" id="abX" min="-1" max="1" step="0.005"><output id="oAbX"></output></div>
   <div class="pnote">「機首の向き」は、モデルの前（機首）がどちらを向いているかです。炎は反対側（後ろ）に出ます。ノズルの位置は、モデルの外枠の後ろの面の中心からのずれ（外枠の大きさに対する割合）で、間隔・高さ・前後・左右で実機のノズルに合わせます。<b>ミリタリー</b>＝アフターバーナーなしの最大出力（うすい青い炎・短い）、<b>アフターバーナー</b>＝燃料を追加で燃やした長く明るい炎（オレンジ〜青白・ショックダイヤモンド）。出力のつまみで炎の勢いを連続して変えられます。</div>
   <h4>🛤️ ウォークスルー（道を決めて動かす）</h4>
   <div class="chips">
@@ -4777,19 +4779,32 @@ function abMat(core) {
   return new THREE.ShaderMaterial({ vertexShader: AB_VS, fragmentShader: AB_FS, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, side: THREE.DoubleSide, toneMapped: false,
     uniforms: { uT: { value: 0 }, uPow: { value: 1 }, uShock: { value: 0.6 }, uFlick: { value: 0.4 }, uTemp: { value: 0.5 }, uAB: { value: 1 }, uCore: { value: core ? 1 : 0 } } });
 }
-function abBuild(m) {
-  const A = m.ab; if (m.abGroup) { m.pivot.remove(m.abGroup); m.abGroup.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); m.abGroup = null; }
-  if (!A || !A.on) return;
-  // モデルの外枠を、pivot の中の向きで測る
+// モデルの外枠（pivot の中の向き）と、機首の向き・横・長さ
+function abFrame(m) {
+  const A = m.ab;
   m.pivot.updateMatrixWorld(true); const inv = m.pivot.matrixWorld.clone().invert(), wb = new THREE.Box3(); boxOf(m, wb);
   const lb = new THREE.Box3(), v = new THREE.Vector3();
   for (let i = 0; i < 8; i++) { v.set(i & 1 ? wb.max.x : wb.min.x, i & 2 ? wb.max.y : wb.min.y, i & 4 ? wb.max.z : wb.min.z).applyMatrix4(inv); lb.expandByPoint(v); }
   const sz = lb.getSize(new THREE.Vector3()), c = lb.getCenter(new THREE.Vector3());
   let dir = A.dir; if (dir === 'auto') dir = sz.z >= sz.x ? '+z' : '+x';
-  const axis = dir[1], sign = dir[0] === '+' ? 1 : -1;   // 機首の向き
+  const axis = dir[1], sign = dir[0] === '+' ? 1 : -1;
   const fwd = new THREE.Vector3(axis === 'x' ? sign : 0, 0, axis === 'z' ? sign : 0), side = new THREE.Vector3(axis === 'z' ? 1 : 0, 0, axis === 'x' ? 1 : 0);
-  const Lm = axis === 'z' ? sz.z : sz.x, Wm = axis === 'z' ? sz.x : sz.z, Hm = sz.y;
-  const rear = c.clone().addScaledVector(fwd, -Lm / 2 + A.z * Lm).addScaledVector(side, A.x * Wm); rear.y += A.y * Hm;
+  return { c, fwd, side, Lm: axis === 'z' ? sz.z : sz.x, Wm: axis === 'z' ? sz.x : sz.z, Hm: sz.y };
+}
+// ノズルの中心（双発なら2つの真ん中）: pivot の中の座標
+function abRear(m) {
+  const A = m.ab, F = abFrame(m);
+  const r = F.c.clone().addScaledVector(F.fwd, -F.Lm / 2 + A.z * F.Lm).addScaledVector(F.side, A.x * F.Wm); r.y += A.y * F.Hm; return r;
+}
+// 逆に、pivot の中の点から、ノズルの位置の値（外枠に対する割合）を決める
+function abSetFromPoint(m, P) {
+  const A = m.ab, F = abFrame(m), d = P.clone().sub(F.c);
+  A.z = (d.dot(F.fwd) + F.Lm / 2) / F.Lm; A.x = d.dot(F.side) / F.Wm; A.y = d.y / F.Hm;
+}
+function abBuild(m) {
+  const A = m.ab; if (m.abGroup) { m.pivot.remove(m.abGroup); m.abGroup.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); m.abGroup = null; }
+  if (!A || !A.on) return;
+  const { fwd, side, Lm, Wm } = abFrame(m), rear = abRear(m);
   const g = new THREE.Group(); g.userData.stAdd = true; m.abGroup = g;
   const r0 = Lm * 0.028 * A.rad, L0 = Lm * 0.55 * A.len;
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), fwd.clone().negate());   // 炎は後ろ向き
@@ -4805,6 +4820,66 @@ function abBuild(m) {
   }
   m.pivot.add(g);
 }
+// ---- ノズルをタップ（クリック）で合わせる ----
+const abPick = { on: false, m: null, step: 0, p1: null, drag: false, id: null };
+function abPickBadge() {
+  let b = $('abPickBadge');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'abPickBadge';
+    b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 140px);white-space:nowrap;transform:translateX(-50%);z-index:60;background:rgba(20,24,32,.9);color:#fff;padding:8px 12px;border-radius:14px;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.4);max-width:92vw';
+    b.innerHTML = '<span id="abPickTxt"></span><button class="btn" id="abPickEnd" style="padding:4px 12px">完了</button>';
+    document.body.appendChild(b);
+    $('abPickEnd').addEventListener('click', e => { e.stopPropagation(); abPickSet(false); });
+  }
+  const m = abPick.m, twin = m && m.ab.eng === 2;
+  $('abPickTxt').textContent = !twin ? '🎯 燃焼口（ノズル）をタップ・ドラッグ' : abPick.step === 0 ? '🎯 1つ目のノズルをタップ・ドラッグ' : '🎯 2つ目のノズルをタップ・ドラッグ';
+  b.style.display = abPick.on ? 'flex' : 'none';
+}
+function abPickSet(on) {
+  const m = sel && models.includes(sel) ? sel : models[0];
+  if (on && !m) { toast('モデルを読み込んでください', 1500); return; }
+  abPick.on = on; abPick.m = on ? m : null; abPick.step = 0; abPick.p1 = null; abPick.drag = false;
+  if (on) { if (!m.ab) m.ab = Object.assign({}, AB_DEF); if (!m.ab.on) { m.ab.on = true; abBuild(m); }
+    fxOpen = panelOpen = sceneOpen = false; syncPanels(); }
+  abPickBadge(); if (typeof abUI === 'function') abUI();
+}
+// 画面の点 → モデルの表面の点（pivot の中の座標）。当たらなければ null
+function abHit(m, x, y) {
+  ndc.set(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1); raycaster.setFromCamera(ndc, camera);
+  const h = raycaster.intersectObject(m.holder, true).find(i => i.object.visible !== false && !(i.object.userData && i.object.userData.stAdd));
+  if (!h) return null;
+  m.pivot.updateMatrixWorld(true); return h.point.clone().applyMatrix4(m.pivot.matrixWorld.clone().invert());
+}
+// 当たった点に炎を合わせる（双発の1つ目は、2つ目が決まるまで2本を重ねて仮に置く）
+function abPickApply(P) {
+  const m = abPick.m, A = m.ab;
+  if (A.eng === 2 && abPick.step === 1 && abPick.p1) {
+    const F = abFrame(m), mid = abPick.p1.clone().add(P).multiplyScalar(0.5);
+    abSetFromPoint(m, mid); A.gap = Math.min(0.6, Math.abs(abPick.p1.clone().sub(P).dot(F.side)) / F.Wm);
+  } else { abSetFromPoint(m, P); if (A.eng === 2) A.gap = 0; }
+  abBuild(m); if (typeof abUI === 'function') abUI();
+}
+window.addEventListener('pointerdown', e => {
+  if (!abPick.on || e.target !== canvas || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (abPick.id !== null) return;   // 2本目の指は使わない
+  const P = abHit(abPick.m, e.clientX, e.clientY);
+  if (!P) { toast('モデルの上（ノズルのあたり）をタップしてください', 1500); return; }
+  abPick.id = e.pointerId; abPick.drag = true; abPick.last = P; abPickApply(P);
+}, true);
+window.addEventListener('pointermove', e => {
+  if (!abPick.on || !abPick.drag || e.pointerId !== abPick.id) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const P = abHit(abPick.m, e.clientX, e.clientY); if (P) { abPick.last = P; abPickApply(P); }   // モデルから外れた所では、最後に当たった所に留める
+}, true);
+const abPickUp = e => {
+  if (!abPick.on || e.pointerId !== abPick.id) return;
+  e.stopImmediatePropagation(); e.preventDefault(); abPick.id = null; abPick.drag = false;
+  const m = abPick.m;
+  if (m.ab.eng === 2 && abPick.step === 0) { abPick.p1 = abPick.last; abPick.step = 1; abPickBadge(); toast('2つ目のノズルをタップしてください', 1600); return; }
+  saveFX(); abPickSet(false); toast('ノズルの位置を合わせました（細かい調整はスライダーで）', 2000);
+};
+window.addEventListener('pointerup', abPickUp, true); window.addEventListener('pointercancel', abPickUp, true);
 function abTick() {
   const t = performance.now() / 1000;
   for (const m of models) { const g = m.abGroup, A = m.ab; if (!g || !A) continue;
@@ -20084,6 +20159,7 @@ function initFXPanel() {
     $('abOn').addEventListener('change', e => { const m = cur(); if (!m) { e.target.checked = false; toast('モデルを読み込んでください', 1500); return; } m.ab.on = e.target.checked; abBuild(m); abUI();
       if (m.ab.on) toast('噴射炎を付けました。炎が前に出た時は「機首の向き」を変えてください', 2400); });
     for (const [id, k, f, rebuild] of SL) $(id).addEventListener('input', e => { const m = cur(); if (!m) return; m.ab[k] = +e.target.value; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(+e.target.value); if (rebuild) abBuild(m); });
+    $('abPickBtn').addEventListener('click', () => abPickSet(!abPick.on));
     abUI(); fxRefreshers.push(() => abUI());
   }
   // 背景になじませる（UI）
