@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 l（🟡＋写真で落ちる問題を修正）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 m（指で回す・アフターバーナー）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -702,6 +702,24 @@
   <div class="prow"><span>現れる場所</span></div>
   <div class="chips" id="leafWhereChips"></div>
   <div class="pnote">「木の葉の渦」は対象のまわりを木の葉が渦を巻いて舞い上がり、上から外へ舞い散ります。「木の葉隠れ」は葉が集まって選んだモデルを包み、ぱっと散ると同時に消えます。「消えている秒数」たつと、ふたたび葉が渦を巻いて集まり、その中から現れます。「現れる場所」を「となりへ瞬身」にすると、左右どちらかの少し離れた所に現れます。</div>
+  <h4>🔥 アフターバーナー（ジェットの噴射炎）</h4>
+  <div class="pnote" style="margin-top:0">選択中のモデル（戦闘機など）の後ろに、ジェットエンジンの噴射炎を付けます。単発・双発、出力、炎の長さ・太さ・色、ショックダイヤモンド（炎の中の明るい輪）を調整できます。</div>
+  <div class="prow"><label><input type="checkbox" id="abOn"> 選択中のモデルに噴射炎を付ける</label></div>
+  <div class="chips" id="abEngChips"></div>
+  <div class="chips" id="abModeChips"></div>
+  <div class="prow"><span>出力（スロットル）</span><input type="range" id="abPow" min="0" max="1.5" step="0.01"><output id="oAbPow"></output></div>
+  <div class="prow"><span>炎の長さ</span><input type="range" id="abLen" min="0.1" max="4" step="0.01"><output id="oAbLen"></output></div>
+  <div class="prow"><span>炎の太さ（ノズルの大きさ）</span><input type="range" id="abRad" min="0.2" max="3" step="0.01"><output id="oAbRad"></output></div>
+  <div class="prow"><span>ショックダイヤモンド</span><input type="range" id="abShock" min="0" max="1" step="0.01"><output id="oAbShock"></output></div>
+  <div class="prow"><span>ゆらぎ</span><input type="range" id="abFlick" min="0" max="1" step="0.01"><output id="oAbFlick"></output></div>
+  <div class="prow"><span>炎の色（温度）</span><input type="range" id="abTemp" min="0" max="1" step="0.01"><output id="oAbTemp"></output></div>
+  <div class="subh">ノズルの位置</div>
+  <div class="chips" id="abDirChips"></div>
+  <div class="prow"><span>ノズルの間隔（双発）</span><input type="range" id="abGap" min="0" max="0.6" step="0.005"><output id="oAbGap"></output></div>
+  <div class="prow"><span>ノズルの高さ</span><input type="range" id="abY" min="-0.5" max="0.5" step="0.005"><output id="oAbY"></output></div>
+  <div class="prow"><span>ノズルの前後</span><input type="range" id="abZ" min="-0.5" max="0.5" step="0.005"><output id="oAbZ"></output></div>
+  <div class="prow"><span>ノズルの左右</span><input type="range" id="abX" min="-0.5" max="0.5" step="0.005"><output id="oAbX"></output></div>
+  <div class="pnote">「機首の向き」は、モデルの前（機首）がどちらを向いているかです。炎は反対側（後ろ）に出ます。ノズルの位置は、モデルの外枠の後ろの面の中心からのずれ（外枠の大きさに対する割合）で、間隔・高さ・前後・左右で実機のノズルに合わせます。<b>ミリタリー</b>＝アフターバーナーなしの最大出力（うすい青い炎・短い）、<b>アフターバーナー</b>＝燃料を追加で燃やした長く明るい炎（オレンジ〜青白・ショックダイヤモンド）。出力のつまみで炎の勢いを連続して変えられます。</div>
   <h4>🛤️ ウォークスルー（道を決めて動かす）</h4>
   <div class="chips">
     <button class="chip" id="wkSetBtn">✏️ 道を決める（画面をタップ）</button>
@@ -2150,6 +2168,7 @@ function selectModel(m) {
   refreshUI();
   syncVideoUI();
   if (typeof miRefresh === 'function') miRefresh();
+  if (typeof abUI === 'function') abUI();
 }
 
 function refreshUI() {
@@ -4730,7 +4749,73 @@ let lutTex = null, lutName = '';   // 読み込んだLUT
 let composerCompat = null;
 let ppLoading = null;
 
+// ---- アフターバーナー（ジェットの噴射炎）: モデルの後ろに、光る円すいの炎を付ける ----
+const AB_DEF = { on: false, eng: 2, mode: 'ab', pow: 1, len: 1, rad: 1, shock: 0.6, flick: 0.4, temp: 0.5, dir: 'auto', gap: 0.12, y: 0, z: 0, x: 0 };
+const AB_VS = `varying vec3 vP; varying vec3 vN; varying vec3 vV; void main(){ vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
+const AB_FS = `uniform float uT, uPow, uShock, uFlick, uTemp, uAB, uCore; varying vec3 vP; varying vec3 vN; varying vec3 vV;
+  float h1(float x){ return fract(sin(x * 127.1) * 43758.5453); }
+  float n1(float x){ float i = floor(x), f = fract(x); return mix(h1(i), h1(i + 1.0), f * f * (3.0 - 2.0 * f)); }
+  void main(){
+    float t = clamp(vP.y, 0.0, 1.0);   // 0 = ノズル、1 = 炎の先
+    float rim = pow(abs(dot(normalize(vN), normalize(vV))), 1.4);   // ふちほど透ける（立体的な炎）
+    float fl = 1.0 + uFlick * (n1(uT * 23.0 + t * 6.0) - 0.5) * 0.9;
+    float len = smoothstep(1.0, 0.15, t / max(0.05, fl));
+    // ショックダイヤモンド: 炎の前の方に並ぶ明るい輪
+    float sd = uShock * uAB * pow(max(0.0, sin(t * 6.2831 * 4.5 - 0.8)), 6.0) * smoothstep(0.75, 0.05, t);
+    vec3 hot = mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.95, 0.85), uTemp);       // ノズルのすぐ後ろ（白に近い）
+    vec3 mid = mix(vec3(1.0, 0.45, 0.12), vec3(0.95, 0.55, 0.35), uTemp);      // 炎のなかほど（オレンジ）
+    vec3 tail = mix(vec3(0.9, 0.2, 0.05), vec3(0.6, 0.2, 0.5), uTemp);          // 先（赤）
+    vec3 blue = vec3(0.35, 0.55, 1.0);
+    vec3 col = mix(mix(hot, mid, smoothstep(0.0, 0.35, t)), tail, smoothstep(0.35, 1.0, t));
+    col = mix(blue * 1.2, col, uAB);   // ミリタリー（バーナーなし）は青い炎
+    float a = len * rim * (0.55 + 0.45 * uCore) * uPow;
+    col = col * (1.0 + uCore * 0.6) + vec3(1.0, 0.95, 0.85) * sd * 1.6;
+    // 明るい背景でも色が見えるよう、後ろを少し隠してから炎の色を足す（光る炎の重ね方）
+    gl_FragColor = vec4(col * a * 1.25, a * mix(0.45, 0.25, uCore));
+  }`;
+function abMat(core) {
+  return new THREE.ShaderMaterial({ vertexShader: AB_VS, fragmentShader: AB_FS, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, side: THREE.DoubleSide, toneMapped: false,
+    uniforms: { uT: { value: 0 }, uPow: { value: 1 }, uShock: { value: 0.6 }, uFlick: { value: 0.4 }, uTemp: { value: 0.5 }, uAB: { value: 1 }, uCore: { value: core ? 1 : 0 } } });
+}
+function abBuild(m) {
+  const A = m.ab; if (m.abGroup) { m.pivot.remove(m.abGroup); m.abGroup.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); m.abGroup = null; }
+  if (!A || !A.on) return;
+  // モデルの外枠を、pivot の中の向きで測る
+  m.pivot.updateMatrixWorld(true); const inv = m.pivot.matrixWorld.clone().invert(), wb = new THREE.Box3(); boxOf(m, wb);
+  const lb = new THREE.Box3(), v = new THREE.Vector3();
+  for (let i = 0; i < 8; i++) { v.set(i & 1 ? wb.max.x : wb.min.x, i & 2 ? wb.max.y : wb.min.y, i & 4 ? wb.max.z : wb.min.z).applyMatrix4(inv); lb.expandByPoint(v); }
+  const sz = lb.getSize(new THREE.Vector3()), c = lb.getCenter(new THREE.Vector3());
+  let dir = A.dir; if (dir === 'auto') dir = sz.z >= sz.x ? '+z' : '+x';
+  const axis = dir[1], sign = dir[0] === '+' ? 1 : -1;   // 機首の向き
+  const fwd = new THREE.Vector3(axis === 'x' ? sign : 0, 0, axis === 'z' ? sign : 0), side = new THREE.Vector3(axis === 'z' ? 1 : 0, 0, axis === 'x' ? 1 : 0);
+  const Lm = axis === 'z' ? sz.z : sz.x, Wm = axis === 'z' ? sz.x : sz.z, Hm = sz.y;
+  const rear = c.clone().addScaledVector(fwd, -Lm / 2 + A.z * Lm).addScaledVector(side, A.x * Wm); rear.y += A.y * Hm;
+  const g = new THREE.Group(); g.userData.stAdd = true; m.abGroup = g;
+  const r0 = Lm * 0.028 * A.rad, L0 = Lm * 0.55 * A.len;
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), fwd.clone().negate());   // 炎は後ろ向き
+  const n = A.eng === 1 ? [0] : [-0.5, 0.5];
+  for (const k of n) {
+    const pos = rear.clone().addScaledVector(side, k * A.gap * Wm);
+    for (const core of [false, true]) {
+      const geo = new THREE.CylinderGeometry(core ? r0 * 0.45 : r0 * 0.75, core ? r0 * 0.75 : r0, 1, 32, 24, true); geo.translate(0, 0.5, 0);   // 0〜1 の高さ（ノズル→先）
+      const mesh = new THREE.Mesh(geo, abMat(core)); mesh.position.copy(pos); mesh.quaternion.copy(q); mesh.userData.abL = L0 * (core ? 0.55 : 1);
+      mesh.scale.set(1, mesh.userData.abL, 1); mesh.userData.stAdd = true; mesh.renderOrder = 950; mesh.frustumCulled = false; mesh.raycast = () => {}; mesh.castShadow = mesh.receiveShadow = false;
+      g.add(mesh);
+    }
+  }
+  m.pivot.add(g);
+}
+function abTick() {
+  const t = performance.now() / 1000;
+  for (const m of models) { const g = m.abGroup, A = m.ab; if (!g || !A) continue;
+    const isAB = A.mode === 'ab' ? 1 : 0, P = A.pow;
+    const lenK = (isAB ? 1 : 0.5) * (0.35 + 0.65 * Math.min(1.5, P)) * (1 + A.flick * 0.06 * Math.sin(t * 37) * Math.sin(t * 13.3));
+    for (const o of g.children) { const u = o.material.uniforms; u.uT.value = t; u.uPow.value = Math.min(1.4, P) * (isAB ? 1 : 0.9); u.uShock.value = A.shock * Math.min(1, P); u.uFlick.value = A.flick; u.uTemp.value = A.temp; u.uAB.value = isAB;
+      o.scale.y = o.userData.abL * lenK; const w = isAB ? 1 + 0.15 * Math.min(1, P) : 0.8; o.scale.x = o.scale.z = w; }
+  }
+}
 function renderFrame(dt) {
+  if (models.some(m => m.abGroup)) abTick();
   if (typeof studio !== 'undefined' && studio.on && stuQuadActive()) { stuRenderQuad(); if (recCopy) recCopy(); return; }
   if (typeof studio !== 'undefined' && studio.on && stuViewMaxActive()) { stuRenderOrthoMax(); if (recCopy) recCopy(); return; }   // 4画面（画面だけ。書き出し・録画は1画面）
   if (usePP && composer) {
@@ -11216,6 +11301,7 @@ function stuSetDrag(mode) {
   const c = $('stDragBtn'); if (c) { c.textContent = '画面ドラッグ: ' + (mode === 'model' ? '✋ モデルを動かす' : '👁 視点を回す'); c.classList.toggle('on', mode === 'model'); }
   { const y = $('stMoveYFloat'); if (y) { y.style.display = studio.on && mode === 'model' ? '' : 'none'; if (mode !== 'model' && studio.moveY) { studio.moveY = false; y.classList.remove('on'); y.style.background = ''; } } }
   for (const b of document.querySelectorAll('.moveYN')) b.style.display = studio.on && mode === 'model' && studio.moveY ? '' : 'none';
+  { const r = $('stRotFloat'); if (r) r.style.display = studio.on && mode === 'model' ? '' : 'none'; if (mode !== 'model') studio.rotMode = false; if (window.stuRotSync) window.stuRotSync(); }
 }
 function stuResetPose() {
   if (!studio.pose0) return;
@@ -11256,12 +11342,12 @@ function stuPointer() {
     }
     if (studio.drag === 'model') {
       // パソコン: 右ボタンを押しながら左右に動かす＝その場で回す。Shift＋ドラッグ＝上下に動かす（床より下にも）
-      if ((pts2.size === 1 && p.mouse && (p.btn === 2 || p.shift || e.shiftKey)) || (studio.moveY && (pts2.size === 1 || e.isPrimary))) {
+      if ((pts2.size === 1 && p.mouse && (p.btn === 2 || p.shift || e.shiftKey)) || ((studio.moveY || studio.rotMode) && (pts2.size === 1 || e.isPrimary))) {
         const m = stuDragTarget();
         if (m) { stuFreezeFrame();
-          if (p.mouse && p.btn === 2) {
+          if ((p.mouse && p.btn === 2) || studio.rotMode) {
             // 右ドラッグで回す。X・Y・Zのキーを押しながら＝その軸だけで回す（CGソフトと同じ）。キーなし＝左右でY軸、上下で「画面の横向きの水平軸」（機首を上げ下げ）
-            const k = studio.rotKey, Q = (ax, a) => new THREE.Quaternion().setFromAxisAngle(ax, a);
+            const k = studio.rotKey || (studio.rotMode && studio.rotAxis !== 'free' ? studio.rotAxis : null), Q = (ax, a) => new THREE.Quaternion().setFromAxisAngle(ax, a);
             if (k === 'x') stuRotModel(m, Q(new THREE.Vector3(1, 0, 0), (dy + dx) * 0.01));
             else if (k === 'y') stuRotModel(m, Q(new THREE.Vector3(0, 1, 0), (dx + dy) * 0.01));
             else if (k === 'z') stuRotModel(m, Q(new THREE.Vector3(0, 0, 1), -(dx + dy) * 0.01));
@@ -19316,6 +19402,7 @@ function updateFxButtons(force) {
       for (const id of ['stDragFloatBtn', 'stViewResetFloat', 'stGuideFloat', 'stQuadFloat']) { const b = $(id); if (b) b.style.display = studio.on ? '' : 'none'; }
       { const b = $('stMoveYFloat'); if (b) b.style.display = studio.on && studio.drag === 'model' ? '' : 'none'; }
       for (const b of document.querySelectorAll('.moveYN')) b.style.display = studio.on && studio.drag === 'model' && studio.moveY ? '' : 'none';
+      { const r = $('stRotFloat'); if (r) r.style.display = studio.on && studio.drag === 'model' ? '' : 'none'; }
       stuDragWrapPlace(); } }
   { const sb = $('stShut'); if (sb) sb.style.display = studio.on && !studio.exporting && fx.stShutFloat ? 'flex' : 'none'; }
   setBtn('stBtn', studio.on ? '📸 スタジオ撮影をやめる（カメラ映像に戻す）' : '📸 スタジオ撮影にする', studio.on ? 'on' : '');
@@ -19664,7 +19751,7 @@ function syncPanelCtl() {
 const FX_TABS = [
   { id: 'all', name: '⭐ すべて', keys: [] },
   { id: 'atk', name: '⚔️ 技・攻撃', keys: ['🔆', '🗡', '🚀', '🛡', '💠', '💥', '⚡', '🔥 画像を燃やす', '💢'] },
-  { id: 'nin', name: '🥷 術・動き', keys: ['🍃', '👥', '🛤️', '🎬 登場', '🎬 演出', '🧍'] },
+  { id: 'nin', name: '🥷 術・動き', keys: ['🍃', '👥', '🔥 アフター', '🛤️', '🎬 登場', '🎬 演出', '🧍'] },
   { id: 'nat', name: '🌦 自然・空', keys: ['💧', '🔥 炎', '❄️', '🌌', '🪐', '🏖', '🐠'] },
   { id: 'look', name: '🎬 レンダリング', keys: ['📸', '🎨', '🌟', '🎞️', '📽️'] },
   { id: 'snd', name: '🔊 音・設定', keys: ['🔊', '🎵', '🎥', '🛠'] },
@@ -19979,6 +20066,26 @@ function initFXPanel() {
   chipRow2('stPlateFitChips', { contain: '全体が入る（書き出しの大きさに合わせる）', cover: '枠いっぱい（はみ出しは切る）', manual: '手動で拡大・縮小・移動' }, 'stPlateFit'); $('stPlateFitChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0));
   bind('fxStPlateZoom', 'stPlateZoom', v => (+v).toFixed(2) + '倍', () => {}); bind('fxStPlateX', 'stPlateX', v => (+v).toFixed(2), () => {}); bind('fxStPlateY', 'stPlateY', v => (+v).toFixed(2), () => {});
   chipRow2('stPanoChips', STU_PANO, 'stPano');
+  // アフターバーナー（UI）: 選択中のモデルの設定を出し入れする
+  {
+    const cur = () => { const m = sel && models.includes(sel) ? sel : models[0]; if (m && !m.ab) m.ab = Object.assign({}, AB_DEF); return m; };
+    const chips = (id, opts, key) => { const box = $(id); box.innerHTML = ''; const m = cur(); for (const [k, t] of opts) { const b = document.createElement('button'); b.className = 'chip' + (m && String(m.ab[key]) === String(k) ? ' on' : ''); b.textContent = t;
+      b.addEventListener('click', () => { const mm = cur(); if (!mm) { toast('モデルを読み込んでください', 1500); return; } mm.ab[key] = k; if (key !== 'mode') abBuild(mm); abUI(); }); box.appendChild(b); } };
+    const SL = [['abPow', 'pow', v => Math.round(v * 100) + '%', false], ['abLen', 'len', v => (+v).toFixed(2) + '倍', false], ['abRad', 'rad', v => (+v).toFixed(2) + '倍', true], ['abShock', 'shock', v => Math.round(v * 100) + '%', false],
+      ['abFlick', 'flick', v => Math.round(v * 100) + '%', false], ['abTemp', 'temp', v => v < 0.33 ? '青白い（高温）' : v < 0.66 ? 'ふつう' : 'オレンジ（低め）', false],
+      ['abGap', 'gap', v => Math.round(v * 100) + '%', true], ['abY', 'y', v => Math.round(v * 100) + '%', true], ['abZ', 'z', v => Math.round(v * 100) + '%', true], ['abX', 'x', v => Math.round(v * 100) + '%', true]];
+    window.abUI = () => {
+      const m = cur(); $('abOn').checked = !!(m && m.ab.on);
+      chips('abEngChips', [[1, '✈️ 単発（エンジン1つ）'], [2, '✈️✈️ 双発（エンジン2つ）']], 'eng');
+      chips('abModeChips', [['mil', '🔵 ミリタリー（バーナーなし）'], ['ab', '🔥 アフターバーナー']], 'mode');
+      chips('abDirChips', [['auto', '機首の向き：自動'], ['+z', '＋Z'], ['-z', '－Z'], ['+x', '＋X'], ['-x', '－X']], 'dir');
+      for (const [id, k, f] of SL) { const v = m ? m.ab[k] : AB_DEF[k]; $(id).value = v; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(v); }
+    };
+    $('abOn').addEventListener('change', e => { const m = cur(); if (!m) { e.target.checked = false; toast('モデルを読み込んでください', 1500); return; } m.ab.on = e.target.checked; abBuild(m); abUI();
+      if (m.ab.on) toast('噴射炎を付けました。炎が前に出た時は「機首の向き」を変えてください', 2400); });
+    for (const [id, k, f, rebuild] of SL) $(id).addEventListener('input', e => { const m = cur(); if (!m) return; m.ab[k] = +e.target.value; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(+e.target.value); if (rebuild) abBuild(m); });
+    abUI(); fxRefreshers.push(() => abUI());
+  }
   // 背景になじませる（UI）
   {
     const pct = v => Math.round(v * 100) + '%';
@@ -20365,6 +20472,18 @@ function initFXPanel() {
     yb.addEventListener('click', e => { e.stopPropagation(); studio.moveY = !studio.moveY; yb.classList.toggle('on', studio.moveY); yb.style.background = studio.moveY ? 'rgba(60,140,255,.85)' : '';
       toast(studio.moveY ? '上下（Y軸）に動かします：上下にドラッグ（もう一度押すと床の上の移動に戻ります）' : '床の上で動かします', 1800); });
     yb.addEventListener('pointerdown', e => e.stopPropagation());
+    // ⟳ 回す（指で回す）: オンの間は1本指のドラッグで回す。左右＝Y軸、上下＝機首の上げ下げ。軸のボタン（自由・X・Y・Z）で1つの軸に限れる
+    studio.rotAxis = 'free';
+    const rb = document.createElement('button'); rb.id = 'stRotFloat'; rb.className = 'btn'; rb.title = '指（ドラッグ）でモデルを回す';
+    rb.innerHTML = '<svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>回す</span>';
+    const axBtns = ['free', 'x', 'y', 'z'].map(a => { const b = document.createElement('button'); b.className = 'btn x rotAx'; b.dataset.ax = a; b.textContent = a === 'free' ? '自由' : a.toUpperCase(); b.style.display = 'none'; if (a === 'free') { b.style.width = 'auto'; b.style.padding = '0 8px'; }
+      b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); studio.rotAxis = a; rotSync(); toast(a === 'free' ? '自由に回します（左右＝Y軸、上下＝機首の上げ下げ）' : a.toUpperCase() + '軸だけで回します', 1400); }); return b; });
+    const rotSync = () => { rb.style.background = studio.rotMode ? 'rgba(60,140,255,.85)' : ''; for (const b of axBtns) { b.style.display = studio.on && studio.drag === 'model' && studio.rotMode ? '' : 'none'; b.style.background = studio.rotAxis === b.dataset.ax ? 'rgba(60,140,255,.85)' : ''; } };
+    window.stuRotSync = rotSync;
+    rb.addEventListener('pointerdown', e => e.stopPropagation());
+    rb.addEventListener('click', e => { e.stopPropagation(); studio.rotMode = !studio.rotMode; if (studio.rotMode && studio.moveY) yb.click(); rotSync();
+      toast(studio.rotMode ? '指のドラッグで回します（X・Y・Zのボタンで軸を限れます。もう一度押すと移動に戻ります）' : '床の上で動かします', 2000); });
+    yb.addEventListener('click', () => { if (studio.moveY && studio.rotMode) { studio.rotMode = false; rotSync(); } });
     // ▲▼: 上下（Y）の時だけ出る。押している間、真上・真下に動き続ける（ドラッグが苦手な時や、細かく合わせたい時に）
     const nudge = (dir, lbl) => { const b = document.createElement('button'); b.className = 'btn x moveYN'; b.textContent = lbl; b.title = dir > 0 ? '真上へ（押している間）' : '真下へ（押している間）'; b.style.display = 'none';
       let t = null, t0 = 0, tl = 0; const stop = () => { if (t) { cancelAnimationFrame(t); t = null; } };
@@ -20415,7 +20534,7 @@ function initFXPanel() {
     grip.addEventListener('pointerup', gEnd); grip.addEventListener('pointercancel', gEnd);
     for (const b of [fb, cb, gb, qb]) b.addEventListener('pointerdown', e => e.stopPropagation());
     cb.title = '選んだモデルを原点（0,0,0）に戻す（上面などでは原点を中心に）'; fb.title = '画面ドラッグ: 視点を回す／モデルを動かす';
-    wrap.appendChild(grip); wrap.appendChild(fb); wrap.appendChild(yb); wrap.appendChild(nUp); wrap.appendChild(nDn); wrap.appendChild(cb); wrap.appendChild(vb); wrap.appendChild(gb); wrap.appendChild(qb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
+    wrap.appendChild(grip); wrap.appendChild(fb); wrap.appendChild(yb); wrap.appendChild(nUp); wrap.appendChild(nDn); wrap.appendChild(rb); for (const b of axBtns) wrap.appendChild(b); wrap.appendChild(cb); wrap.appendChild(vb); wrap.appendChild(gb); wrap.appendChild(qb); wrap.appendChild(xb); document.body.appendChild(wrap); fb.addEventListener('click', e => { e.stopPropagation(); stuSetDrag(studio.drag === 'model' ? 'view' : 'model'); toast(studio.drag === 'model' ? '✋ モデルを動かす: 1本指＝床の上を移動（写真の床に沿う）、2本指 ひねり＝向き／つまむ＝大きさ、タップ＝動かすモデルを選ぶ' : '👁 視点を回す: ドラッグでカメラが回り込みます', 2600); }); }
   stuSetDrag('view');
   $('stCenterBtn').addEventListener('click', () => { if (!studio.on) setStudio(true); stuCenterModel(); });
   chipRow2('stMoveSpdChips', { slow: '🐢 ゆっくり', mid: 'ふつう', fast: '🐇 速い（指にぴったり）' }, 'stMoveSpd');
