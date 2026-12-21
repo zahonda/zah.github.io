@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 c（大きさを共通に・2D画像の背景）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 d（写真の背景の名前・自動は2D画像）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -8480,7 +8480,7 @@ function rfBlip() {
 // 3Dソフトのように、カメラ映像の代わりに背景（単色・グラデーション・ホリゾント・360°写真）を置き、
 // キー・フィル・リムの3灯と環境光（映り込み）で照らし、カメラをモデルのまわりに回して、
 // 高解像度の静止画（透明背景も可）と、1コマずつ描くなめらかなターンテーブル動画を書き出す
-const STU_BG = { solid: '⬛ 単色', grad: '🌫 グラデーション', cyc: '🏛 ホリゾント（床と壁がつながる）', hdri: '🌐 360°写真', camera: '📷 カメラ映像' };
+const STU_BG = { solid: '⬛ 単色', grad: '🌫 グラデーション', cyc: '🏛 ホリゾント（床と壁がつながる）', hdri: '🖼 写真（360°・パノラマ・2D画像）', camera: '📷 カメラ映像' };
 const STU_STILL = { screen2: '画面×2', hd: '1280×720', hdv: '720×1280', fhd: '1920×1080', fhdv: '1080×1920', sq: '2048×2048', uhd: '3840×2160', uhdv: '2160×3840' };
 const STU_VID = { hd: '1280×720', fhd: '1920×1080', fhdv: '1080×1920', sq: '1080×1080', uhd: '3840×2160' };
 const STU_SIZE = { fhd: [1920, 1080], fhdv: [1080, 1920], sq: [2048, 2048], uhd: [3840, 2160], uhdv: [2160, 3840], hd: [1280, 720], hdv: [720, 1280] };
@@ -9712,7 +9712,7 @@ studio.pano = { mode: 'sphere', H: 360, asp: 0.5, top: new THREE.Color(0.3, 0.3,
 const STU_PANO = { auto: '自動', sphere: '🌐 全天球（360°カメラ）', cyl: '🎞 パノラマ（円筒）', flat: '🏞 普通の写真（遠くの景色として）', plate: '🖼 2D画像（画面にそのまま貼る）' };
 function stuPanoAuto() {   // 縦横比から、全天球／パノラマ／普通の写真を見分ける
   const a = 1 / studio.pano.asp;
-  return studio.hdrIsHDR || Math.abs(a - 2) < 0.06 ? 'sphere' : a > 2.2 ? 'cyl' : 'flat';
+  return studio.hdrIsHDR || Math.abs(a - 2) < 0.06 ? 'sphere' : a > 2.2 ? 'cyl' : 'plate';   // 普通の縦横比の写真は、画面にそのまま貼る2D画像に
 }
 function stuPanoAutoH(mode) {   // 写真の横の広さ（度）の目安: パノラマは縦の画角を約65°とみて、普通の写真は約65°
   const a = 1 / studio.pano.asp;
@@ -9780,7 +9780,7 @@ async function stuLoadHDRI(file) {
     stuPanoUpdate(); P.dirty = false; stuPanoEnv();
     fx.stBg = 'hdri'; saveFX(); refreshFXPanel(); updateFxButtons(true);
     const m = studio.pano.mode;
-    toast('写真を読み込みました（' + (m === 'sphere' ? '全天球' : m === 'cyl' ? 'パノラマ・円筒' : '普通の写真') + 'として貼りました）', 2200);
+    toast('写真を背景にしました（貼り方：' + (m === 'sphere' ? '全天球' : m === 'cyl' ? 'パノラマ・円筒' : m === 'plate' ? '2D画像・画面にそのまま' : '普通の写真・遠くの景色') + '）。貼り方は下で変えられます', 2600);
   } catch (e) { toast('写真を読み込めませんでした: ' + (e.message || e), 3000); }
   finally { URL.revokeObjectURL(url); }
 }
@@ -18928,14 +18928,14 @@ function updateFxButtons(force) {
     // 写真の貼り方は、写真を読み込む前でも選べる（先に「普通の写真」を選んでから読み込める）。.hdr は全天球に決まっているので選べない
     for (const id of ['stHdrRow0', 'stPanoChips']) { const r = $(id); if (r) r.classList.toggle('dis', ok && studio.hdrIsHDR); }
     { const r = $('stHdrClr'); if (r) r.classList.toggle('dis', !ok); }
-    { const n = $('stPanoNote'); if (n) n.textContent = ok && studio.hdrIsHDR ? '.hdr の写真は全天球（360°カメラ）として貼ります（貼り方は選べません）' : '「🖼 2D画像」＝引き伸ばさずに画面にそのまま貼る（CGソフトの背景画像と同じ。カメラを回しても動かない）。「🏞 普通の写真」＝遠くの景色として周りに貼る（カメラを回すと景色も回る）。横長のパノラマは「🎞 パノラマ」、360°カメラの写真は「🌐 全天球」。「自動」は写真の縦横の比から選びます（2D画像は選びません）。読み込む前に選んでもかまいません。'; }
+    { const n = $('stPanoNote'); if (n) n.textContent = ok && studio.hdrIsHDR ? '.hdr の写真は全天球（360°カメラ）として貼ります（貼り方は選べません）' : '「🖼 2D画像」＝引き伸ばさずに画面にそのまま貼る（CGソフトの背景画像と同じ。カメラを回しても動かない）。「🏞 普通の写真」＝遠くの景色として周りに貼る（カメラを回すと景色も回る）。横長のパノラマは「🎞 パノラマ」、360°カメラの写真は「🌐 全天球」。「自動」は写真の縦横の比から選びます（360°写真の比なら全天球、とても横長ならパノラマ、それ以外は2D画像）。読み込む前に選んでもかまいません。'; }
     const plate = studio.pano.mode === 'plate' || (!ok && fx.stPano === 'plate');
     for (const id of ['stHdrRow4', 'stHdrRow5']) { const r = $(id); if (r) { r.classList.toggle('dis', !ok || sph); r.hidden = plate; } }
     { const b = $('stPlateBox'); if (b) b.hidden = !plate; for (const id of ['stPlateZRow', 'stPlateXRow', 'stPlateYRow']) { const r = $(id); if (r) r.classList.toggle('dis', fx.stPlateFit !== 'manual'); } }
     { const r = $('stHdrRow2'); if (r && plate) r.classList.add('dis'); }
     const ph = $('oStPanoH'); if (ph && !(fx.stPanoH > 0)) ph.textContent = '自動' + (ok ? ' ' + stuPanoAutoH(studio.pano.mode) + '°' : '');
     const r3 = $('stHdrRow3'); if (r3) r3.classList.toggle('dis', !ok);
-    const h = $('stHdrHint'); if (h) h.textContent = !ok ? '↑「背景の写真を読み込む」で写真（360°・パノラマ・普通の写真）を読み込むと、ぼかし・回転・映り込みが使えます（背景は「🌐 360°写真」に切り替わります）' : !show ? 'ぼかしと回転は、背景が「🌐 360°写真」の時に使えます（映り込みはどの背景でも使えます）' : 'ぼかしで背景の写真だけをぼかし（モデルはくっきり）、回転で写真をぐるっと回します（映り込みもいっしょに回ります）。iPadのパノラマや普通の写真は「パノラマ（円筒）」「普通の写真」で貼ると、上下に引き伸ばされず、はみ出した所は写真のふちの色でうめます。横の広さを小さくすると写真が小さく（遠く）、大きくすると大きく写ります'; }
+    const h = $('stHdrHint'); if (h) h.textContent = !ok ? '↑「背景の写真を読み込む」で写真（360°・パノラマ・普通の写真）を読み込むと、ぼかし・回転・映り込みが使えます（背景は「🖼 写真」に切り替わります）' : !show ? 'ぼかしと回転は、背景が「🖼 写真」の時に使えます（映り込みはどの背景でも使えます）' : 'ぼかしで背景の写真だけをぼかし（モデルはくっきり）、回転で写真をぐるっと回します（映り込みもいっしょに回ります）。iPadのパノラマや普通の写真は「パノラマ（円筒）」「普通の写真」で貼ると、上下に引き伸ばされず、はみ出した所は写真のふちの色でうめます。横の広さを小さくすると写真が小さく（遠く）、大きくすると大きく写ります'; }
   { const fb = $('stDragWrap'); if (fb) {
       // 普段のAR画面でも、モデルがあれば「中心」だけ出す（視点・ガイド・4画面はスタジオ撮影の時だけ）
       const ar = !studio.on && models.length > 0 && !capturing && !(typeof recorder !== 'undefined' && recorder && recorder.state === 'recording');
