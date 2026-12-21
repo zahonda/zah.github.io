@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 i（右ドラッグでX・Y・Z軸に回す）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 j（🟡の静止画に前のレイヤーも）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -991,7 +991,7 @@
     <div class="prow"><span>不透明度</span><input type="range" id="layerOp" min="0" max="1" step="0.01"><output id="oLayerOp"></output></div>
     <div class="chips"><button class="chip" id="layerUp">▲ 手前へ</button><button class="chip" id="layerDn">▼ 奥へ</button><button class="chip" id="layerHide">👁 隠す</button><button class="chip" id="layerDel">🗑 消す</button></div>
   </div>
-  <div class="pnote">背景の写真の上に、2D画像を何枚でも重ねられます（PNGの透明な部分は透けます）。どれも書き出しの枠に、引き伸ばさずに貼ります。「モデルの後ろ」は背景として、「モデルの前」は前景（額縁・文字・手前の葉など）として重なります。並びは下のボタンが手前です。「✋ 画面で動かす」をオンにすると、選んだ画像（背景の写真も選べます）を、ドラッグで移動、2本指でつまむ（パソコンはホイール）と拡大・縮小できます（その間はモデルや視点は動きません）。重ねた画像はアプリを開いている間だけで、🟡の光の計算では「モデルの後ろ」の画像だけが入ります。</div>
+  <div class="pnote">背景の写真の上に、2D画像を何枚でも重ねられます（PNGの透明な部分は透けます）。どれも書き出しの枠に、引き伸ばさずに貼ります。「モデルの後ろ」は背景として、「モデルの前」は前景（額縁・文字・手前の葉など）として重なります。並びは下のボタンが手前です。「✋ 画面で動かす」をオンにすると、選んだ画像（背景の写真も選べます）を、ドラッグで移動、2本指でつまむ（パソコンはホイール）と拡大・縮小できます（その間はモデルや視点は動きません）。重ねた画像はアプリを開いている間だけで、🟡の光の計算の静止画にも、「モデルの後ろ」「モデルの前」の両方が入ります（🟡の動画には「モデルの後ろ」だけ）。</div>
   <div class="prow" id="stHdrRow4"><span>写真の横の広さ</span><input type="range" id="fxStPanoH" min="0" max="360" step="5"><output id="oStPanoH"></output></div>
   <div class="prow" id="stHdrRow5"><span>写真の上下位置</span><input type="range" id="fxStPanoV" min="-60" max="60" step="1"><output id="oStPanoV"></output></div>
   <div class="prow" id="stHdrRow1"><span>360°写真のぼかし</span><input type="range" id="fxStBlur" min="0" max="1" step="0.02"><output id="oStBlur"></output></div>
@@ -8695,6 +8695,17 @@ function stuLayerMesh(L) {
   mesh.onBeforeRender = (r, sc, cam) => { const u = m.uniforms; if (studio.bgFreeze) return; stuPlateU(u, cam, L.asp, L.fit, L.zoom, L.x, L.y); u.uOp.value = L.op; u.uOn.value = cam.isPerspectiveCamera ? 1 : 0; };
   return mesh;
 }
+// 重ねた画像を2Dの絵に描く（書き出しの枠＝絵の全体。画面の貼り方と同じ計算）
+function stuLayersDraw2D(g, W, H, list) {
+  const FA = W / H;
+  for (const L of list) {
+    const img = L.tex && L.tex.image; if (!img) continue;
+    const IA = L.asp, h = L.fit === 'cover' ? Math.max(1, FA / IA) : Math.min(1, FA / IA) * (L.fit === 'manual' ? L.zoom : 1), w = h * IA / FA;
+    const x = L.fit === 'manual' ? L.x : 0, y = L.fit === 'manual' ? L.y : 0;
+    const rw = w * W, rh = h * H, cx = (1 + x) / 2 * W, cy = (1 - y) / 2 * H;
+    g.save(); g.globalAlpha = Math.max(0, Math.min(1, L.op)); g.drawImage(img, cx - rw / 2, cy - rh / 2, rw, rh); g.restore();
+  }
+}
 function stuLayerSync() {   // 並び順・前後・見え方を、モデルの描く順に反映
   studio.layers.forEach((L, i) => {
     if (!L.mesh) { L.mesh = stuLayerMesh(L); scene.add(L.mesh); }
@@ -12087,11 +12098,15 @@ async function stuPathTrace(opt = {}) {
       renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); renderer.clear(); q.render(renderer);
       q.material = old; dm.dispose();
     }
+    // 「モデルの前」に重ねた画像を、光の計算の結果の上に重ねる（画面と同じ位置・大きさ・不透明度）
+    const frontL = studio.layers.filter(L => L.front && L.vis !== false);
+    let outCv = canvas;
+    if (frontL.length) { outCv = document.createElement('canvas'); outCv.width = W; outCv.height = H; const g = outCv.getContext('2d'); g.drawImage(canvas, 0, 0, W, H); stuLayersDraw2D(g, W, H, frontL); }
     if (opt.keep) {   // 3D写真に使う: 描いた画像を返す
-      const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(canvas, 0, 0, W, H);
+      const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(outCv, 0, 0, W, H);
       procShow(''); ptResult = c;
     } else {
-      let blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      let blob = await new Promise(r => outCv.toBlob(r, 'image/png'));
       if (blob && fx.stUpAI !== 'off') { stuRestoreSize(); blob = (await stuMaybeUpscale(blob, [])).main; }
       procShow('');
       if (blob) showResult(blob, 'image/png');
