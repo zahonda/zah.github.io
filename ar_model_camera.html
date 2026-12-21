@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 e（モデルを上下・Y軸に動かすボタン）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 f（重ねる画像・背景を画面で動かす）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -978,6 +978,20 @@
     <div class="prow" id="stPlateYRow"><span>上下の位置</span><input type="range" id="fxStPlateY" min="-2" max="2" step="0.01"><output id="oStPlateY"></output></div>
     <div class="pnote">2D画像は、引き伸ばさずに、書き出しの枠（画面の X・Y の向き）にそのまま貼ります。カメラを回しても画像は動きません（CGソフトの背景画像と同じ）。「全体が入る」＝画像の全体が枠に収まる大きさ（すき間は背景の色1）、「枠いっぱい」＝枠が画像で埋まる大きさ（はみ出しは切れる）、「手動」＝「全体が入る」を1倍として、自由に拡大・縮小・移動。</div>
   </div>
+  <div class="subh">重ねる画像（レイヤー）</div>
+  <div class="chips"><button class="chip" id="layerAdd">＋ 画像を重ねる</button><button class="chip" id="layerEdit">✋ 画面で動かす（ドラッグ・つまむ）</button></div>
+  <input type="file" id="layerFile" accept="image/*" multiple hidden>
+  <div class="chips" id="layerList"></div>
+  <div id="layerBox">
+    <div class="chips" id="layerFront"></div>
+    <div class="chips" id="layerFit"></div>
+    <div class="prow"><span>拡大・縮小</span><input type="range" id="layerZoom" min="0.05" max="5" step="0.01"><output id="oLayerZoom"></output></div>
+    <div class="prow"><span>左右の位置</span><input type="range" id="layerX" min="-2" max="2" step="0.01"><output id="oLayerX"></output></div>
+    <div class="prow"><span>上下の位置</span><input type="range" id="layerY" min="-2" max="2" step="0.01"><output id="oLayerY"></output></div>
+    <div class="prow"><span>不透明度</span><input type="range" id="layerOp" min="0" max="1" step="0.01"><output id="oLayerOp"></output></div>
+    <div class="chips"><button class="chip" id="layerUp">▲ 手前へ</button><button class="chip" id="layerDn">▼ 奥へ</button><button class="chip" id="layerHide">👁 隠す</button><button class="chip" id="layerDel">🗑 消す</button></div>
+  </div>
+  <div class="pnote">背景の写真の上に、2D画像を何枚でも重ねられます（PNGの透明な部分は透けます）。どれも書き出しの枠に、引き伸ばさずに貼ります。「モデルの後ろ」は背景として、「モデルの前」は前景（額縁・文字・手前の葉など）として重なります。並びは下のボタンが手前です。「✋ 画面で動かす」をオンにすると、選んだ画像（背景の写真も選べます）を、ドラッグで移動、2本指でつまむ（パソコンはホイール）と拡大・縮小できます（その間はモデルや視点は動きません）。重ねた画像はアプリを開いている間だけで、🟡の光の計算では「モデルの後ろ」の画像だけが入ります。</div>
   <div class="prow" id="stHdrRow4"><span>写真の横の広さ</span><input type="range" id="fxStPanoH" min="0" max="360" step="5"><output id="oStPanoH"></output></div>
   <div class="prow" id="stHdrRow5"><span>写真の上下位置</span><input type="range" id="fxStPanoV" min="-60" max="60" step="1"><output id="oStPanoV"></output></div>
   <div class="prow" id="stHdrRow1"><span>360°写真のぼかし</span><input type="range" id="fxStBlur" min="0" max="1" step="0.02"><output id="oStBlur"></output></div>
@@ -3675,6 +3689,7 @@ canvas.addEventListener('wheel', e => {
   e.preventDefault(); e.stopImmediatePropagation();
   const dy = e.deltaY || e.deltaX;
   if (stuViewMaxActive() && studio.drag !== 'model' && studio.ov) { const o = studio.ov[studio.viewMax]; o.z = THREE.MathUtils.clamp(o.z * Math.exp(-dy * 0.0015), 0.2, 30); return; }   // 上面などの拡大・縮小
+  if (studio.bgEdit) { const t = stuLayerTarget(), IA = studio.layerSel >= 0 && studio.layers[studio.layerSel] ? studio.layers[studio.layerSel].asp : 1 / (studio.pano.asp || 1); stuLayerToManual(t, IA); t.zoom = THREE.MathUtils.clamp(t.zoom * Math.exp(-dy * 0.0015), 0.05, 20); if (studio.layerSel < 0) saveFX(); if (typeof layerUIRefresh === 'function') layerUIRefresh(true); return; }   // 背景の画像の拡大・縮小
   if (studio.drag === 'model') {
     const m = stuDragTarget(); if (!m) return; stuFreezeFrame();
     const f = stuFootOf(m), P = m.pivot;
@@ -8491,6 +8506,71 @@ function stuVidSize() {
 }
 const studio = { on: false, exporting: false, bg: null, floor: null, fill: null, rim: null, contact: [], hdr: null, hdrEnv: null, roomEnv: null, saved: null, target: new THREE.Vector3(), R: 1, turn: 0, drag: null };
 const _stQ = new THREE.Quaternion(), _stV = new THREE.Vector3(), _stW = new THREE.Vector3(), _stBox = new THREE.Box3();
+// 2D画像を枠に貼る時の共通の値（カメラの向き・書き出しの枠の画角と縦横比・画像の大きさと位置）
+function stuPlateU(u, cam, IA, fit, zoom, x, y) {
+  const e = cam.matrixWorld.elements; u.uCR.value.set(e[0], e[1], e[2]).normalize(); u.uCU.value.set(e[4], e[5], e[6]).normalize(); u.uCF.value.set(-e[8], -e[9], -e[10]).normalize();
+  const fE = studio.exporting || !cam.isPerspectiveCamera ? (cam.fov || studio.fovE || 50) : (studio.fovE || cam.fov);
+  u.uTanV.value = Math.tan(THREE.MathUtils.degToRad(fE) / 2); u.uFA.value = studio.exporting && cam.aspect ? cam.aspect : stuExportAspect();
+  const FA = u.uFA.value, h = fit === 'cover' ? Math.max(1, FA / IA) : Math.min(1, FA / IA) * (fit === 'manual' ? zoom : 1);
+  u.uIA.value = IA; u.uPS.value.set(h, fit === 'manual' ? x : 0, fit === 'manual' ? y : 0);
+}
+// 重ねる画像（レイヤー）: 背景の写真の上に、2D画像を何枚でも重ねる。「モデルの後ろ」か「モデルの前」に置ける
+const LAYER_GLSL = {
+  vs: 'varying vec3 vD; uniform float uFront; void main(){ vD = (modelMatrix * vec4(position, 0.0)).xyz; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
+  fs: `uniform float uTanV, uFA, uIA, uOp, uOn; uniform vec3 uCR, uCU, uCF, uPS; uniform sampler2D uTex; varying vec3 vD;
+    void main(){
+      if (uOn < 0.5) discard;
+      vec3 d = normalize(vD); float z = dot(d, uCF); if (z <= 1e-4) discard;
+      vec2 s = vec2(dot(d, uCR) / z / (uTanV * uFA), dot(d, uCU) / z / uTanV);
+      float h = uPS.x, w = h * uIA / uFA;
+      vec2 uv = vec2(0.5 + (s.x - uPS.y) / (2.0 * w), 0.5 + (s.y - uPS.z) / (2.0 * h));
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) discard;
+      vec4 c = texture2D(uTex, uv); float a = c.a * uOp; if (a < 0.003) discard;
+      gl_FragColor = vec4(c.rgb, a);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+};
+studio.layers = []; studio.layerSel = -1; let _layerId = 0;
+function stuLayerMesh(L) {
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: !L.front, side: THREE.BackSide, toneMapped: true,
+    uniforms: { uTex: { value: L.tex }, uOp: { value: L.op }, uOn: { value: 1 }, uFront: { value: L.front ? 1 : 0 }, uCR: { value: new THREE.Vector3() }, uCU: { value: new THREE.Vector3() }, uCF: { value: new THREE.Vector3() }, uTanV: { value: 0.5 }, uFA: { value: 1.78 }, uIA: { value: 1.5 }, uPS: { value: new THREE.Vector3(1, 0, 0) } },
+    vertexShader: LAYER_GLSL.vs, fragmentShader: LAYER_GLSL.fs });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(140, 48, 24), m); mesh.frustumCulled = false;
+  mesh.userData.stLayer = true; mesh.raycast = () => {};
+  mesh.onBeforeRender = (r, sc, cam) => { const u = m.uniforms; if (studio.bgFreeze) return; stuPlateU(u, cam, L.asp, L.fit, L.zoom, L.x, L.y); u.uOp.value = L.op; u.uOn.value = cam.isPerspectiveCamera ? 1 : 0; };
+  return mesh;
+}
+function stuLayerSync() {   // 並び順・前後・見え方を、モデルの描く順に反映
+  studio.layers.forEach((L, i) => {
+    if (!L.mesh) { L.mesh = stuLayerMesh(L); scene.add(L.mesh); }
+    const m = L.mesh.material; if (m.depthTest === L.front) { m.depthTest = !L.front; m.needsUpdate = true; }
+    L.mesh.renderOrder = L.front ? 900 + i : -999 + i; L.mesh.visible = studio.on && L.vis !== false;
+  });
+}
+async function stuLayerAdd(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    let src = img; const mx = Math.min(renderer.capabilities.maxTextureSize, 4096);
+    if (Math.max(img.width, img.height) > mx) { const k = mx / Math.max(img.width, img.height), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); src = c; }
+    const tex = new THREE.Texture(src); tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
+    const L = { id: ++_layerId, name: (file.name || '画像').replace(/\.[^.]+$/, '').slice(0, 14), tex, asp: img.width / img.height, front: false, fit: 'contain', zoom: 1, x: 0, y: 0, op: 1, vis: true };
+    studio.layers.push(L); studio.layerSel = studio.layers.length - 1; stuLayerSync();
+    toast(`画像を重ねました（${studio.layers.length}枚目・モデルの後ろ）。下で前後・大きさ・位置を変えられます`, 2200);
+  } catch (e) { toast('画像を読み込めませんでした: ' + (e.message || e), 3000); }
+  finally { URL.revokeObjectURL(url); }
+  if (typeof layerUIRefresh === 'function') layerUIRefresh();
+}
+// 画面で動かす: 選んだ画像（背景の写真か、重ねた画像）を、ドラッグで移動・つまむ/ホイールで拡大縮小
+function stuLayerTarget() {
+  if (studio.layerSel >= 0 && studio.layers[studio.layerSel]) { const L = studio.layers[studio.layerSel]; return { get fit() { return L.fit; }, set fit(v) { L.fit = v; }, get zoom() { return L.zoom; }, set zoom(v) { L.zoom = v; }, get x() { return L.x; }, set x(v) { L.x = v; }, get y() { return L.y; }, set y(v) { L.y = v; } }; }
+  return { get fit() { return fx.stPlateFit; }, set fit(v) { fx.stPlateFit = v; }, get zoom() { return fx.stPlateZoom; }, set zoom(v) { fx.stPlateZoom = v; }, get x() { return fx.stPlateX; }, set x(v) { fx.stPlateX = v; }, get y() { return fx.stPlateY; }, set y(v) { fx.stPlateY = v; } };
+}
+function stuLayerToManual(t, IA) {   // 「全体が入る」「枠いっぱい」から手動に切り替える時、今の大きさを引き継ぐ
+  if (t.fit === 'manual') return; const FA = stuExportAspect();
+  t.zoom = t.fit === 'cover' ? Math.max(1, FA / IA) / Math.min(1, FA / IA) : 1; t.x = 0; t.y = 0; t.fit = 'manual';
+}
 function stuBuild() {
   // 背景（いちばん奥に描く球）
   studio.bg = new THREE.Mesh(new THREE.SphereGeometry(150, 48, 24), new THREE.ShaderMaterial({
@@ -8551,6 +8631,11 @@ function stuBuild() {
   studio.bg.renderOrder = -1000; studio.bg.frustumCulled = false; scene.add(studio.bg);
   // 2D画像の背景: 描く直前に、そのカメラの向き・書き出しの枠の画角と縦横比を渡す
   studio.bg.onBeforeRender = (r, sc, cam) => {
+    const u = studio.bg.material.uniforms; if (!u.uPlate.value || studio.bgFreeze) return;
+    stuPlateU(u, cam, 1 / (studio.pano.asp || 1), fx.stPlateFit, fx.stPlateZoom, fx.stPlateX, fx.stPlateY);
+    u.uPlate.value = cam.isPerspectiveCamera ? 1 : 0;
+  };
+  studio.bg._old = (r, sc, cam) => {
     const u = studio.bg.material.uniforms; if (!u.uPlate.value || studio.bgFreeze) return;
     const e = cam.matrixWorld.elements; u.uCR.value.set(e[0], e[1], e[2]).normalize(); u.uCU.value.set(e[4], e[5], e[6]).normalize(); u.uCF.value.set(-e[8], -e[9], -e[10]).normalize();
     const fE = studio.exporting || !cam.isPerspectiveCamera ? (cam.fov || studio.fovE || 50) : (studio.fovE || cam.fov);
@@ -9699,7 +9784,7 @@ function setStudio(on) {
     for (const id of ['camGuide', 'camInfo']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
     if (studio.axes) studio.axes.visible = false; if (studio.cgGrid) studio.cgGrid.visible = false; stuQuadOverlay(false);
     studio.lastFrame = studio.frame ? { T: studio.frame.T.clone(), R: studio.frame.R } : null; if (p3.img) p3Persist();
-    stuStyleRestore(); if (studio.refl) studio.refl.visible = false; if (studio.grid) studio.grid.visible = false; if (p3.group) p3.group.visible = false; if (sc3.group) sc3.group.visible = false; setTimeout(stuToneApply, 0); { const g = $('psCropGuide'); if (g) g.style.display = 'none'; }   // スタジオ撮影をやめたら点線の枠も消す
+    stuStyleRestore(); for (const L of studio.layers) if (L.mesh) L.mesh.visible = false; if (studio.refl) studio.refl.visible = false; if (studio.grid) studio.grid.visible = false; if (p3.group) p3.group.visible = false; if (sc3.group) sc3.group.visible = false; setTimeout(stuToneApply, 0); { const g = $('psCropGuide'); if (g) g.style.display = 'none'; }   // スタジオ撮影をやめたら点線の枠も消す
     if (hemiLight) hemiLight.intensity = 0.5;
     sun.color.set(0xffffff);
   }
@@ -10423,7 +10508,7 @@ function updateStudio(dt) {
   u.uMode.value = bgMode ?? 0; u.uC1.value.set(fx.stC1); u.uC2.value.set(fx.stC2);
   { const dk = { blue: ['#163d74', '#163d74'], holo: ['#0a1424', '#020308'], xray: ['#05070c', '#000000'] }[fx.stStyle];   // 設計図は青地、ホログラム・X線は暗い背景（光る線が見えるように）
     if (dk && fx.stBg !== 'camera') { u.uMode.value = 1; u.uC1.value.set(dk[0]); u.uC2.value.set(dk[1]); } }
-  stuPanoUpdate(); u.uTex.value = studio.hdrBg || studio.hdr; u.uUse.value = studio.hdr ? 1 : 0; u.uPlate.value = studio.hdr && studio.pano.mode === 'plate' ? 1 : 0; { const P = studio.pano; u.uPM.value = P.mode === 'sphere' ? 0 : 1; u.uPH.value = P.H * D2; u.uPV.value = fx.stPanoV * D2; u.uPA.value = P.asp; u.uTop.value.copy(P.top); u.uBot.value.copy(P.bot); } u.uBlur.value = fx.stBlur * 0.45; u.uYaw.value = fx.stHdrYaw * D2; u.uExp.value = studio.hdrIsHDR ? 1 : 1;
+  stuPanoUpdate(); u.uTex.value = studio.hdrBg || studio.hdr; u.uUse.value = studio.hdr ? 1 : 0; u.uPlate.value = studio.hdr && studio.pano.mode === 'plate' ? 1 : 0; stuLayerSync(); { const P = studio.pano; u.uPM.value = P.mode === 'sphere' ? 0 : 1; u.uPH.value = P.H * D2; u.uPV.value = fx.stPanoV * D2; u.uPA.value = P.asp; u.uTop.value.copy(P.top); u.uBot.value.copy(P.bot); } u.uBlur.value = fx.stBlur * 0.45; u.uYaw.value = fx.stHdrYaw * D2; u.uExp.value = studio.hdrIsHDR ? 1 : 1;
   // 環境光（映り込み）: 360°写真か、標準のスタジオ照明
   const solo = studio.solo || null, sOn = k => !solo || solo === k;
   if (fx.stHdrEnv && studio.hdrEnv) { scene.environment = studio.hdrEnv; scene.environmentIntensity = fx.stEnv; scene.environmentRotation && scene.environmentRotation.set(0, -fx.stHdrYaw * D2, 0); }
@@ -10900,6 +10985,17 @@ function stuPointer() {
     if (!studio.on || !pts2.has(e.pointerId)) return;
     const p = pts2.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
+    // 背景の画像を画面で動かす: 1本指＝移動、2本指＝拡大・縮小（書き出しの枠が基準）
+    if (studio.bgEdit && !stuViewMaxActive()) {
+      const t = stuLayerTarget(), IA = studio.layerSel >= 0 && studio.layers[studio.layerSel] ? studio.layers[studio.layerSel].asp : 1 / (studio.pano.asp || 1);
+      stuLayerToManual(t, IA);
+      const gR = stuGuideRect(), fh = gR ? gR.fh : window.innerHeight, fw = fh * stuExportAspect();
+      if (pts2.size === 1) { t.x += 2 * dx / fw; t.y -= 2 * dy / fh; }
+      else if (pts2.size === 2 && studio.pinch) { const [a, b] = [...pts2.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (studio.pinch.lz == null) studio.pinch.lz = t.zoom; t.zoom = THREE.MathUtils.clamp(studio.pinch.lz * d / Math.max(10, studio.pinch.d), 0.05, 20); }
+      if (studio.layerSel < 0) saveFX();
+      if (typeof layerUIRefresh === 'function') layerUIRefresh(true);
+      e.stopImmediatePropagation(); e.preventDefault(); return;
+    }
     // 上面・正面・側面を1画面で出している時: 1本指＝表示を動かす、2本指＝拡大・縮小
     if (stuViewMaxActive() && studio.drag !== 'model' && studio.ov) {
       const o = studio.ov[studio.viewMax], wpp = 2 * (_quadV.half || 1) / o.z / window.innerHeight;
@@ -11741,11 +11837,15 @@ async function stuPathTrace(opt = {}) {
     grad.topColor.set(fx.stC1); grad.bottomColor.set(fx.stC2); grad.exponent = 2; grad.update();
     const envGrad = new PTL.GradientEquirectTexture(256);
     envGrad.topColor.set('#ffffff'); envGrad.bottomColor.set(fx.stChroma ? '#8a8a8a' : fx.stC2); envGrad.exponent = 1.5; envGrad.update();
-    if (fx.stBg === 'hdri' && studio.hdr && studio.pano.mode === 'plate') {
-      // 2D画像: 書き出しのカメラから見た通りに画像を貼った「全天の絵」を作って背景にする（画面と同じ位置・大きさになる）
-      const bm = studio.bg.material, u = bm.uniforms; camera.updateMatrixWorld(); studio.bg.onBeforeRender(renderer, scene, camera);
-      studio.bgFreeze = true; const tmp = new THREE.Scene(), sph = new THREE.Mesh(new THREE.SphereGeometry(10, 64, 32), bm); sph.frustumCulled = false; tmp.add(sph);
-      try { const big = Math.min(renderer.capabilities.maxTextureSize, 8192); ptScene.background = ptSceneEquirect(tmp, Math.min(2048, big / 2), Math.min(8192, big)); ptScene.backgroundBlurriness = 0; } finally { studio.bgFreeze = false; sph.geometry.dispose(); }
+    const backL = studio.layers.filter(L => !L.front && L.vis !== false);
+    if ((fx.stBg === 'hdri' && studio.hdr && studio.pano.mode === 'plate') || backL.length) {
+      // 2D画像・モデルの後ろに重ねた画像: 書き出しのカメラから見た通りに貼った「全天の絵」を作って背景にする（画面と同じ位置・大きさになる）
+      const bm = studio.bg.material; camera.updateMatrixWorld(); studio.bg.onBeforeRender(renderer, scene, camera);
+      for (const L of backL) L.mesh.onBeforeRender(renderer, scene, camera);
+      studio.bgFreeze = true; const tmp = new THREE.Scene(), sph = new THREE.Mesh(new THREE.SphereGeometry(10, 64, 32), bm); sph.frustumCulled = false; sph.renderOrder = -1000; tmp.add(sph);
+      const lm = backL.map((L, i) => { const q = new THREE.Mesh(new THREE.SphereGeometry(9, 64, 32), L.mesh.material); q.frustumCulled = false; q.renderOrder = -999 + i; tmp.add(q); return q; });
+      try { const big = Math.min(renderer.capabilities.maxTextureSize, 8192); ptScene.background = ptSceneEquirect(tmp, Math.min(2048, big / 2), Math.min(8192, big)); ptScene.backgroundBlurriness = 0; }
+      finally { studio.bgFreeze = false; sph.geometry.dispose(); for (const q of lm) q.geometry.dispose(); }
     }
     else if (fx.stBg === 'hdri' && studio.hdr) { ptScene.background = studio.hdrEq || studio.hdr; ptScene.backgroundBlurriness = fx.stBlur * 0.6; }
     else if (fx.stBg === 'solid') ptScene.background = new THREE.Color(fx.stC1);
@@ -19605,7 +19705,39 @@ function initFXPanel() {
   for (const k of ['stC1', 'stC2', 'stKeyC', 'stFogC']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; saveFX(); }); }
   chipRow2('stPlateFitChips', { contain: '全体が入る（書き出しの大きさに合わせる）', cover: '枠いっぱい（はみ出しは切る）', manual: '手動で拡大・縮小・移動' }, 'stPlateFit'); $('stPlateFitChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0));
   bind('fxStPlateZoom', 'stPlateZoom', v => (+v).toFixed(2) + '倍', () => {}); bind('fxStPlateX', 'stPlateX', v => (+v).toFixed(2), () => {}); bind('fxStPlateY', 'stPlateY', v => (+v).toFixed(2), () => {});
-  chipRow2('stPanoChips', STU_PANO, 'stPano'); $('stPanoChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0));
+  chipRow2('stPanoChips', STU_PANO, 'stPano');
+  // 重ねる画像（レイヤー）の操作
+  {
+    $('layerAdd').addEventListener('click', () => { $('layerFile').value = ''; $('layerFile').click(); });
+    $('layerFile').addEventListener('change', async e => { if (!studio.on) setStudio(true); for (const f of e.target.files) await stuLayerAdd(f); });
+    $('layerEdit').addEventListener('click', () => { studio.bgEdit = !studio.bgEdit; layerUIRefresh(); toast(studio.bgEdit ? '選んだ画像を、ドラッグで移動・つまむ（ホイール）で拡大縮小できます（もう一度押すと終わり）' : '画像の移動を終わりました', 2000); });
+    const cur = () => studio.layerSel >= 0 ? studio.layers[studio.layerSel] : null;
+    const setv = (id, v, f) => { $(id).value = v; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(v); };
+    window.layerUIRefresh = (onlyVals) => {
+      const L = cur();
+      if (!onlyVals) {
+        const box = $('layerList'); box.innerHTML = '';
+        const mk = (txt, on, fn) => { const b = document.createElement('button'); b.className = 'chip' + (on ? ' on' : ''); b.textContent = txt; b.addEventListener('click', fn); box.appendChild(b); };
+        mk('背景の写真', studio.layerSel < 0, () => { studio.layerSel = -1; layerUIRefresh(); });
+        studio.layers.forEach((x, i) => mk(`${i + 1}. ${x.name}${x.front ? '（前）' : ''}${x.vis === false ? '（隠し）' : ''}`, studio.layerSel === i, () => { studio.layerSel = i; layerUIRefresh(); }));
+        $('layerBox').hidden = !L; $('layerEdit').classList.toggle('on', !!studio.bgEdit);
+        if (L) {
+          const fb = $('layerFront'); fb.innerHTML = ''; for (const [k, t] of [[false, 'モデルの後ろ'], [true, 'モデルの前']]) { const b = document.createElement('button'); b.className = 'chip' + (L.front === k ? ' on' : ''); b.textContent = t; b.addEventListener('click', () => { L.front = k; stuLayerSync(); layerUIRefresh(); }); fb.appendChild(b); }
+          const ft = $('layerFit'); ft.innerHTML = ''; for (const [k, t] of [['contain', '全体が入る'], ['cover', '枠いっぱい'], ['manual', '手動']]) { const b = document.createElement('button'); b.className = 'chip' + (L.fit === k ? ' on' : ''); b.textContent = t; b.addEventListener('click', () => { if (k === 'manual') stuLayerToManual(L, L.asp); else L.fit = k; layerUIRefresh(); }); ft.appendChild(b); }
+          $('layerHide').textContent = L.vis === false ? '👁 見せる' : '👁 隠す';
+        }
+      }
+      if (L) { setv('layerZoom', L.zoom, v => (+v).toFixed(2) + '倍'); setv('layerX', L.x, v => (+v).toFixed(2)); setv('layerY', L.y, v => (+v).toFixed(2)); setv('layerOp', L.op, v => Math.round(v * 100) + '%');
+        for (const id of ['layerZoom', 'layerX', 'layerY']) $(id).closest('.prow').classList.toggle('dis', L.fit !== 'manual'); }
+      else if (onlyVals) refreshFXPanel();
+    };
+    for (const [id, k] of [['layerZoom', 'zoom'], ['layerX', 'x'], ['layerY', 'y'], ['layerOp', 'op']]) $(id).addEventListener('input', e => { const L = cur(); if (!L) return; L[k] = +e.target.value; layerUIRefresh(true); });
+    $('layerUp').addEventListener('click', () => { const i = studio.layerSel; if (i < 0 || i >= studio.layers.length - 1) return; const a = studio.layers; [a[i], a[i + 1]] = [a[i + 1], a[i]]; studio.layerSel = i + 1; stuLayerSync(); layerUIRefresh(); });
+    $('layerDn').addEventListener('click', () => { const i = studio.layerSel; if (i <= 0) return; const a = studio.layers; [a[i], a[i - 1]] = [a[i - 1], a[i]]; studio.layerSel = i - 1; stuLayerSync(); layerUIRefresh(); });
+    $('layerHide').addEventListener('click', () => { const L = cur(); if (!L) return; L.vis = L.vis === false; stuLayerSync(); layerUIRefresh(); });
+    $('layerDel').addEventListener('click', () => { const L = cur(); if (!L) return; if (L.mesh) { scene.remove(L.mesh); L.mesh.geometry.dispose(); L.mesh.material.dispose(); } L.tex.dispose(); studio.layers.splice(studio.layerSel, 1); studio.layerSel = Math.min(studio.layerSel, studio.layers.length - 1); stuLayerSync(); layerUIRefresh(); toast('画像を消しました', 1200); });
+    layerUIRefresh(); fxRefreshers.push(() => layerUIRefresh());
+  } $('stPanoChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0));
   $('stHdrClr').addEventListener('click', () => stuClearHDRI());
   bind('fxStPanoH', 'stPanoH', v => +v > 0 ? Math.round(v) + '°' : '自動' + (studio.hdr ? ' ' + stuPanoAutoH(studio.pano.mode) + '°' : ''), () => {});
   bind('fxStPanoV', 'stPanoV', v => (v > 0 ? '+' : '') + Math.round(v) + '°', () => {});
