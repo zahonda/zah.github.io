@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 b（写真の貼り方を先に選べる）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 c（大きさを共通に・2D画像の背景）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -970,6 +970,14 @@
   <div class="prow" id="stHdrRow0"><span>写真の貼り方</span></div>
   <div class="chips" id="stPanoChips"></div>
   <div class="pnote" id="stPanoNote"></div>
+  <div id="stPlateBox">
+    <div class="prow"><span>2D画像の大きさ</span></div>
+    <div class="chips" id="stPlateFitChips"></div>
+    <div class="prow" id="stPlateZRow"><span>拡大・縮小</span><input type="range" id="fxStPlateZoom" min="0.2" max="5" step="0.01"><output id="oStPlateZoom"></output></div>
+    <div class="prow" id="stPlateXRow"><span>左右の位置</span><input type="range" id="fxStPlateX" min="-2" max="2" step="0.01"><output id="oStPlateX"></output></div>
+    <div class="prow" id="stPlateYRow"><span>上下の位置</span><input type="range" id="fxStPlateY" min="-2" max="2" step="0.01"><output id="oStPlateY"></output></div>
+    <div class="pnote">2D画像は、引き伸ばさずに、書き出しの枠（画面の X・Y の向き）にそのまま貼ります。カメラを回しても画像は動きません（CGソフトの背景画像と同じ）。「全体が入る」＝画像の全体が枠に収まる大きさ（すき間は背景の色1）、「枠いっぱい」＝枠が画像で埋まる大きさ（はみ出しは切れる）、「手動」＝「全体が入る」を1倍として、自由に拡大・縮小・移動。</div>
+  </div>
   <div class="prow" id="stHdrRow4"><span>写真の横の広さ</span><input type="range" id="fxStPanoH" min="0" max="360" step="5"><output id="oStPanoH"></output></div>
   <div class="prow" id="stHdrRow5"><span>写真の上下位置</span><input type="range" id="fxStPanoV" min="-60" max="60" step="1"><output id="oStPanoV"></output></div>
   <div class="prow" id="stHdrRow1"><span>360°写真のぼかし</span><input type="range" id="fxStBlur" min="0" max="1" step="0.02"><output id="oStBlur"></output></div>
@@ -1232,7 +1240,9 @@
 
   <h4>📸 スタジオ撮影：静止画の書き出し</h4>
   <div class="subh">大きさ・背景</div>
+  <div class="prow"><label><input type="checkbox" id="stSizeCommon"> 静止画と動画で同じ大きさにする（共通の書き出しの大きさ）</label></div>
   <div class="chips" id="stStillChips"></div>
+  <div class="pnote" id="stSizeNote"></div>
   <div class="subh">AIで拡大（アップスケーリング）</div>
   <div class="chips" id="stUpAIChips"></div>
   <div class="chips" id="stUpKindChips"></div>
@@ -1275,6 +1285,7 @@
   <div class="prow"><label><input type="checkbox" id="stAnimTurn"> カメラも回す（「回る回数」の設定で。1回・2回など整数だと、つなぎ目なくくり返せます）</label></div>
   <div class="pnote">「▶ アニメーションのみ（カメラ固定）」は初期設定の書き出し方で、カメラを動かさずに、モデルに入っているアニメーション（リグの動き：歩く・走る・待機など）だけを、最初から最後まで動画にします。カメラを回したい時は「🔄 ターンテーブル（カメラが回る）」を選ぶか、下の「カメラも回す」にチェックを入れます。長さはアニメーション1回分の長さ×くり返す回数にぴったり合わせるので、動画の最後と最初がつながり、SNSや動画編集アプリでループ再生してもつなぎ目が出ません。アニメーションは選んでいるモデルの、今再生しているものを使います（複数のモデルがある時は、全部を最初からそろえて動かします）。アニメーションの種類は、モデルを選んで再生ボタンの横で切り替えます。</div>
   <div class="subh">大きさ・なめらかさ</div>
+  <div class="pnote" id="stVidSizeNote"></div>
   <div class="chips" id="stVidChips"></div>
   <div class="chips" id="stFpsChips"></div>
   <div class="subh">ターンテーブル（回る時）</div>
@@ -2859,10 +2870,10 @@ function ptRoomEquirect() {
   envScene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
   return (studio.roomEq = tex);
 }
-function ptSceneEquirect(envScene) {
-  const crt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
+function ptSceneEquirect(envScene, cs = 256, EW = 512) {
+  const crt = new THREE.WebGLCubeRenderTarget(cs, { type: THREE.HalfFloatType });
   const cc = new THREE.CubeCamera(0.05, 100, crt); cc.update(renderer, envScene);
-  const W = 512, H = 256, rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType, depthBuffer: false });
+  const W = EW, H = EW / 2, rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType, depthBuffer: false });
   const mat = new THREE.ShaderMaterial({
     uniforms: { envMap: { value: crt.texture } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
@@ -4602,7 +4613,7 @@ const FX_DEFAULT = {
   entrType: 'beam', entrTime: 1.8, entrAuto: true,
   bgmVol: 0.6, bgmLoop: true, bgmOrder: 'repeat1', bgmWithRec: true, recQ: 'std', recMode: 'std', recStore: 'disk',
   fireSize: 1, firePow: 1, sfxFire: true,
-  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
+  lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
   beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
@@ -8470,18 +8481,32 @@ function rfBlip() {
 // キー・フィル・リムの3灯と環境光（映り込み）で照らし、カメラをモデルのまわりに回して、
 // 高解像度の静止画（透明背景も可）と、1コマずつ描くなめらかなターンテーブル動画を書き出す
 const STU_BG = { solid: '⬛ 単色', grad: '🌫 グラデーション', cyc: '🏛 ホリゾント（床と壁がつながる）', hdri: '🌐 360°写真', camera: '📷 カメラ映像' };
-const STU_STILL = { screen2: '画面×2', hd: '1280×720', hdv: '720×1280', fhd: '1920×1080', fhdv: '1080×1920', sq: '2048×2048', uhd: '3840×2160' };
+const STU_STILL = { screen2: '画面×2', hd: '1280×720', hdv: '720×1280', fhd: '1920×1080', fhdv: '1080×1920', sq: '2048×2048', uhd: '3840×2160', uhdv: '2160×3840' };
 const STU_VID = { hd: '1280×720', fhd: '1920×1080', fhdv: '1080×1920', sq: '1080×1080', uhd: '3840×2160' };
-const STU_SIZE = { fhd: [1920, 1080], fhdv: [1080, 1920], sq: [2048, 2048], uhd: [3840, 2160], hd: [1280, 720], hdv: [720, 1280] };
+const STU_SIZE = { fhd: [1920, 1080], fhdv: [1080, 1920], sq: [2048, 2048], uhd: [3840, 2160], uhdv: [2160, 3840], hd: [1280, 720], hdv: [720, 1280] };
+// 動画の大きさ: 「静止画と動画で同じ大きさ」の時は静止画の大きさ（画面×2 は偶数にそろえ、長い辺を3840までに）。別々の時は動画の欄の大きさ
+function stuVidSize() {
+  if (!fx.stSizeCommon) return fx.stVid === 'sq' ? [1080, 1080] : STU_SIZE[fx.stVid] || [1920, 1080];
+  let [w, h] = stuStillSize(); const k = Math.min(1, 3840 / Math.max(w, h)); w = Math.round(w * k / 2) * 2; h = Math.round(h * k / 2) * 2; return [w, h];
+}
 const studio = { on: false, exporting: false, bg: null, floor: null, fill: null, rim: null, contact: [], hdr: null, hdrEnv: null, roomEnv: null, saved: null, target: new THREE.Vector3(), R: 1, turn: 0, drag: null };
 const _stQ = new THREE.Quaternion(), _stV = new THREE.Vector3(), _stW = new THREE.Vector3(), _stBox = new THREE.Box3();
 function stuBuild() {
   // 背景（いちばん奥に描く球）
   studio.bg = new THREE.Mesh(new THREE.SphereGeometry(150, 48, 24), new THREE.ShaderMaterial({
-    uniforms: { uMode: { value: 0 }, uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uTex: { value: null }, uUse: { value: 0 }, uBlur: { value: 0 }, uYaw: { value: 0 }, uExp: { value: 1 }, uPM: { value: 0 }, uPH: { value: 6.2832 }, uPV: { value: 0 }, uPA: { value: 0.5 }, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() } },
+    uniforms: { uPlate: { value: 0 }, uCR: { value: new THREE.Vector3(1, 0, 0) }, uCU: { value: new THREE.Vector3(0, 1, 0) }, uCF: { value: new THREE.Vector3(0, 0, -1) }, uTanV: { value: 0.5 }, uFA: { value: 1.78 }, uIA: { value: 1.5 }, uPS: { value: new THREE.Vector3(1, 0, 0) }, uMode: { value: 0 }, uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uTex: { value: null }, uUse: { value: 0 }, uBlur: { value: 0 }, uYaw: { value: 0 }, uExp: { value: 1 }, uPM: { value: 0 }, uPH: { value: 6.2832 }, uPV: { value: 0 }, uPA: { value: 0.5 }, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() } },
     vertexShader: 'varying vec3 vD; void main(){ vD = (modelMatrix * vec4(position, 0.0)).xyz; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
     fragmentShader: `
-      uniform float uMode, uUse, uBlur, uYaw, uExp, uPM, uPH, uPV, uPA; uniform vec3 uC1, uC2, uTop, uBot; uniform sampler2D uTex; varying vec3 vD;
+      uniform float uMode, uUse, uBlur, uYaw, uExp, uPM, uPH, uPV, uPA, uPlate, uTanV, uFA, uIA; uniform vec3 uC1, uC2, uTop, uBot, uCR, uCU, uCF, uPS; uniform sampler2D uTex; varying vec3 vD;
+      // 2D画像（画面にそのまま貼る）: 書き出しの枠を基準に、縦横の比を保って貼る。uPS = (縦の半分の大きさ［枠の縦の半分＝1］, 横のずれ, 縦のずれ)
+      vec3 plateAt(vec3 d, vec2 jit){
+        float z = dot(d, uCF); if (z <= 1e-4) return uC1;
+        vec2 s = vec2(dot(d, uCR) / z / (uTanV * uFA), dot(d, uCU) / z / uTanV);   // 枠の中で −1〜1
+        float h = uPS.x, w = h * uIA / uFA;
+        vec2 uv = vec2(0.5 + (s.x - uPS.y) / (2.0 * w), 0.5 + (s.y - uPS.z) / (2.0 * h)) + jit;
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return uC1;   // 画像の外は背景の色1
+        return texture2D(uTex, uv).rgb;
+      }
       // 写真の貼り方: uPM=0 全天球（正距円筒）／1 円筒（パノラマ・普通の写真）。円筒のはみ出しは写真の上下のふちの色でうめる
       vec3 panoAt(vec3 dd){
         float a = atan(dd.z, dd.x) + uYaw, la = asin(clamp(dd.y, -1.0, 1.0));
@@ -8501,6 +8526,12 @@ function stuBuild() {
         else if (uMode < 1.5) col = mix(uC2, uC1, smoothstep(-0.35, 0.6, d.y));
         else if (uMode < 2.5) col = mix(uC2, uC1, smoothstep(0.0, 0.7, d.y));   // ホリゾント: 下（床）は色2、上へ色1
         else if (uUse < 0.5) col = vec3(0.2);
+        else if (uPlate > 0.5) {
+          vec3 sum = vec3(0.0); float n = 0.0;
+          for (int i = 0; i < 16; i++) { if (uBlur < 0.001 && i > 0) break; float fi = float(i), ang = fi * 2.39996, r = sqrt((fi + 0.5) / 16.0) * uBlur * 0.03;
+            sum += plateAt(d, vec2(cos(ang), sin(ang)) * r); n += 1.0; }
+          col = sum / n * uExp;
+        }
         else {
           // 360°写真: まわりの向きを何か所か平均してぼかす（ぼかし0なら1か所だけ）
           vec3 t1 = normalize(cross(d, abs(d.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0))), t2 = cross(d, t1);
@@ -8518,6 +8549,17 @@ function stuBuild() {
         #include <colorspace_fragment>
       }`, depthTest: false, depthWrite: false, side: THREE.BackSide }));
   studio.bg.renderOrder = -1000; studio.bg.frustumCulled = false; scene.add(studio.bg);
+  // 2D画像の背景: 描く直前に、そのカメラの向き・書き出しの枠の画角と縦横比を渡す
+  studio.bg.onBeforeRender = (r, sc, cam) => {
+    const u = studio.bg.material.uniforms; if (!u.uPlate.value || studio.bgFreeze) return;
+    const e = cam.matrixWorld.elements; u.uCR.value.set(e[0], e[1], e[2]).normalize(); u.uCU.value.set(e[4], e[5], e[6]).normalize(); u.uCF.value.set(-e[8], -e[9], -e[10]).normalize();
+    const fE = studio.exporting || !cam.isPerspectiveCamera ? (cam.fov || studio.fovE || 50) : (studio.fovE || cam.fov);
+    u.uTanV.value = Math.tan(THREE.MathUtils.degToRad(fE) / 2); u.uFA.value = studio.exporting && cam.aspect ? cam.aspect : stuExportAspect();
+    const IA = 1 / (studio.pano.asp || 1), FA = u.uFA.value, fit = fx.stPlateFit;
+    const h = fit === 'cover' ? Math.max(1, FA / IA) : Math.min(1, FA / IA) * (fit === 'manual' ? fx.stPlateZoom : 1);
+    u.uIA.value = IA; u.uPS.value.set(h, fit === 'manual' ? fx.stPlateX : 0, fit === 'manual' ? fx.stPlateY : 0);
+    u.uPlate.value = cam.isPerspectiveCamera ? 1 : 0;
+  };
   // 床（影を受ける）。ふちは背景に溶けるよう、円形にぼかす
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
   const gr = g.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, '#fff'); gr.addColorStop(0.55, '#fff'); gr.addColorStop(1, '#000');
@@ -9667,7 +9709,7 @@ function setStudio(on) {
 // 全天球の写真はそのまま。パノラマや普通の写真は「円筒」に貼る（背景は元の写真を直接使い、映り込み用だけ全天球の形に作り直す）
 const _pClamp = (v, a, b) => Math.min(b, Math.max(a, v));
 studio.pano = { mode: 'sphere', H: 360, asp: 0.5, top: new THREE.Color(0.3, 0.3, 0.3), bot: new THREE.Color(0.2, 0.2, 0.2), key: '', t: 0, src: null };
-const STU_PANO = { auto: '自動', sphere: '🌐 全天球（360°カメラ）', cyl: '🎞 パノラマ（円筒）', flat: '🖼 普通の写真' };
+const STU_PANO = { auto: '自動', sphere: '🌐 全天球（360°カメラ）', cyl: '🎞 パノラマ（円筒）', flat: '🏞 普通の写真（遠くの景色として）', plate: '🖼 2D画像（画面にそのまま貼る）' };
 function stuPanoAuto() {   // 縦横比から、全天球／パノラマ／普通の写真を見分ける
   const a = 1 / studio.pano.asp;
   return studio.hdrIsHDR || Math.abs(a - 2) < 0.06 ? 'sphere' : a > 2.2 ? 'cyl' : 'flat';
@@ -9679,7 +9721,7 @@ function stuPanoAutoH(mode) {   // 写真の横の広さ（度）の目安: パ�
 function stuPanoUpdate() {
   const P = studio.pano; if (!studio.hdr) return;
   P.mode = fx.stPano === 'auto' ? stuPanoAuto() : studio.hdrIsHDR ? 'sphere' : fx.stPano;
-  P.H = P.mode === 'sphere' ? 360 : (fx.stPanoH > 0 ? fx.stPanoH : stuPanoAutoH(P.mode));
+  P.H = P.mode === 'sphere' ? 360 : (fx.stPanoH > 0 && P.mode !== 'plate' ? fx.stPanoH : stuPanoAutoH(P.mode === 'plate' ? 'flat' : P.mode));
   const key = P.mode + '|' + P.H + '|' + fx.stPanoV;
   if (key !== P.key) { P.key = key; P.t = performance.now(); P.dirty = true; }
   if (P.dirty && performance.now() - P.t > 350) { P.dirty = false; stuPanoEnv(); }
@@ -9785,7 +9827,7 @@ async function psSetMode(m) {
 function psFrameRect(sw, sh) {
   const k = 1 / (1 + psCropAmt());
   let A = sw / sh;
-  if (fx.stMode === 'ps' && (studio.exporting || !psRecording())) { const z = STU_SIZE[fx.stVid] || [1920, 1080]; A = z[0] / z[1]; }
+  if (fx.stMode === 'ps' && (studio.exporting || !psRecording())) { const z = stuVidSize(); A = z[0] / z[1]; }
   const rw = Math.min(sw * k, sh * k * A), rh = rw / A; return { w: rw, h: rh, f: rh / sh };   // f: 縦の大きさの割合（画角をこの割合に狭める）
 }
 function psCropAmt() { return (fx.psCropAuto ? Math.min(20, Math.max(3, fx.psAmt * 1.6)) : fx.psCrop) / 100; }
@@ -9982,7 +10024,7 @@ function stuFogSigma(R) { return fx.stFogDen * 0.12 / R; }   // 霧の濃さ（1
 // 画面全体はそれより広い画角で描く（中心が同じなので、枠の中は書き出しとぴったり同じ）
 function stuGuideRect() {
   if (!studio.on || studio.exporting || !fx.stGuideFrame || stuQuadActive() || stuViewMaxActive() || psRecording() || (typeof recorder !== 'undefined' && recorder && recorder.state === 'recording')) return null;
-  const z = fx.stGuideBase === 'vid' ? (STU_SIZE[fx.stVid] || [1920, 1080]) : stuStillSize();
+  const z = !fx.stSizeCommon && fx.stGuideBase === 'vid' ? stuVidSize() : stuStillSize();
   const A = z[0] / z[1], sw = window.innerWidth, sh = window.innerHeight;
   const fw = Math.min(sw * 0.86, sh * 0.8 * A), fh = fw / A;
   return { A, W: z[0], H: z[1], fw, fh, k: sh / fh, x: (sw - fw) / 2, y: (sh - fh) / 2 };
@@ -10010,7 +10052,7 @@ function stuGuideDraw(gR, fovE, aspE) {
     // 枠の中（書き出しと同じ）に目が行くよう、外側を暗くする（画面の縦の画角 100°→ふだん、140°以上→ほぼ黒）
     const ext = THREE.MathUtils.clamp((camera.fov - 100) / 40, 0, 1), dim = 0.38 + 0.5 * ext;
     g.style.boxShadow = `0 0 0 1px rgba(0,0,0,.5),0 0 0 9999px rgba(0,0,0,${dim.toFixed(2)})`;
-    $('camGuideLbl').textContent = `書き出し範囲 ${gR.W}×${gR.H}（${fx.stGuideBase === 'vid' ? '動画：大きさ・なめらかさ' : '静止画：大きさ・背景'}）` + (ext > 0 ? '・外側は広角で伸びて見えます' : '');
+    $('camGuideLbl').textContent = `書き出し範囲 ${gR.W}×${gR.H}（${fx.stSizeCommon ? '静止画・動画 共通' : fx.stGuideBase === 'vid' ? '動画：大きさ・なめらかさ' : '静止画：大きさ・背景'}）` + (ext > 0 ? '・外側は広角で伸びて見えます' : '');
   } else g.style.display = 'none';
   if (!(on && fx.stGuideInfo)) { inf.style.display = 'none'; return; }
   inf.style.display = 'block';
@@ -10082,7 +10124,7 @@ function stuGridUpdate(floorTop) {
   studio.cgGrid.visible = true; studio.cgGrid.position.set(O.x, floorTop + (studio.R || 1) * 0.0015, O.z);
 }
 // 書き出しの縦横比（4画面のカメラの画面・カメラの写る範囲の表示に使う）
-function stuExportAspect() { const z = fx.stGuideBase === 'vid' ? (STU_SIZE[fx.stVid] || [1920, 1080]) : stuStillSize(); return z[0] / z[1]; }
+function stuExportAspect() { const z = !fx.stSizeCommon && fx.stGuideBase === 'vid' ? stuVidSize() : stuStillSize(); return z[0] / z[1]; }
 function stuQuadActive() { return fx.stQuad && stuGuideShow(); }
 // 4画面: 左上＝上面、右上＝正面/背面、左下＝右/左側面、右下＝カメラ（書き出し範囲の枠つき）
 const _quadV = { cams: null, helper: null, proxy: null };
@@ -10381,7 +10423,7 @@ function updateStudio(dt) {
   u.uMode.value = bgMode ?? 0; u.uC1.value.set(fx.stC1); u.uC2.value.set(fx.stC2);
   { const dk = { blue: ['#163d74', '#163d74'], holo: ['#0a1424', '#020308'], xray: ['#05070c', '#000000'] }[fx.stStyle];   // 設計図は青地、ホログラム・X線は暗い背景（光る線が見えるように）
     if (dk && fx.stBg !== 'camera') { u.uMode.value = 1; u.uC1.value.set(dk[0]); u.uC2.value.set(dk[1]); } }
-  stuPanoUpdate(); u.uTex.value = studio.hdrBg || studio.hdr; u.uUse.value = studio.hdr ? 1 : 0; { const P = studio.pano; u.uPM.value = P.mode === 'sphere' ? 0 : 1; u.uPH.value = P.H * D2; u.uPV.value = fx.stPanoV * D2; u.uPA.value = P.asp; u.uTop.value.copy(P.top); u.uBot.value.copy(P.bot); } u.uBlur.value = fx.stBlur * 0.45; u.uYaw.value = fx.stHdrYaw * D2; u.uExp.value = studio.hdrIsHDR ? 1 : 1;
+  stuPanoUpdate(); u.uTex.value = studio.hdrBg || studio.hdr; u.uUse.value = studio.hdr ? 1 : 0; u.uPlate.value = studio.hdr && studio.pano.mode === 'plate' ? 1 : 0; { const P = studio.pano; u.uPM.value = P.mode === 'sphere' ? 0 : 1; u.uPH.value = P.H * D2; u.uPV.value = fx.stPanoV * D2; u.uPA.value = P.asp; u.uTop.value.copy(P.top); u.uBot.value.copy(P.bot); } u.uBlur.value = fx.stBlur * 0.45; u.uYaw.value = fx.stHdrYaw * D2; u.uExp.value = studio.hdrIsHDR ? 1 : 1;
   // 環境光（映り込み）: 360°写真か、標準のスタジオ照明
   const solo = studio.solo || null, sOn = k => !solo || solo === k;
   if (fx.stHdrEnv && studio.hdrEnv) { scene.environment = studio.hdrEnv; scene.environmentIntensity = fx.stEnv; scene.environmentRotation && scene.environmentRotation.set(0, -fx.stHdrYaw * D2, 0); }
@@ -11698,7 +11740,13 @@ async function stuPathTrace(opt = {}) {
     grad.topColor.set(fx.stC1); grad.bottomColor.set(fx.stC2); grad.exponent = 2; grad.update();
     const envGrad = new PTL.GradientEquirectTexture(256);
     envGrad.topColor.set('#ffffff'); envGrad.bottomColor.set(fx.stChroma ? '#8a8a8a' : fx.stC2); envGrad.exponent = 1.5; envGrad.update();
-    if (fx.stBg === 'hdri' && studio.hdr) { ptScene.background = studio.hdrEq || studio.hdr; ptScene.backgroundBlurriness = fx.stBlur * 0.6; }
+    if (fx.stBg === 'hdri' && studio.hdr && studio.pano.mode === 'plate') {
+      // 2D画像: 書き出しのカメラから見た通りに画像を貼った「全天の絵」を作って背景にする（画面と同じ位置・大きさになる）
+      const bm = studio.bg.material, u = bm.uniforms; camera.updateMatrixWorld(); studio.bg.onBeforeRender(renderer, scene, camera);
+      studio.bgFreeze = true; const tmp = new THREE.Scene(), sph = new THREE.Mesh(new THREE.SphereGeometry(10, 64, 32), bm); sph.frustumCulled = false; tmp.add(sph);
+      try { const big = Math.min(renderer.capabilities.maxTextureSize, 8192); ptScene.background = ptSceneEquirect(tmp, Math.min(2048, big / 2), Math.min(8192, big)); ptScene.backgroundBlurriness = 0; } finally { studio.bgFreeze = false; sph.geometry.dispose(); }
+    }
+    else if (fx.stBg === 'hdri' && studio.hdr) { ptScene.background = studio.hdrEq || studio.hdr; ptScene.backgroundBlurriness = fx.stBlur * 0.6; }
     else if (fx.stBg === 'solid') ptScene.background = new THREE.Color(fx.stC1);
     else ptScene.background = grad;
     // 環境光: 画面と同じもの（360°写真、なければスタジオの部屋の映り込み）。作れない時だけ上下の色のグラデーション
@@ -11812,7 +11860,7 @@ async function stuExportVideo() {
   const MODE_NAME = { anim: ab ? `▶ アニメーションのみ（${(+fx.stAnimLoops || 1)}回・カメラ固定）` : `▶ カメラを固定して${fx.stSec}秒（アニメーションの入ったモデルがないため）`, turn: '🔄 ターンテーブル（カメラが回る）', walk: '🛤 ウォークスルー', take: '🎬 記録した動きを再現', ps: '🌀 空間シーン風' };
   toast(`${MODE_NAME[mode] || mode} で書き出します`, 2500);
   if (take.rec) takeStop();
-  const [W, H] = STU_SIZE[fx.stVid] || [1920, 1080], fps = +fx.stFps || 30;
+  const [W, H] = stuVidSize(), fps = +fx.stFps || 30;
   const N = Math.max(2, Math.round((mode === 'walk' ? wkDur() + 1.5 : mode === 'take' ? take.dur / 1000 + 0.5 : mode === 'anim' && ab ? ab.dur * (+fx.stAnimLoops || 1) : fx.stSec) * fps));
   // くり返し: 1コマの時間を「アニメの長さ×回数÷コマ数」にぴったり合わせる（最後のコマの次が最初のコマになる）
   const animDt = mode === 'anim' && ab ? ab.dur * (+fx.stAnimLoops || 1) / N : 1 / fps;
@@ -18880,8 +18928,11 @@ function updateFxButtons(force) {
     // 写真の貼り方は、写真を読み込む前でも選べる（先に「普通の写真」を選んでから読み込める）。.hdr は全天球に決まっているので選べない
     for (const id of ['stHdrRow0', 'stPanoChips']) { const r = $(id); if (r) r.classList.toggle('dis', ok && studio.hdrIsHDR); }
     { const r = $('stHdrClr'); if (r) r.classList.toggle('dis', !ok); }
-    { const n = $('stPanoNote'); if (n) n.textContent = ok && studio.hdrIsHDR ? '.hdr の写真は全天球（360°カメラ）として貼ります（貼り方は選べません）' : '普通の写真は「🖼 普通の写真」、横長のパノラマは「🎞 パノラマ」、360°カメラの写真は「🌐 全天球」。「自動」は写真の縦横の比から選びます。読み込む前に選んでもかまいません。'; }
-    for (const id of ['stHdrRow4', 'stHdrRow5']) { const r = $(id); if (r) r.classList.toggle('dis', !ok || sph); }
+    { const n = $('stPanoNote'); if (n) n.textContent = ok && studio.hdrIsHDR ? '.hdr の写真は全天球（360°カメラ）として貼ります（貼り方は選べません）' : '「🖼 2D画像」＝引き伸ばさずに画面にそのまま貼る（CGソフトの背景画像と同じ。カメラを回しても動かない）。「🏞 普通の写真」＝遠くの景色として周りに貼る（カメラを回すと景色も回る）。横長のパノラマは「🎞 パノラマ」、360°カメラの写真は「🌐 全天球」。「自動」は写真の縦横の比から選びます（2D画像は選びません）。読み込む前に選んでもかまいません。'; }
+    const plate = studio.pano.mode === 'plate' || (!ok && fx.stPano === 'plate');
+    for (const id of ['stHdrRow4', 'stHdrRow5']) { const r = $(id); if (r) { r.classList.toggle('dis', !ok || sph); r.hidden = plate; } }
+    { const b = $('stPlateBox'); if (b) b.hidden = !plate; for (const id of ['stPlateZRow', 'stPlateXRow', 'stPlateYRow']) { const r = $(id); if (r) r.classList.toggle('dis', fx.stPlateFit !== 'manual'); } }
+    { const r = $('stHdrRow2'); if (r && plate) r.classList.add('dis'); }
     const ph = $('oStPanoH'); if (ph && !(fx.stPanoH > 0)) ph.textContent = '自動' + (ok ? ' ' + stuPanoAutoH(studio.pano.mode) + '°' : '');
     const r3 = $('stHdrRow3'); if (r3) r3.classList.toggle('dis', !ok);
     const h = $('stHdrHint'); if (h) h.textContent = !ok ? '↑「背景の写真を読み込む」で写真（360°・パノラマ・普通の写真）を読み込むと、ぼかし・回転・映り込みが使えます（背景は「🌐 360°写真」に切り替わります）' : !show ? 'ぼかしと回転は、背景が「🌐 360°写真」の時に使えます（映り込みはどの背景でも使えます）' : 'ぼかしで背景の写真だけをぼかし（モデルはくっきり）、回転で写真をぐるっと回します（映り込みもいっしょに回ります）。iPadのパノラマや普通の写真は「パノラマ（円筒）」「普通の写真」で貼ると、上下に引き伸ばされず、はみ出した所は写真のふちの色でうめます。横の広さを小さくすると写真が小さく（遠く）、大きくすると大きく写ります'; }
@@ -19550,6 +19601,8 @@ function initFXPanel() {
   window.addEventListener('resize', () => setTimeout(() => { STU_STILL.screen2 = s2txt(); const b = $('stStillChips').firstElementChild; if (b) b.textContent = STU_STILL.screen2; }, 300)); chipRow2('stVidChips', STU_VID, 'stVid');
   chipRow2('stFpsChips', { 30: '30fps', 60: '60fps' }, 'stFps'); chipRow2('stDirChips', { cw: '↻ 右回り', ccw: '↺ 左回り' }, 'stDir');
   for (const k of ['stC1', 'stC2', 'stKeyC', 'stFogC']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; saveFX(); }); }
+  chipRow2('stPlateFitChips', { contain: '全体が入る（書き出しの大きさに合わせる）', cover: '枠いっぱい（はみ出しは切る）', manual: '手動で拡大・縮小・移動' }, 'stPlateFit'); $('stPlateFitChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0));
+  bind('fxStPlateZoom', 'stPlateZoom', v => (+v).toFixed(2) + '倍', () => {}); bind('fxStPlateX', 'stPlateX', v => (+v).toFixed(2), () => {}); bind('fxStPlateY', 'stPlateY', v => (+v).toFixed(2), () => {});
   chipRow2('stPanoChips', STU_PANO, 'stPano'); $('stPanoChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0));
   $('stHdrClr').addEventListener('click', () => stuClearHDRI());
   bind('fxStPanoH', 'stPanoH', v => +v > 0 ? Math.round(v) + '°' : '自動' + (studio.hdr ? ' ' + stuPanoAutoH(studio.pano.mode) + '°' : ''), () => {});
@@ -19772,6 +19825,13 @@ function initFXPanel() {
     for (const k of ['stLnEdges', 'stLnCross']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); $(k).addEventListener('change', e => { fx[k] = e.target.checked; mark(); saveFX(); }); }
   }
   chipRow2('stGuideBaseChips', { still: '静止画の大きさ（大きさ・背景）', vid: '動画の大きさ（大きさ・なめらかさ）' }, 'stGuideBase');
+  // 静止画と動画で同じ大きさ（共通）: 動画の大きさの欄を隠し、ガイドの枠の切り替えもいらなくなる
+  { const sync = () => { const c = fx.stSizeCommon; $('stSizeCommon').checked = c; $('stVidChips').hidden = c; $('stGuideBaseChips').hidden = c;
+      const [vw, vh] = stuVidSize(), [sw, sh] = stuStillSize();
+      $('stSizeNote').textContent = c ? `静止画も動画も、ここで選んだ大きさで書き出します（今は 静止画 ${sw}×${sh}・動画 ${vw}×${vh}。動画は長い辺を3840までにします）` : '静止画の大きさです。動画は「動画の書き出し」の「大きさ・なめらかさ」で選びます。';
+      $('stVidSizeNote').textContent = c ? `動画の大きさは、静止画の書き出しの「大きさ・背景」と共通です（今は ${vw}×${vh}）。別々にしたい時は、そこのチェックを外してください。` : ''; };
+    $('stSizeCommon').addEventListener('change', e => { fx.stSizeCommon = e.target.checked; saveFX(); sync(); }); fxRefreshers.push(sync);
+    $('stStillChips').addEventListener('click', () => setTimeout(sync, 0)); sync(); }
   // 枠は、最後に触った方の大きさ（静止画の「大きさ・背景」か、動画の「大きさ・なめらかさ」）に自動で合わせる
   const guideBase = b => { if (fx.stGuideBase !== b) { fx.stGuideBase = b; saveFX(); refreshFXPanel(); } };
   $('stStillChips').addEventListener('click', () => guideBase('still'));
