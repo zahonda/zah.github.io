@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 h（背景になじませる）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 i（右ドラッグでX・Y・Z軸に回す）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -11071,6 +11071,16 @@ function stuPlaceNew(m) {
 function stuFreezeFrame() { if (!studio.frame) studio.frame = { T: studio.target.clone(), R: studio.R || 1 }; }
 function stuReframe() { studio.frame = null; _stLockKey = ''; toast('カメラをモデル全体に合わせ直しました', 1500); }
 function stuDragTarget() { const list = models.filter(m => m.pivot.visible); return sel && list.includes(sel) ? sel : list[0]; }
+// 右ドラッグで回す時の軸のキー（X・Y・Zを押している間だけ、その軸に限る）と、回転の角度の表示
+studio.rotKey = null;
+window.addEventListener('keydown', e => { const k = (e.key || '').toLowerCase(); if (['x', 'y', 'z'].includes(k) && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) studio.rotKey = k; });
+window.addEventListener('keyup', e => { const k = (e.key || '').toLowerCase(); if (studio.rotKey === k) studio.rotKey = null; });
+window.addEventListener('blur', () => { studio.rotKey = null; });
+let _rotHudT = 0;
+function stuRotHud(t) {
+  let h = document.getElementById('rotHud'); if (!h) { h = document.createElement('div'); h.id = 'rotHud'; h.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 190px);transform:translateX(-50%);z-index:30;padding:6px 12px;border-radius:12px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;pointer-events:none'; document.body.appendChild(h); }
+  h.textContent = t; h.style.display = 'block'; clearTimeout(_rotHudT); _rotHudT = setTimeout(() => { h.style.display = 'none'; }, 1200);
+}
 function stuRotModel(m, q) {
   const c = new THREE.Vector3(), b = new THREE.Box3(); boxOf(m, b); b.getCenter(c);
   const P = m.pivot; P.position.sub(c).applyQuaternion(q).add(c); P.quaternion.premultiply(q); P.updateMatrixWorld(true);
@@ -11167,7 +11177,19 @@ function stuPointer() {
       if ((pts2.size === 1 && p.mouse && (p.btn === 2 || p.shift || e.shiftKey)) || (studio.moveY && (pts2.size === 1 || e.isPrimary))) {
         const m = stuDragTarget();
         if (m) { stuFreezeFrame();
-          if (p.mouse && p.btn === 2) stuRotModel(m, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dx * 0.01));
+          if (p.mouse && p.btn === 2) {
+            // 右ドラッグで回す。X・Y・Zのキーを押しながら＝その軸だけで回す（CGソフトと同じ）。キーなし＝左右でY軸、上下で「画面の横向きの水平軸」（機首を上げ下げ）
+            const k = studio.rotKey, Q = (ax, a) => new THREE.Quaternion().setFromAxisAngle(ax, a);
+            if (k === 'x') stuRotModel(m, Q(new THREE.Vector3(1, 0, 0), (dy + dx) * 0.01));
+            else if (k === 'y') stuRotModel(m, Q(new THREE.Vector3(0, 1, 0), (dx + dy) * 0.01));
+            else if (k === 'z') stuRotModel(m, Q(new THREE.Vector3(0, 0, 1), -(dx + dy) * 0.01));
+            else {
+              if (Math.abs(dx) > 0) stuRotModel(m, Q(new THREE.Vector3(0, 1, 0), dx * 0.01));
+              if (Math.abs(dy) > 0) { const r = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion); r.y = 0; if (r.lengthSq() < 1e-6) r.set(1, 0, 0); r.normalize(); stuRotModel(m, Q(r, dy * 0.01)); }
+            }
+            const e3 = new THREE.Euler().setFromQuaternion(m.pivot.quaternion, 'YXZ'), D = 180 / Math.PI;
+            if (typeof stuRotHud === 'function') stuRotHud(`回転 X ${(e3.x * D).toFixed(0)}°・Y ${(e3.y * D).toFixed(0)}°・Z ${(e3.z * D).toFixed(0)}°${k ? '（' + k.toUpperCase() + '軸だけ）' : ''}`);
+          }
           else { const b = new THREE.Box3(); boxOf(m, b); const dist = Math.max(0.05, camera.position.distanceTo(b.getCenter(new THREE.Vector3())));
             const wpp = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / window.innerHeight; m.pivot.position.y -= dy * wpp * ({ slow: 0.35, mid: 0.6, fast: 1 }[fx.stMoveSpd] || 0.35); m.pivot.updateMatrixWorld(true); }
           _stLockKey = ''; }
