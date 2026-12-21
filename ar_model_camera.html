@@ -516,7 +516,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-21 o（🟡に噴射炎）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-22 b（🟡にエフェクトの照り返し）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1309,6 +1309,8 @@
   <div class="pnote">光の計算は、光の線をでたらめな向きにたくさん飛ばして平均する方法なので、計算の回数が少ないと、ざらざらした点（ノイズ）が残ります。回数を増やすほどきれいになります（目安：パソコンは512〜2048回）。ノイズ除去は、輪郭を残したまま、平らな所のざらつきをならして仕上げます。強くするほどなめらかになりますが、細かい模様もぼけます。<br>「AI（きれい・パソコン向け）」は、映画やBlenderでも使われるAIのノイズ除去（Intel Open Image Denoise）です。物の色と面の向きも手がかりにするので、模様やふちを残したまま、ざらつきだけを消します。計算は端末の中だけで行い、画像は外に送りません。初回だけAIの部品（約2MB）を読み込み、次からは保存したものを使います。WebGPU に対応したブラウザ（パソコンの Chrome・Edge など）で使えます。<b>iPhone・iPadには向きません</b>（メモリが足りずに失敗したり、とても時間がかかったりします）。使えない時は、自動でふつうのノイズ除去（中）で仕上げます。</div>
   <div class="prow"><span>計算の分け方（iPhoneで黒くなる時は細かく）</span></div>
   <div class="chips" id="stPtTilesChips"></div>
+  <div class="prow"><label><input type="checkbox" id="stPtFx"> エフェクトも重ねる（ビーム・火・爆発・火花・雷・オーラ・煙・木の葉・噴射炎など）</label></div>
+  <div class="pnote">光の計算が終わった後に、画面と同じ見た目のエフェクトを重ねます（モデルの陰になる所は隠れます）。エフェクトは、計算を始めた瞬間の形で止まります。火・爆発・雷・ビームなど周りを照らすエフェクトと噴射炎は、モデルや床への照り返しも計算します。</div>
   <div class="pnote">iPhone・iPadは、1回の計算に時間がかかりすぎると、安全のためにGPUが計算を途中で打ち切ります。そうなるとモデルの所だけ真っ黒になります（形が細かいモデルほど起きやすい）。画面を細かいマスに分けて少しずつ計算すると防げます。「自動」はモデルの面の数と書き出しの大きさから決めます。それでも黒い時は「細かく」「とても細かく」にしてください（時間は少し長くなります）。</div>
   <div class="pnote">光が物に当たって何度も反射する様子を1から計算し、照り返し（間接光）・本物の映り込み・やわらかい影のある、写真のような静止画にします。回数が多いほどザラザラが減ってきれいになり、時間もかかります（途中で「やめる」と、そこまでの画像を書き出し）。計算するのはモデル・床・ライト・背景（360°写真・単色など）だけで、エフェクト・表現スタイル・写真から3D背景・フィルム調などは入りません（上の一覧を参照）。初回は部品の読み込みに通信が必要です。</div>
   <h4>📸 スタジオ撮影：動画の音</h4>
@@ -8898,9 +8900,9 @@ function stuLayersDraw2D(g, W, H, list) {
   }
 }
 // 光の計算の結果に、背景の2D画像・重ねた画像・床の影を合成する
-async function stuPTComposite(W, H, plate, backL, frontL, flames) {
+async function stuPTComposite(W, H, plate, backL, frontL, F, ptSrc) {
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
-  const pt = mk(); pt.getContext('2d').drawImage(canvas, 0, 0, W, H);   // 光の計算の結果（モデル＋背景の色）
+  const pt = mk(); pt.getContext('2d').drawImage(ptSrc || canvas, 0, 0, W, H);   // 光の計算の結果（モデル＋背景の色）
   const needMask = plate || backL.length;
   let maskA = null;
   if (needMask) {   // モデルの形（画面と同じ書き出しのカメラで描く）
@@ -8924,52 +8926,70 @@ async function stuPTComposite(W, H, plate, backL, frontL, flames) {
     for (let i = 0; i < d.length; i += 4) d[i + 3] = maskA[i];
     pg.putImageData(id, 0, 0); g.drawImage(pt, 0, 0);
   }
-  if (flames) {   // 噴射炎: 光の計算の後に、画面と同じ描き方で重ねる（機体の陰になる所は隠れる）
-    const F = stuFlamePass(W, H);
-    if (F) { g.drawImage(F.dark, 0, 0); g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(F.emit, 0, 0); g.restore(); }
-  }
+  if (F) { g.drawImage(F.dark, 0, 0); g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(F.emit, 0, 0); g.restore(); }   // エフェクト: 光の計算の後に、画面と同じ描き方で重ねる（モデルの陰になる所は隠れる）
   stuLayersDraw2D(g, W, H, frontL);
   return out;
 }
-// 噴射炎だけを描く: モデルは奥行きだけ書いて（炎を隠すため）、炎を透明な板に描く。
-// 返すのは「後ろを暗くする絵（黒・炎の濃さ）」と「足す光の絵」の2枚（画面の炎と同じ重ね方を2Dで再現する）
-function stuFlamePass(W, H) {
+// エフェクトだけを描く（噴射炎・ビーム・火・爆発・火花・雷・オーラ・煙・木の葉など）:
+// 背景・床・ガイドなどスタジオの物は隠し、モデルは奥行きだけ書いて（エフェクトを隠すため）、エフェクトを画面と同じ描き方で描く。
+// 黒と灰色の2つの背景で描いて見比べ、「後ろを暗くする濃さ」と「足す色」を取り出す（光るエフェクトも、透けるエフェクトも同じ式で重なる）
+function stuFxPass(W, H, ptHidden) {
   abTick();
-  const keep = new Set(models.filter(m => m.pivot.visible && m.abGroup).map(m => m.pivot)); if (!keep.size) return null;
-  const anc = new Set(); for (const k of keep) { let p = k.parent; while (p) { anc.add(p); p = p.parent; } }
-  const hid = [];
-  (function walk(o) { for (const c of o.children) { if (keep.has(c) || c.isLight) continue; if (anc.has(c)) walk(c); else if (c.visible) { c.visible = false; hid.push(c); } } })(scene);
-  for (const x of studio.styleAdds || []) if (x.visible) { x.visible = false; hid.push(x); }
-  const depthMat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }), swapped = [], fmats = [], fshow = [];
-  for (const m of models) { if (!keep.has(m.pivot)) continue;
-    m.holder.traverse(o => { if (o.isMesh && !o.userData.stAdd) { swapped.push([o, o.material]); o.material = depthMat; } });
-    m.abGroup.traverse(o => { if (o.isMesh) { fmats.push(o.material); if (!o.visible) { o.visible = true; fshow.push(o); } } });   // 光の計算の間は隠してあるので、ここだけ出す
+  const studioObjs = new Set();
+  for (const v of Object.values(studio)) { if (!v || typeof v !== 'object') continue;
+    if (v.isObject3D) studioObjs.add(v); else { if (v.mesh && v.mesh.isObject3D) studioObjs.add(v.mesh); if (v.group && v.group.isObject3D) studioObjs.add(v.group); } }
+  for (const L of studio.layers || []) if (L.mesh) studioObjs.add(L.mesh);
+  if (typeof p3 !== 'undefined' && p3.group) studioObjs.add(p3.group); if (typeof sc3 !== 'undefined' && sc3.group) studioObjs.add(sc3.group);
+  const pivots = new Set(models.filter(m => m.pivot.visible).map(m => m.pivot));
+  const hid = [], shown = [], swapped = [];
+  const hide = o => { if (o.visible) { o.visible = false; hid.push(o); } };
+  for (const c of scene.children) {
+    if (pivots.has(c) || c.isLight || c.isCamera) continue;
+    if (studioObjs.has(c) || /Helper$/.test(c.type) || (c.userData && c.userData.stGuide) || (c.material && c.material.isShadowMaterial)) hide(c);
   }
-  for (const fm of fmats) { fm.blendSrcAlpha = THREE.OneFactor; fm.blendDstAlpha = THREE.OneMinusSrcAlphaFactor; fm.needsUpdate = true; }   // 炎の濃さも重ねて記録する
-  const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 }), rd = new THREE.WebGLRenderTarget(W, H);
+  for (const x of studio.styleAdds || []) hide(x);
+  for (const o of ptHidden || []) if (!o.visible) { o.visible = true; shown.push(o); }   // 光の計算の間は隠してある、モデルについたエフェクト
+  const depthMat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+  for (const m of models) if (pivots.has(m.pivot)) m.holder.traverse(o => { if (o.isMesh && !o.userData.stAdd && !shown.includes(o)) { swapped.push([o, o.material]); o.material = depthMat; } });
   const bg0 = scene.background, fog0 = scene.fog, ac0 = renderer.autoClear, cc = new THREE.Color(); renderer.getClearColor(cc); const ca = renderer.getClearAlpha();
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const grab = () => { const c = mk(), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(canvas, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; };
   try {
-    scene.background = null; scene.fog = null; renderer.autoClear = true; renderer.setClearColor(0x000000, 0);
-    renderer.setRenderTarget(rt); renderer.render(scene, camera);
-    renderer.setRenderTarget(null);
-    // ふちをなめらかにした絵を、読める板に写す
-    { const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { t: { value: rt.texture } }, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
-        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = texture2D(t, vUv); }' }));
-      const qs = new THREE.Scene(); qs.add(q); renderer.setRenderTarget(rd); renderer.render(qs, camera); q.geometry.dispose(); q.material.dispose(); }
-    const px = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rd, 0, 0, W, H, px);
-    const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    scene.background = null; scene.fog = null; renderer.autoClear = true; renderer.setRenderTarget(null);
+    renderer.setClearColor(0x000000, 1); renderer.render(scene, camera); const B = grab();
+    renderer.setClearColor(new THREE.Color().setRGB(0.5, 0.5, 0.5, THREE.SRGBColorSpace), 1); renderer.clear();
+    const gc = mk().getContext('2d'); gc.canvas.width = gc.canvas.height = 1; gc.drawImage(canvas, 0, 0, 1, 1, 0, 0, 1, 1); const G = Math.max(1, gc.getImageData(0, 0, 1, 1).data[1]);   // 灰色の実際の値
+    renderer.render(scene, camera); const Gr = grab();
+    let any = false; for (let i = 0; i < B.length; i += 4) if (B[i] | B[i + 1] | B[i + 2] || Math.abs(Gr[i + 1] - G) > 2) { any = true; break; }
+    if (!any) return null;   // エフェクトが何もない
     const dark = mk(), emit = mk(), dI = new ImageData(W, H), eI = new ImageData(W, H), dd = dI.data, ed = eI.data;
-    for (let y = 0; y < H; y++) { const sr = (H - 1 - y) * W * 4, dr = y * W * 4;   // 上下を入れかえる（読んだ絵は下から上の順）
-      for (let x = 0; x < W * 4; x += 4) { const i = sr + x, j = dr + x; dd[j + 3] = px[i + 3]; ed[j] = px[i]; ed[j + 1] = px[i + 1]; ed[j + 2] = px[i + 2]; ed[j + 3] = 255; } }
+    for (let i = 0; i < B.length; i += 4) {
+      const t = ((Gr[i] - B[i]) + (Gr[i + 1] - B[i + 1]) + (Gr[i + 2] - B[i + 2])) / (3 * G);   // 後ろの見えている割合
+      dd[i + 3] = Math.round(255 * Math.min(1, Math.max(0, 1 - t)));
+      ed[i] = B[i]; ed[i + 1] = B[i + 1]; ed[i + 2] = B[i + 2]; ed[i + 3] = 255;
+    }
     dark.getContext('2d').putImageData(dI, 0, 0); emit.getContext('2d').putImageData(eI, 0, 0);
     return { dark, emit };
   } finally {
-    renderer.setRenderTarget(null); rt.dispose(); rd.dispose(); depthMat.dispose();
+    renderer.setRenderTarget(null); depthMat.dispose();
     scene.background = bg0; scene.fog = fog0; renderer.autoClear = ac0; renderer.setClearColor(cc, ca);
     for (const [o, mt] of swapped) o.material = mt;
-    for (const fm of fmats) { fm.blendSrcAlpha = THREE.ZeroFactor; fm.blendDstAlpha = THREE.OneFactor; fm.needsUpdate = true; }
-    for (const o of hid) o.visible = true; for (const o of fshow) o.visible = false;
+    for (const o of hid) o.visible = true; for (const o of shown) o.visible = false;
   }
+}
+// 光の計算に入れる、エフェクトの照り返しの光: 火・爆発・雷・ビーム・火花・オーラなどは、画面でも照り返し用の点の光を
+// 置いて明るさを変えているので、🟡を押した瞬間に光っているものを、同じ位置・色・強さで光の計算に写す
+function fxPTLights() {
+  const out = [], vis = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  scene.updateMatrixWorld(true);
+  scene.traverse(o => {
+    if (!(o.isPointLight || o.isSpotLight) || o.intensity <= 1e-3 || !vis(o)) return;
+    const L = o.isSpotLight ? new THREE.SpotLight(o.color, o.intensity, o.distance, o.angle, o.penumbra, o.decay) : new THREE.PointLight(o.color, o.intensity, o.distance, o.decay);
+    o.getWorldPosition(L.position);
+    if (o.isSpotLight && o.target) { L.target.position.copy(o.target.getWorldPosition(new THREE.Vector3())); L.target.updateMatrixWorld(true); }
+    out.push(L);
+  });
+  return out;
 }
 // 光の計算に入れる、噴射炎の照り返しの光（ノズルの少し後ろに置く点の光）
 function abPTLights() {
@@ -12308,7 +12328,7 @@ async function stuPathTrace(opt = {}) {
     key.position.copy(sun.position); key.lookAt(studio.target);
     const lg = new THREE.Group(); lg.add(key);
     const fl = studio.fill.clone(), rm = studio.rim.clone(); fl.target = studio.fill.target; rm.target = studio.rim.target;
-    lg.add(fl, rm); for (const L of abPTLights()) lg.add(L); lg.updateMatrixWorld(true);
+    lg.add(fl, rm); if (fx.stPtFx !== false) { for (const L of abPTLights()) lg.add(L); for (const L of fxPTLights()) { lg.add(L); if (L.target) lg.add(L.target); } } lg.updateMatrixWorld(true);
     // 霧・光の筋: モデルとカメラを包む霧の箱（光の計算では、光が霧の粒に当たって散る様子を1つずつ計算する）
     if (fx.stFog) {
       const R = studio.R, fogBox = new THREE.Mesh(new THREE.BoxGeometry(R * 24, R * 24, R * 24), new PTL.FogVolumeMaterial({ color: new THREE.Color(fx.stFogC), density: stuFogSigma(R) }));
@@ -12398,8 +12418,10 @@ async function stuPathTrace(opt = {}) {
     let outCv = canvas;
     { const frontL = studio.layers.filter(L => L.front && L.vis !== false), backL2 = studio.layers.filter(L => !L.front && L.vis !== false);
       const plate = fx.stBg === 'hdri' && studio.hdr && studio.pano.mode === 'plate';
-      const flames = models.some(m => m.abGroup && m.pivot.visible);
-      if (plate || backL2.length || frontL.length || flames) { procShow(flames ? '噴射炎・写真・重ねた画像と合成しています…' : '写真・重ねた画像と合成しています…', 0.995); await sleep(20); outCv = await stuPTComposite(W, H, plate, backL2, frontL, flames); } }
+      // エフェクト（光の計算の結果を、描いた画面から写す前に取り出す）
+      const ptCopy = document.createElement('canvas'); ptCopy.width = W; ptCopy.height = H; ptCopy.getContext('2d').drawImage(canvas, 0, 0, W, H);
+      let FX = null; if (fx.stPtFx !== false) { procShow('エフェクトを重ねています…', 0.993); await sleep(20); try { FX = stuFxPass(W, H, hidden); } catch (e) { console.warn('fxpass', e); } }
+      if (plate || backL2.length || frontL.length || FX) { procShow('写真・重ねた画像・エフェクトと合成しています…', 0.995); await sleep(20); outCv = await stuPTComposite(W, H, plate, backL2, frontL, FX, ptCopy); } }
     if (opt.keep) {   // 3D写真に使う: 描いた画像を返す
       const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(outCv, 0, 0, W, H);
       procShow(''); ptResult = c;
@@ -20525,6 +20547,7 @@ function initFXPanel() {
     if (!navigator.gpu) toast('このブラウザはWebGPUに対応していないので、AIのノイズ除去は使えません（ふつうのノイズ除去「中」で仕上げます）', 4000);
     else if (isIOS) toast('AIのノイズ除去はiPhone・iPadには向きません（メモリ不足で失敗しやすい）。失敗した時は、ふつうのノイズ除去で仕上げます', 4500);
   });
+  { const c = $('stPtFx'); c.checked = fx.stPtFx !== false; fxRefreshers.push(() => { c.checked = fx.stPtFx !== false; }); c.addEventListener('change', () => { fx.stPtFx = c.checked; saveFX(); }); }
   chipRow2('stPtTilesChips', { auto: '自動', 4: 'ふつう（4×4）', 8: '細かく（8×8）', 16: 'とても細かく（16×16）' }, 'stPtTiles');
   chipRow2('stToneChips', { off: 'オフ（素の状態）', neutral: 'Neutral（素直）', aces: 'ACES（映画）', agx: 'AgX（写真的）', cineon: 'フィルム' }, 'stTone');
   bind('fxStEV', 'stEV', v => (+v > 0 ? '+' : '') + (+v).toFixed(1) + ' EV', () => {});
