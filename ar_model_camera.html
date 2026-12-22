@@ -518,7 +518,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-22 f（iPadの動画の音を修正）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-22 h（お手本の飛び方）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -736,7 +736,22 @@
     <button class="chip" id="wkGoBtn">▶ 動かす</button>
     <button class="chip" id="wkClearBtn">🗑 道を消す</button>
   </div>
-  <div class="subh">道</div>
+  <div class="subh">🛩️ お手本の道（飛行機・戦闘機）</div>
+  <div class="pnote" style="margin-top:0">モデルを選び、飛び方を選んで「この道を置く」を押すと、本物の飛び方に近い道が今の場所に置かれます。機首の上げ下げ・機体の傾き・背面・速さの変化も道に入っています。</div>
+  <div class="chips" id="wkPreChips"></div>
+  <div class="chips"><button class="chip" id="wkPreSet">📍 この道を置く</button><button class="chip" id="wkPreGo">▶ 置いて動かす</button></div>
+  <div class="pnote" id="wkPreInfo" style="margin-top:0"></div>
+  <div class="prow"><span>機首の向き（反対に進む時に変える）</span></div>
+  <div class="chips" id="wkNoseChips"></div>
+  <div class="prow"><span>曲がる向き</span></div>
+  <div class="chips" id="wkPreSideChips"></div>
+  <div class="prow"><span>道の大きさ</span><input type="range" id="fxWkPreSize" min="0.4" max="5" step="0.1"><output id="oWkPreSize"></output></div>
+  <div class="prow"><span>道の向き</span><input type="range" id="fxWkPreYaw" min="-180" max="180" step="5"><output id="oWkPreYaw"></output></div>
+  <div class="prow"><label><input type="checkbox" id="wkAutoAB"> 飛び方に合わせてアフターバーナーを自動で切り替える（噴射炎を付けている時）</label></div>
+  <div class="subh">🎥 本物らしく見える角度</div>
+  <div class="chips" id="wkViewChips"></div>
+  <div class="pnote" id="wkViewInfo" style="margin-top:0"></div>
+  <div class="subh">道（自分で打つ）</div>
   <div class="prow"><span>道を置く所</span></div>
   <div class="chips" id="wkModeChips"></div>
   <div class="prow"><span>道の形</span></div>
@@ -4709,7 +4724,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true,
+  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -4892,9 +4907,11 @@ const abPickUp = e => {
   saveFX(); abPickSet(false); toast('ノズルの位置を合わせました（細かい調整はスライダーで）', 2000);
 };
 window.addEventListener('pointerup', abPickUp, true); window.addEventListener('pointercancel', abPickUp, true);
+// 今の炎の状態（お手本の道を飛んでいる間は、飛び方に合わせた出力）
+function abEff(m) { return m.abOv ? Object.assign({}, m.ab, m.abOv) : m.ab; }
 function abTick() {
   const t = performance.now() / 1000;
-  for (const m of models) { const g = m.abGroup, A = m.ab; if (!g || !A) continue;
+  for (const m of models) { const g = m.abGroup, A = m.ab && abEff(m); if (!g || !A) continue;
     const isAB = A.mode === 'ab' ? 1 : 0, P = A.pow;
     const lenK = (isAB ? 1 : 0.5) * (0.35 + 0.65 * Math.min(1.5, P)) * (1 + A.flick * 0.06 * Math.sin(t * 37) * Math.sin(t * 13.3));
     for (const o of g.children) { const u = o.material.uniforms; u.uT.value = t; u.uPow.value = Math.min(1.4, P) * (isAB ? 1 : 0.9); u.uShock.value = A.shock * Math.min(1, P); u.uFlick.value = A.flick; u.uTemp.value = A.temp; u.uAB.value = isAB;
@@ -9068,7 +9085,7 @@ function fxPTLights() {
 // 光の計算に入れる、噴射炎の照り返しの光（ノズルの少し後ろに置く点の光）
 function abPTLights() {
   const out = [];
-  for (const m of models) { const g = m.abGroup, A = m.ab; if (!g || !A || !m.pivot.visible) continue;
+  for (const m of models) { const g = m.abGroup, A = m.ab && abEff(m); if (!g || !A || !m.pivot.visible) continue;
     g.updateMatrixWorld(true);
     const isAB = A.mode === 'ab', P = Math.min(1.4, A.pow); if (P <= 0.01) continue;
     const col = isAB ? new THREE.Color(1.0, 0.5 + 0.15 * (1 - A.temp), 0.18 + 0.25 * (1 - A.temp)) : new THREE.Color(0.45, 0.6, 1.0);
@@ -11005,7 +11022,13 @@ function updateStudio(dt) {
   if (!studio.on) return;
   const box = stuBounds();
   // カメラの基準（見る中心と大きさ）を固定している時は、それを使う（モデルを動かした・大きさを変えた結果が画面でわかるように）
+  let panAt = null;
   if (studio.frame) { studio.target.copy(studio.frame.T); studio.R = studio.frame.R; }
+  else if (walk.flight && walk.flight.c && models.includes(walk.flight.m) && walk.flight.lastP.distanceTo(walk.flight.m.pivot.position) < 1e-4 * (1 + walk.flight.L)) {
+    // お手本の道を飛んでいる間: 機体が傾いても大きさがゆれないよう一定の大きさで、少しだけ遅れて追う
+    const FL = walk.flight; if (!FL.cam || walk.u < 0.002 || !walk.run && !FL.cam) FL.cam = FL.c.clone(); else FL.cam.lerp(FL.c, 1 - Math.exp(-Math.min(0.1, dt) * 11));
+    studio.target.copy(FL.pan || FL.cam); studio.R = FL.R; panAt = FL.pan ? FL.cam : null;   // 振って追う時は、カメラの場所を見せ場のそばに固定する
+  }
   const T = studio.target, R = studio.R, D2 = Math.PI / 180;
   // カメラ: 目標のまわりを回る（方位・高さ・距離・焦点距離）
   let fov = 2 * Math.atan(12 / fx.stFocal) / D2;   // 35mm判（縦24mm）換算
@@ -11036,7 +11059,7 @@ function updateStudio(dt) {
   camera.position.set(T.x + Math.sin(az) * Math.cos(el) * dist, T.y + Math.sin(el) * dist, T.z + Math.cos(az) * Math.cos(el) * dist);
   // 上下の位置: カメラと見る点をいっしょに上げ下げ（モデルの大きさ基準）
   camera.position.y += fx.stLift * R; const LT = _stW.copy(T); LT.y += fx.stLift * R;
-  camera.up.set(0, 1, 0); camera.lookAt(LT);
+  camera.up.set(0, 1, 0); camera.lookAt(panAt || LT);
   // カメラの首振り: パン（左右）・チルト（上へ＋／下へ−）
   if (fx.stPan) camera.rotateY(-fx.stPan * D2);
   if (fx.stTilt) camera.rotateX(fx.stTilt * D2);
@@ -11069,14 +11092,15 @@ function updateStudio(dt) {
   if (!sOn('env')) scene.environmentIntensity = 0;
   if (hemiLight) hemiLight.intensity = sOn('env') ? fx.stEnv * 0.25 : 0;
   // 床: ホリゾントは床の色＝背景の下の色（ふちは背景に溶ける）。それ以外は影だけの床
-  const floorY = box.min.y - R * 0.002 + fx.stFloorOff * R;   // 床の高さは、モデルの足元から別に上下できる
+  const wkFl = walk.flight && walk.flight.floorY != null && walk.flight.c && walk.flight.lastP.distanceTo(walk.flight.m.pivot.position) < 1e-4 * (1 + walk.flight.L) ? walk.flight : null;   // 離陸・着陸: 床は滑走路の高さに固定（機体と一緒に上がらない）
+  const floorY = (wkFl ? wkFl.floorY : box.min.y) - R * 0.002 + fx.stFloorOff * R;   // 床の高さは、モデルの足元から別に上下できる
   // 台を出す時は、床を台の厚みの分だけ下げる（台の上面と床が同じ高さで重なってちらつかないように）
   const _ssz = box.getSize(_stV), stRad = Math.max(0.05, Math.hypot(_ssz.x, _ssz.z) / 2 * 1.12) * fx.stStageSize, stTh = fx.stStage ? Math.max(0.01, stRad * 0.06) : 0;
   const p3Vis = (fx.p3On && p3.img && p3.dimg) || !!(fx.sc3On && sc3.group);   // 写真が立体の時   // 写真の3D背景がある時は、写真の床に影を落とすのでスタジオの床は出さない
   if (!studio.origin) studio.origin = new THREE.Vector3(T.x, floorY, T.z);   // 原点（スタジオ撮影を始めた時の見る点の真下）
   studio.origin.y = floorY;
   const F = studio.floor; F.visible = fx.stFloor && !p3Vis;
-  F.position.set(T.x, floorY - stTh - (stTh ? R * 0.003 : 0), T.z); F.scale.setScalar(R * 14);
+  F.position.set(wkFl ? wkFl.c.x : T.x, floorY - stTh - (stTh ? R * 0.003 : 0), wkFl ? wkFl.c.z : T.z); F.scale.setScalar(R * 14);
   const _dark = { blue: '#163d74', holo: '#04070d', xray: '#020308' }[fx.stStyle];
   if (fx.stBg === 'cyc') { F.material = studio.floorMat; studio.floorMat.color.set(_dark || fx.stC2); }
   else { F.material = studio.shadowMat; studio.shadowMat.opacity = 0; }   // 単色の背景: 床そのものは見せない（影は影絵で描く）
@@ -11465,7 +11489,7 @@ function stuPlaceNew(m) {
 }
 // カメラの基準を今の位置で固定する（モデルを動かし始めた時・写真から3D背景を置いた時）
 function stuFreezeFrame() { if (!studio.frame) studio.frame = { T: studio.target.clone(), R: studio.R || 1 }; }
-function stuReframe() { studio.frame = null; _stLockKey = ''; toast('カメラをモデル全体に合わせ直しました', 1500); }
+function stuReframe() { studio.frame = null; if (walk.flight) walk.flight.pan = null; _stLockKey = ''; toast('カメラをモデル全体に合わせ直しました', 1500); }
 function stuDragTarget() { const list = models.filter(m => m.pivot.visible); return sel && list.includes(sel) ? sel : list[0]; }
 // 右ドラッグで回す時の軸のキー（X・Y・Zを押している間だけ、その軸に限る）と、回転の角度の表示
 studio.rotKey = null;
@@ -11755,7 +11779,7 @@ async function stuMixAudio(durSec, mode) {
   const useTake = mode === 'take' && fx.stTakeAudio && take.audio && take.audio.L.length && take.audio.L.some(a => a.some(v => Math.abs(v) > 0.002));   // 記録に音が入っていない時は、今のエンジン音を使う
   const useMusic = fx.stMusic && stuSnd.buf;
   const sr = useTake ? take.audio.sr : (actx ? actx.sampleRate : 48000), n = Math.ceil(durSec * sr);
-  const engS = useTake ? null : await abSndRender(durSec, sr);   // 噴射炎のエンジン音（記録した動きの音には、もう入っている）
+  const engS = useTake ? null : await abSndRender(durSec, sr, mode === 'walk' && walk.flight && fx.wkAutoAB && walk.m && walk.m.abGroup ? t => { const k = wkFlightAt(wkEase(Math.min(1, t / wkDur()))); return { mode: k.ab ? 'ab' : 'mil', pow: k.ab || 0.75 }; } : null);   // 噴射炎のエンジン音（記録した動きの音には、もう入っている）
   if (!useTake && !useMusic && !engS) return null;
   const L = new Float32Array(n), R = new Float32Array(n);
   if (useTake) {
@@ -18418,11 +18442,12 @@ function wkClear() {
   const m = walk.m;
   if (m && models.includes(m)) {
     if (walk.homeP) m.pivot.position.copy(walk.homeP);
-    if (walk.baseQ) m.pivot.quaternion.copy(walk.baseQ);
+    if (walk.flight) m.pivot.quaternion.copy(walk.flight.homeQ); else if (walk.baseQ) m.pivot.quaternion.copy(walk.baseQ);
+    m.abOv = null;
     m.pivot.visible = true; m.msGone = false;
     if (m === sel) $('hideBtn').classList.remove('off');
   }
-  walk.homeP = null;
+  walk.homeP = null; walk.flight = null;
   walk.pts = []; walk.curve = null; walk.baseQ = null; walk.prev = null; walk.paused = false;
   wkDraw();
   updateFxButtons(true);
@@ -18440,7 +18465,8 @@ function setWkPlacing(on, cancel) {
     const m = wkTarget();
     if (!m) return toast('モデルを読み込んで選んでから、道を決めてください');
     if (walk.run) wkStop();
-    walk.prev = { pts: walk.pts.slice(), m: walk.m, U: walk.U, mode: walk.mode, plane: walk.plane, footOff: walk.footOff, cOff: walk.cOff, s: walk.s, baseQ: walk.baseQ };
+    walk.prev = { pts: walk.pts.slice(), m: walk.m, U: walk.U, mode: walk.mode, plane: walk.plane, footOff: walk.footOff, cOff: walk.cOff, s: walk.s, baseQ: walk.baseQ, flight: walk.flight, homeP: walk.homeP };
+    if (walk.flight) { const f = walk.flight; if (f.lastP && f.lastP.distanceTo(f.m.pivot.position) < 1e-4 * (1 + f.L)) { f.m.pivot.position.copy(f.homeP); f.m.pivot.quaternion.copy(f.homeQ); } f.m.abOv = null; walk.flight = null; walk.curve = null; }
     if (ms.picking) setMsPicking(false); if (burn.picking) setBurnPicking(false);
     if (splashPlacing) setSplashPlacing(false); if (animePlacing) setAnimePlacing(false);
     // 道を置く面: 地面なら足元の床、空中ならモデルの今の高さ（カメラに向いた面）
@@ -18482,6 +18508,7 @@ function wkDone() {
   toast('道ができました。「▶ 動かす」で進みます', 1800);
 }
 function wkBuildCurve() {
+  if (walk.flight) { walk.curve = new WkFlightCurve(walk.flight.S); walk.len = walk.curve.getLength(); return; }
   const P = walk.pts;
   if (P.length < 2) { walk.curve = null; return; }
   if (fx.wkShape === 'smooth' && P.length > 2) walk.curve = new THREE.CatmullRomCurve3(P, false, 'centripetal');
@@ -18503,9 +18530,13 @@ function wkDraw() {
     k.position.copy(p); k.renderOrder = 998; scene.add(k); walk.marks.push(k);
   });
   if (walk.curve) {
-    const tube = new THREE.TubeGeometry(walk.curve, Math.max(16, walk.pts.length * 24), r * 0.45, 6, false);
+    const tube = new THREE.TubeGeometry(walk.curve, walk.flight ? 260 : Math.max(16, walk.pts.length * 24), r * (walk.flight ? 0.3 : 0.45), 6, false);
     walk.line = new THREE.Mesh(tube, new THREE.MeshBasicMaterial({ color: 0xffd23f, depthTest: false, transparent: true, opacity: 0.85 }));
     walk.line.renderOrder = 997; scene.add(walk.line);
+  }
+  if (walk.flight) {   // 翼の傾きがわかる横棒（水色）を、道の途中に並べる
+    const S = walk.flight.S, a = [], hw = walk.flight.L * 0.28; for (let i = 0; i <= 26; i++) { const q = S[Math.round(i / 26 * (S.length - 1))], r2 = new THREE.Vector3().crossVectors(q.nf, q.nu).multiplyScalar(hw); a.push(q.p.clone().sub(r2), q.p.clone().add(r2), q.p, q.p.clone().addScaledVector(q.nu, hw * 0.45)); }
+    const w = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(a), new THREE.LineBasicMaterial({ color: 0x35d0ff, depthTest: false, transparent: true, opacity: 0.9 })); w.renderOrder = 998; w.frustumCulled = false; scene.add(w); walk.marks.push(w);
   }
   wkVisible();
 }
@@ -18591,6 +18622,7 @@ function wkBasis(f, u, out) {
   return out.makeBasis(F, Uu, S);
 }
 function wkPlace(u, k) {
+  if (walk.flight) return wkFlightPlace(u);
   const m = walk.m, U = walk.U;
   walk.curve.getPointAt(THREE.MathUtils.clamp(u, 0, 1), _wkP);
   if (walk.mode === 'ground') m.pivot.position.copy(_wkP).addScaledVector(U, walk.footOff);
@@ -18626,6 +18658,168 @@ function wkPlace(u, k) {
   const q = target.clone().multiply(walk.keepQ);
   m.pivot.quaternion.slerp(q, k);
 }
+// ---- 🛩️ お手本の道 ----
+// 飛び方を「区間」の並びで書き、少しずつ進めながら位置と姿勢を計算する。長さの単位はモデルの全長（L）
+//  水平に近い区間: turn=向きを変える角度 bank=傾き climb=上昇角（この区間の終わりの値） / 曲技の区間: pitch=引き起こし roll=横転（機体の軸で回す）
+//  v=速さ（区間の終わり） aoa=進む向きより機首を上げる角度 ab=アフターバーナーの出力（0=使わない） mil=使わない時の出力
+const WK_PRE = {
+  flyby:  { g: '旅客機・共通', name: '✈️ フライパス', key: 0.42, segs: [{ L: 8, v: 1 }, { L: 9, turn: 30, bank: 32, v: 1 }, { L: 4, v: 1 }],
+    info: '目の前をまっすぐ通り過ぎ、最後に翼を傾けて離れていきます。どの機体にも合う、いちばん失敗の少ない飛び方です。', views: ['crowd', 'side', 'front34'] },
+  cruise: { g: '旅客機・共通', name: '🛫 ゆるやかな旋回', key: 0.5, segs: [{ L: 4, v: 1 }, { L: 20, turn: 100, bank: 25, v: 1 }, { L: 4, v: 1 }],
+    info: '旅客機のふつうの旋回です。本物の傾きは25〜30°まで。傾けすぎないのが大きな機体に見せるこつです。', views: ['above34', 'front34', 'rear34'] },
+  takeoff: { g: '旅客機・共通', name: '🛫 離陸', key: 0, ground: true, v0: 0.12, segs: [{ L: 7, v: 0.8, ab: 1 }, { L: 3, climb: 11, aoa: 4, v: 0.95, ab: 1 }, { L: 12, climb: 13, aoa: 3, v: 1.1, ab: 1 }],
+    info: '滑走→機首上げ→上昇。モデルを床に置いてから使います。機首が先に上がり、少し遅れて機体が浮きます。', cam: 0.5, views: ['runway', 'side', 'rear34'] },
+  landing: { g: '旅客機・共通', name: '🛬 着陸', key: 1, ground: true, climb0: -5, v0: 0.75, segs: [{ L: 10, climb: -5, aoa: 6, v: 0.7 }, { L: 3.5, climb: 0, aoa: 7, v: 0.6 }, { L: 2, climb: 0, aoa: 0, v: 0.5 }, { L: 7, v: 0.1 }],
+    info: '浅い角度で降りてきて、接地の直前に機首を少し上げます（フレア）。今の場所が止まる所になります。', cam: 0.72, views: ['runway', 'front34', 'side'] },
+  hirate: { g: '戦闘機', name: '🚀 ハイレートクライム', key: 0, ground: true, v0: 0.15, segs: [{ L: 5, v: 0.9, ab: 1.1 }, { L: 2, climb: 5, aoa: 5, v: 1.05, ab: 1.1 }, { L: 5, climb: 2, aoa: 1, v: 1.3, ab: 1.2 }, { L: 5, climb: 68, aoa: 9, v: 1.2, ab: 1.3 }, { L: 15, climb: 70, aoa: 1, v: 1.05, ab: 1.3 }],
+    info: '離陸してすぐは低く水平に加速し、一気に機首を70°近くまで上げて駆け上がります。低い所で「ためる」のが迫力のこつです。', cam: 0.4, views: ['rearlow', 'runway', 'front34'] },
+  hig:    { g: '戦闘機', name: '🌀 急旋回（ハイG）', key: 0.5, segs: [{ L: 3, v: 1.1 }, { L: 21, turn: 270, bank: 78, aoa: 9, v: 0.85, ab: 1.2 }, { L: 4, v: 1.05, ab: 0.8 }],
+    info: 'ほとんど真横まで傾けて、小さく回ります。機首が進む向きより内側を向き、翼の端から白い筋（ベイパー）が出ます。', views: ['above34', 'inside', 'crowd'] },
+  loop:   { g: '戦闘機', name: '⭕ 宙返り', key: 0.5, low: true, segs: [{ L: 4, v: 1.25, ab: 0.8 }, { L: 25, pitch: 360, egg: 0.45, aoa: 5, v: 1.25, dip: 0.5, ab: 1.1 }, { L: 4, v: 1.2 }],
+    info: '頂上で遅く・小さく、下で速く・大きく回ります。まん丸ではなく少し縦長の卵形になるのが本物です。', views: ['loopside', 'front34', 'low'] },
+  aileron: { g: '戦闘機', name: '🔄 エルロンロール', key: 0.5, segs: [{ L: 3.5, climb: 10, v: 1.1 }, { L: 6, roll: 360, v: 1.1 }, { L: 4, climb: 0, v: 1.1 }],
+    info: '機首を少し上げてから、進む向きのままくるっと1回転します。機首を上げずに回ると、落ちていくように見えます。', views: ['front34', 'rear34', 'side'] },
+  barrel: { g: '戦闘機', name: '🛢 バレルロール', key: 0.5, segs: [{ L: 3, v: 1.1 }, { L: 17, roll: 318, pitch: 169, aoa: 4, v: 1.1, ab: 0.7 }, { L: 4, v: 1.1 }],
+    info: '見えない樽の内側をなぞるように、らせんを描いて1回転します。', views: ['front34', 'side', 'rear34'] },
+  immel:  { g: '戦闘機', name: '↩️ インメルマンターン', key: 0, low: true, segs: [{ L: 4, v: 1.25, ab: 1 }, { L: 12, pitch: 180, aoa: 6, egg: 0.3, v: 0.75, ab: 1.2 }, { L: 3.5, roll: 180, v: 0.8, ab: 1 }, { L: 6, climb: 0, v: 1, ab: 0.8 }],
+    info: '宙返りの上半分で背面になり、半回転して水平に戻ります。高さを上げながら向きを逆にする技です。', views: ['loopside', 'low', 'front34'] },
+  splits: { g: '戦闘機', name: '⤵️ スプリットS', key: 0, segs: [{ L: 3, v: 0.9 }, { L: 3, roll: 180, v: 0.85 }, { L: 12, pitch: 180, aoa: 6, v: 1.3 }, { L: 6, climb: 0, v: 1.3, ab: 0.8 }],
+    info: '背面になってから下へ半円を描き、逆向きに飛び出します。下に広く場所を使うので、高い所に置いてください。', views: ['loopside', 'above34', 'front34'] },
+  knife:  { g: '戦闘機', name: '🗡 ナイフエッジ', key: 0.5, segs: [{ L: 4, v: 1.1 }, { L: 10, turn: 9, bank: 88, aoa: 2, v: 1.1, ab: 0.7 }, { L: 4, v: 1.1 }],
+    info: '翼を縦にして、機体の背中（または腹）を見せながら通り過ぎます。展示飛行の定番です。', views: ['crowd', 'side', 'front34'] },
+  brk:    { g: '戦闘機', name: '💨 ブレイク（急に離れる）', key: 0.3, segs: [{ L: 6, v: 1.1 }, { L: 13, turn: 180, bank: 74, climb: 6, aoa: 7, v: 0.95, ab: 1.1 }, { L: 5, climb: 4, v: 1.1, ab: 1 }],
+    info: 'まっすぐ来て、急に翼を立てて離れていきます。腹と噴射炎が見える瞬間が見せ場です。', views: ['crowd', 'front34', 'above34'] },
+};
+// 見せ方: az=機首から測ったカメラの方角（0=正面、90=真横、180=真後ろ）、el=高さ（−は下から見上げ）、mm=焦点距離
+// fix=カメラ固定（数字=見せ場のまわりを全長の何倍入れるか、body=曲技の輪全体）、pan=場所は固定で向きだけ追う、どちらもなければ機体と一緒に動く
+const WK_VIEW = {
+  crowd:    { name: '🎪 観客席から振って追う', az: 72, el: -12, mm: 100, pan: true, d: 2.3, why: '航空ショーの観客と同じ撮り方です。カメラの場所は動かさず、向きだけで追います。近づくと大きく、離れると小さくなり、音の変化とも合います。' },
+  side:     { name: '↔️ 真横で固定', az: 90, el: 3, mm: 85, fix: 2.6, d: 1.0, why: 'カメラを固定して、見せ場で画面を横切らせます。速さがいちばん伝わる撮り方です。' },
+  front34:  { name: '📸 斜め前から追う', az: 38, el: 8, mm: 135, d: 1.25, why: '機首・主翼・胴体が一度に見える、航空写真の基本の角度（正面から35〜45°）。望遠にすると、おもちゃっぽい遠近感が消えます。' },
+  rear34:   { name: '🔥 斜め後ろから追う', az: 145, el: 8, mm: 100, d: 1.3, why: '噴射炎と飛行機雲がよく見えます。去っていく感じが出ます。' },
+  low:      { name: '👀 地上から見上げる', az: 60, el: -24, mm: 135, d: 1.35, why: '地上の観客の目線です。腹側が見え、空だけを背景にできるので合成がなじみます。' },
+  above34:  { name: '☁️ 少し上から', az: 55, el: 24, mm: 100, d: 1.4, why: '傾けた翼の上面が見えます。旋回の深さが伝わり、空撮のように見えます。' },
+  runway:   { name: '🛣 滑走路の脇から振って追う', az: 60, el: 1, mm: 70, pan: true, d: 2.2, why: 'カメラを地面すれすれに置き、向きだけで追います。床から浮き上がる高さの差がはっきり出ます。' },
+  rearlow:  { name: '🚀 後ろ下から見送る', az: 140, el: 1, mm: 50, pan: true, d: 2.4, why: '低い所から見上げて、駆け上がる機体と噴射炎を見送ります。上昇の急さがいちばん伝わります。' },
+  loopside: { name: '⭕ 真横から全体（固定）', az: 90, el: 0, mm: 70, fix: 'body', d: 0.95, why: '輪の形がつぶれずに見えます。飛行機雲を付けると、軌跡がそのまま残ります。' },
+  inside:   { name: '🌀 旋回の内側から追う', az: 100, el: 14, mm: 85, d: 1.3, inner: true, why: '背中側と、進む向きより内側を向いた機首が見えます。' },
+};
+class WkFlightCurve extends THREE.Curve {
+  constructor(S) { super(); this.S = S; }
+  _at(u) { const S = this.S, x = THREE.MathUtils.clamp(u, 0, 1) * (S.length - 1), i = Math.min(S.length - 2, Math.floor(x)); return [S[i], S[i + 1], x - i]; }   // 見本の点は等間隔
+  getPoint(u, o = new THREE.Vector3()) { const [a, b, f] = this._at(u); return o.copy(a.p).lerp(b.p, f); }
+  getPointAt(u, o) { return this.getPoint(u, o); }
+  getTangent(u, o = new THREE.Vector3()) { const [a, b, f] = this._at(u); return o.copy(a.f).lerp(b.f, f).normalize(); }
+  getTangentAt(u, o) { return this.getTangent(u, o); }
+  getLength() { let l = 0; for (let i = 1; i < this.S.length; i++) l += this.S[i].p.distanceTo(this.S[i - 1].p); return l; }
+}
+// 区間の並びを、位置・進む向き・姿勢・時刻の列にする。F0=水平な機首の向き、Y=上、L=1単位の長さ、side=+1 右 / −1 左
+function wkFlightSim(P, F0, Y, L, side) {
+  const D = Math.PI / 180, ds = 0.06, out = [], rot = (v, ax, a) => v.applyAxisAngle(ax, a), ss = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  const p = new THREE.Vector3(), H0 = F0.clone(); let bd = false, F = F0.clone(), U = Y.clone(), v = P.v0 ?? P.segs[0].v ?? 1, aoa = P.climb0 ? 6 : 0, t = 0, pw = P.segs[0].ab || 0;
+  if (P.climb0) { const R = new THREE.Vector3().crossVectors(F, U); rot(F, R, P.climb0 * D); rot(U, R, P.climb0 * D); }
+  const put = (g, ab) => { const R = new THREE.Vector3().crossVectors(F, U).normalize(), nf = rot(F.clone(), R, aoa * D), nu = rot(U.clone(), R, aoa * D); out.push({ p: p.clone(), f: F.clone(), nf, nu, t, g, ab, body: bd }); };
+  put(0, pw);
+  for (const s of P.segs) {
+    const n = Math.max(4, Math.round(s.L / ds)), v0 = v, v1 = s.v ?? v, a0 = aoa, a1 = s.aoa || 0, h = s.L / n, body = s.pitch || s.roll, ab1 = s.ab || 0; bd = !!s.pitch;
+    // 回す速さの配分: なめらかに始めて、なめらかに終える（egg は頂上で速く回す＝小さく回る）
+    const w = []; let sum = 0; for (let i = 0; i < n; i++) { const x = (i + 0.5) / n, k = ss(x / 0.14) * ss((1 - x) / 0.14) * (1 + (s.egg || 0) * (1 - Math.cos(2 * Math.PI * x * (s.pitch === 180 ? 0.5 : 1))) / 2 * 2); w.push(k); sum += k; }
+    // 水平に近い区間: 傾きに応じて曲がる
+    const Rl = new THREE.Vector3().crossVectors(F, Y).normalize(), Ul = new THREE.Vector3().crossVectors(Rl, F).normalize(), b0 = body ? 0 : Math.atan2(U.dot(Rl), U.dot(Ul)), g0 = Math.asin(THREE.MathUtils.clamp(F.dot(Y), -1, 1)), g1 = (s.climb || 0) * D;
+    const bk = side * (s.bank || 0) * D, ramp = s.bank ? Math.min(0.3, 1.6 / s.L + s.bank / 600) : 0.5, bank = x => s.bank ? (x < ramp ? b0 + (bk - b0) * ss(x / ramp) : x > 1 - ramp ? bk * ss((1 - x) / ramp) : bk) : b0 * (1 - ss(x / 0.5));
+    let hd = body ? null : F.clone().addScaledVector(Y, -F.dot(Y)).normalize(), tw = 0; const tws = []; if (!body) for (let i = 0; i < n; i++) { const k = Math.abs(Math.sin(bank((i + 0.5) / n))); tws.push(k); tw += k; }
+    for (let i = 0; i < n; i++) {
+      const x = (i + 1) / n, pf = F.clone();
+      if (body) { const R = new THREE.Vector3().crossVectors(F, U).normalize(), ax = F.clone().multiplyScalar(side * (s.roll || 0)).addScaledVector(R, s.pitch || 0), ang = ax.length() * D * w[i] / sum; ax.normalize(); rot(F, ax, ang); rot(U, ax, ang); F.normalize(); U.addScaledVector(F, -U.dot(F)).normalize(); }
+      else { if (s.turn && tw) rot(hd, Y, -side * s.turn * D * tws[i] / tw); const g = g0 + (g1 - g0) * ss(x); F.copy(hd).multiplyScalar(Math.cos(g)).addScaledVector(Y, Math.sin(g)).normalize(); const r = new THREE.Vector3().crossVectors(F, Y).normalize(); U.crossVectors(r, F).normalize(); rot(U, F, bank(x)); }
+      v = (v0 + (v1 - v0) * ss(x)) * (1 - (s.dip || 0) * Math.sin(Math.PI * x) ** 2);
+      aoa = s.aoa && body ? Math.max(a0 * (1 - x), a1 * ss(x / 0.15) * ss((1 - x) / 0.15)) : s.aoa && s.bank ? Math.max(a0 * (1 - ss(x / 0.2)), a1 * ss(x / ramp) * ss((1 - x) / ramp)) : a0 + (a1 - a0) * ss(x / 0.6);
+      p.addScaledVector(pf.add(F).normalize(), h * L); t += h / Math.max(0.08, v);
+      pw += (ab1 - pw) * Math.min(1, h * 1.2);
+      put(F.angleTo(out[out.length - 1].f) / D / h, pw > 0.35 ? pw : 0);
+    }
+  }
+  // 等間隔に並べ直さなくてよいように、点の間隔をそろえる（区間ごとの端数の差は 1% 未満）
+  return out;
+}
+// モデルの中の外枠・機首の向き（pivot の中の座標）
+function wkModelFrame(m) {
+  if (!m.ab) m.ab = Object.assign({}, AB_DEF);
+  const P = m.pivot; P.updateWorldMatrix(true, true); const inv = new THREE.Matrix4().copy(P.matrixWorld).invert(), box = new THREE.Box3(), v = new THREE.Vector3();
+  m.holder.traverse(o => { if (!o.isMesh || !o.geometry || (o.userData && o.userData.stAdd)) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox, M = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+    for (let i = 0; i < 8; i++) box.expandByPoint(v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(M)); });
+  const sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()); let d = m.ab.dir; if (d === 'auto') d = sz.z >= sz.x ? '+z' : '+x';
+  const k = d[0] === '+' ? 1 : -1, fwd = d[1] === 'z' ? new THREE.Vector3(0, 0, k) : new THREE.Vector3(k, 0, 0);
+  return { c, fwd, len: Math.max(sz.x, sz.z), rad: sz.length() / 2 };
+}
+// 選んだお手本の道を、モデルの今の場所に置く
+function wkPreApply(quiet) {
+  const m = walk.flight && walk.m && models.includes(walk.m) && (!sel || sel === walk.m) ? walk.m : wkTarget();
+  if (!m) { toast('モデルを読み込んで選んでから、道を置いてください', 2000); return false; }
+  if (walk.run) wkStop();
+  const FL = walk.flight, PV = m.pivot, moved = !(FL && FL.m === m && FL.lastP && FL.lastP.distanceTo(PV.position) < 1e-4 * (1 + FL.L));
+  if (FL && FL.m === m && !moved) { PV.position.copy(FL.homeP); PV.quaternion.copy(FL.homeQ); }   // 動かした後に設定を変えた時は、はじめに置いた場所を基準にする
+  const homeP = PV.position.clone(), homeQ = PV.quaternion.clone(), P = WK_PRE[fx.wkPre] || WK_PRE.flyby;
+  const Y = studio.on ? new THREE.Vector3(0, 1, 0) : wkUp(), M = wkModelFrame(m), sc = new THREE.Vector3().setFromMatrixScale(PV.matrixWorld).x;
+  const F0 = M.fwd.clone().applyQuaternion(homeQ); F0.addScaledVector(Y, -F0.dot(Y)); if (F0.lengthSq() < 1e-6) F0.set(0, 0, 1).addScaledVector(Y, -Y.z); F0.normalize().applyAxisAngle(Y, -fx.wkPreYaw * Math.PI / 180);
+  let floorY = null; if (P.ground) { const fb = new THREE.Box3(); boxOf(m, fb); floorY = fb.min.y; }
+  const L = M.len * sc * fx.wkPreSize, S = wkFlightSim(P, F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1);
+  // 見せ場（または滑走の始め・止まる所）が、今の場所に来るようにずらす
+  const cw = M.c.clone().multiplyScalar(sc).applyQuaternion(homeQ).add(homeP), T = S[S.length - 1].t; let k = 0; while (k < S.length - 1 && S[k].t < P.key * T) k++; if (P.low) k = 0;
+  const off = cw.clone().sub(S[k].p), loc = new THREE.Matrix4(), wm = new THREE.Matrix4(), Li = wkBasis(M.fwd, new THREE.Vector3(0, 1, 0), loc).clone().transpose();
+  const bb = new THREE.Box3();
+  for (const q of S) { q.p.add(off); q.q = new THREE.Quaternion().setFromRotationMatrix(wkBasis(q.nf, q.nu, wm).multiply(Li)); bb.expandByPoint(q.p); }
+  for (let i = 1; i < S.length; i++) if (S[i].q.dot(S[i - 1].q) < 0) S[i].q.set(-S[i].q.x, -S[i].q.y, -S[i].q.z, -S[i].q.w);
+  const R = M.rad * sc;
+  walk.flight = { m, S, T, L: M.len * sc, homeP, homeQ, cl: M.c.clone().multiplyScalar(sc), R, F0, Y, box: bb, lastP: null, id: fx.wkPre, floorY };
+  if (FL && FL.id === fx.wkPre && FL.pan && !studio.frame) walk.flight.pan = wkFlightAt(P.cam ?? P.key).p;
+  wkTrailsClear();
+  walk.m = m; walk.mode = 'air'; walk.U = Y.clone(); walk.s = Math.max(0.05, R); walk.prev = null; walk.paused = false; walk.ctlHidden = false; walk.u = 0; walk.dir = 1; walk.rigToast = false;
+  walk.pts = [S[0].p.clone(), S[S.length - 1].p.clone()]; walk.homeP = homeP.clone(); walk.baseQ = S[0].q.clone();
+  // 時間: 見た目の速さが、1秒に全長の約3倍になるように
+  fx.wkTime = THREE.MathUtils.clamp(Math.round(T * fx.wkPreSize / 3.2 * 2) / 2, 2, 60); fx.wkEase = 'const'; if (fx.wkEnd === 'back') fx.wkEnd = 'stop'; saveFX();
+  wkDraw(); wkRewind(); refreshFXPanel();
+  if (!quiet) toast(`「${P.name}」の道を置きました（黄色の線）。▶ で動きます`, 2200);
+  return true;
+}
+function wkFlightAt(u, out = {}) {   // u=時間の割合
+  const S = walk.flight.S, t = THREE.MathUtils.clamp(u, 0, 1) * walk.flight.T; let a = 0, b = S.length - 1; while (b - a > 1) { const c = (a + b) >> 1; if (S[c].t <= t) a = c; else b = c; }
+  const f = Math.min(1, Math.max(0, (t - S[a].t) / Math.max(1e-9, S[b].t - S[a].t)));
+  out.p = S[a].p.clone().lerp(S[b].p, f); out.q = S[a].q.clone().slerp(S[b].q, f); out.g = S[a].g; out.ab = S[a].ab; return out;
+}
+function wkFlightPlace(u) {
+  const FL = walk.flight, m = walk.m, k = wkFlightAt(u);
+  m.pivot.quaternion.copy(k.q); m.pivot.position.copy(k.p).sub(FL.cl.clone().applyQuaternion(k.q)); FL.lastP = m.pivot.position.clone(); FL.c = k.p;
+  walk.bank = THREE.MathUtils.clamp((k.g * 1 - 8) / 8, 0, 1) * 0.6;   // きつく曲がっている時ほど、翼の端の白い筋が濃い
+  m.abOv = fx.wkAutoAB && m.abGroup ? { mode: k.ab ? 'ab' : 'mil', pow: k.ab || 0.75 } : null;
+}
+// カメラの角度を、お手本の見せ方に合わせる
+let wkViewPrev = null;
+const WK_VKEYS = ['stAz', 'stEl', 'stDist', 'stFocal', 'stPan', 'stTilt', 'stLift', 'stFloor', 'stKeepSize'];
+function wkViewApply(id) {
+  const V = WK_VIEW[id]; if (!walk.flight || walk.flight.id !== fx.wkPre || !models.includes(walk.m)) { if (!wkPreApply(true)) return; }
+  let FL = walk.flight; const P = WK_PRE[FL.id], sd = fx.wkPreSide === 'l' ? -1 : 1;
+  if (!studio.on) {   // AR: カメラは手で持っているので、道の方を回して合わせる
+    const c = FL.homeP.clone().sub(camera.position); c.addScaledVector(FL.Y, -c.dot(FL.Y)); if (c.lengthSq() < 1e-8) return; c.normalize().negate();   // モデルから見たカメラの方角
+    const want = c.clone().applyAxisAngle(FL.Y, (V.inner ? 1 : 1) * V.az * Math.PI / 180), F = FL.F0, ang = Math.atan2(new THREE.Vector3().crossVectors(F, want).dot(FL.Y), F.dot(want)) * 180 / Math.PI;
+    let y = Math.round((fx.wkPreYaw - ang) / 5) * 5; y = ((y + 540) % 360) - 180; fx.wkPreYaw = y; wkPreApply(true);
+    toast(`道を「${V.name}」の向きに回しました。${V.el < -3 ? '端末を低く構えて、見上げてください' : V.el > 15 ? '端末を高めに構えてください' : '端末をモデルと同じ高さに構えてください'}`, 3500); return;
+  }
+  if (!wkViewPrev) { wkViewPrev = Object.fromEntries(WK_VKEYS.map(k => [k, fx[k]])); wkViewPrev.frame = studio.frame; }
+  const h = Math.atan2(FL.F0.x, FL.F0.z) * 180 / Math.PI, az = h + (V.inner ? -sd * V.az : sd * V.az);   // 曲がっていく側と反対から撮ると、離れていかず見やすい
+  Object.assign(fx, { stAz: ((Math.round(az) + 540) % 360) - 180, stEl: V.el, stFocal: V.mm, stDist: V.d, stPan: 0, stTilt: 0, stLift: 0, stFloor: !!P.ground && !!(V.fix || V.pan), stKeepSize: true });
+  studio.turn = 0;
+  const kc = wkFlightAt(P.cam ?? P.key).p; FL.pan = null;
+  if (V.fix === 'body' && FL.S.some(q => q.body)) { const b = new THREE.Box3(); for (const q of FL.S) if (q.body) b.expandByPoint(q.p); studio.frame = { T: b.getCenter(new THREE.Vector3()), R: b.getSize(new THREE.Vector3()).length() / 2 * 0.85 + FL.R }; }
+  else if (V.fix) studio.frame = { T: kc.clone(), R: FL.L * (+V.fix || 3) };
+  else { studio.frame = null; if (V.pan) FL.pan = kc.clone(); }
+  fx.stMode = 'walk'; saveFX(); if (typeof stuSyncSliders === 'function') stuSyncSliders(); refreshFXPanel(); updateFxButtons(true);
+  toast(`${V.name}（${V.mm}mm）にしました。▶ で動かして確かめてください`, 2400);
+}
+function wkViewUndo() {
+  if (!wkViewPrev) { toast('戻す設定がありません', 1200); return; }
+  const f = wkViewPrev.frame; delete wkViewPrev.frame; Object.assign(fx, wkViewPrev); studio.frame = f; if (walk.flight) walk.flight.pan = null; wkViewPrev = null; saveFX(); if (typeof stuSyncSliders === 'function') stuSyncSliders(); refreshFXPanel(); updateFxButtons(true); toast('カメラを元に戻しました', 1400);
+}
 // 起点→終点にかかる時間（スピードで割る）と、速さの変わり方
 function wkDur() { return Math.max(0.05, fx.wkTime / Math.max(0.05, fx.wkSpeed)); }
 function wkEase(p) {
@@ -18636,7 +18830,7 @@ function wkEase(p) {
 }
 function updateWalk(dt) {
   // モデルが削除されたら、その道も消す（点や線が残らないように）
-  if (walk.m && !models.includes(walk.m) && !walk.placing) { walk.m = null; walk.pts = []; walk.curve = null; walk.baseQ = null; walk.prev = null; if (walk.run) wkStop(); wkDraw(); }
+  if (walk.m && !models.includes(walk.m) && !walk.placing) { walk.m = null; walk.flight = null; walk.pts = []; walk.curve = null; walk.baseQ = null; walk.prev = null; if (walk.run) wkStop(); wkDraw(); }
   if (walk.line || walk.marks.length) wkVisible();
   if (!walk.run) return;
   const m = walk.m;
@@ -18646,9 +18840,9 @@ function updateWalk(dt) {
   const prevP = m.pivot.position.clone();
   const D = wkDur();
   walk.u += walk.dir * dt / D;
-  if (walk.u >= 1 || walk.u <= 0) {
-    if (fx.wkEnd === 'back') { walk.dir *= -1; walk.u = THREE.MathUtils.clamp(walk.u, 0, 1); }
-    else if (fx.wkEnd === 'loop') { walk.u = 0; walk.dir = 1; wkPlace(0, 1); wkTrailsStart(); }
+  if (walk.dir > 0 ? walk.u >= 1 : walk.u <= 0) {   // 進む向きの端に着いた時だけ（出発の瞬間＝0 を「着いた」と間違えない）
+    if (fx.wkEnd === 'back' && !walk.flight) { walk.dir *= -1; walk.u = THREE.MathUtils.clamp(walk.u, 0, 1); }
+    else if (fx.wkEnd === 'loop' || (fx.wkEnd === 'back' && walk.flight)) { walk.u = 0; walk.dir = 1; wkPlace(0, 1); wkTrailsStart(); }
     else if (fx.wkEnd === 'hide') { wkPlace(1, 1); m.pivot.visible = false; wkStop(true); toast('終点で消えました（表示ボタンで戻せます）', 1500); return; }
     else { wkPlace(1, 1); wkStop(true); return; }
   }
@@ -19004,8 +19198,8 @@ function abSndGraph(ctx, dest, kind, eng) {
   tail.connect(out); out.connect(dest);
   return { out, nodes, pre,
     // P=出力(0〜1.5)、isAB=アフターバーナーか、vol=音量、tc=変わる速さ（0=すぐ）、dop=近づく速さによる高さ
-    set(P, isAB, vol, tc = 0.15, dop = 1) {
-      const T = ctx.currentTime, go = (p, v, k = 1) => { if (tc) p.setTargetAtTime(v, T, tc * k); else { p.cancelScheduledValues(T); p.setValueAtTime(v, T); } };
+    set(P, isAB, vol, tc = 0.15, dop = 1, at = null) {
+      const T = at ?? ctx.currentTime, go = (p, v, k = 1) => { if (tc) p.setTargetAtTime(v, T, tc * k); else { p.cancelScheduledValues(T); p.setValueAtTime(v, T); } };
       const x = Math.min(1.5, P), a = isAB ? 1 : 0;
       for (const b of body) {
         go(b.lg.gain, K.low * (a ? 1.5 : 0.55) * (0.3 + 0.7 * x)); go(b.low.frequency, (a ? 130 : 95) + 50 * x);
@@ -19027,7 +19221,7 @@ function abSndIgnite(dest, vol) {
 }
 // 鳴らす対象: 見えている噴射炎のうち、いちばん強いもの
 function abSndTarget() {
-  let best = null; for (const m of models) { const A = m.ab; if (!m.abGroup || !A || !m.pivot.visible || A.pow <= 0.01) continue; const k = A.pow * (A.mode === 'ab' ? 2 : 1); if (!best || k > best.k) best = { m, A, k }; }
+  let best = null; for (const m of models) { const A = m.ab && abEff(m); if (!m.abGroup || !A || !m.pivot.visible || A.pow <= 0.01) continue; const k = A.pow * (A.mode === 'ab' ? 2 : 1); if (!best || k > best.k) best = { m, A, k }; }
   return best;
 }
 const abLive = { E: null, key: '', ab: false, pan: null, prevD: null, dop: 1, last: 0 };
@@ -19059,11 +19253,12 @@ function abSndUpdate() {
 }
 setInterval(() => { if (abLive.E || (fx.abSnd && models.some(m => m.abGroup))) { try { abSndUpdate(); } catch (e) { console.warn('abSnd', e); } } }, 90);
 // スタジオの🔴動画に入れるエンジン音を、動画の長さ分まとめて作る
-async function abSndRender(sec, sr) {
+async function abSndRender(sec, sr, auto) {
   const b = fx.abSnd && fx.sfx ? abSndTarget() : null, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!b || !OC) return null;
   try {
     const n = Math.ceil(sec * sr), ctx = new OC(2, n, sr), cp = ctx.createDynamicsCompressor(); cp.threshold.value = -12; cp.ratio.value = 4; cp.connect(ctx.destination);
-    const E = abSndGraph(ctx, cp, fx.abSndKind, b.A.eng); E.set(b.A.pow, b.A.mode === 'ab', fx.abSndVol * fx.sfxVol, 0);
+    const E = abSndGraph(ctx, cp, fx.abSndKind, b.A.eng); { const V = fx.abSndVol * fx.sfxVol, a0 = auto ? auto(0) : b.A; E.set(a0.pow, a0.mode === 'ab', V, 0);
+      if (auto) { let k0 = ''; for (let t = 0.1; t < sec; t += 0.1) { const a = auto(t), k = a.mode + a.pow.toFixed(2); if (k !== k0) { E.set(a.pow, a.mode === 'ab', V, 0.14, 1, t); k0 = k; } } } }
     const r = await ctx.startRendering(), L = r.getChannelData(0), R = r.getChannelData(1), f = Math.min(n / 2, Math.round(sr * 0.04));
     for (let i = 0; i < f; i++) { const k = i / f; L[i] *= k; R[i] *= k; L[n - 1 - i] *= k; R[n - 1 - i] *= k; }   // 始めと終わりの「プチッ」を防ぐ
     return { L, R, sr };
@@ -20445,7 +20640,7 @@ function initFXPanel() {
   {
     const cur = () => { const m = sel && models.includes(sel) ? sel : models[0]; if (m && !m.ab) m.ab = Object.assign({}, AB_DEF); return m; };
     const chips = (id, opts, key) => { const box = $(id); box.innerHTML = ''; const m = cur(); for (const [k, t] of opts) { const b = document.createElement('button'); b.className = 'chip' + (m && String(m.ab[key]) === String(k) ? ' on' : ''); b.textContent = t;
-      b.addEventListener('click', () => { const mm = cur(); if (!mm) { toast('モデルを読み込んでください', 1500); return; } mm.ab[key] = k; if (key !== 'mode') abBuild(mm); abUI(); }); box.appendChild(b); } };
+      b.addEventListener('click', () => { const mm = cur(); if (!mm) { toast('モデルを読み込んでください', 1500); return; } mm.ab[key] = k; mm.abOv = null; if (key !== 'mode') abBuild(mm); abUI(); }); box.appendChild(b); } };
     const SL = [['abPow', 'pow', v => Math.round(v * 100) + '%', false], ['abLen', 'len', v => (+v).toFixed(2) + '倍', false], ['abRad', 'rad', v => (+v).toFixed(2) + '倍', true], ['abShock', 'shock', v => Math.round(v * 100) + '%', false],
       ['abFlick', 'flick', v => Math.round(v * 100) + '%', false], ['abTemp', 'temp', v => v < 0.33 ? '青白い（高温）' : v < 0.66 ? 'ふつう' : 'オレンジ（低め）', false],
       ['abGap', 'gap', v => Math.round(v * 100) + '%', true], ['abY', 'y', v => Math.round(v * 100) + '%', true], ['abZ', 'z', v => Math.round(v * 100) + '%', true], ['abX', 'x', v => Math.round(v * 100) + '%', true]];
@@ -20459,7 +20654,7 @@ function initFXPanel() {
     $('abOn').addEventListener('change', e => { const m = cur(); if (!m) { e.target.checked = false; toast('モデルを読み込んでください', 1500); return; } m.ab.on = e.target.checked; abBuild(m); abUI();
       if (m.ab.on && fx.abSnd && fx.sfx) ensureAudio();
       if (m.ab.on) toast('噴射炎を付けました。炎が前に出た時は「機首の向き」を変えてください', 2400); });
-    for (const [id, k, f, rebuild] of SL) $(id).addEventListener('input', e => { const m = cur(); if (!m) return; m.ab[k] = +e.target.value; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(+e.target.value); if (rebuild) abBuild(m); });
+    for (const [id, k, f, rebuild] of SL) $(id).addEventListener('input', e => { const m = cur(); if (!m) return; if (k === 'pow') m.abOv = null; m.ab[k] = +e.target.value; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(+e.target.value); if (rebuild) abBuild(m); });
     $('abPickBtn').addEventListener('click', () => abPickSet(!abPick.on));
     abUI(); fxRefreshers.push(() => abUI());
     // エンジン音
@@ -21157,6 +21352,31 @@ function initFXPanel() {
       fx[k] = e.target.checked; saveFX();
       if (k === 'wkSndOn' && walk.run) { if (walk.snd) { wkEngineStop(walk.snd); walk.snd = null; } if (fx.wkSndOn) walk.snd = wkEngine(fx.wkSnd); }
     });
+  }
+  // お手本の道
+  {
+    const box = $('wkPreChips'), gs = [...new Set(Object.values(WK_PRE).map(p => p.g))];
+    const ui = () => {
+      box.innerHTML = '';
+      for (const g of gs) { const h = document.createElement('div'); h.style.cssText = 'flex-basis:100%;font-size:12px;opacity:.7'; h.textContent = g; box.appendChild(h);
+        for (const [k, p] of Object.entries(WK_PRE)) if (p.g === g) { const b = document.createElement('button'); b.className = 'chip' + (fx.wkPre === k ? ' on' : ''); b.textContent = p.name; b.addEventListener('click', () => { fx.wkPre = k; saveFX(); if (walk.flight) wkPreApply(true); ui(); }); box.appendChild(b); } }
+      const P = WK_PRE[fx.wkPre] || WK_PRE.flyby; $('wkPreInfo').textContent = P.info;
+      const nb = $('wkNoseChips'), nm = wkTarget(); nb.innerHTML = '';
+      for (const [k, t] of [['auto', '自動'], ['+z', '＋Z'], ['-z', '－Z'], ['+x', '＋X'], ['-x', '－X']]) { const b = document.createElement('button'); b.className = 'chip' + (nm && (nm.ab ? nm.ab.dir : 'auto') === k ? ' on' : ''); b.textContent = t;
+        b.addEventListener('click', () => { const m = wkTarget(); if (!m) { toast('モデルを読み込んでください', 1500); return; } if (!m.ab) m.ab = Object.assign({}, AB_DEF); m.ab.dir = k; if (m.abGroup) abBuild(m); if (walk.flight && walk.flight.m === m) wkPreApply(true); if (typeof abUI === 'function') abUI(); ui(); }); nb.appendChild(b); }
+      const vb = $('wkViewChips'); vb.innerHTML = '';
+      P.views.forEach((id, i) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = (i ? '' : '⭐ ') + WK_VIEW[id].name; b.addEventListener('click', () => { wkViewApply(id); $('wkViewInfo').textContent = WK_VIEW[id].why; }); vb.appendChild(b); });
+      const b = document.createElement('button'); b.className = 'chip'; b.textContent = '↺ カメラを戻す'; b.addEventListener('click', wkViewUndo); vb.appendChild(b);
+      $('wkViewInfo').textContent = '⭐ がいちばんのおすすめ：' + WK_VIEW[P.views[0]].why;
+    };
+    ui(); fxRefreshers.push(ui);
+    chipRow2('wkPreSideChips', { r: '➡️ 右', l: '⬅️ 左' }, 'wkPreSide');
+    $('wkPreSideChips').addEventListener('click', () => setTimeout(() => { if (walk.flight) wkPreApply(true); }, 0));
+    let tm = 0; const re = () => { if (!walk.flight) return; clearTimeout(tm); tm = setTimeout(() => { if (walk.flight) wkPreApply(true); }, 120); };
+    bind('fxWkPreSize', 'wkPreSize', v => (+v).toFixed(1) + '×', re); bind('fxWkPreYaw', 'wkPreYaw', v => (+v > 0 ? '右へ ' : +v < 0 ? '左へ ' : '') + Math.abs(v) + '°', re);
+    $('wkAutoAB').checked = fx.wkAutoAB; fxRefreshers.push(() => { $('wkAutoAB').checked = fx.wkAutoAB; }); $('wkAutoAB').addEventListener('change', e => { fx.wkAutoAB = e.target.checked; saveFX(); if (!fx.wkAutoAB) for (const m of models) m.abOv = null; });
+    $('wkPreSet').addEventListener('click', () => wkPreApply());
+    $('wkPreGo').addEventListener('click', () => { if (fx.sfx) ensureAudio(); if (wkPreApply(true)) wkGo(true); });
   }
   $('wkSetBtn').addEventListener('click', () => { if (fx.sfx) ensureAudio(); setWkPlacing(!walk.placing, true); });
   $('wkGoBtn').addEventListener('click', () => { if (walk.run) wkStop(); else wkGo(true); });
