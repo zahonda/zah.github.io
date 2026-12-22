@@ -518,7 +518,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-22 e（動画に音が入らない問題を修正）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-22 f（iPadの動画の音を修正）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1364,6 +1364,7 @@
   <div class="chips" id="stDirChips"></div>
   <div class="subh">書き出す</div>
   <div class="chips"><button class="chip" id="stVidBtn">🔴 動画を書き出す</button><button class="chip" id="stWavBtn" hidden>🎵 音声ファイルを保存</button></div>
+  <div class="pnote" id="stAudInfo" hidden></div>
   <div class="pnote">時間を止めて1コマずつ描くので、重いモデルや効果でもカクつきません（書き出しには時間がかかります）。「🔄 ターンテーブル」はカメラがモデルのまわりを回る動画。「▶ アニメーションのみ（カメラ固定）」は、モデルに入っているアニメーションだけを、1回分の長さ×回数でつなぎ目なく書き出します（アニメーションの入ったモデルがない時は、カメラを固定して「長さ」の秒数だけ書き出します）。書き出しを始める時に、どの書き出し方で書き出すかが画面に出ます。「🛤 ウォークスルーを最初から」は、決めた道をモデルが最初から最後まで進む様子を、カメラが追いながら書き出します。「🎬 記録した動きを再現」は、あなたの操作を記録して、同じタイミングで流して動画にします。まず「⏺ 動きを記録する」を押し、ふだん通りに効果のボタン（撃つ・発射など）やウォークスルーの再生、スライダー、画面のタップやドラッグ（モデルを動かす・回す）を操作して「■ 止める」。記録するのは「操作」と「記録を始めた時の状態（位置・設定・アニメーションが何秒目か）」と音です。モデルに入っているアニメーション（リグの動き）そのものは記録せず、書き出しの時もその場で動かします。書き出す時は、記録を始めた時の状態に戻し、アニメーションも同じ秒から動かしながら、同じ操作を同じ時刻に流して描くので、「腕を振り上げた瞬間に発射」のようなタイミングもそのまま再現されます（記録はスタジオ撮影の状態で行います）。</div>
   <h4>🎨 モデルの材質を調べて直す（選択中のモデル）</h4>
   <div class="pnote" style="margin-top:0">Blenderの材質（Principled BSDF）と同じ項目を、材質ごとに調べて上書きできます。ライトを変えても白く光ったままの時などに。</div>
@@ -1679,7 +1680,7 @@
 
 <div id="modal" hidden>
   <div class="sheet">
-    <video id="resVideo" controls playsinline muted></video>
+    <video id="resVideo" controls playsinline></video>
     <img id="resImg" alt="">
     <div id="resGrid"></div>
     <div class="row">
@@ -11751,7 +11752,7 @@ async function stuLoadMusic(file) {
 }
 function stuSndUI() { const el = $('stMusicName'); if (el) el.textContent = stuSnd.buf ? '🎵 ' + stuSnd.name + `（${stuSnd.buf.duration.toFixed(1)}秒）` : '音楽は選ばれていません'; }
 async function stuMixAudio(durSec, mode) {
-  const useTake = mode === 'take' && fx.stTakeAudio && take.audio && take.audio.L.length;
+  const useTake = mode === 'take' && fx.stTakeAudio && take.audio && take.audio.L.length && take.audio.L.some(a => a.some(v => Math.abs(v) > 0.002));   // 記録に音が入っていない時は、今のエンジン音を使う
   const useMusic = fx.stMusic && stuSnd.buf;
   const sr = useTake ? take.audio.sr : (actx ? actx.sampleRate : 48000), n = Math.ceil(durSec * sr);
   const engS = useTake ? null : await abSndRender(durSec, sr);   // 噴射炎のエンジン音（記録した動きの音には、もう入っている）
@@ -12571,9 +12572,9 @@ async function stuExportVideo() {
     try { const r = await AudioEncoder.isConfigSupported(c); if (r && r.supported) acfg = c; } catch (e) {}
   }
   let soft = null;
-  if (mix && !acfg) {   // ブラウザにAACの圧縮がない: アプリの中で圧縮する
+  if (mix && (!acfg || isIOS)) {   // ブラウザにAACの圧縮がない・iPhoneとiPad（Safariの圧縮に不具合がある）: アプリの中で圧縮する
     procShow('音を圧縮しています…', 0.01);
-    try { soft = await aacSoft(mix.L, mix.R, mix.sr); } catch (e) { console.warn('aacSoft', e); }
+    try { soft = await aacSoft(mix.L, mix.R, mix.sr); acfg = null; } catch (e) { console.warn('aacSoft', e); }
   }
   stuSnd.lastWav = null; { const b = $('stWavBtn'); if (b) b.hidden = true; }
   studio.exporting = true; updateFxButtons(true);
@@ -12658,6 +12659,9 @@ async function stuExportVideo() {
     if (err) throw err;
     if (cancelled) { toast('書き出しをやめました', 1500); return; }
     muxer.finalize();
+    { let pk = 0; if (mix) for (let i = 0; i < mix.n; i += 7) pk = Math.max(pk, Math.abs(mix.L[i]));
+      const t = !mix ? '🔇 音なし（鳴らすエンジン音・記録した音・音楽がありません）' : soft || acfg ? `🔊 音入り（大きさ ${Math.round(pk * 100)}%・${soft ? 'アプリで圧縮' : 'ブラウザで圧縮'}・${soft ? soft.sr : mix.sr}Hz）` : '🔇 音は別ファイル';
+      const el = $('stAudInfo'); el.hidden = false; el.textContent = '直前の動画の音：' + t; toast(t, 3500); }
     showResult(new Blob([muxer.target.buffer], { type: 'video/mp4' }), 'video/mp4');
   } catch (e) {
     try { venc.close(); } catch (e2) {}
@@ -22379,10 +22383,15 @@ function aacSoftMux(muxer, S) {
   const du = 1024 / S.sr * 1e6, meta = { decoderConfig: { codec: 'mp4a.40.2', sampleRate: S.sr, numberOfChannels: 2, description: S.desc } };
   S.frames.forEach((f, i) => muxer.addAudioChunkRaw(f, 'key', Math.round(i * du), Math.round(du), i ? undefined : meta));
 }
+// AACの「再生に必要な情報」（AudioSpecificConfig: AAC-LC・2ch）を自分で作る。
+// iPhone・iPadのSafariは、ここに間違った中身を出す不具合があり（WebKit bug 302253）、そのままMP4に入れると無音になるため
+function aacDesc(sr) { const fi = Math.max(0, [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000].indexOf(sr)); return new Uint8Array([(2 << 3) | (fi >> 1), ((fi & 1) << 7) | (2 << 3)]); }
 function muxAudio(muxer, chunk, meta, sr) {
-  if (typeof chunk.duration === 'number' && chunk.duration >= 0) return muxer.addAudioChunk(chunk, meta);
-  const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d);
-  muxer.addAudioChunkRaw(d, chunk.type, chunk.timestamp, Math.round(1024 / sr * 1e6), meta);   // AAC は1かたまり1024サンプル
+  if (meta && meta.decoderConfig) meta = { decoderConfig: { codec: 'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, description: aacDesc(sr) } };
+  let d = new Uint8Array(chunk.byteLength); chunk.copyTo(d);
+  if (d.length > 9 && d[0] === 0xff && (d[1] & 0xf6) === 0xf0) d = d.slice(d[1] & 1 ? 7 : 9);   // 見出し付き（ADTS）で出てきた時は、見出しを外す
+  const du = typeof chunk.duration === 'number' && chunk.duration > 0 ? chunk.duration : Math.round(1024 / sr * 1e6);   // AAC は1かたまり1024サンプル
+  muxer.addAudioChunkRaw(d, chunk.type, chunk.timestamp, du, meta);
 }
 async function pickVideoCodec(w, h, fps, bitrate) {
   const list = [
@@ -22800,6 +22809,8 @@ function stamp() {
 function clearResults() { const um = document.getElementById('upMsg'); if (um) um.hidden = true; resultURLs.forEach(u => URL.revokeObjectURL(u)); resultURLs = []; resultFiles = []; $('resGrid').innerHTML = ''; }
 
 let fixTok = 0;
+// 確認の画面: 音ありで再生する。自動で音を出せない端末では、止めておいて ▶ で音ありで再生できるようにする
+function resPlay(v) { v.muted = false; v.volume = 1; v.play().catch(() => {}); }
 function showResult(blob, type) {
   clearResults();
   type = type || blob.type || 'video/mp4';
@@ -22820,7 +22831,7 @@ function showResult(blob, type) {
       if (out !== blob) {
         resultFiles = [new File([out], fname, { type: 'video/mp4' })];
         const u2 = URL.createObjectURL(out); resultURLs.push(u2);
-        const v = $('resVideo'); v.src = u2; v.play().catch(() => {});
+        const v = $('resVideo'); v.src = u2; resPlay(v);
       }
       sb.disabled = false; sb.textContent = '保存・共有';
     })();
@@ -22828,7 +22839,7 @@ function showResult(blob, type) {
   const v = $('resVideo'), img = $('resImg');
   $('resGrid').style.display = 'none';
   if (isImg) { v.style.display = 'none'; v.removeAttribute('src'); img.style.display = 'block'; img.src = url; }
-  else { img.style.display = 'none'; v.style.display = 'block'; v.muted = true; v.src = url; v.play().catch(() => {}); }
+  else { img.style.display = 'none'; v.style.display = 'block'; v.src = url; resPlay(v); }
   $('editBtn').hidden = isImg;
   upRowShow();
   if (isImg || ext !== 'mp4') $('saveBtn').textContent = '保存・共有';
