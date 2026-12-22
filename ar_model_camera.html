@@ -450,7 +450,9 @@
     "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js",
     "three-gpu-pathtracer": "https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js",
     "three.quarks": "https://cdn.jsdelivr.net/npm/three.quarks@0.16.0/dist/three.quarks.esm.js",
-    "quarks.core": "https://cdn.jsdelivr.net/npm/quarks.core@0.16.0/dist/quarks.core.esm.js"
+    "quarks.core": "https://cdn.jsdelivr.net/npm/quarks.core@0.16.0/dist/quarks.core.esm.js",
+    "mediabunny": "https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs",
+    "@mediabunny/aac-encoder": "https://cdn.jsdelivr.net/npm/@mediabunny/aac-encoder@1.66.8/dist/bundles/mediabunny-aac-encoder.min.mjs"
   }
 }
 </script>
@@ -516,7 +518,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-22 b（🟡にエフェクトの照り返し）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-22 e（動画に音が入らない問題を修正）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -713,6 +715,12 @@
   <div class="prow"><span>ショックダイヤモンド</span><input type="range" id="abShock" min="0" max="1" step="0.01"><output id="oAbShock"></output></div>
   <div class="prow"><span>ゆらぎ</span><input type="range" id="abFlick" min="0" max="1" step="0.01"><output id="oAbFlick"></output></div>
   <div class="prow"><span>炎の色（温度）</span><input type="range" id="abTemp" min="0" max="1" step="0.01"><output id="oAbTemp"></output></div>
+  <div class="subh">🔊 エンジン音</div>
+  <div class="prow"><label><input type="checkbox" id="abSnd"> 噴射炎に合わせてエンジン音を鳴らす</label></div>
+  <div class="chips" id="abSndChips"></div>
+  <div class="prow"><span>エンジン音の音量</span><input type="range" id="fxAbSndVol" min="0" max="2" step="0.05"><output id="oAbSndVol"></output></div>
+  <div class="prow"><label><input type="checkbox" id="abSndIgn"> 点火の「ドン」という音を入れる（ミリタリー→アフターバーナー）</label></div>
+  <div class="pnote" id="abSndNote" style="margin-top:0">噴射炎が付いている間、鳴り続けます。音の大きさと迫力は「出力」、音の質は「ミリタリー／アフターバーナー」、うなりは「単発・双発」に合わせて変わります。画面の録画とスタジオの🔴 動画にも入ります。低い音が多いので、ヘッドホンか外部スピーカーだと迫力が出ます。</div>
   <div class="subh">ノズルの位置</div>
   <div class="chips"><button class="chip" id="abPickBtn">🎯 燃焼口をタップ・ドラッグで合わせる</button></div>
   <div class="pnote" style="margin-top:0">押すとパネルが閉じます。モデルの燃焼口（ノズル）をタップ（パソコンは左クリック）すると、そこに炎の根もとが吸い付きます。押したまま動かすと、炎がモデルの表面について動きます。双発は1つ目・2つ目のノズルを順にタップすると、真ん中と間隔を自動で決めます。</div>
@@ -1309,6 +1317,7 @@
   <div class="pnote">光の計算は、光の線をでたらめな向きにたくさん飛ばして平均する方法なので、計算の回数が少ないと、ざらざらした点（ノイズ）が残ります。回数を増やすほどきれいになります（目安：パソコンは512〜2048回）。ノイズ除去は、輪郭を残したまま、平らな所のざらつきをならして仕上げます。強くするほどなめらかになりますが、細かい模様もぼけます。<br>「AI（きれい・パソコン向け）」は、映画やBlenderでも使われるAIのノイズ除去（Intel Open Image Denoise）です。物の色と面の向きも手がかりにするので、模様やふちを残したまま、ざらつきだけを消します。計算は端末の中だけで行い、画像は外に送りません。初回だけAIの部品（約2MB）を読み込み、次からは保存したものを使います。WebGPU に対応したブラウザ（パソコンの Chrome・Edge など）で使えます。<b>iPhone・iPadには向きません</b>（メモリが足りずに失敗したり、とても時間がかかったりします）。使えない時は、自動でふつうのノイズ除去（中）で仕上げます。</div>
   <div class="prow"><span>計算の分け方（iPhoneで黒くなる時は細かく）</span></div>
   <div class="chips" id="stPtTilesChips"></div>
+  <div class="prow"><label><input type="checkbox" id="stPtPost"> 仕上げもかける（ブルーム・色の仕上げ・周辺の暗さ・粒子・フィルム調・背景になじませる処理）</label></div>
   <div class="prow"><label><input type="checkbox" id="stPtFx"> エフェクトも重ねる（ビーム・火・爆発・火花・雷・オーラ・煙・木の葉・噴射炎など）</label></div>
   <div class="pnote">光の計算が終わった後に、画面と同じ見た目のエフェクトを重ねます（モデルの陰になる所は隠れます）。エフェクトは、計算を始めた瞬間の形で止まります。火・爆発・雷・ビームなど周りを照らすエフェクトと噴射炎は、モデルや床への照り返しも計算します。</div>
   <div class="pnote">iPhone・iPadは、1回の計算に時間がかかりすぎると、安全のためにGPUが計算を途中で打ち切ります。そうなるとモデルの所だけ真っ黒になります（形が細かいモデルほど起きやすい）。画面を細かいマスに分けて少しずつ計算すると防げます。「自動」はモデルの面の数と書き出しの大きさから決めます。それでも黒い時は「細かく」「とても細かく」にしてください（時間は少し長くなります）。</div>
@@ -1325,7 +1334,7 @@
   <div class="prow"><span>音楽の音量</span><input type="range" id="fxStMusicVol" min="0" max="1.5" step="0.05"><output id="oStMusicVol"></output></div>
   <div class="prow"><label><input type="checkbox" id="stMusicFade"> 最後をフェードアウト</label></div>
   <div class="prow"><label><input type="checkbox" id="stMusicLoop"> 曲が短い時はくり返す</label></div>
-  <div class="pnote">記録した動きで書き出す時は、記録している間に鳴った効果音・エンジン音・BGMを録音しておき、映像と同じ時刻に重ねます。どの書き出し方でも、選んだ音楽（mp3・m4a・wav など）を最初から重ねられます。音を動画に入れられるのは iOS 26 以降です（それより前は、動画は音なしで、音は「🎵 音声ファイルを保存」から .wav で別に保存）。</div>
+  <div class="pnote">記録した動きで書き出す時は、記録している間に鳴った効果音・エンジン音・BGMを録音しておき、映像と同じ時刻に重ねます。どの書き出し方でも、選んだ音楽（mp3・m4a・wav など）を最初から重ねられます。音はどの端末でも動画に入ります。ブラウザに音の圧縮機能がない時（iOS 26 より前など）は、アプリの中で圧縮します（初回だけ部品を読み込むので通信が必要です。読み込めない時は、音を「🎵 音声ファイルを保存」から .wav で別に保存できます）。</div>
   <h4>📸 スタジオ撮影：動画の書き出し</h4>
   <div class="subh">書き出し方</div>
   <div class="chips" id="stModeChips"></div>
@@ -4699,7 +4708,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1,
+  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -8930,6 +8939,70 @@ async function stuPTComposite(W, H, plate, backL, frontL, F, ptSrc) {
   stuLayersDraw2D(g, W, H, frontL);
   return out;
 }
+// ---- 🟡の仕上げ: 画面全体にかける処理を、光の計算の結果に後からかける ----
+function stuPTPostNeeded() {
+  const lut = fx.grade !== 'none' && (fx.grade !== 'lut' || lutTex);
+  return !!(fx.bloom || lut || fx.vig || fx.grain || fx.stFilm || (fx.stMatchOn && !fx.compat && fx.stBg === 'hdri' && studio.hdr));
+}
+async function stuPTPost(W, H, src, FX) {
+  await ensurePP();
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const texOf = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.needsUpdate = true; return t; };
+  const grab = () => { const c = mk(); c.getContext('2d').drawImage(canvas, 0, 0, W, H); return c; };
+  const U = v => new THREE.Uniform(v);
+  let orig = mk(); orig.getContext('2d').drawImage(src, 0, 0, W, H);
+  // モデルの形（ブルームを、背景の写真ではなくモデルとエフェクトだけにかけるため。なじませる処理にも使う）
+  const mb = await stuAuxPass('mask', W, H); const maskC = mk(); { const bm = await createImageBitmap(mb); maskC.getContext('2d').drawImage(bm, 0, 0, W, H); bm.close && bm.close(); }
+  const disp = [];
+  const ac0 = renderer.autoClear, tm0 = renderer.toneMapping;
+  try {
+    // 1) 背景になじませる処理: 画面と同じ処理を使うため、モデルを「光の計算の結果を貼った形」で描き直して奥行きを作る
+    if (fx.stMatchOn && !fx.compat && fx.stBg === 'hdri' && studio.hdr) {
+      const tO = texOf(orig); disp.push(tO);
+      const keep = new Set(models.filter(m => m.pivot.visible).map(m => m.pivot)), anc = new Set(); for (const k of keep) { let p = k.parent; while (p) { anc.add(p); p = p.parent; } }
+      const hid = []; (function walk(o) { for (const c of o.children) { if (keep.has(c) || c.isLight) continue; if (anc.has(c)) walk(c); else if (c.visible) { c.visible = false; hid.push(c); } } })(scene);
+      for (const x of studio.styleAdds || []) if (x.visible) { x.visible = false; hid.push(x); }
+      const sm = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, side: THREE.DoubleSide });
+      sm.onBeforeCompile = sh => { sh.uniforms.tPT = { value: tO }; sh.uniforms.uRes = { value: new THREE.Vector2(renderer.domElement.width, renderer.domElement.height) };
+        sh.fragmentShader = 'uniform sampler2D tPT; uniform vec2 uRes;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = texture2D(tPT, gl_FragCoord.xy / uRes).rgb;'); };
+      sm.customProgramCacheKey = () => 'ptScreenTex'; disp.push(sm);
+      const sw = []; for (const m of models) if (keep.has(m.pivot)) m.holder.traverse(o => { if (o.isMesh && o.visible) { sw.push([o, o.material]); o.material = sm; } });
+      const bg0 = scene.background, fog0 = scene.fog; scene.background = tO; scene.fog = null;
+      const cA = new PP.EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType }); disp.push(cA);
+      cA.addPass(new PP.RenderPass(scene, camera)); const me = stuMatchEffect(); cA.addPass(new PP.EffectPass(camera, me)); cA.setSize(W, H, false);
+      try { me.update && me.update(); cA.render(0); orig = grab(); }
+      finally { scene.background = bg0; scene.fog = fog0; for (const [o, mt] of sw) o.material = mt; for (const o of hid) o.visible = true; }
+    }
+    const fxList = []; let filmE = null;
+    const lut = fx.grade !== 'none' ? gradeLUT(fx.grade) : null;
+    if (fx.bloom || lut || fx.vig || fx.grain || fx.stFilm) {
+      // ブルームの元: モデル（形の通り）＋光るエフェクト。背景の写真は光らせない（画面と同じ）
+      const bsrc = mk(), bg = bsrc.getContext('2d'); bg.fillStyle = '#000'; bg.fillRect(0, 0, W, H);
+      if (fx.bloom) {
+        const mo = mk(), mg = mo.getContext('2d'); mg.drawImage(orig, 0, 0); mg.globalCompositeOperation = 'destination-in';
+        const mi = mk(), mig = mi.getContext('2d', { willReadFrequently: true }); mig.drawImage(maskC, 0, 0); const id = mig.getImageData(0, 0, W, H), d = id.data; for (let i = 0; i < d.length; i += 4) d[i + 3] = d[i]; mig.putImageData(id, 0, 0);
+        mg.drawImage(mi, 0, 0); bg.drawImage(mo, 0, 0);
+        if (FX) { bg.globalCompositeOperation = 'lighter'; bg.drawImage(FX.emit, 0, 0); bg.globalCompositeOperation = 'source-over'; }
+      }
+      const tO = texOf(orig), tS = texOf(bsrc); disp.push(tO, tS);
+      const srcE = new PP.Effect('PTSrc', 'uniform sampler2D tS; void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor){ outputColor = vec4(texture2D(tS, uv).rgb, 1.0); }', { uniforms: new Map([['tS', U(tS)]]) });
+      if (fx.bloom) fxList.push(new PP.BloomEffect({ blendFunction: PP.BlendFunction.ADD, mipmapBlur: true, radius: 0.7, luminanceThreshold: fx.bloomTh, luminanceSmoothing: 0.15, intensity: fx.bloomInt }));
+      // 元の絵に、ブルームで増えた分だけを足す（モデル・エフェクト以外の所はそのまま）
+      fxList.push(new PP.Effect('PTAdd', 'uniform sampler2D tO, tS; void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor){ outputColor = vec4(texture2D(tO, uv).rgb + max(inputColor.rgb - texture2D(tS, uv).rgb, 0.0), 1.0); }', { uniforms: new Map([['tO', U(tO)], ['tS', U(tS)]]) }));
+      if (lut) { const e = new PP.LUT3DEffect(lut, { blendFunction: PP.BlendFunction.NORMAL }); e.blendMode.opacity.value = fx.gradeAmt; fxList.push(e); }
+      if (fx.vig) fxList.push(new PP.VignetteEffect({ offset: 0.3, darkness: fx.vigAmt }));
+      if (fx.grain) { const n = new PP.NoiseEffect({ blendFunction: PP.BlendFunction.OVERLAY, premultiply: false }); n.blendMode.opacity.value = fx.grainAmt; fxList.push(n); }
+      if (fx.stFilm) filmE = makeFilmEffect();
+      const cB = new PP.EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType }); disp.push(cB);
+      cB.addPass(new PP.EffectPass(camera, srcE)); cB.addPass(new PP.EffectPass(camera, ...fxList)); if (filmE) cB.addPass(new PP.EffectPass(camera, filmE));
+      cB.setSize(W, H, false); cB.render(0); orig = grab();
+    }
+    return orig;
+  } finally {
+    renderer.setRenderTarget(null); renderer.autoClear = ac0; renderer.toneMapping = tm0;
+    for (const x of disp) { try { x.dispose(); } catch (e) {} }
+  }
+}
 // エフェクトだけを描く（噴射炎・ビーム・火・爆発・火花・雷・オーラ・煙・木の葉など）:
 // 背景・床・ガイドなどスタジオの物は隠し、モデルは奥行きだけ書いて（エフェクトを隠すため）、エフェクトを画面と同じ描き方で描く。
 // 黒と灰色の2つの背景で描いて見比べ、「後ろを暗くする濃さ」と「足す色」を取り出す（光るエフェクトも、透けるエフェクトも同じ式で重なる）
@@ -11677,11 +11750,12 @@ async function stuLoadMusic(file) {
   } catch (e) { toast('この音声ファイルは読み込めませんでした', 3000); }
 }
 function stuSndUI() { const el = $('stMusicName'); if (el) el.textContent = stuSnd.buf ? '🎵 ' + stuSnd.name + `（${stuSnd.buf.duration.toFixed(1)}秒）` : '音楽は選ばれていません'; }
-function stuMixAudio(durSec, mode) {
+async function stuMixAudio(durSec, mode) {
   const useTake = mode === 'take' && fx.stTakeAudio && take.audio && take.audio.L.length;
   const useMusic = fx.stMusic && stuSnd.buf;
-  if (!useTake && !useMusic) return null;
   const sr = useTake ? take.audio.sr : (actx ? actx.sampleRate : 48000), n = Math.ceil(durSec * sr);
+  const engS = useTake ? null : await abSndRender(durSec, sr);   // 噴射炎のエンジン音（記録した動きの音には、もう入っている）
+  if (!useTake && !useMusic && !engS) return null;
   const L = new Float32Array(n), R = new Float32Array(n);
   if (useTake) {
     const A = take.audio; let o = Math.round(Math.max(0, A.start) / 1000 * sr);
@@ -11692,6 +11766,7 @@ function stuMixAudio(durSec, mode) {
       o += a.length;
     }
   }
+  if (engS) for (let i = 0; i < n; i++) { L[i] += engS.L[i] || 0; R[i] += engS.R[i] || 0; }
   if (useMusic) {
     const B = stuSnd.buf, ch0 = B.getChannelData(0), ch1 = B.numberOfChannels > 1 ? B.getChannelData(1) : ch0;
     const k = B.sampleRate / sr, len = B.length, g = fx.stMusicVol, fadeN = fx.stMusicFade ? Math.min(n, Math.round(2.5 * sr)) : 0;
@@ -12421,7 +12496,10 @@ async function stuPathTrace(opt = {}) {
       // エフェクト（光の計算の結果を、描いた画面から写す前に取り出す）
       const ptCopy = document.createElement('canvas'); ptCopy.width = W; ptCopy.height = H; ptCopy.getContext('2d').drawImage(canvas, 0, 0, W, H);
       let FX = null; if (fx.stPtFx !== false) { procShow('エフェクトを重ねています…', 0.993); await sleep(20); try { FX = stuFxPass(W, H, hidden); } catch (e) { console.warn('fxpass', e); } }
-      if (plate || backL2.length || frontL.length || FX) { procShow('写真・重ねた画像・エフェクトと合成しています…', 0.995); await sleep(20); outCv = await stuPTComposite(W, H, plate, backL2, frontL, FX, ptCopy); } }
+      if (plate || backL2.length || frontL.length || FX) { procShow('写真・重ねた画像・エフェクトと合成しています…', 0.995); await sleep(20); outCv = await stuPTComposite(W, H, plate, backL2, frontL, FX, ptCopy); }
+      // 仕上げ（ブルーム・色の仕上げ・周辺の暗さ・粒子・フィルム調・背景になじませる処理）を、光の計算の結果にかける
+      if (!opt.keep && fx.stPtPost !== false && stuPTPostNeeded()) { procShow('仕上げ（ブルーム・色の仕上げなど）をかけています…', 0.997); await sleep(20);
+        try { outCv = await stuPTPost(W, H, outCv, FX); } catch (e) { console.warn('ptpost', e); toast('仕上げをかけられなかったので、仕上げなしで書き出します（' + (e.message || e) + '）', 3500); } } }
     if (opt.keep) {   // 3D写真に使う: 描いた画像を返す
       const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(outCv, 0, 0, W, H);
       procShow(''); ptResult = c;
@@ -12486,16 +12564,21 @@ async function stuExportVideo() {
   const vc = await pickVideoCodec(W, H, fps, bitrate);
   if (!vc) return toast(`${W}×${H} を圧縮できる形式がこの端末にありません（小さいサイズで）`, 3500);
   // 音: 記録した動きの音と音楽を混ぜておき、AAC に圧縮できれば動画に入れる（できない端末は別の音声ファイルに）
-  const mix = stuMixAudio(N / fps, mode);
+  const mix = await stuMixAudio(N / fps, mode);
   let acfg = null;
   if (mix && window.AudioEncoder && window.AudioData) {
     const c = { codec: 'mp4a.40.2', sampleRate: mix.sr, numberOfChannels: 2, bitrate: 192000 };
     try { const r = await AudioEncoder.isConfigSupported(c); if (r && r.supported) acfg = c; } catch (e) {}
   }
-  stuSnd.lastWav = null;
+  let soft = null;
+  if (mix && !acfg) {   // ブラウザにAACの圧縮がない: アプリの中で圧縮する
+    procShow('音を圧縮しています…', 0.01);
+    try { soft = await aacSoft(mix.L, mix.R, mix.sr); } catch (e) { console.warn('aacSoft', e); }
+  }
+  stuSnd.lastWav = null; { const b = $('stWavBtn'); if (b) b.hidden = true; }
   studio.exporting = true; updateFxButtons(true);
   const muxer = new M.Muxer({ target: new M.ArrayBufferTarget(), video: { codec: vc.kind, width: W, height: H, frameRate: fps },
-    audio: acfg ? { codec: 'aac', numberOfChannels: 2, sampleRate: mix.sr } : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+    audio: acfg || soft ? { codec: 'aac', numberOfChannels: 2, sampleRate: soft ? soft.sr : mix.sr } : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
   let err = null;
   const venc = new VideoEncoder({ output: (chunk, meta) => { try { muxVideo(muxer, chunk, meta, fps); } catch (e) { err = e; } }, error: e => { err = e; } });
   const mute = sfxMaster ? sfxMaster.gain.value : null;
@@ -12563,12 +12646,14 @@ async function stuExportVideo() {
         if (aenc.encodeQueueSize > 8) await sleep(1);
       }
       await aenc.flush(); aenc.close();
+    } else if (soft && !cancelled && !err) {
+      procShow('音を入れています…', 0.98); aacSoftMux(muxer, soft);
     } else if (mix && !cancelled) {
       stuSnd.lastWav = stuWav(mix);
       const b = $('stWavBtn'); if (b) b.hidden = false;
     }
     stuTimeEnd(); studio.turn = turn0; psc.exp = null; stuRestoreSize(); procShow('');
-    if (mix && !acfg && !cancelled) toast('この端末は動画に音を入れられない（iOS 26未満）ので、音は「🎵 音声ファイルを保存」から別に保存してください', 5000);
+    if (mix && !acfg && !soft && !cancelled) toast('音を圧縮する部品を読み込めず、動画に音を入れられませんでした（通信を確認してください）。音は「🎵 音声ファイルを保存」から別に保存してください', 5000);
     if (sfxMaster && mute !== null) sfxMaster.gain.value = mute;
     if (err) throw err;
     if (cancelled) { toast('書き出しをやめました', 1500); return; }
@@ -18853,6 +18938,134 @@ function tankVibUndo(m) {
   walk.vib = null;
 }
 
+// ---- アフターバーナーのエンジン音 ----
+// 本物のジェットの音の成り立ちに合わせて重ねる: 地鳴りのような低音＋噴射の轟音（乱れでゆれる）＋空気を裂く高い音
+// ＋バリバリ（強い噴流が出す、とがった衝撃波の連なり）＋タービンのキーン。全体を軽くひずませて押し出しを出す
+// low/roar/hiss/crack/whine=各音の量、f=轟音の中心の高さ、wf=キーンの高さ、drive=ひずみ、lp=全体のこもり、wav=風によるゆらぎ
+const AB_SND = {
+  roar:    { name: '🔥 轟音（標準）',             low: 1.0, roar: 1.0, hiss: 0.30, crack: 0.55, whine: 0.5, f: 420, wf: 2900, drive: 1.6, lp: 16000, wav: 0 },
+  heavy:   { name: '💥 重低音（大型・双発機）',     low: 1.7, roar: 0.9, hiss: 0.14, crack: 0.40, whine: 0.3, f: 260, wf: 2300, drive: 2.0, lp: 7000,  wav: 0 },
+  crackle: { name: '⚡ バリバリ（間近の離陸）',     low: 0.7, roar: 0.6, hiss: 0.35, crack: 1.90, whine: 0.2, f: 480, wf: 3100, drive: 1.1, lp: 16000, wav: 0 },
+  sharp:   { name: '🗡 甲高い（軽戦闘機）',        low: 0.6, roar: 0.9, hiss: 0.60, crack: 0.40, whine: 1.3, f: 720, wf: 3900, drive: 1.5, lp: 18000, wav: 0 },
+  cockpit: { name: '🎧 機内（コックピット）',      low: 1.2, roar: 0.7, hiss: 0.10, crack: 0.08, whine: 0.7, f: 230, wf: 1250, drive: 1.2, lp: 1500,  wav: 0 },
+  far:     { name: '🌤 遠くの空（こだま）',        low: 1.3, roar: 0.9, hiss: 0.03, crack: 0.30, whine: 0.0, f: 230, wf: 2000, drive: 1.3, lp: 900,   wav: 0.55 },
+};
+const _abBufs = new Map();
+function abSndBufs(ctx) {
+  const sr = ctx.sampleRate; if (_abBufs.has(sr)) return _abBufs.get(sr);
+  const mk = (sec, fill) => { const n = Math.round(sr * sec), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0); fill(d, n);
+    let k = 0, dc = 0; for (let i = 0; i < n; i++) dc += d[i]; dc /= n; for (let i = 0; i < n; i++) { d[i] -= dc; k = Math.max(k, Math.abs(d[i])); } for (let i = 0; i < n; i++) d[i] /= k || 1; return b; };
+  // 低い音ほど強い雑音。同じ雑音を2周かけて、つなぎ目が分からない繰り返しにする
+  const noise = mk(5.3, (d, n) => { const w = new Float32Array(n); for (let i = 0; i < n; i++) w[i] = Math.random() * 2 - 1;
+    let a = 0, b = 0; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { a += (w[i] - a) * 0.03; b += (w[i] - b) * 0.25; d[i] = a * 2.2 + b * 0.55 + w[i] * 0.12; } });
+  // バリバリ: 急に立ち上がって、すぐ落ちる衝撃波。強さも間隔もばらばらで、ときどき固まって来る
+  const crack = mk(6.1, (d, n) => {
+    let t = 0, burst = 1;
+    while (t < n) {
+      if (Math.random() < 0.06) burst = 0.35 + Math.random() * 1.6;
+      t += -Math.log(1 - Math.random()) * sr / (85 * burst);
+      const amp = Math.min(1, 0.14 * Math.exp((Math.random() + Math.random() + Math.random() - 1.5) * 1.9)) * (0.6 + 0.4 * burst), dec = sr * (0.0012 + Math.random() * 0.003), up = Math.max(2, sr * 0.00012), len = Math.floor(dec * 7), t0 = Math.floor(t);
+      for (let i = 0; i < len; i++) { const e = i < up ? i / up : Math.exp(-(i - up) / dec) * (1 - 0.55 * (i - up) / dec); d[(t0 + i) % n] += amp * e; }
+    } });
+  // ゆれ: 1秒に十数回の、不規則な強弱
+  const flut = mk(7.7, (d, n) => { const m = 110, v = Array.from({ length: m }, () => Math.random() * 2 - 1);
+    for (let i = 0; i < n; i++) { const x = i / n * m, k = Math.floor(x), f = x - k, u = f * f * (3 - 2 * f); d[i] = v[k % m] * (1 - u) + v[(k + 1) % m] * u; } });
+  const o = { noise, crack, flut }; _abBufs.set(sr, o); return o;
+}
+// 音の部品を組む（画面でも、動画の書き出し（OfflineAudioContext）でも同じものを使う）
+function abSndGraph(ctx, dest, kind, eng) {
+  const K = AB_SND[kind] || AB_SND.roar, B = abSndBufs(ctx), nodes = [], t = ctx.currentTime;
+  const G = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
+  const F = (type, f, q = 0.7) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+  const src = (buf, rate = 1) => { const n = ctx.createBufferSource(); n.buffer = buf; n.loop = true; n.playbackRate.value = rate; n._r = rate; n.start(t, Math.random() * buf.duration * 0.9); nodes.push(n); return n; };
+  const out = G(0), lp = F('lowpass', K.lp), hp = F('highpass', 28), sh = ctx.createWaveShaper(), pre = G(K.drive), mix = G(1);
+  const cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) cv[i] = Math.tanh((i / 511.5 - 1) * 1.6) / Math.tanh(1.6); sh.curve = cv;
+  // 左右で別の所の雑音を使い、音に広がりを出す
+  const body = [-0.7, 0.7].map(pn => {
+    const o = ctx.createStereoPanner ? ctx.createStereoPanner() : G(0.7); if (o.pan) o.pan.value = pn;
+    const n = src(B.noise, 0.93 + Math.random() * 0.14), low = F('lowpass', 150, 0.9), lg = G(0), bp = F('bandpass', K.f, 0.55), am = G(1), rg = G(0), hf = F('highpass', 2200), hg = G(0);
+    n.connect(low).connect(lg).connect(o); n.connect(bp).connect(am).connect(rg).connect(o); n.connect(hf).connect(hg).connect(o);
+    const fl = src(B.flut, 0.9 + Math.random() * 0.3), fd = G(0.45); fl.connect(fd).connect(am.gain);
+    const c = src(B.crack, 0.9 + Math.random() * 0.2), ch = F('highpass', 70, 0.5), cg = G(0), co = ctx.createStereoPanner ? ctx.createStereoPanner() : G(0.7); if (co.pan) co.pan.value = pn * 0.5;
+    c.connect(ch).connect(cg).connect(co); co.connect(mix);   // とがった形がつぶれないよう、ひずみを通さない
+    o.connect(pre); return { low, lg, bp, rg, hg, cg };
+  });
+  // キーン（双発は、わずかに高さの違う2つでうなる）
+  const wh = G(0), osc = [];
+  for (let e = 0; e < (eng === 2 ? 2 : 1); e++) for (const [r, g] of [[1, 0.5], [1.337, 0.25], [2.01, 0.14]]) { const o = ctx.createOscillator(); o.type = 'sine'; o._f = K.wf * r * (e ? 1.0016 : 1); o.frequency.value = o._f * 0.8; const gg = G(g / (eng === 2 ? 1.5 : 1)); o.connect(gg).connect(wh); o.start(t); nodes.push(o); osc.push(o); }
+  pre.connect(sh).connect(mix); wh.connect(mix); mix.connect(hp).connect(lp);
+  let tail = lp;
+  if (eng === 2) { const b = G(1), l = ctx.createOscillator(), lg = G(0.13); l.frequency.value = 2.7; l.connect(lg).connect(b.gain); l.start(t); nodes.push(l); tail.connect(b); tail = b; }   // 2つのエンジンのうなり
+  if (K.wav) { const w = G(1 - K.wav * 0.45), fl = src(B.flut, 0.07), fd = G(K.wav * 0.55); fl.connect(fd).connect(w.gain); tail.connect(w); tail = w; }   // 風に流されて、強くなったり弱くなったり
+  tail.connect(out); out.connect(dest);
+  return { out, nodes, pre,
+    // P=出力(0〜1.5)、isAB=アフターバーナーか、vol=音量、tc=変わる速さ（0=すぐ）、dop=近づく速さによる高さ
+    set(P, isAB, vol, tc = 0.15, dop = 1) {
+      const T = ctx.currentTime, go = (p, v, k = 1) => { if (tc) p.setTargetAtTime(v, T, tc * k); else { p.cancelScheduledValues(T); p.setValueAtTime(v, T); } };
+      const x = Math.min(1.5, P), a = isAB ? 1 : 0;
+      for (const b of body) {
+        go(b.lg.gain, K.low * (a ? 1.5 : 0.55) * (0.3 + 0.7 * x)); go(b.low.frequency, (a ? 130 : 95) + 50 * x);
+        go(b.rg.gain, K.roar * (a ? 1.9 : 0.95) * (0.3 + 0.7 * x)); go(b.bp.frequency, K.f * (a ? 1 : 1.25) * (0.75 + 0.3 * x) * dop);
+        go(b.hg.gain, K.hiss * (a ? 1.5 : 1.0) * (0.25 + 0.75 * x)); go(b.cg.gain, K.crack * a * x * 1.15);
+      }
+      go(wh.gain, K.whine * (a ? 0.035 : 0.075) * (0.4 + 0.6 * Math.min(1, x)), 2);
+      for (const o of osc) go(o.frequency, o._f * (0.72 + 0.28 * Math.min(1.15, x)) * dop, 4);   // 回転が上がるのは、ゆっくり
+      go(out.gain, vol * (a ? 0.62 : 0.34) * Math.min(1.15, 0.2 + 0.85 * x) * (P <= 0.01 ? 0 : 1));
+    },
+    stop() { for (const n of nodes) { try { n.stop(); } catch (e) {} } try { out.disconnect(); } catch (e) {} } };
+}
+// 点火: 燃料に火が付いた瞬間の「ドン」＋噴き出す音
+function abSndIgnite(dest, vol) {
+  const t = actx.currentTime + 0.01, o = actx.createOscillator(), g = envGain(t, 0.9 * vol, 0.006, 0.38), g2 = envGain(t, 0.8 * vol, 0.004, 0.30);
+  o.type = 'triangle'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.35);
+  o.connect(g).connect(dest); o.start(t); o.stop(t + 0.9);
+  noiseSrc(t, 0.9).connect(filt('lowpass', 900, 0.8)).connect(g2).connect(dest);
+}
+// 鳴らす対象: 見えている噴射炎のうち、いちばん強いもの
+function abSndTarget() {
+  let best = null; for (const m of models) { const A = m.ab; if (!m.abGroup || !A || !m.pivot.visible || A.pow <= 0.01) continue; const k = A.pow * (A.mode === 'ab' ? 2 : 1); if (!best || k > best.k) best = { m, A, k }; }
+  return best;
+}
+const abLive = { E: null, key: '', ab: false, pan: null, prevD: null, dop: 1, last: 0 };
+function abSndStop(fast) {
+  const E = abLive.E, pan = abLive.pan; if (!E) return; abLive.E = null; abLive.key = '';
+  const T = actx.currentTime; E.out.gain.cancelScheduledValues(T); E.out.gain.setTargetAtTime(0, T, fast ? 0.05 : 0.22);
+  setTimeout(() => { E.stop(); if (pan) pan.disconnect(); }, fast ? 400 : 1600);
+}
+function abSndUpdate() {
+  const busy = (typeof studio !== 'undefined' && studio.exporting) || document.visibilityState === 'hidden' || pickerPaused;   // 書き出し中・裏に回っている間は鳴らさない
+  const b = fx.abSnd && fx.sfx && !busy && actx && actx.state === 'running' ? abSndTarget() : null;
+  if (!b) { if (abLive.E) abSndStop(busy); return; }
+  const { m, A } = b, isAB = A.mode === 'ab', key = fx.abSndKind + '/' + A.eng; let fresh = false;
+  if (!abLive.E || abLive.key !== key) {
+    fresh = !abLive.E; if (abLive.E) abSndStop(true);
+    abLive.pan = actx.createStereoPanner ? actx.createStereoPanner() : actx.createGain(); abLive.pan.connect(sfxMaster);
+    abLive.E = abSndGraph(actx, abLive.pan, fx.abSndKind, A.eng); abLive.key = key; abLive.prevD = null; abLive.dop = 1;
+  }
+  // 遠いほど小さく。道に沿って飛んでいる時は、近づくと高く・遠ざかると低く
+  const bx = new THREE.Box3(); boxOf(m, bx); const c = bx.getCenter(new THREE.Vector3()), sz = bx.getSize(new THREE.Vector3()).length() * 0.5 || 1, d = c.distanceTo(camera.position), now = performance.now() / 1000, dt = now - abLive.last; abLive.last = now;
+  const fly = walk.run && walk.m === m; let want = 1;
+  if (fly && abLive.prevD != null && dt > 0.01) want = THREE.MathUtils.clamp(1 - (d - abLive.prevD) / dt / (sz * 10), 0.75, 1.3);
+  abLive.dop += (want - abLive.dop) * Math.min(1, dt * 4); abLive.prevD = d;
+  const vol = fx.abSndVol * THREE.MathUtils.clamp(sz * 4 / Math.max(0.05, d), 0.08, 1);
+  if (isAB && fx.abSndIgn && (fresh || !abLive.ab)) abSndIgnite(abLive.pan, Math.min(1.2, vol) * (0.4 + 0.6 * Math.min(1, A.pow)));
+  abLive.ab = isAB;
+  abLive.E.set(A.pow, isAB, vol, 0.14, abLive.dop);
+  if (abLive.pan.pan) { const q = c.project(camera); abLive.pan.pan.setTargetAtTime(q.z < 1 ? THREE.MathUtils.clamp(q.x * 0.6, -0.7, 0.7) : 0, actx.currentTime, 0.1); }
+}
+setInterval(() => { if (abLive.E || (fx.abSnd && models.some(m => m.abGroup))) { try { abSndUpdate(); } catch (e) { console.warn('abSnd', e); } } }, 90);
+// スタジオの🔴動画に入れるエンジン音を、動画の長さ分まとめて作る
+async function abSndRender(sec, sr) {
+  const b = fx.abSnd && fx.sfx ? abSndTarget() : null, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!b || !OC) return null;
+  try {
+    const n = Math.ceil(sec * sr), ctx = new OC(2, n, sr), cp = ctx.createDynamicsCompressor(); cp.threshold.value = -12; cp.ratio.value = 4; cp.connect(ctx.destination);
+    const E = abSndGraph(ctx, cp, fx.abSndKind, b.A.eng); E.set(b.A.pow, b.A.mode === 'ab', fx.abSndVol * fx.sfxVol, 0);
+    const r = await ctx.startRendering(), L = r.getChannelData(0), R = r.getChannelData(1), f = Math.min(n / 2, Math.round(sr * 0.04));
+    for (let i = 0; i < f; i++) { const k = i / f; L[i] *= k; R[i] *= k; L[n - 1 - i] *= k; R[n - 1 - i] *= k; }   // 始めと終わりの「プチッ」を防ぐ
+    return { L, R, sr };
+  } catch (e) { console.warn('abSndRender', e); return null; }
+}
+
 // ---- 乗り物の音 ----
 function wkSound(kind) {
   if (!fx.sfx || !actx || actx.state !== 'running') return;
@@ -20240,10 +20453,20 @@ function initFXPanel() {
       for (const [id, k, f] of SL) { const v = m ? m.ab[k] : AB_DEF[k]; $(id).value = v; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(v); }
     };
     $('abOn').addEventListener('change', e => { const m = cur(); if (!m) { e.target.checked = false; toast('モデルを読み込んでください', 1500); return; } m.ab.on = e.target.checked; abBuild(m); abUI();
+      if (m.ab.on && fx.abSnd && fx.sfx) ensureAudio();
       if (m.ab.on) toast('噴射炎を付けました。炎が前に出た時は「機首の向き」を変えてください', 2400); });
     for (const [id, k, f, rebuild] of SL) $(id).addEventListener('input', e => { const m = cur(); if (!m) return; m.ab[k] = +e.target.value; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(+e.target.value); if (rebuild) abBuild(m); });
     $('abPickBtn').addEventListener('click', () => abPickSet(!abPick.on));
     abUI(); fxRefreshers.push(() => abUI());
+    // エンジン音
+    for (const k of ['abSnd', 'abSndIgn']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); }
+    $('abSnd').addEventListener('change', e => { fx.abSnd = e.target.checked; saveFX(); if (!fx.abSnd) { abSndUpdate(); return; }
+      if (!fx.sfx) { toast('「音・設定」の効果音がオフなので鳴りません。効果音をオンにしてください', 3000); return; }
+      ensureAudio(); if (!abSndTarget()) toast('「選択中のモデルに噴射炎を付ける」をオンにすると鳴ります', 2400); });
+    $('abSndIgn').addEventListener('change', e => { fx.abSndIgn = e.target.checked; saveFX(); });
+    chipRow2('abSndChips', Object.fromEntries(Object.entries(AB_SND).map(([k, v]) => [k, v.name])), 'abSndKind');
+    $('abSndChips').addEventListener('click', () => { if (fx.abSnd && fx.sfx) ensureAudio(); });
+    bind('fxAbSndVol', 'abSndVol', v => Math.round(v * 100) + '%', () => {});
   }
   // 背景になじませる（UI）
   {
@@ -20547,6 +20770,7 @@ function initFXPanel() {
     if (!navigator.gpu) toast('このブラウザはWebGPUに対応していないので、AIのノイズ除去は使えません（ふつうのノイズ除去「中」で仕上げます）', 4000);
     else if (isIOS) toast('AIのノイズ除去はiPhone・iPadには向きません（メモリ不足で失敗しやすい）。失敗した時は、ふつうのノイズ除去で仕上げます', 4500);
   });
+  { const c = $('stPtPost'); c.checked = fx.stPtPost !== false; fxRefreshers.push(() => { c.checked = fx.stPtPost !== false; }); c.addEventListener('change', () => { fx.stPtPost = c.checked; saveFX(); }); }
   { const c = $('stPtFx'); c.checked = fx.stPtFx !== false; fxRefreshers.push(() => { c.checked = fx.stPtFx !== false; }); c.addEventListener('change', () => { fx.stPtFx = c.checked; saveFX(); }); }
   chipRow2('stPtTilesChips', { auto: '自動', 4: 'ふつう（4×4）', 8: '細かく（8×8）', 16: 'とても細かく（16×16）' }, 'stPtTiles');
   chipRow2('stToneChips', { off: 'オフ（素の状態）', neutral: 'Neutral（素直）', aces: 'ACES（映画）', agx: 'AgX（写真的）', cineon: 'フィルム' }, 'stTone');
@@ -22120,6 +22344,41 @@ function muxVideo(muxer, chunk, meta, fps) {
   const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d);
   muxer.addVideoChunkRaw(d, chunk.type, chunk.timestamp, Math.round(1e6 / fps), meta);
 }
+// ---- 音の圧縮（AAC）をアプリの中で行う: ブラウザに AudioEncoder の AAC がない端末（iOS 26未満・Firefox など）でも、動画に音を入れるため ----
+let _aacMod = null;
+function aacLoad() {
+  return _aacMod || (_aacMod = (async () => {
+    const [MB, AE] = await Promise.all([import('mediabunny'), import('@mediabunny/aac-encoder')]); AE.registerAacEncoder(); return MB;
+  })().catch(e => { _aacMod = null; throw e; }));
+}
+// 左右の音 → AACのかたまりの列 { sr, frames, desc }。AACで扱えない細かさ（96kHzなど）は48kHzに直す
+async function aacSoft(L, R, sr, bitrate = 192000) {
+  const MB = await aacLoad();
+  if (sr !== 44100 && sr !== 48000) {
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new OC(2, Math.max(1, Math.ceil(L.length * 48000 / sr)), 48000), b = o.createBuffer(2, L.length, sr);
+    b.getChannelData(0).set(L); b.getChannelData(1).set(R); const n = o.createBufferSource(); n.buffer = b; n.connect(o.destination); n.start(); const r = await o.startRendering(); L = r.getChannelData(0); R = r.getChannelData(1); sr = 48000;
+  }
+  const out = new MB.Output({ format: new MB.AdtsOutputFormat(), target: new MB.BufferTarget() }), src = new MB.AudioSampleSource({ codec: 'aac', bitrate });
+  out.addAudioTrack(src); await out.start();
+  for (let o = 0; o < L.length; o += 16384) {
+    const m = Math.min(16384, L.length - o), d = new Float32Array(m * 2); d.set(L.subarray(o, o + m), 0); d.set(R.subarray(o, o + m), m);
+    const a = new MB.AudioSample({ data: d, format: 'f32-planar', numberOfChannels: 2, sampleRate: sr, timestamp: o / sr }); await src.add(a); a.close();
+  }
+  await out.finalize();
+  // ADTS（かたまりごとに見出しの付いた形）から、中身だけを取り出す
+  const u = new Uint8Array(out.target.buffer), frames = []; let i = 0, desc = null;
+  while (i + 7 <= u.length && u[i] === 0xff && (u[i + 1] & 0xf0) === 0xf0) {
+    const len = ((u[i + 3] & 3) << 11) | (u[i + 4] << 3) | (u[i + 5] >> 5), hd = u[i + 1] & 1 ? 7 : 9; if (len <= hd) break;
+    if (!desc) { const ot = (u[i + 2] >> 6) + 1, fi = (u[i + 2] >> 2) & 15, ch = ((u[i + 2] & 1) << 2) | (u[i + 3] >> 6); desc = new Uint8Array([(ot << 3) | (fi >> 1), ((fi & 1) << 7) | (ch << 3)]); }
+    frames.push(u.slice(i + hd, i + len)); i += len;
+  }
+  if (!frames.length) throw new Error('音を圧縮できませんでした');
+  return { sr, frames, desc };
+}
+function aacSoftMux(muxer, S) {
+  const du = 1024 / S.sr * 1e6, meta = { decoderConfig: { codec: 'mp4a.40.2', sampleRate: S.sr, numberOfChannels: 2, description: S.desc } };
+  S.frames.forEach((f, i) => muxer.addAudioChunkRaw(f, 'key', Math.round(i * du), Math.round(du), i ? undefined : meta));
+}
 function muxAudio(muxer, chunk, meta, sr) {
   if (typeof chunk.duration === 'number' && chunk.duration >= 0) return muxer.addAudioChunk(chunk, meta);
   const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d);
@@ -22166,9 +22425,14 @@ async function startHQRec(opts) {
   } else if (!opts.noAudio && (fx.sfx || micOn || bgmOn)) {
     audioNote = window.AudioEncoder ? 'なし（音が止まっている）' : 'なし（iOS 26未満は音なし）';
   }
+  // ブラウザにAACの圧縮がない: 録画中は音をためておき、止めた後にアプリの中で圧縮する（先に短い無音で、使えるか確かめる）
+  let softA = null;
+  if (!ac && !opts.noAudio && (fx.sfx || micOn || bgmOn) && actx && actx.state === 'running' && audioOut) {
+    try { softA = await aacSoft(new Float32Array(4096), new Float32Array(4096), actx.sampleRate, 160000); audioNote = '効果音（止めた後に圧縮）'; } catch (e) { console.warn('aacSoft', e); }
+  }
   if (!recorder || recorder.state !== 'starting') return;   // 準備中に取り消された
-  if ((fx.sfx || micOn || bgmOn) && !ac && !opts.noAudio)
-    toast(window.AudioEncoder ? '音が止まっているので、今回は音なしで録画します' : 'この端末の高画質方式は音を入れられません（iOS 26以降で対応）。音が必要な時は「標準」で', 3500);
+  if ((fx.sfx || micOn || bgmOn) && !ac && !softA && !opts.noAudio)
+    toast(window.AudioEncoder ? '音が止まっているので、今回は音なしで録画します' : '音を圧縮する部品を読み込めないので、今回は音なしで録画します（通信を確認してください）。音が必要な時は「標準」で', 3500);
 
   // 描画の細かさを録画用に変える（4Kの時）
   const prevPR = renderer.getPixelRatio();
@@ -22199,7 +22463,7 @@ async function startHQRec(opts) {
   const muxer = new M.Muxer({
     target: disk ? new M.FileSystemWritableFileStreamTarget(disk.ws, { chunkSize: 4 * 1048576 }) : new M.ArrayBufferTarget(),
     video: { codec: vc.kind, width: T.w, height: T.h, frameRate: Math.round(fps / slow) },
-    audio: ac ? { codec: 'aac', numberOfChannels: 2, sampleRate: ac.sampleRate } : undefined,
+    audio: ac || softA ? { codec: 'aac', numberOfChannels: 2, sampleRate: ac ? ac.sampleRate : softA.sr } : undefined,
     fastStart: disk ? false : 'in-memory', firstTimestampBehavior: 'offset',
   });
   const st = { hq: true, state: 'recording', bytes: 0, frames: 0, dropped: 0, err: '', muxer, prevPR, T, fps, kind: vc.kind, t0: performance.now(), disk, capMB };
@@ -22235,6 +22499,17 @@ async function startHQRec(opts) {
       };
       st.aenc = aenc; st.audioNodes = [tap, sp, mute];
     } catch (e) { try { aenc.close(); } catch (e2) {} audioNote = 'なし（音の準備に失敗）'; }
+  }
+  if (softA) {
+    const tap = actx.createGain(); audioOut.connect(tap);
+    const at = micOn && stream ? stream.getAudioTracks().filter(t => t.readyState === 'live') : [];
+    if (at.length) { recMicSrc = actx.createMediaStreamSource(new MediaStream(at)); recMicSrc.connect(tap); audioNote = '効果音＋マイク（止めた後に圧縮）'; }
+    const sp = actx.createScriptProcessor(4096, 2, 2), mute = actx.createGain(); mute.gain.value = 0;
+    tap.connect(sp); sp.connect(mute); mute.connect(actx.destination);
+    st.pcm = { sr: actx.sampleRate, L: [], R: [], probe: softA };
+    const i16 = a => { const o = new Int16Array(a.length); for (let i = 0; i < a.length; i++) o[i] = Math.max(-1, Math.min(1, a[i])) * 32767; return o; };   // メモリーを半分に
+    sp.onaudioprocess = ev => { if (st.state !== 'recording') return; const ib = ev.inputBuffer; st.pcm.L.push(i16(ib.getChannelData(0))); st.pcm.R.push(i16(ib.numberOfChannels > 1 ? ib.getChannelData(1) : ib.getChannelData(0))); };
+    st.audioNodes = [tap, sp, mute];
   }
   // 1コマごと: 描き終わった画面を VideoFrame にして圧縮へ
   let copyCv = null, copyG = null, lastT = -1e9, lastKey = -1e9;
@@ -22285,6 +22560,16 @@ async function startHQRec(opts) {
     if (st.aenc) { try { await withTO(st.aenc.flush(), 5000); } catch (e) {} }
     if (st.audioNodes) st.audioNodes.forEach(n => { try { n.disconnect(); } catch (e) {} });
     if (recMicSrc) { try { recMicSrc.disconnect(); } catch (e) {} recMicSrc = null; }
+    if (st.pcm) {
+      procShow('音を圧縮しています…', 0.7);
+      let S = st.pcm.probe;   // うまくいかない時は、短い無音だけを入れて動画は残す
+      try {
+        const join = A => { let n = 0; for (const a of A) n += a.length; const o = new Float32Array(n); let k = 0; for (const a of A) { for (let i = 0; i < a.length; i++) o[k + i] = a[i] / 32767; k += a.length; } return o; };
+        if (st.pcm.L.length) S = await aacSoft(join(st.pcm.L), join(st.pcm.R), st.pcm.sr, 160000);
+      } catch (e) { toast('音を圧縮できなかったので、音なしで保存します', 3000); }
+      try { aacSoftMux(muxer, S); } catch (e) { st.err = st.err || e.message; }
+      st.pcm = null;
+    }
     let blob = null;
     try {
       muxer.finalize();
@@ -22880,8 +23165,11 @@ async function edEncodeWC(v, bgmEl, out, master, W, H, len) {
     const acfg = { codec: 'mp4a.40.2', sampleRate: actx.sampleRate, numberOfChannels: 2, bitrate: 160000 };
     try { const r = await AudioEncoder.isConfigSupported(acfg); if (r && r.supported) ac = acfg; } catch (e) {}
   }
+  // ブラウザにAACの圧縮がない: 音をためておき、最後にアプリの中で圧縮する
+  let softA = null; const pcm = { L: [], R: [] };
+  if (!ac && (ed.s.vOrig > 0 || ed.s.bgm)) { try { softA = await aacSoft(new Float32Array(4096), new Float32Array(4096), actx.sampleRate, 160000); } catch (e) { console.warn('aacSoft', e); } }
   const muxer = new M.Muxer({ target: new M.ArrayBufferTarget(), video: { codec: vc.kind, width: W, height: H, frameRate: fps },
-    audio: ac ? { codec: 'aac', numberOfChannels: 2, sampleRate: ac.sampleRate } : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+    audio: ac || softA ? { codec: 'aac', numberOfChannels: 2, sampleRate: ac ? ac.sampleRate : softA.sr } : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
   // 圧縮・まとめる途中のエラーは捕まえて、1回だけ知らせて止める（外部の部品の中のエラーは「Script error.」としか出ないため）
   let err = null;
   const setErr = (where, e) => { if (!err) { err = new Error(`${where}: ${(e && (e.message || e.name)) || e}`); ed.cancel = true; } };
@@ -22903,7 +23191,11 @@ async function edEncodeWC(v, bgmEl, out, master, W, H, len) {
       try { const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(aTs), data: buf }); aenc.encode(ad); ad.close(); } catch (e) { setErr('音の取り込み', e); }
       aTs += n / sr * 1e6;
     };
-  } else if (ed.s.vOrig > 0 || ed.s.bgm) toast('この端末では音を入れられません（iOS 26以降で対応）。映像だけ書き出します', 3500);
+  } else if (softA) {
+    sp = actx.createScriptProcessor(4096, 2, 2); mute = actx.createGain(); mute.gain.value = 0;
+    master.connect(sp); sp.connect(mute); mute.connect(actx.destination);
+    sp.onaudioprocess = ev => { if (!tStart) return; const ib = ev.inputBuffer; pcm.L.push(new Float32Array(ib.getChannelData(0))); pcm.R.push(new Float32Array(ib.getChannelData(ib.numberOfChannels > 1 ? 1 : 0))); };
+  } else if (ed.s.vOrig > 0 || ed.s.bgm) toast('音を圧縮する部品を読み込めませんでした（通信を確認してください）。映像だけ書き出します', 3500);
   let lastKey = -1e9, lastTs = -1;
   await edPlayFrames(v, bgmEl, len, t => {
     if (err) return;
@@ -22923,6 +23215,11 @@ async function edEncodeWC(v, bgmEl, out, master, W, H, len) {
   if (aenc) { try { await aenc.flush(); } catch (e) {} }
   if (err) { try { venc.close(); aenc && aenc.close(); } catch (e) {} throw err; }
   if (lastTs < 0) throw new Error('コマが1枚も作れませんでした（動画を読み込めていません）');
+  if (softA) {
+    const join = A => { let n = 0, k = 0; for (const a of A) n += a.length; const o = new Float32Array(n); for (const a of A) { o.set(a, k); k += a.length; } return o; };
+    try { if (pcm.L.length) softA = await aacSoft(join(pcm.L), join(pcm.R), actx.sampleRate, 160000); } catch (e) { toast('音を圧縮できなかったので、音なしで書き出します', 3000); }
+    aacSoftMux(muxer, softA);
+  }
   try { muxer.finalize(); } catch (e) { throw new Error('MP4にまとめる所: ' + (e.message || e)); }
   venc.close(); if (aenc) aenc.close();
   return new Blob([muxer.target.buffer], { type: 'video/mp4' });
