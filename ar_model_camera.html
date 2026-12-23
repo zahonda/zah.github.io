@@ -542,7 +542,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-23 c（操作パネルを動かせる）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-23 d（撃つ音・変形の修正）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -4876,7 +4876,7 @@ function abFrame(m) {
   const A = m.ab;
   // 外枠はモデル自身の向きで測る（機体を傾けても、炎の位置や大きさの基準が変わらないように）。形は変わらないので一度だけ測る
   m.holder.updateMatrix(); const hk = m.holder.matrix.elements.map(x => x.toPrecision(5)).join();
-  let lb = m._abBoxK === hk ? m._abBox : null;
+  let lb = m._abBoxK === hk || (m._abBox && tank.rocks.some(r => r.m === m)) ? m._abBox : null;   // 撃った反動で揺れている間は、測り直さない
   if (!lb) {
     m.pivot.updateMatrixWorld(true); const inv = m.pivot.matrixWorld.clone().invert(), M = new THREE.Matrix4(), v = new THREE.Vector3(); lb = new THREE.Box3();
     m.holder.traverse(o => { if (!o.isMesh || !o.geometry || (o.userData && o.userData.stAdd)) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; M.multiplyMatrices(inv, o.matrixWorld);
@@ -12008,7 +12008,8 @@ async function stuMixAudio(durSec, mode, log) {
   const useMusic = fx.stMusic && stuSnd.buf;
   const sr = useTake ? take.audio.sr : (actx ? actx.sampleRate : 48000), n = Math.ceil(durSec * sr);
   let engS = null; if (!useTake) { try { engS = await sndRender(log, durSec, sr); } catch (err) { console.warn('sndRender', err); toast('エンジン音を作れませんでした: ' + (err.message || err), 3500); } }   // 記録した動きの音には、もう入っている
-  if (!useTake && !useMusic && !engS && !stuVidMix.buf) return null;
+  let evS = null; if (!useTake) { try { evS = await sndRenderEv(durSec, sr); } catch (err) { console.warn('sndRenderEv', err); toast('撃つ音などを作れませんでした: ' + (err.message || err), 3500); } }
+  if (!useTake && !useMusic && !engS && !evS && !stuVidMix.buf) return null;
   const L = new Float32Array(n), R = new Float32Array(n);
   if (useTake) {
     const A = take.audio; let o = Math.round(Math.max(0, A.start) / 1000 * sr);
@@ -12019,7 +12020,14 @@ async function stuMixAudio(durSec, mode, log) {
       o += a.length;
     }
   }
-  if (engS) for (let i = 0; i < n; i++) { L[i] += engS.L[i] || 0; R[i] += engS.R[i] || 0; }
+  if (evS) {   // 撃つ音・爆発: 聞き取れる大きさにそろえ、鳴っている間だけエンジン音を下げる（映画の音づけと同じ。下げないと埋もれて聞こえない）
+    let pk = 1e-5; for (let i = 0; i < n; i++) { const v = Math.max(Math.abs(evS.L[i] || 0), Math.abs(evS.R[i] || 0)); if (v > pk) pk = v; }
+    const k = Math.min(4, Math.max(1, 0.85 * Math.min(1, fx.sfxVol * 1.5) / pk)), at = 1 - Math.exp(-1 / (sr * 0.004)), rl = 1 - Math.exp(-1 / (sr * 0.35)); let env = 0;
+    for (let i = 0; i < n; i++) {
+      const l = (evS.L[i] || 0) * k, r = (evS.R[i] || 0) * k, x = Math.max(Math.abs(l), Math.abs(r)); env += (x - env) * (x > env ? at : rl);
+      const g = 1 - 0.78 * Math.min(1, env / 0.3); L[i] += l; R[i] += r; if (engS) { L[i] += (engS.L[i] || 0) * g; R[i] += (engS.R[i] || 0) * g; }
+    }
+  } else if (engS) for (let i = 0; i < n; i++) { L[i] += engS.L[i] || 0; R[i] += engS.R[i] || 0; }
   if (stuVidMix.buf && studio.vid) {   // 背景の動画の音（映像と同じ時刻の所を入れる）
     const B = stuVidMix.buf, a = B.getChannelData(0), b = B.numberOfChannels > 1 ? B.getChannelData(1) : a, bs = B.sampleRate, g = fx.stVidVol;
     for (let i = 0; i < n; i++) { const t = i / sr, raw = (stuVidMix.t0 ?? fx.stVidStart) + t; if (!fx.stVidLoop && raw >= studio.vid.dur) break; const x = stuVidTime(t, stuVidMix.t0) * bs, j = Math.floor(x), f = x - j; if (j + 1 >= B.length) continue; L[i] += (a[j] * (1 - f) + a[j + 1] * f) * g; R[i] += (b[j] * (1 - f) + b[j + 1] * f) * g; }
@@ -12034,7 +12042,8 @@ async function stuMixAudio(durSec, mode, log) {
       L[i] += (ch0[j0] * (1 - f) + ch0[j1] * f) * gi; R[i] += (ch1[j0] * (1 - f) + ch1[j1] * f) * gi;
     }
   }
-  for (let i = 0; i < n; i++) { L[i] = Math.max(-1, Math.min(1, L[i])); R[i] = Math.max(-1, Math.min(1, R[i])); }
+  const lim = v => { const a = Math.abs(v); return a <= 0.8 ? v : Math.sign(v) * (0.8 + 0.2 * Math.tanh((a - 0.8) / 0.2)); };   // 音が重なって大きくなった所は、割れないようになめらかに抑える
+  for (let i = 0; i < n; i++) { L[i] = lim(L[i]); R[i] = lim(R[i]); }
   return { sr, L, R, n };
 }
 function stuWav(mix) {
@@ -12823,7 +12832,7 @@ async function stuExportVideo() {
   // 音: 記録した動きの音と音楽を混ぜておき、AAC に圧縮できれば動画に入れる（できない端末は別の音声ファイルに）
   if (fx.sfx) ensureAudio();
   const vidT0 = mode === 'take' && take.vt ? take.vt : undefined, vidBuf = studio.vid && fx.stBg === 'hdri' && fx.stVidSnd ? await stuVidAudio() : null; stuVidMix.buf = vidBuf; stuVidMix.t0 = vidT0;
-  const needA = !!vidBuf || stuUseTake(mode) || !!(fx.stMusic && stuSnd.buf) || sndExpected(mode), aSr = stuUseTake(mode) ? take.audio.sr : (actx ? actx.sampleRate : 48000), sndLog = [];
+  const needA = !!fx.sfx || !!vidBuf || stuUseTake(mode) || !!(fx.stMusic && stuSnd.buf) || sndExpected(mode), aSr = stuUseTake(mode) ? take.audio.sr : (actx ? actx.sampleRate : 48000), sndLog = [];
   let mix = null, acfg = null, soft = null;
   if (needA) {   // 音の圧縮は、どの端末でもアプリの中の部品を使う（ブラウザごとの違いで無音になるのを防ぐ）。読み込めない時だけブラウザの機能
     procShow('音の準備をしています…', 0.01);
@@ -12831,7 +12840,7 @@ async function stuExportVideo() {
     if (!soft && window.AudioEncoder && window.AudioData) { const c = { codec: 'mp4a.40.2', sampleRate: aSr, numberOfChannels: 2, bitrate: 192000 }; try { const r = await AudioEncoder.isConfigSupported(c); if (r && r.supported) acfg = c; } catch (e) {} }
   }
   stuSnd.lastWav = null; { const b = $('stWavBtn'); if (b) b.hidden = true; }
-  studio.exporting = true; updateFxButtons(true);
+  studio.exporting = true; updateFxButtons(true); sndCap.ev = []; sndCap.t = 0; sndCap.on = true;
   const muxer = new M.Muxer({ target: new M.ArrayBufferTarget(), video: { codec: vc.kind, width: W, height: H, frameRate: fps },
     audio: acfg || soft ? { codec: 'aac', numberOfChannels: 2, sampleRate: soft ? soft.sr : aSr } : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
   let err = null;
@@ -12860,6 +12869,7 @@ async function stuExportVideo() {
     try {
     for (let i = 0; i < N; i++) {
       if (cancelled || err) break;
+      sndCap.t = i / fps;
       if (vidOn) await stuVidExportFrame(stuVidTime(i / fps, vidT0));   // 背景の動画を、このコマの時刻に合わせる
       let src = canvas;
       if (fx.stMBlur && i > 0) {
@@ -12922,7 +12932,7 @@ async function stuExportVideo() {
     if (cancelled) { toast('書き出しをやめました', 1500); return; }
     muxer.finalize();
     { let pk = 0; if (mix) for (let i = 0; i < mix.n; i += 7) pk = Math.max(pk, Math.abs(mix.L[i]));
-      const t = !mix ? !fx.sfx ? '🔇 音なし（「音・設定」の効果音がオフです）' : '🔇 音なし（噴射炎のエンジン音・乗り物の音・背景の動画の音・音楽のどれも付いていません）' : soft || acfg ? `🔊 音入り（大きさ ${Math.round(pk * 100)}%・${soft ? 'アプリで圧縮' : 'ブラウザで圧縮'}・${soft ? soft.sr : mix.sr}Hz）` : '🔇 音は別ファイル';
+      const t = !mix ? !fx.sfx ? '🔇 音なし（「音・設定」の効果音がオフです）' : '🔇 音なし（噴射炎のエンジン音・乗り物の音・撃つ音・背景の動画の音・音楽のどれも付いていません）' : soft || acfg ? `🔊 音入り（大きさ ${Math.round(pk * 100)}%・${soft ? 'アプリで圧縮' : 'ブラウザで圧縮'}・${soft ? soft.sr : mix.sr}Hz）` : '🔇 音は別ファイル';
       const el = $('stAudInfo'); el.hidden = false; el.textContent = '直前の動画の音：' + t; toast(t, 3500); }
     showResult(new Blob([muxer.target.buffer], { type: 'video/mp4' }), 'video/mp4');
   } catch (e) {
@@ -12930,7 +12940,7 @@ async function stuExportVideo() {
     if (stuClock !== null) stuTimeEnd(); studio.turn = turn0; psc.exp = null; stuRestoreSize(); procShow('');
     if (sfxMaster && mute !== null) sfxMaster.gain.value = mute;
     toast('動画を書き出せませんでした: ' + (e.message || e), 4000);
-  } finally { if (animFroze) studio.frame = null; stuVidExportEnd(); studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true);  updateFxButtons(true); }
+  } finally { sndCap.on = false; sndCap.ev = []; if (animFroze) studio.frame = null; stuVidExportEnd(); studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true);  updateFxButtons(true); }
 }
 
 // ================= 🌌 星空・月・太陽を本当の方角に重ねる =================
@@ -13718,7 +13728,7 @@ const SHIFT_PANELS = ['fxPanel', 'lightPanel', 'scenePanel', 'videoPanel', 'pose
 function applyViewOffset(dt) {
   const sx = anime.sx || 0, sy = anime.sy || 0;
   if (Math.abs(sx) > 0.01 || Math.abs(sy) > 0.01) {
-    const W = window.innerWidth, H = window.innerHeight;
+    const H = window.innerHeight, W = H * camera.aspect;   // 今のカメラの縦横比のまま、ずらすだけにする（書き出しは端末の画面と縦横比が違うので、画面の大きさを渡すと絵が伸び縮みする）
     camera.setViewOffset(W, H, -sx, -sy, W, H);
     if (videoTex) { fitBackground(); videoTex.offset.x -= sx / W * videoTex.repeat.x; videoTex.offset.y += sy / H * videoTex.repeat.y; }
     viewShift.applied = true;
@@ -15471,7 +15481,7 @@ function tankFire(only) {
   // 地面の砂ぼこり（強い時ほど広く）
   const U = msUp(), low = lowestVertexD(m, U) ?? _box.min.dot(U);
   const foot = mz.clone().addScaledVector(U, low - mz.dot(U));          // 砲口の真下の床
-  if (pw >= 0.6) for (let i = 0; i < Math.round(16 * pw); i++) {
+  if (pw >= 0.6 && !(walk.run && walk.m === m && walk.flight)) for (let i = 0; i < Math.round(16 * pw); i++) {   // お手本の道を飛んでいる時は出さない
     const a = Math.random() * Math.PI * 2, r = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)); r.addScaledVector(U, -r.dot(U)).normalize();
     msPuff(foot.clone(), r.multiplyScalar(s * (0.8 + Math.random()) * pw).addScaledVector(U, s * 0.1), s * 0.12 * Math.sqrt(pw), 1.2 + Math.random(), 0.62 + Math.random() * 0.15);
   }
@@ -15527,7 +15537,8 @@ function updateTank(dt) {
     _tkV.copy(R.bp).sub(R.c).applyQuaternion(_tkQ).add(R.c).addScaledVector(R.dh, -back);
     m.holder.position.copy(_tkV);
     m.holder.quaternion.copy(_tkQ).multiply(R.bq);
-    if (t > 2.2) { m.holder.position.copy(R.bp); m.holder.quaternion.copy(R.bq); tank.rocks.splice(i, 1); }
+    if (m.abGroup) { m.abGroup.quaternion.copy(_tkQ); m.abGroup.position.copy(R.c).negate().applyQuaternion(_tkQ).add(R.c).addScaledVector(R.dh, -back); }   // 噴射炎も機体と一緒に揺らす
+    if (t > 2.2) { m.holder.position.copy(R.bp); m.holder.quaternion.copy(R.bq); if (m.abGroup) { m.abGroup.position.set(0, 0, 0); m.abGroup.quaternion.identity(); } tank.rocks.splice(i, 1); }
   }
   // 閃光と砲弾
   for (let i = tank.shells.length - 1; i >= 0; i--) {
@@ -19777,6 +19788,26 @@ async function sndRender(log, sec, sr) {
   return { L, R, sr };
 }
 let sndOffline = false;
+// ---- 撃つ・光束粒子砲・爆発などの、1回ずつ鳴る音: 書き出しの間は鳴らさずに「動画の何秒目に、どの音か」を記録し、描き終わってから同じ音を作る ----
+const sndCap = { on: false, t: 0, ev: [] };
+function sndWrap(f, hasOut) {
+  return (...a) => {
+    if (!sndCap.on || sndOffline) return f(...a);
+    if (fx.sfx) sndCap.ev.push(hasOut ? { t: sndCap.t, go: () => { const o = sfxEvent(); o.gain.value = g; f(a[0], o); } } : { t: sndCap.t, go: () => f(...a) });
+    const g = hasOut && a[1] ? a[1].gain.value : 1; return null;
+  };
+}
+tankSound = sndWrap(tankSound); msHitSound = sndWrap(msHitSound); msSound = sndWrap(msSound); burnSound = sndWrap(burnSound); sbSound = sndWrap(sbSound); sbClashSound = sndWrap(sbClashSound);
+pcChargeSound = sndWrap(pcChargeSound); pcFireSound = sndWrap(pcFireSound); pcZap = sndWrap(pcZap);
+beamChargeSound = sndWrap(beamChargeSound); beamFireSound = sndWrap(beamFireSound); beamSoundOff = sndWrap(beamSoundOff);
+playExplosion = sndWrap(playExplosion, true); playThunder = sndWrap(playThunder, true);
+async function sndRenderEv(sec, sr) {
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OC || !sndCap.ev.length) return null;
+  const n = Math.ceil(sec * sr), ctx = new OC(2, n, sr), cp = ctx.createDynamicsCompressor(), ms = ctx.createGain(); cp.threshold.value = -12; cp.ratio.value = 4; ms.gain.value = fx.sfxVol; ms.connect(cp); cp.connect(ctx.destination);
+  let now = 0; const shim = new Proxy({}, { get: (_, k) => k === 'currentTime' ? now : k === 'state' ? 'running' : k === 'resume' ? async () => {} : typeof ctx[k] === 'function' ? ctx[k].bind(ctx) : ctx[k] }), a0 = actx, m0 = sfxMaster;
+  try { actx = shim; sfxMaster = ms; sndOffline = true; for (const e of sndCap.ev) { now = e.t; try { e.go(); } catch (er) { console.warn('sndEv', er); } } } finally { actx = a0; sfxMaster = m0; sndOffline = false; }
+  const r = await ctx.startRendering(); return { L: r.getChannelData(0), R: r.getChannelData(1) };
+}
 
 // ---- 乗り物の音 ----
 function wkSound(kind) {
@@ -20196,7 +20227,7 @@ function resumeAudio() {
 }
 // 画面に触れた時は確実に復帰できる（iPhoneは操作の中での復帰が一番確実）
 ['pointerdown', 'touchend'].forEach(ev => document.addEventListener(ev, resumeAudio, { capture: true, passive: true }));
-function sfxEvent() { const g = actx.createGain(); g.connect(sfxMaster); return g; }
+function sfxEvent() { const g = actx.createGain(); g.connect(sfxMaster); if (sndOffline) g.disconnect = () => {}; return g; }   // 動画の音を計算している間は、時間切れの後始末で音が切れないようにする
 function stopSfx(g) {
   if (!g || !actx) return;
   const t = actx.currentTime;
