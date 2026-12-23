@@ -543,7 +543,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-23 f（金の色と金属の調整）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-23 g（四角いノズル）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -734,6 +734,14 @@
   <div class="prow"><label><input type="checkbox" id="abOn"> 選択中のモデルに噴射炎を付ける</label></div>
   <div class="chips" id="abEngChips"></div>
   <div class="chips" id="abModeChips"></div>
+  <div class="prow"><span>ノズル（燃焼口）の形</span></div>
+  <div class="chips" id="abShapeChips"></div>
+  <div class="chips"><button class="chip" id="abF22">📷 昼間のF-22風にする（口の中が光り、炎はうすく）</button></div>
+  <div class="prow" id="abAspRow"><span>四角の横長さ（横÷縦）</span><input type="range" id="abAsp" min="0.5" max="5" step="0.05"><output id="oAbAsp"></output></div>
+  <div class="prow"><span>燃焼口の中の光</span><input type="range" id="abGlow" min="0" max="2" step="0.05"><output id="oAbGlow"></output></div>
+  <div class="prow"><span>中の光の前後の位置</span><input type="range" id="abGin" min="-0.05" max="0.05" step="0.001"><output id="oAbGin"></output></div>
+  <div class="prow"><span>炎の濃さ</span><input type="range" id="abVis" min="0" max="1.5" step="0.05"><output id="oAbVis"></output></div>
+  <div class="prow"><span>炎の上下の向き（推力偏向）</span><input type="range" id="abVec" min="-25" max="25" step="1"><output id="oAbVec"></output></div>
   <div class="prow"><span>出力（スロットル）</span><input type="range" id="abPow" min="0" max="1.5" step="0.01"><output id="oAbPow"></output></div>
   <div class="prow"><span>炎の長さ</span><input type="range" id="abLen" min="0.1" max="4" step="0.01"><output id="oAbLen"></output></div>
   <div class="prow"><span>炎の太さ（ノズルの大きさ）</span><input type="range" id="abRad" min="0.2" max="3" step="0.01"><output id="oAbRad"></output></div>
@@ -4879,7 +4887,7 @@ let composerCompat = null;
 let ppLoading = null;
 
 // ---- アフターバーナー（ジェットの噴射炎）: モデルの後ろに、光る円すいの炎を付ける ----
-const AB_DEF = { on: false, eng: 2, mode: 'ab', pow: 1, len: 1, rad: 1, shock: 0.6, flick: 0.4, temp: 0.5, dir: 'auto', gap: 0.12, y: 0, z: 0, x: 0 };
+const AB_DEF = { on: false, eng: 2, mode: 'ab', pow: 1, len: 1, rad: 1, shock: 0.6, flick: 0.4, temp: 0.5, dir: 'auto', gap: 0.12, y: 0, z: 0, x: 0, shape: 'round', asp: 1.7, vec: 0, vis: 1, glow: 0, gin: 0 };
 const AB_VS = `varying vec3 vP; varying vec3 vN; varying vec3 vV; void main(){ vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
 const AB_FS = `uniform float uT, uPow, uShock, uFlick, uTemp, uAB, uCore; varying vec3 vP; varying vec3 vN; varying vec3 vV;
   float h1(float x){ return fract(sin(x * 127.1) * 43758.5453); }
@@ -4905,6 +4913,39 @@ const AB_FS = `uniform float uT, uPow, uShock, uFlick, uTemp, uAB, uCore; varyin
 function abMat(core) {
   return new THREE.ShaderMaterial({ vertexShader: AB_VS, fragmentShader: AB_FS, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, side: THREE.DoubleSide, toneMapped: false,
     uniforms: { uT: { value: 0 }, uPow: { value: 1 }, uShock: { value: 0.6 }, uFlick: { value: 0.4 }, uTemp: { value: 0.5 }, uAB: { value: 1 }, uCore: { value: core ? 1 : 0 } } });
+}
+// 四角いノズルの炎: 角の丸い長方形の断面（w=横の半分, h=縦の半分）を、後ろへ少しずつ細くした筒。高さ0〜1
+function abRectGeo(w, h, tw, th) {
+  const N = 56, H = 24, P = [], I = []; for (let j = 0; j <= H; j++) { const y = j / H, a = w * (1 + (tw - 1) * y), b = h * (1 + (th - 1) * y), e = 2 / (6 - 2.8 * y);   // 先へ行くほど角が丸くなる
+    for (let i = 0; i < N; i++) { const t = i / N * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); P.push(a * Math.sign(c) * Math.pow(Math.abs(c), e), y, b * Math.sign(s) * Math.pow(Math.abs(s), e)); } }
+  for (let j = 0; j < H; j++) for (let i = 0; i < N; i++) { const a = j * N + i, b = j * N + (i + 1) % N; I.push(a, a + N, b, b, a + N, b + N); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+// 燃焼口の中の光: 口に張った1枚の板に「奥行きのある筒の中」を計算して描く。見る角度を変えると、奥の暗い保炎器と、光る内壁がずれて見える
+function abPlateMat(w, h, rect) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, side: THREE.FrontSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    uniforms: { uT: { value: 0 }, uPow: { value: 1 }, uGlow: { value: 1 }, uTemp: { value: 0.5 }, uAB: { value: 1 }, uFlick: { value: 0.4 }, uS: { value: new THREE.Vector2(w, h) }, uRect: { value: rect ? 1 : 0 } },
+    vertexShader: `varying vec3 vP; varying vec3 vC; void main(){ vP = position; vC = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uT, uPow, uGlow, uTemp, uAB, uFlick, uRect; uniform vec2 uS; varying vec3 vP; varying vec3 vC;
+      float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+      void main(){
+        vec2 q = vP.xz; float m = min(uS.x, uS.y), aa;
+        if (uRect > 0.5) { float r = m * 0.28; vec2 e = abs(q) - uS + r; aa = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - r; } else aa = length(q) - uS.x;
+        float edge = 1.0 - smoothstep(-0.07 * m, 0.0, aa); if (edge <= 0.0) discard;
+        vec3 d = normalize(vP - vC); if (d.y > -0.02) discard;   // 後ろから見た時だけ
+        float D = m * 2.4, tb = D / -d.y, tw;
+        if (uRect > 0.5) { vec2 k = (sign(d.xz) * uS - q) / (d.xz + sign(d.xz) * 1e-5 + 1e-7); tw = min(k.x, k.y); }
+        else { float A = dot(d.xz, d.xz) + 1e-7, B = dot(q, d.xz), C = dot(q, q) - uS.x * uS.x; tw = (-B + sqrt(max(0.0, B * B - A * C))) / A; }
+        float t = min(tb, tw), z = clamp(t * -d.y / D, 0.0, 1.0); vec2 h = q + d.xz * t;   // z: 0=口, 1=奥
+        float n = n2(h / m * 2.0 + vec2(uT * 1.3, -uT * 2.1)) * 0.72 + n2(h / m * 4.6 - vec2(uT * 2.7, uT * 1.9)) * 0.28, fl = 1.0 + uFlick * 0.35 * (n2(vec2(uT * 17.0, 3.0)) - 0.5);
+        vec3 deep = mix(vec3(1.0, 0.40, 0.14), vec3(0.95, 0.30, 0.07), uTemp), hot = mix(vec3(1.0, 0.80, 0.52), vec3(1.0, 0.62, 0.26), uTemp);
+        vec3 c;
+        if (tb <= tw) { float r = length(h) / m; c = mix(deep, hot, smoothstep(0.1, 0.95, n)) * (0.92 + 0.22 * n); float hub = smoothstep(0.24, 0.40, r + (n - 0.5) * 0.08); c = mix(vec3(0.16, 0.045, 0.02), c, hub); c *= 1.0 - 0.35 * smoothstep(0.06, 0.0, abs(r - 0.66)); }   // 奥: 炎の輪と、中心の暗い保炎器
+        else c = mix(deep * 0.16, mix(deep, hot, n * 0.6), smoothstep(0.0, 0.9, z)) * (0.6 + 0.4 * n);   // 内壁: 奥ほど明るく照らされる
+        c = mix(vec3(0.10, 0.045, 0.03) + deep * 0.22 * z, c, uAB);   // ミリタリー: 奥がにぶく赤いだけ
+        float P = uGlow * uPow * fl; gl_FragColor = vec4(c * P * 1.35 * edge, edge * clamp(uGlow * 1.6, 0.0, 1.0));
+      }` });
 }
 // モデルの外枠（pivot の中の向き）と、機首の向き・横・長さ
 function abFrame(m) {
@@ -4937,18 +4978,23 @@ function abSetFromPoint(m, P) {
 function abBuild(m) {
   const A = m.ab; if (m.abGroup) { m.pivot.remove(m.abGroup); m.abGroup.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); m.abGroup = null; }
   if (!A || !A.on) return;
-  const { fwd, Lm } = abFrame(m);
+  const { fwd, side, Lm } = abFrame(m), D0 = Object.assign({}, AB_DEF, A), rect = D0.shape === 'rect', va = D0.vec * Math.PI / 180;
   const g = new THREE.Group(); g.userData.stAdd = true; m.abGroup = g;
   const r0 = Lm * 0.028 * A.rad, L0 = Lm * 0.55 * A.len;
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), fwd.clone().negate());   // 炎は後ろ向き
+  const face = b => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, b, new THREE.Vector3().crossVectors(side, b)));   // 部品の x=機体の横, y=後ろ向き
+  const back = fwd.clone().negate(), q0 = face(back), q = face(back.clone().multiplyScalar(Math.cos(va)).add(new THREE.Vector3(0, Math.sin(va), 0)));   // 炎は後ろ向き（推力の向きで上下に傾く）
+  const rw = rect ? r0 * Math.sqrt(D0.asp) : r0, rh = rect ? r0 / Math.sqrt(D0.asp) : r0;   // 四角は、丸と同じくらいの広さになるように
   for (let k = 0; k < (A.eng === 1 ? 1 : 2); k++) {
     const pos = abNozzle(m, k);
     for (const core of [false, true]) {
-      const geo = new THREE.CylinderGeometry(core ? r0 * 0.45 : r0 * 0.75, core ? r0 * 0.75 : r0, 1, 32, 24, true); geo.translate(0, 0.5, 0);   // 0〜1 の高さ（ノズル→先）
+      const geo = rect ? abRectGeo(rw * (core ? 0.78 : 1), rh * (core ? 0.7 : 1), core ? 0.6 : 0.72, core ? 0.6 : 0.85) : new THREE.CylinderGeometry(core ? r0 * 0.45 : r0 * 0.75, core ? r0 * 0.75 : r0, 1, 32, 24, true); if (!rect) geo.translate(0, 0.5, 0);   // 0〜1 の高さ（ノズル→先）
       const mesh = new THREE.Mesh(geo, abMat(core)); mesh.position.copy(pos); mesh.quaternion.copy(q); mesh.userData.abL = L0 * (core ? 0.55 : 1);
       mesh.scale.set(1, mesh.userData.abL, 1); mesh.userData.stAdd = true; mesh.renderOrder = 950; mesh.frustumCulled = false; mesh.raycast = () => {}; mesh.castShadow = mesh.receiveShadow = false;
       g.add(mesh);
     }
+    // 燃焼口の中の光
+    const pg = new THREE.PlaneGeometry(rw * 2, rh * 2); pg.rotateX(-Math.PI / 2); const pl = new THREE.Mesh(pg, abPlateMat(rw, rh, rect)); pl.userData.abPlate = pl.userData.stAdd = true; pl.position.copy(pos).addScaledVector(fwd, Lm * (D0.gin - 0.005)); pl.quaternion.copy(q0);
+    pl.renderOrder = 949; pl.frustumCulled = false; pl.raycast = () => {}; pl.castShadow = pl.receiveShadow = false; g.add(pl);
   }
   m.pivot.add(g);
 }
@@ -4980,10 +5026,45 @@ function abSnapCenter(m, P) {
     const near = pts.filter(q => Math.hypot(q.clone().sub(c).dot(F.side), q.y - c.y) < rad); if (near.length < 6) return P;
     const z = near.map(q => q.dot(F.fwd)), zr = Math.min(...z), ring = near.filter((q, i) => z[i] < zr + F.Lm * 0.012); if (ring.length < 6) return P;
     let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const q of ring) { const a = q.dot(F.side); a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, q.y); b1 = Math.max(b1, q.y); }
-    const w = a1 - a0, h = b1 - b0; if (Math.min(w, h) < 0.45 * Math.max(w, h) || Math.max(w, h) < F.Lm * 0.008) return P;   // 丸くない（板のふちなど）
+    const w = a1 - a0, h = b1 - b0; if (Math.min(w, h) < (m.ab.shape === 'rect' ? 0.15 : 0.45) * Math.max(w, h) || Math.max(w, h) < F.Lm * 0.008) return P;   // 丸くない（板のふちなど）
     const n = F.side.clone().multiplyScalar((a0 + a1) / 2).addScaledVector(F.fwd, zr + F.Lm * 0.004); n.y = (b0 + b1) / 2; const mv = n.distanceTo(c); c = n; if (mv < F.Lm * 0.001) break;
   }
   return c.distanceTo(P) < rad * 1.6 ? c : P;
+}
+// 後ろから見た奥行きの絵を作り、P の近くで「ふちに囲まれてへこんでいる所」（燃焼口）を探す。四角い口・ふちが斜めの口でも見つかる
+function abFindOpening(m, P) {
+  const F = abFrame(m), R = F.Lm * 0.09, n = 120, cs = 2 * R / n, Z = new Float32Array(n * n).fill(1e9), inv = m.pivot.matrixWorld.clone().invert(), M = new THREE.Matrix4(), v = new THREE.Vector3(), pu = P.dot(F.side), pd = P.dot(F.fwd);
+  m.holder.traverse(o => {
+    if (!o.isMesh || !o.visible || !o.geometry || !o.geometry.attributes.position || (o.userData && o.userData.stAdd)) return; const a = o.geometry.attributes.position, N = a.count, U = new Float32Array(N), V = new Float32Array(N), D = new Float32Array(N); M.multiplyMatrices(inv, o.matrixWorld);
+    for (let i = 0; i < N; i++) { if (o.isSkinnedMesh) o.getVertexPosition(i, v); else v.fromBufferAttribute(a, i); v.applyMatrix4(M); U[i] = (v.dot(F.side) - pu + R) / cs; V[i] = (v.y - P.y + R) / cs; D[i] = v.dot(F.fwd) - pd; }
+    const ix = o.geometry.index, T = ix ? ix.count : N;
+    for (let t = 0; t + 2 < T; t += 3) {
+      const i = ix ? ix.getX(t) : t, j = ix ? ix.getX(t + 1) : t + 1, k = ix ? ix.getX(t + 2) : t + 2, x0 = Math.max(0, Math.ceil(Math.min(U[i], U[j], U[k]) - 0.5)), x1 = Math.min(n - 1, Math.floor(Math.max(U[i], U[j], U[k]) - 0.5)); if (x0 > x1) continue;
+      const y0 = Math.max(0, Math.ceil(Math.min(V[i], V[j], V[k]) - 0.5)), y1 = Math.min(n - 1, Math.floor(Math.max(V[i], V[j], V[k]) - 0.5)); if (y0 > y1) continue;
+      const den = (V[j] - V[k]) * (U[i] - U[k]) + (U[k] - U[j]) * (V[i] - V[k]); if (Math.abs(den) < 1e-9) continue;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x + 0.5 - U[k], Y = y + 0.5 - V[k], a1 = ((V[j] - V[k]) * X + (U[k] - U[j]) * Y) / den, b1 = ((V[k] - V[i]) * X + (U[i] - U[k]) * Y) / den; if (a1 < -1e-4 || b1 < -1e-4 || a1 + b1 > 1.0001) continue; const d = a1 * D[i] + b1 * D[j] + (1 - a1 - b1) * D[k], q = y * n + x; if (d < Z[q]) Z[q] = d; }
+    }
+  });
+  const near = []; for (let r = 0; r <= n * 0.2; r++) for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (Math.max(Math.abs(x), Math.abs(y)) === r) near.push((n / 2 + y) * n + n / 2 + x);   // 近い順
+  const mark = new Int32Array(n * n), st = []; let id = 0;
+  for (let s = 0; s <= 40; s++) {   // いちばん後ろの面から少しずつ奥へ。最初に「ふちで閉じた口」になった所を採る
+    const T = F.Lm * (-0.06 + s * 0.003), seen = ++id; let tries = 0;
+    for (const q0 of near) {
+      if (Z[q0] <= T || mark[q0] === seen) continue; if (++tries > 6) break;
+      let x0 = n, x1 = -1, y0 = n, y1 = -1, c = 0, open = false; st.length = 0; st.push(q0); mark[q0] = seen;
+      while (st.length) { const q = st.pop(), x = q % n, y = (q / n) | 0; c++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (x === 0 || y === 0 || x === n - 1 || y === n - 1) { open = true; continue; } for (const e of [q - 1, q + 1, q - n, q + n]) if (mark[e] !== seen && Z[e] > T) { mark[e] = seen; st.push(e); } }
+      const w = (x1 - x0 + 1) * cs, h = (y1 - y0 + 1) * cs; if (open || Math.min(w, h) < F.Lm * 0.012 || Math.max(w, h) > 7 * Math.min(w, h) || c * cs * cs < 0.6 * w * h) continue;
+      const o = P.clone().addScaledVector(F.side, (x0 + x1 + 1) / 2 * cs - R).addScaledVector(F.fwd, T + F.Lm * 0.002); o.y += (y0 + y1 + 1) / 2 * cs - R; return { c: o, w, h, Lm: F.Lm };
+    }
+  }
+  return null;
+}
+// 吸い付ける: 丸は輪の中心、四角はへこんだ口の中心と大きさ
+function abSnapTo(m, P) {
+  const rect = m.ab.shape === 'rect'; if (!rect) { const c = abSnapCenter(m, P); if (c !== P && c.distanceTo(P) > 1e-7) return c; }
+  let o = null; try { o = abFindOpening(m, P); } catch (e) { console.warn('abFindOpening', e); } if (!o) return rect ? abSnapCenter(m, P) : P;
+  if (rect) { m.ab.asp = +THREE.MathUtils.clamp(o.w / o.h, 0.5, 5).toFixed(2); m.ab.rad = +THREE.MathUtils.clamp(Math.sqrt(o.w * o.h) / 2 / (o.Lm * 0.028) * 0.96, 0.2, 3).toFixed(2); }
+  return o.c;
 }
 function abScreen(m, P) { const v = P.clone().applyMatrix4(m.pivot.matrixWorld).project(camera); return { x: (v.x + 1) / 2 * window.innerWidth, y: (1 - v.y) / 2 * window.innerHeight, z: v.z }; }
 function abHandleUI() {
@@ -5017,7 +5098,7 @@ function abDragTo(x, y, end) {
     ndc.set(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1); raycaster.setFromCamera(ndc, camera);
     const w = abNozzle(m, i).applyMatrix4(m.pivot.matrixWorld), pl = new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), w), q = raycaster.ray.intersectPlane(pl, new THREE.Vector3()); if (!q) return;
     P = q.applyMatrix4(m.pivot.matrixWorld.clone().invert());
-  } else if (end && fx.abSnap !== false) P = abSnapCenter(m, P);
+  } else if (end && fx.abSnap !== false) P = abSnapTo(m, P);
   abSetNozzle(m, i, P); abBuild(m);
   if (end) { toast(hit ? '燃焼口に吸い付けました' : 'ここに置きました（モデルの近くで離すと吸い付きます）', 1100); if (typeof abUI === 'function') abUI(); }
 }
@@ -5106,7 +5187,9 @@ function abTick() {
   for (const m of models) { const g = m.abGroup, A = m.ab && abEff(m); if (!g || !A) continue;
     const isAB = A.mode === 'ab' ? 1 : 0, P = A.pow;
     const lenK = (isAB ? 1 : 0.5) * (0.35 + 0.65 * Math.min(1.5, P)) * (1 + A.flick * 0.06 * Math.sin(t * 37) * Math.sin(t * 13.3));
-    for (const o of g.children) { const u = o.material.uniforms; u.uT.value = t; u.uPow.value = Math.min(1.4, P) * (isAB ? 1 : 0.9); u.uShock.value = A.shock * Math.min(1, P); u.uFlick.value = A.flick; u.uTemp.value = A.temp; u.uAB.value = isAB;
+    for (const o of g.children) { const u = o.material.uniforms; u.uT.value = t;
+      if (o.userData.abPlate) { const G = A.glow ?? 0; o.visible = G > 0.01 && P > 0.01; u.uGlow.value = G; u.uPow.value = 0.35 + 0.65 * Math.min(1.4, P); u.uTemp.value = A.temp; u.uAB.value = isAB; u.uFlick.value = A.flick; continue; }
+      u.uPow.value = Math.min(1.4, P) * (isAB ? 1 : 0.9) * (A.vis ?? 1); u.uShock.value = A.shock * Math.min(1, P); u.uFlick.value = A.flick; u.uTemp.value = A.temp; u.uAB.value = isAB;
       o.scale.y = o.userData.abL * lenK; const w = isAB ? 1 + 0.15 * Math.min(1, P) : 0.8; o.scale.x = o.scale.z = w; }
   }
 }
@@ -9281,7 +9364,7 @@ function abPTLights() {
     g.updateMatrixWorld(true);
     const isAB = A.mode === 'ab', P = Math.min(1.4, A.pow); if (P <= 0.01) continue;
     const col = isAB ? new THREE.Color(1.0, 0.5 + 0.15 * (1 - A.temp), 0.18 + 0.25 * (1 - A.temp)) : new THREE.Color(0.45, 0.6, 1.0);
-    g.children.forEach((o, i) => { if (i % 2) return;   // 外側の炎（2本ずつのうち1本目）ごとに1つ
+    g.children.filter(o => !o.userData.abPlate).forEach((o, i) => { if (i % 2) return;   // 外側の炎（2本ずつのうち1本目）ごとに1つ
       const base = o.getWorldPosition(new THREE.Vector3()), up = new THREE.Vector3(0, 1, 0).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()));
       const Lw = o.getWorldScale(new THREE.Vector3()).y;   // 今の炎の長さ（世界の大きさ。炎の板は高さ1で作ってある）
       const L = new THREE.PointLight(col, (isAB ? 1.6 : 0.35) * P * Lw * Lw, 0, 2);
@@ -21407,21 +21490,24 @@ function initFXPanel() {
   {
     const cur = () => { const m = sel && models.includes(sel) ? sel : models[0]; if (m && !m.ab) m.ab = Object.assign({}, AB_DEF); return m; };
     const chips = (id, opts, key) => { const box = $(id); box.innerHTML = ''; const m = cur(); for (const [k, t] of opts) { const b = document.createElement('button'); b.className = 'chip' + (m && String(m.ab[key]) === String(k) ? ' on' : ''); b.textContent = t;
-      b.addEventListener('click', () => { const mm = cur(); if (!mm) { toast('モデルを読み込んでください', 1500); return; } if (key === 'eng') { abSetEng(mm, k); return; } mm.ab[key] = k; mm.abOv = null; if (key !== 'mode') abBuild(mm); abUI(); }); box.appendChild(b); } };
+      b.addEventListener('click', () => { const mm = cur(); if (!mm) { toast('モデルを読み込んでください', 1500); return; } if (key === 'eng') { abSetEng(mm, k); return; } if (key === 'shape' && k === 'rect' && mm.ab.shape !== 'rect' && !(mm.ab.glow > 0)) mm.ab.glow = 1; mm.ab[key] = k; mm.abOv = null; if (key !== 'mode') abBuild(mm); abUI(); }); box.appendChild(b); } };
     const SL = [['abPow', 'pow', v => Math.round(v * 100) + '%', false], ['abLen', 'len', v => (+v).toFixed(2) + '倍', false], ['abRad', 'rad', v => (+v).toFixed(2) + '倍', true], ['abShock', 'shock', v => Math.round(v * 100) + '%', false],
       ['abFlick', 'flick', v => Math.round(v * 100) + '%', false], ['abTemp', 'temp', v => v < 0.33 ? '青白い（高温）' : v < 0.66 ? 'ふつう' : 'オレンジ（低め）', false],
+      ['abAsp', 'asp', v => (+v).toFixed(2) + ' : 1', true], ['abGlow', 'glow', v => +v < 0.01 ? 'なし' : Math.round(v * 100) + '%', false], ['abGin', 'gin', v => Math.abs(v) < 0.0005 ? '標準' : (v > 0 ? '奥へ ' : '手前へ ') + Math.abs(v * 100).toFixed(1) + '%', true], ['abVis', 'vis', v => Math.round(v * 100) + '%', false], ['abVec', 'vec', v => +v === 0 ? 'まっすぐ' : (v > 0 ? '上へ ' : '下へ ') + Math.abs(v) + '°', true],
       ['abGap', 'gap', v => Math.round(v * 100) + '%', true], ['abY', 'y', v => Math.round(v * 100) + '%', true], ['abZ', 'z', v => Math.round(v * 100) + '%', true], ['abX', 'x', v => Math.round(v * 100) + '%', true]];
     window.abUI = () => {
       const m = cur(); $('abOn').checked = !!(m && m.ab.on);
       chips('abEngChips', [[1, '✈️ 単発（エンジン1つ）'], [2, '✈️✈️ 双発（エンジン2つ）']], 'eng');
       chips('abModeChips', [['mil', '🔵 ミリタリー（バーナーなし）'], ['ab', '🔥 アフターバーナー']], 'mode');
+      chips('abShapeChips', [['round', '⭕ 丸（F-15・F-16など）'], ['rect', '▭ 四角（F-22など）']], 'shape'); $('abAspRow').style.display = m && m.ab.shape === 'rect' ? '' : 'none';
       chips('abDirChips', [['auto', '機首の向き：自動'], ['+z', '＋Z'], ['-z', '－Z'], ['+x', '＋X'], ['-x', '－X']], 'dir');
-      for (const [id, k, f] of SL) { const v = m ? m.ab[k] : AB_DEF[k]; $(id).value = v; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(v); }
+      for (const [id, k, f] of SL) { const v = m ? m.ab[k] ?? AB_DEF[k] : AB_DEF[k]; $(id).value = v; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(v); }
     };
     $('abOn').addEventListener('change', e => { const m = cur(); if (!m) { e.target.checked = false; toast('モデルを読み込んでください', 1500); return; } m.ab.on = e.target.checked; abBuild(m); abUI();
       if (m.ab.on && fx.abSnd && fx.sfx) ensureAudio();
       if (m.ab.on) toast('噴射炎を付けました。炎が前に出た時は「機首の向き」を変えてください', 2400); });
     for (const [id, k, f, rebuild] of SL) $(id).addEventListener('input', e => { const m = cur(); if (!m) return; if (k === 'pow') m.abOv = null; m.ab[k] = +e.target.value; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(+e.target.value); if (rebuild) abBuild(m); });
+    $('abF22').addEventListener('click', () => { const m = cur(); if (!m) { toast('モデルを読み込んでください', 1500); return; } m.abOv = null; Object.assign(m.ab, { on: true, mode: 'ab', shape: 'rect', asp: 1.7, glow: 1.2, vis: 0.35, len: 0.7, shock: 0.25, temp: 0.75, pow: 1 }); abSetEng(m, 2); toast('F-22風にしました。「🎯 炎をつかんで燃焼口に合わせる」で口に合わせてください', 2600); });
     $('abPickBtn').addEventListener('click', () => abPickSet(!abPick.on)); $('abPosReset').addEventListener('click', () => { const m = cur(); if (m) abResetPos(m); });
     $('abSnap').checked = fx.abSnap !== false; $('abSnap').addEventListener('change', e => { fx.abSnap = e.target.checked; saveFX(); });
     for (const u of document.querySelectorAll('.chip[data-undo]')) u.addEventListener('click', () => undoStep(u.dataset.undo === 'u' ? -1 : 1));
