@@ -368,6 +368,9 @@
   #wkCtl{position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 66px);z-index:7;display:flex;align-items:center;gap:5px;
     background:rgba(10,40,30,.78);border:1px solid rgba(120,220,170,.6);border-radius:16px;padding:4px 5px 4px 8px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
   #wkCtl[hidden]{display:none}
+  .fgrip{flex:none;width:26px;height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;background:rgba(0,0,0,.35);border-radius:9px;user-select:none;-webkit-user-select:none}
+  .fgrip::before{content:'';width:10px;height:18px;background:radial-gradient(circle,#fff 1.6px,transparent 2px) 0 0/5px 6px;opacity:.9} .fmoving .fgrip{cursor:grabbing;background:rgba(255,210,63,.45)}
+  .fmove{touch-action:none} #abPickBadge .fgrip{position:absolute;left:6px;top:6px;height:26px} #abPickBadge{padding-top:11px}
   .abH{position:fixed;left:0;top:0;width:0;height:0;z-index:58;display:none;pointer-events:none;color:#3ddc84}
   .abH::before{content:'';position:absolute;left:-9px;top:-9px;width:18px;height:18px;box-sizing:border-box;border:2px solid currentColor;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
   .abH u{position:absolute;left:0;top:-1px;width:45px;height:2px;transform-origin:0 50%;background:linear-gradient(90deg,transparent 9px,currentColor 9px);filter:drop-shadow(0 0 1px #000)}
@@ -395,7 +398,7 @@
   #wkCtl #wkCtlPc{background:#0d47a1;border-color:#82b1ff}
   /* 道の点を置いている間は、上のボタン列・下の操作を一時的に隠して、画面のどこでもタップできるようにする */
   body.wkPlacing #top, body.wkPlacing #camCtl, body.wkPlacing #modeStrip, body.wkPlacing #bottom, body.wkPlacing #podPanel{visibility:hidden}
-  body.wkPlacing #wkBar{top:auto !important;bottom:calc(var(--sab) + 18px)}
+  body.wkPlacing #wkBar:not([style*="left"]){top:auto !important;bottom:calc(var(--sab) + 18px)}
   #wkBar button{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.15);color:#fff;border-radius:13px;padding:5px 9px;font-size:12px;font-weight:700}
   #wkBar #wkDone{background:#2e7d32;border-color:#a5d6a7}
   #podHud{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}
@@ -539,7 +542,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-23 b（背景に動画）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-23 c（操作パネルを動かせる）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1712,7 +1715,7 @@
   <button id="podOff">OFF</button>
 </div>
 <div id="wkBar" hidden><span>🛤️ 起点 → 経由点 → 終点 をタップ</span><button id="wkUndo">↶ 戻す</button><button id="wkDone">✔ 決定</button><button id="wkCancel">✕</button></div>
-<div id="wkCtl" hidden><span>🛤️</span><button id="wkCtlStart">⏮ 最初へ</button><button id="wkCtlPlay">▶ 再生</button><button id="wkCtlFire">💥 撃つ</button><button id="wkCtlPc">💠</button><button id="wkCtlHide">✕</button></div>
+<div id="wkCtl" hidden><button id="wkCtlStart">⏮ 最初へ</button><button id="wkCtlPlay">▶ 再生</button><button id="wkCtlFire">💥 撃つ</button><button id="wkCtlPc">💠</button><button id="wkCtlHide">✕</button></div>
 <button id="sbDualBadge" hidden>✌️ 二刀流中：指で刃を振る（ここを押すと終了）</button>
 <button id="ctBadge" hidden></button>
 <button id="ctOnBadge" hidden>🎥 グリップの色を追いかけています（ここを押すと終了）</button>
@@ -4988,7 +4991,7 @@ function abPickBadge() {
   if (!b) {
     b = document.createElement('div'); b.id = 'abPickBadge';
     b.innerHTML = '<div>🎯 緑の ✥ をつかんで、炎を燃焼口へ</div><div class="r"><button id="abPE1">単発</button><button id="abPE2">双発</button><button id="abPSym">左右対称</button><button data-undo="u">↶</button><button data-undo="r">↷</button><button id="abPickEnd">✔ 完了</button></div>';
-    document.body.appendChild(b); b.addEventListener('pointerdown', e => e.stopPropagation());
+    document.body.appendChild(b); floatMove(b, 'abPick');
     $('abPickEnd').addEventListener('click', () => abPickSet(false));
     $('abPE1').addEventListener('click', () => abSetEng(abPick.m, 1)); $('abPE2').addEventListener('click', () => abSetEng(abPick.m, 2));
     $('abPSym').addEventListener('click', () => { fx.abSym = fx.abSym === false; saveFX(); if (fx.abSym) { const m = abPick.m; if (m.ab.eng === 2) { abSetNozzle(m, 1, abNozzle(m, 1)); abBuild(m); } } abPickBadge(); toast(fx.abSym ? '片方を動かすと、反対側も同じように動きます' : '1つずつ別々に動かせます', 1500); });
@@ -19238,7 +19241,6 @@ function cwHud() {
   f.style.transform = `translate(${((v.x + 1) / 2 * window.innerWidth - s / 2).toFixed(1)}px,${((1 - v.y) / 2 * window.innerHeight - s / 2).toFixed(1)}px)`; f.style.width = f.style.height = s.toFixed(1) + 'px';
   f.lastChild.textContent = Math.round(fx.stFocal) + 'mm';
   if (bar && !bar.hidden) {
-    if (!((cw.tick = (cw.tick || 0) + 1) % 20) || cw.tick === 1) { const w = $('stDragWrap'), r = w && w.getBoundingClientRect(); bar.style.top = r && r.height && r.top < 150 ? (r.bottom + 6) + 'px' : ''; }   // 操作ボタンの列と重ならないように、その下に出す
     const u = THREE.MathUtils.clamp(cw.hold ?? walk.u ?? 0, 0, 1), t = $('cwTime'), z = $('cwZoom'); if (document.activeElement !== t || walk.run) t.value = u; if (!cw.zDrag) z.value = Math.log(fx.stFocal);
     $('cwMm').textContent = Math.round(fx.stFocal) + 'mm'; $('cwPct').textContent = Math.round(u * 100) + '%'; const pl = walk.run ? '⏸' : '▶'; if ($('cwPlay').dataset.t !== pl) { $('cwPlay').dataset.t = pl; $('cwPlay').textContent = pl; }
     const i = walk.run ? -1 : cwKeyAt(u); if (i !== cw.last) { cw.last = i; cwUI(); }
@@ -19259,7 +19261,7 @@ function cwInit() {
   const bar = document.createElement('div'); bar.id = 'cwBar'; bar.hidden = true;
   bar.innerHTML = '<div class="r"><button id="cwPlay">▶</button><div class="tl"><div id="cwTicks"></div><input type="range" id="cwTime" min="0" max="1" step="0.001" value="0"></div><span id="cwPct">0%</span><button id="cwAdd">◆＋ 構図</button><button id="cwHideB" title="隠す">✕</button></div>'
     + '<div class="r"><span>広角</span><input type="range" id="cwZoom" min="' + Math.log(8) + '" max="' + Math.log(400) + '" step="0.005"><span>望遠</span><span id="cwMm">50mm</span></div><div class="r"><button id="cwPickB" title="的を付け直す">🎯 的</button><button id="cwBaseB" title="追い方">🚶</button><span style="flex:1"></span><button id="cwCut" hidden>〰</button><button id="cwDel" hidden>🗑 消す</button></div>';
-  document.body.appendChild(bar); bar.addEventListener('pointerdown', e => e.stopPropagation());
+  document.body.appendChild(bar); floatMove(bar, 'cwBar', bar.firstChild, true); floatMove($('wkCtl'), 'wkCtl', null, true); floatMove($('wkBar'), 'wkBar');
   $('cwPlay').addEventListener('click', () => { if (!cwPath()) { toast('先に「術・動き」のウォークスルーで道を置いてください', 2200); return; } if (walk.run) wkStop(); else if (walk.paused) wkResume(); else wkGo(true); });
   $('cwTime').addEventListener('input', e => cwScrub(+e.target.value)); $('cwAdd').addEventListener('click', () => { cw.fromPre = false; cwAddKey(); }); $('cwHideB').addEventListener('click', () => { cw.barHide = true; toast('操作バーを隠しました（追尾カメラをオンにし直すと出ます）', 1800); });
   const z = $('cwZoom'); z.addEventListener('pointerdown', () => { cw.zDrag = true; cwRelease(); }); for (const ev of ['pointerup', 'pointercancel', 'change']) z.addEventListener(ev, () => { cw.zDrag = false; });
@@ -19269,6 +19271,33 @@ function cwInit() {
 }
 function cwSetBase(b) { cwRelease(); fx.cwBase = b; cw.compU = cwPath() ? THREE.MathUtils.clamp(walk.u, 0, 1) : 0; const i = cw.on && !walk.run ? cwKeyAt(walk.u) : -1; if (i >= 0) cw.keys[i].base = b; saveFX(); refreshFXPanel(); cwUI(); }
 
+// ---- 浮いている操作パネルを、つまんで動かせるようにする（ダブルタップで元の場所。場所は覚えておく） ----
+const floats = [];
+function floatMove(el, key, host, below) {
+  if (!el || el._fm) return; const F = el._fm = { el, below, pos: null, id: null }; floats.push(F); el.classList.add('fmove');
+  const k = 'arcam_float_' + key; try { const v = JSON.parse(localStorage.getItem(k)); if (v && isFinite(v.x) && isFinite(v.y)) F.pos = v; } catch (e) {}
+  const g = document.createElement('div'); g.className = 'fgrip'; g.title = 'ドラッグで動かす（ダブルタップで元の場所）'; (host || el).insertBefore(g, (host || el).firstChild);
+  let sx = 0, sy = 0, ox = 0, oy = 0, mv = false, lastTap = 0;
+  el.addEventListener('pointerdown', e => {   // つまみのほか、ボタンやつまみ（スライダー）のない所をつかんでも動かせる
+    e.stopPropagation(); if (F.id !== null || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button,input,select')) return;
+    e.preventDefault(); const r = el.getBoundingClientRect(); F.id = e.pointerId; sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; mv = false; try { el.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  el.addEventListener('pointermove', e => { if (F.id !== e.pointerId) return; e.stopPropagation(); e.preventDefault(); const dx = e.clientX - sx, dy = e.clientY - sy; if (!mv && Math.hypot(dx, dy) < 5) return; mv = true; el.classList.add('fmoving'); F.pos = { x: ox + dx, y: oy + dy }; floatPlace(F); });
+  const up = e => { if (F.id !== e.pointerId) return; F.id = null; el.classList.remove('fmoving'); e.stopPropagation();
+    if (mv) { const r = el.getBoundingClientRect(); F.pos = { x: r.left, y: r.top }; try { localStorage.setItem(k, JSON.stringify(F.pos)); } catch (er) {} return; }
+    const t = performance.now(); if (t - lastTap < 400) { F.pos = null; try { localStorage.removeItem(k); } catch (er) {} for (const c of ['left', 'top', 'right', 'bottom', 'transform']) el.style[c] = ''; floatPlace(F); lastTap = 0; toast('元の場所に戻しました', 900); } else lastTap = t; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); floatPlace(F);
+}
+function floatPlace(F) {
+  const el = F.el; if (el.hidden || !el.offsetWidth) return;
+  if (F.pos) {   // 画面の外へ出ないように収める（向きを変えた時も）
+    const x = Math.min(Math.max(4, F.pos.x), Math.max(4, window.innerWidth - el.offsetWidth - 4)), y = Math.min(Math.max(4, F.pos.y), Math.max(4, window.innerHeight - el.offsetHeight - 4));
+    Object.assign(el.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' });
+  } else if (F.below) {   // 初めの場所: スタジオのボタンの列と重ならないように、その下に出す
+    const w = $('stDragWrap'), r = w && w.getBoundingClientRect(); el.style.top = r && r.height && r.top < 150 ? (r.bottom + 6) + 'px' : '';
+  }
+}
+setInterval(() => { for (const F of floats) if (F.id === null) floatPlace(F); }, 250);
 // 起点→終点にかかる時間（スピードで割る）と、速さの変わり方
 function wkDur() { return Math.max(0.05, fx.wkTime / Math.max(0.05, fx.wkSpeed)); }
 function wkEase(p) {
