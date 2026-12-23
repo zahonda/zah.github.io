@@ -368,9 +368,11 @@
   #wkCtl{position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 66px);z-index:7;display:flex;align-items:center;gap:5px;
     background:rgba(10,40,30,.78);border:1px solid rgba(120,220,170,.6);border-radius:16px;padding:4px 5px 4px 8px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
   #wkCtl[hidden]{display:none}
-  .abH{position:fixed;left:0;top:0;width:48px;height:48px;z-index:58;border-radius:50%;touch-action:none;cursor:grab;display:none;box-sizing:border-box;border:2px solid #3ddc84;background:rgba(61,220,132,.12);box-shadow:0 0 0 1px rgba(0,0,0,.5)}
-  .abH::before,.abH::after{content:'';position:absolute;background:#3ddc84} .abH::before{left:50%;top:14px;bottom:14px;width:1px} .abH::after{top:50%;left:14px;right:14px;height:1px}
-  .abH b{position:absolute;right:-8px;top:-10px;background:#3ddc84;color:#04210f;border-radius:9px;min-width:18px;text-align:center;font-size:12px;line-height:18px} .abH.g{border-color:#ffd23f;background:rgba(255,210,63,.12);cursor:grabbing}
+  .abH{position:fixed;left:0;top:0;width:0;height:0;z-index:58;display:none;pointer-events:none;color:#3ddc84}
+  .abH::before{content:'';position:absolute;left:-9px;top:-9px;width:18px;height:18px;box-sizing:border-box;border:2px solid currentColor;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+  .abH u{position:absolute;left:0;top:-1px;width:45px;height:2px;transform-origin:0 50%;background:linear-gradient(90deg,transparent 9px,currentColor 9px);filter:drop-shadow(0 0 1px #000)}
+  .abH i{position:absolute;left:-20px;top:-20px;width:40px;height:40px;box-sizing:border-box;border-radius:50%;border:2px solid currentColor;background:rgba(8,30,18,.72);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  .abH b{position:absolute;right:-6px;top:-8px;background:currentColor;border-radius:9px;min-width:18px;text-align:center;font-size:12px;line-height:18px;-webkit-text-fill-color:#04210f} .abH.g{color:#ffd23f} .abH.g i{cursor:grabbing}
   #abPickBadge{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:60;background:rgba(12,16,24,.92);color:#fff;padding:9px 11px;border-radius:14px;font-size:13px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.4);width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box}
   #abPickBadge .r{display:flex;gap:6px;margin-top:7px;justify-content:center;flex-wrap:wrap} #abPickBadge button{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;min-height:36px;min-width:36px;padding:4px 10px;font-size:13px;font-weight:700} #abPickBadge button.on{background:#2e7d32;border-color:#a5d6a7} #abPickBadge button[hidden]{display:none} #abPickEnd{background:#1f6feb !important}
   #cwFrame{position:fixed;left:0;top:0;z-index:5;pointer-events:none;display:none;color:#ffd23f}
@@ -537,7 +539,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-22 k（炎をつかんで合わせる・元に戻す）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-23 b（背景に動画）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -743,7 +745,7 @@
   <div class="subh">ノズルの位置</div>
   <div class="chips"><button class="chip" id="abPickBtn">🎯 炎をつかんで燃焼口に合わせる</button><button class="chip" id="abPosReset">↺ 位置を初めに戻す</button><button class="chip" data-undo="u">↶ 元に戻す</button><button class="chip" data-undo="r">↷ やり直す</button></div>
   <div class="prow"><label><input type="checkbox" id="abSnap"> 離した時に、燃焼口の中心へ吸い付ける</label></div>
-  <div class="pnote" style="margin-top:0">押すとパネルが閉じ、炎の根もとに丸（双発は1と2）が出ます。丸をつかんで燃焼口の近くまで動かして離すと、そこへ吸い付きます。「左右対称」がオンなら、片方を合わせるだけで反対側も合います。何度でもやり直せるので、合ったら「✔ 完了」を押してください。スタジオでは、丸以外の所をドラッグすると視点を回せます（真後ろから見ると合わせやすくなります）。</div>
+  <div class="pnote" style="margin-top:0">押すとパネルが閉じ、炎の根もとから線でつながった緑の ✥（双発は1と2）が出ます。✥ をつかんで、小さい輪を燃焼口の近くまで動かして離すと、そこへ吸い付きます。「左右対称」がオンなら、片方を合わせるだけで反対側も合います。何度でもやり直せるので、合ったら「✔ 完了」を押してください。✥ 以外の所は、いつもどおりモデルの選択・移動・回転や視点の操作ができます（真後ろから見ると合わせやすくなります）。パネルを開く・別のモデルを選ぶ・道を動かすと、自動で終わります。</div>
   <div class="chips" id="abDirChips"></div>
   <div class="prow"><span>ノズルの間隔（双発）</span><input type="range" id="abGap" min="0" max="1" step="0.005"><output id="oAbGap"></output></div>
   <div class="prow"><span>ノズルの高さ</span><input type="range" id="abY" min="-1" max="1" step="0.005"><output id="oAbY"></output></div>
@@ -1029,13 +1031,25 @@
   <div class="subh">背景</div>
   <div class="chips" id="stBgChips"></div>
   <div class="prow"><span>色1（上）</span><input type="color" id="stC1"><span style="width:auto">色2（下・床）</span><input type="color" id="stC2"></div>
-  <div class="chips"><button class="chip" id="stHdrBtn">🌐 背景の写真を読み込む（360°・パノラマ・普通の写真）</button><button class="chip" id="stHdrClr">🗑 写真を消す</button></div>
-  <input type="file" id="stHdrFile" accept=".hdr,image/*" hidden>
-  <div class="prow" id="stHdrRow0"><span>写真の貼り方</span></div>
+  <div class="chips"><button class="chip" id="stHdrBtn">🌐 背景の写真・動画を読み込む（360°・パノラマ・普通の写真や動画）</button><button class="chip" id="stHdrClr">🗑 写真・動画を消す</button></div>
+  <input type="file" id="stHdrFile" accept=".hdr,image/*,video/*,.mp4,.mov,.m4v,.webm" hidden>
+  <div id="stVidBox" hidden>
+    <div class="subh">🎞 背景の動画</div>
+    <div class="pnote" id="stVidName" style="margin-top:0"></div>
+    <div class="chips"><button class="chip" id="stVidPlay">⏸ 止める</button><button class="chip" id="stVidTop">⏮ 頭から</button><button class="chip" id="stVidLen">⏱ 書き出しの長さを動画に合わせる</button><button class="chip" id="stVidEnv">🔄 今のコマで映り込みを作り直す</button></div>
+    <div class="prow"><span>今の位置</span><input type="range" id="stVidPos" min="0" max="10" step="0.01"><output id="oStVidPos"></output></div>
+    <div class="prow"><span>始める位置</span><input type="range" id="fxStVidStart" min="0" max="10" step="0.1"><output id="oStVidStart"></output></div>
+    <div class="prow"><label><input type="checkbox" id="stVidLoop"> 終わったら、始める位置からくり返す</label></div>
+    <div class="prow"><label><input type="checkbox" id="stVidSync"> ウォークスルーを動かす時、動画も頭から始める</label></div>
+    <div class="prow"><label><input type="checkbox" id="stVidSnd"> 動画の音を鳴らす（🔴 動画の書き出しにも入れる）</label></div>
+    <div class="prow"><span>動画の音量</span><input type="range" id="fxStVidVol" min="0" max="1" step="0.05"><output id="oStVidVol"></output></div>
+    <div class="pnote">🔴 動画では「始める位置」から、1コマずつ時刻を合わせて入ります。静止画（⚪・🟡）には、押した時のコマが入ります。映り込みと「背景になじませる」の色は、読み込んだ時のコマから作ります。場面が大きく変わる動画では「🔄 今のコマで映り込みを作り直す」を押してください。</div>
+  </div>
+  <div class="prow" id="stHdrRow0"><span>写真・動画の貼り方</span></div>
   <div class="chips" id="stPanoChips"></div>
   <div class="pnote" id="stPanoNote"></div>
   <div id="stPlateBox">
-    <div class="prow"><span>2D画像の大きさ</span></div>
+    <div class="prow"><span>2Dの写真・動画の大きさ</span></div>
     <div class="chips" id="stPlateFitChips"></div>
     <div class="prow" id="stPlateZRow"><span>拡大・縮小</span><input type="range" id="fxStPlateZoom" min="0.2" max="5" step="0.01"><output id="oStPlateZoom"></output></div>
     <div class="prow" id="stPlateXRow"><span>左右の位置</span><input type="range" id="fxStPlateX" min="-2" max="2" step="0.01"><output id="oStPlateX"></output></div>
@@ -1421,7 +1435,7 @@
   <div class="prow"><span>台の色</span><input type="color" id="stStageC"></div>
   <div class="prow"><span>台の大きさ</span><input type="range" id="fxStStageSize" min="0.6" max="2.5" step="0.05"><output id="oStStageSize"></output></div>
   <div class="pnote">回り方がぶれるのは、モデルが傾いて置かれている時や、アニメで手足が動いて中心がずれる時です。「🎯 まっすぐ立てて…」で、モデルの上向きをまっすぐ上にそろえ（左右の向きはそのまま）、足元を床にそろえます。読み込んだ時から寝ているモデルは「↻ 横倒しを90°起こす」を立つまで押してください（選択中のモデルが回ります）。回転の中心はモデル全体の真ん中で、台もそこに置きます。</div>
-  <div class="prow"><span>長さ（回る時・アニメがない時）</span><input type="range" id="fxStSec" min="2" max="30" step="1"><output id="oStSec"></output></div>
+  <div class="prow"><span>長さ（回る時・アニメがない時）</span><input type="range" id="fxStSec" min="2" max="120" step="1"><output id="oStSec"></output></div>
   <div class="prow"><span>回る回数</span><input type="range" id="fxStTurns" min="0.25" max="3" step="0.25"><output id="oStTurns"></output></div>
   <div class="chips" id="stDirChips"></div>
   <div class="subh">書き出す</div>
@@ -4772,7 +4786,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
+  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -4937,13 +4951,24 @@ function abScreen(m, P) { const v = P.clone().applyMatrix4(m.pivot.matrixWorld).
 function abHandleUI() {
   const m = abPick.m, n = abPick.on && m ? m.ab.eng : 0;
   while (abPick.els.length < 2) {
-    const i = abPick.els.length, d = document.createElement('div'); d.className = 'abH'; d.innerHTML = `<b>${i + 1}</b>`; document.body.appendChild(d); abPick.els.push(d);
-    d.addEventListener('pointerdown', e => { if (!abPick.on || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault(); e.stopPropagation(); try { d.setPointerCapture(e.pointerId); } catch (er) {} const s = abScreen(abPick.m, abNozzle(abPick.m, i)); Object.assign(abPick, { id: e.pointerId, k: i, sx: e.clientX, sy: e.clientY, hx: s.x, hy: s.y }); d.classList.add('g'); });
-    d.addEventListener('pointermove', e => { if (abPick.id !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); abDragTo(abPick.hx + e.clientX - abPick.sx, abPick.hy + e.clientY - abPick.sy, false); });
+    const i = abPick.els.length, d = document.createElement('div'); d.className = 'abH'; d.innerHTML = `<u></u><i>✥<b>${i + 1}</b></i>`; document.body.appendChild(d); abPick.els.push(d); const K = d.lastChild;
+    K.addEventListener('pointerdown', e => { if (!abPick.on || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault(); e.stopPropagation(); try { K.setPointerCapture(e.pointerId); } catch (er) {} const s = abScreen(abPick.m, abNozzle(abPick.m, i)); Object.assign(abPick, { id: e.pointerId, k: i, sx: e.clientX, sy: e.clientY, hx: s.x, hy: s.y }); d.classList.add('g'); });
+    K.addEventListener('pointermove', e => { if (abPick.id !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); abDragTo(abPick.hx + e.clientX - abPick.sx, abPick.hy + e.clientY - abPick.sy, false); });
     const up = e => { if (abPick.id !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); abPick.id = null; d.classList.remove('g'); if (e.type === 'pointerup' && Math.hypot(e.clientX - abPick.sx, e.clientY - abPick.sy) > 3) abDragTo(abPick.hx + e.clientX - abPick.sx, abPick.hy + e.clientY - abPick.sy, true); };
-    d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
+    K.addEventListener('pointerup', up); K.addEventListener('pointercancel', up);
   }
-  abPick.els.forEach((d, i) => { if (i >= n) { d.style.display = 'none'; return; } const s = abScreen(m, abNozzle(m, i)); d.style.display = s.z < 1 ? 'block' : 'none'; d.style.transform = `translate(${(s.x - 24).toFixed(1)}px,${(s.y - 24).toFixed(1)}px)`; d.firstChild.style.display = n > 1 ? '' : 'none'; });
+  if (!n) { for (const d of abPick.els) d.style.display = 'none'; return; }
+  // つかむ所（✥）は、機体や燃焼口が隠れないように外側へ離して出し、線でつなぐ
+  const S = [0, 1].slice(0, n).map(i => abScreen(m, abNozzle(m, i))), C = abScreen(m, abFrame(m).c);
+  abPick.els.forEach((d, i) => {
+    if (i >= n || S[i].z >= 1) { d.style.display = 'none'; return; } const s = S[i]; d.style.display = 'block'; d.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`;
+    if (abPick.id === null || !d._o) {
+      let x = s.x - C.x, y = s.y - C.y, l = Math.hypot(x, y); if (l > 6) { x /= l; y /= l; } else { x = 0; y = 1; }
+      if (n > 1) { const o = S[1 - i]; let a = s.x - o.x, b = s.y - o.y; const k = Math.hypot(a, b); if (k > 1) { x += a / k * 1.1; y += b / k * 1.1; } else x += i ? 1.1 : -1.1; }
+      l = Math.hypot(x, y) || 1; x = x / l * 62; y = y / l * 62; const W = window.innerWidth, H = window.innerHeight; if (s.x + x < 24 || s.x + x > W - 24) x = -x; if (s.y + y < 120 || s.y + y > H - 150) y = -y; d._o = [x, y];
+    }
+    const [x, y] = d._o; d.lastChild.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; d.firstChild.style.transform = `rotate(${Math.atan2(y, x).toFixed(3)}rad)`; d.lastChild.lastChild.style.display = n > 1 ? '' : 'none';
+  });
 }
 // 画面の点へノズルを動かす。end=離した時（近くにモデルがあれば吸い付ける）
 function abDragTo(x, y, end) {
@@ -4962,7 +4987,7 @@ function abPickBadge() {
   let b = $('abPickBadge');
   if (!b) {
     b = document.createElement('div'); b.id = 'abPickBadge';
-    b.innerHTML = '<div>🎯 丸をつかんで燃焼口へ動かしてください</div><div class="r"><button id="abPE1">単発</button><button id="abPE2">双発</button><button id="abPSym">左右対称</button><button data-undo="u">↶</button><button data-undo="r">↷</button><button id="abPickEnd">✔ 完了</button></div>';
+    b.innerHTML = '<div>🎯 緑の ✥ をつかんで、炎を燃焼口へ</div><div class="r"><button id="abPE1">単発</button><button id="abPE2">双発</button><button id="abPSym">左右対称</button><button data-undo="u">↶</button><button data-undo="r">↷</button><button id="abPickEnd">✔ 完了</button></div>';
     document.body.appendChild(b); b.addEventListener('pointerdown', e => e.stopPropagation());
     $('abPickEnd').addEventListener('click', () => abPickSet(false));
     $('abPE1').addEventListener('click', () => abSetEng(abPick.m, 1)); $('abPE2').addEventListener('click', () => abSetEng(abPick.m, 2));
@@ -4993,12 +5018,7 @@ function abHit(m, x, y) {
   if (!h) return null;
   m.pivot.updateMatrixWorld(true); return h.point.clone().applyMatrix4(m.pivot.matrixWorld.clone().invert());
 }
-// 丸以外の所: モデルの上を軽くタップすると、近い方の丸がそこへ移る。ドラッグは、スタジオでは視点を回す（ARでは誤ってモデルが動かないように止める）
-{ let t = null;
-  window.addEventListener('pointerdown', e => { if (!abPick.on || e.target !== canvas) return; t = { x: e.clientX, y: e.clientY, id: e.pointerId, at: performance.now() }; if (!studio.on || studio.drag === 'model') { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-  window.addEventListener('pointerup', e => { if (!abPick.on || !t || t.id !== e.pointerId) return; const d = Math.hypot(e.clientX - t.x, e.clientY - t.y), dt = performance.now() - t.at; t = null; if (d > 8 || dt > 500) return; const m = abPick.m; if (!abHit(m, e.clientX, e.clientY)) return;
-    let k = 0; if (m.ab.eng === 2) { const a = abScreen(m, abNozzle(m, 0)), b = abScreen(m, abNozzle(m, 1)); k = Math.hypot(a.x - e.clientX, a.y - e.clientY) <= Math.hypot(b.x - e.clientX, b.y - e.clientY) ? 0 : 1; } abPick.k = k; abDragTo(e.clientX, e.clientY, true); }, true);
-}
+// 炎を動かせるのは丸だけ。✥ 以外の所は、いつもどおりモデルを選ぶ・動かす・回す、視点を回す操作になる
 // ---- ↶ 元に戻す・↷ やり直す（モデルの位置・向き・大きさ／噴射炎／道／カメラワークの構図） ----
 // 操作の種類ごとに記録するのではなく、触り終わって状態が落ち着いた時に、前と変わっていれば1つ記録する
 const undo = { back: [], fwd: [], base: null, sig: '', cand: '', n: -1, down: 0, hold: 0 };
@@ -5039,7 +5059,11 @@ setInterval(() => { try { undoPoll(); } catch (e) { console.warn('undo', e); } }
 // 今の炎の状態（お手本の道を飛んでいる間は、飛び方に合わせた出力）
 function abEff(m) { return m.abOv ? Object.assign({}, m.ab, m.abOv) : m.ab; }
 function abTick() {
-  if (abPick.on) { if (!models.includes(abPick.m)) abPickSet(false); else if (!studio.exporting) abHandleUI(); }
+  if (abPick.on) {
+    if (!models.includes(abPick.m) || fxOpen || panelOpen || sceneOpen || walk.run || walk.placing) abPickSet(false);   // 別の操作を始めたら、自動で終わる
+    else if (abPick.id === null && sel && sel !== abPick.m && models.includes(sel)) { if (sel.ab && sel.ab.on) { abPick.m = sel; abPickBadge(); } else abPickSet(false); }   // 別のモデルを選んだ時
+    else if (!studio.exporting) abHandleUI();
+  }
   const t = performance.now() / 1000;
   for (const m of models) { const g = m.abGroup, A = m.ab && abEff(m); if (!g || !A) continue;
     const isAB = A.mode === 'ab' ? 1 : 0, P = A.pow;
@@ -8863,7 +8887,7 @@ function rfBlip() {
 // 3Dソフトのように、カメラ映像の代わりに背景（単色・グラデーション・ホリゾント・360°写真）を置き、
 // キー・フィル・リムの3灯と環境光（映り込み）で照らし、カメラをモデルのまわりに回して、
 // 高解像度の静止画（透明背景も可）と、1コマずつ描くなめらかなターンテーブル動画を書き出す
-const STU_BG = { solid: '⬛ 単色', grad: '🌫 グラデーション', cyc: '🏛 ホリゾント（床と壁がつながる）', hdri: '🖼 写真（360°・パノラマ・2D画像）', camera: '📷 カメラ映像' };
+const STU_BG = { solid: '⬛ 単色', grad: '🌫 グラデーション', cyc: '🏛 ホリゾント（床と壁がつながる）', hdri: '🖼 写真・動画（360°・パノラマ・2D）', camera: '📷 カメラ映像' };
 const STU_STILL = { screen2: '画面×2', hd: '1280×720', hdv: '720×1280', fhd: '1920×1080', fhdv: '1080×1920', sq: '2048×2048', uhd: '3840×2160', uhdv: '2160×3840' };
 const STU_VID = { hd: '1280×720', fhd: '1920×1080', fhdv: '1080×1920', sq: '1080×1080', uhd: '3840×2160' };
 const STU_SIZE = { fhd: [1920, 1080], fhdv: [1080, 1920], sq: [2048, 2048], uhd: [3840, 2160], uhdv: [2160, 3840], hd: [1280, 720], hdv: [720, 1280] };
@@ -10491,7 +10515,7 @@ function setStudio(on) {
 // 全天球の写真はそのまま。パノラマや普通の写真は「円筒」に貼る（背景は元の写真を直接使い、映り込み用だけ全天球の形に作り直す）
 const _pClamp = (v, a, b) => Math.min(b, Math.max(a, v));
 studio.pano = { mode: 'sphere', H: 360, asp: 0.5, top: new THREE.Color(0.3, 0.3, 0.3), bot: new THREE.Color(0.2, 0.2, 0.2), key: '', t: 0, src: null };
-const STU_PANO = { auto: '自動', sphere: '🌐 全天球（360°カメラ）', cyl: '🎞 パノラマ（円筒）', flat: '🏞 普通の写真（遠くの景色として）', plate: '🖼 2D画像（画面にそのまま貼る）' };
+const STU_PANO = { auto: '自動', sphere: '🌐 全天球（360°カメラ）', cyl: '🎞 パノラマ（円筒）', flat: '🏞 普通の写真・動画（遠くの景色として）', plate: '🖼 2D（画面にそのまま貼る）' };
 function stuPanoAuto() {   // 縦横比から、全天球／パノラマ／普通の写真を見分ける
   const a = 1 / studio.pano.asp;
   return studio.hdrIsHDR || Math.abs(a - 2) < 0.06 ? 'sphere' : a > 2.2 ? 'cyl' : 'plate';   // 普通の縦横比の写真は、画面にそのまま貼る2D画像に
@@ -10534,11 +10558,76 @@ function stuPanoEnv() {
   if (studio.hdrEnv) studio.hdrEnv.dispose();
   studio.hdrEq = eq; studio.hdrEnv = pmrem.fromEquirectangular(eq).texture;
 }
+// ---------- 🎞 背景の動画 ----------
+// 写真の時と同じ画像（canvas）に、動画のコマを描き写していく。貼り方・ぼかし・なじませる処理・🟡 は写真と同じ仕組みでそのまま使える
+studio.vid = null;
+async function stuVidOpen(file) {
+  const el = document.createElement('video'), url = URL.createObjectURL(file);
+  Object.assign(el, { muted: true, playsInline: true, preload: 'auto', loop: false }); el.setAttribute('playsinline', ''); el.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1'; document.body.appendChild(el);
+  try {
+    await new Promise((ok, ng) => { el.addEventListener('loadeddata', ok, { once: true }); el.addEventListener('error', () => ng(new Error('この形式の動画は、この端末では再生できません')), { once: true }); setTimeout(() => el.readyState >= 2 ? ok() : ng(new Error('読み込みに時間がかかりすぎました')), 20000); el.src = url; el.load(); el.play().catch(() => {}); });
+    if (!el.videoWidth) throw new Error('映像が入っていません');
+    let dur = el.duration;
+    if (!isFinite(dur)) { el.currentTime = 1e7; await new Promise(r => { el.addEventListener('durationchange', r, { once: true }); setTimeout(r, 2500); }); dur = isFinite(el.duration) ? el.duration : 10; }
+    el.pause(); el.currentTime = 0.001; await new Promise(r => { el.addEventListener('seeked', r, { once: true }); setTimeout(r, 2000); });
+    // 360°・パノラマは細かさが要るので大きめに。スマホは負担を抑える
+    const wide = el.videoWidth / el.videoHeight > 1.9, mx = isIOS || /Android/i.test(navigator.userAgent) ? (wide ? 2560 : 1920) : 3840, k = Math.min(1, mx / Math.max(el.videoWidth, el.videoHeight));
+    const cv = document.createElement('canvas'); cv.width = Math.max(2, Math.round(el.videoWidth * k)); cv.height = Math.max(2, Math.round(el.videoHeight * k));
+    const V = { el, url, file, dur: Math.max(0.04, dur), cv, g: cv.getContext('2d', { alpha: false }), tex: null, last: -1, play: true, name: file.name, buf: undefined, t: 0 };
+    V.g.drawImage(el, 0, 0, cv.width, cv.height); return V;
+  } catch (e) { el.remove(); URL.revokeObjectURL(url); throw e; }
+}
+function stuVidClose() { const V = studio.vid; if (!V) return; studio.vid = null; try { V.el.pause(); V.el.removeAttribute('src'); V.el.load(); } catch (e) {} V.el.remove(); URL.revokeObjectURL(V.url); }
+// 経過時間 t の時に見せる、動画の中の時刻（t0=始まりの時刻）
+function stuVidTime(t, t0) { const V = studio.vid, s = Math.min(fx.stVidStart, V.dur - 0.04), x = (t0 ?? s) + t; if (x < V.dur) return x; return fx.stVidLoop ? s + (x - V.dur) % Math.max(0.04, V.dur - s) : V.dur - 0.02; }
+function stuVidRewind() { const V = studio.vid; if (!V) return; V.el.currentTime = Math.max(0.001, Math.min(fx.stVidStart, V.dur - 0.04)); V.last = -1; }
+// 画面: 毎コマ、動画の今のコマを写す
+function stuVidTick() {
+  const V = studio.vid; if (!V || studio.exporting || !V.tex) return;
+  const show = studio.on && fx.stBg === 'hdri' && document.visibilityState !== 'hidden', el = V.el, rv = $('resVideo'), want = show && V.play && !(rv && rv.src && !rv.paused);   // 書き出した動画を確かめている間は止める
+  el.muted = !(fx.stVidSnd && want && !pickerPaused); el.volume = Math.min(1, fx.stVidVol);
+  if (el.ended || el.currentTime >= V.dur - 0.03) { if (fx.stVidLoop && want) { stuVidRewind(); el.play().catch(() => {}); } }
+  else if (want && el.paused && !V.try) { V.try = true; el.play().catch(() => { el.muted = true; return el.play().catch(() => {}); }).finally(() => { setTimeout(() => { V.try = false; }, 300); }); }
+  else if (!want && !el.paused) el.pause();
+  if (el.readyState >= 2 && !el.seeking && el.currentTime !== V.last) { V.last = el.currentTime; V.t = V.last; V.g.drawImage(el, 0, 0, V.cv.width, V.cv.height); V.tex.needsUpdate = true; }
+  if (fxOpen) stuVidUI(true);
+}
+// 書き出し: 決まった時刻のコマを1つずつ取り出す。端末の動画の圧縮をほどく機能（WebCodecs）で順に取り出し、使えない時は再生位置を動かして写す
+async function stuVidExportStart(times) {
+  const V = studio.vid; V.el.pause(); V.it = null; V.inp = null;
+  try {
+    const MB = await import('mediabunny'), inp = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(V.file) }), tr = await inp.getPrimaryVideoTrack();
+    if (tr && await tr.canDecode()) { const f0 = await tr.getFirstTimestamp(); V.inp = inp; V.it = new MB.CanvasSink(tr, { width: V.cv.width, height: V.cv.height, fit: 'fill', poolSize: 2 }).canvasesAtTimestamps(times.map(t => Math.max(f0, t)))[Symbol.asyncIterator](); }
+  } catch (e) { console.warn('vid sink', e); V.it = null; }
+}
+async function stuVidExportFrame(t) {
+  const V = studio.vid;
+  if (V.it) { try { const r = await V.it.next(); if (!r.done) { if (r.value) { V.g.drawImage(r.value.canvas, 0, 0, V.cv.width, V.cv.height); V.tex.needsUpdate = true; } return; } } catch (e) { console.warn('vid frame', e); } V.it = null; }
+  const el = V.el; if (Math.abs(el.currentTime - t) > 1e-4) { el.currentTime = t; await new Promise(r => { const f = () => { clearTimeout(k); r(); }, k = setTimeout(r, 2500); el.addEventListener('seeked', f, { once: true }); }); }
+  V.g.drawImage(el, 0, 0, V.cv.width, V.cv.height); V.tex.needsUpdate = true;
+}
+function stuVidExportEnd() { const V = studio.vid; if (!V) return; try { V.it && V.it.return && V.it.return(); } catch (e) {} try { V.inp && V.inp.dispose && V.inp.dispose(); } catch (e) {} V.it = V.inp = null; V.last = -1; }
+// 動画に入っている音（書き出しに混ぜる）
+async function stuVidAudio() { const V = studio.vid; if (!V) return null; if (V.buf !== undefined) return V.buf; V.buf = null; if (!ensureAudio() || V.file.size > 400e6) return null; try { V.buf = await actx.decodeAudioData(await V.file.arrayBuffer()); } catch (e) { V.buf = null; } return V.buf; }
+// 映り込みと、なじませる処理の元になる色を、今のコマで作り直す（重いので、押した時だけ）
+function stuVidSample() { const V = studio.vid; if (!V) return; const P = studio.pano; stuEdgeColors(V.cv); P.dirty = false; stuPanoEnv(); try { studio.bgStats = stuBgAnalyze(V.cv, V.tex); } catch (e) { console.warn(e); } updateFxButtons(true); toast('今のコマの色で、映り込みを作り直しました', 1500); }
+function stuEdgeColors(src) {   // 写真の上と下のふちの平均色（はみ出した所をうめる色）
+  const t = document.createElement('canvas'); t.width = 8; t.height = 32; const tg = t.getContext('2d'); tg.drawImage(src, 0, 0, 8, 32);
+  const d = tg.getImageData(0, 0, 8, 32).data, avg = (r0, r1) => { const a = [0, 0, 0]; let n = 0; for (let y = r0; y < r1; y++) for (let x = 0; x < 8; x++) { const i = (y * 8 + x) * 4; a[0] += d[i]; a[1] += d[i + 1]; a[2] += d[i + 2]; n++; } return new THREE.Color().setRGB(a[0] / n / 255, a[1] / n / 255, a[2] / n / 255, THREE.SRGBColorSpace); };
+  studio.pano.top.copy(avg(0, 2)); studio.pano.bot.copy(avg(30, 32));
+}
+function stuVidUI(tick) {
+  const V = studio.vid, box = $('stVidBox'); if (!box) return; box.hidden = !V; if (!V) return;
+  if (document.activeElement !== $('stVidPos')) { $('stVidPos').max = V.dur; $('stVidPos').value = V.t; } $('oStVidPos').textContent = V.t.toFixed(1) + '秒'; if (tick) return;
+  $('stVidName').textContent = `🎞 ${V.name}（${V.dur.toFixed(1)}秒・${V.el.videoWidth}×${V.el.videoHeight}）`; $('stVidPlay').textContent = V.play ? '⏸ 止める' : '▶ 再生'; $('fxStVidStart').max = Math.max(0.1, V.dur - 0.1).toFixed(1);
+  for (const k of ['stVidLoop', 'stVidSnd', 'stVidSync']) $(k).checked = fx[k];
+}
 async function stuLoadHDRI(file) {
   const url = URL.createObjectURL(file), name = file.name.toLowerCase();
   try {
-    let tex, src = null;
-    if (name.endsWith('.hdr')) { const { RGBELoader } = await import('three/addons/loaders/RGBELoader.js'); tex = await new RGBELoader().loadAsync(url); }
+    let tex, src = null, vid = null;
+    if (isVideoFile(file)) { procShow('動画を読み込んでいます…', 0.3); vid = await stuVidOpen(file); src = vid.cv; tex = new THREE.CanvasTexture(src); tex.colorSpace = THREE.SRGBColorSpace; vid.tex = tex; }
+    else if (name.endsWith('.hdr')) { const { RGBELoader } = await import('three/addons/loaders/RGBELoader.js'); tex = await new RGBELoader().loadAsync(url); }
     else {
       const img = new Image(); img.src = url; await img.decode();
       // 大きすぎる写真は、端末で扱える大きさまで縮める
@@ -10550,31 +10639,29 @@ async function stuLoadHDRI(file) {
     tex.mapping = THREE.EquirectangularReflectionMapping;
     tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;   // つなぎ目に線が出ないよう、縮小用の画像は作らない
     stuClearHDRI(true);
+    if (vid) { studio.vid = vid; fx.stVidStart = 0; }
     studio.hdr = tex; studio.hdrIsHDR = name.endsWith('.hdr');
     const P = studio.pano; P.src = src; P.key = ''; P.dirty = false;
     P.asp = (tex.image.height || 1) / (tex.image.width || 2);
-    if (src) {   // 写真の上と下のふちの平均色（はみ出した所をうめる色）
-      const t = document.createElement('canvas'); t.width = 8; t.height = 32; const tg = t.getContext('2d'); tg.drawImage(src, 0, 0, 8, 32);
-      const d = tg.getImageData(0, 0, 8, 32).data, avg = (r0, r1) => { const a = [0, 0, 0]; let n = 0; for (let y = r0; y < r1; y++) for (let x = 0; x < 8; x++) { const i = (y * 8 + x) * 4; a[0] += d[i]; a[1] += d[i + 1]; a[2] += d[i + 2]; n++; } return new THREE.Color().setRGB(a[0] / n / 255, a[1] / n / 255, a[2] / n / 255, THREE.SRGBColorSpace); };
-      P.top.copy(avg(0, 2)); P.bot.copy(avg(30, 32));
-    }
+    if (src) stuEdgeColors(src);
     studio.hdrBg = tex;
     stuPanoUpdate(); P.dirty = false; stuPanoEnv();
     try { studio.bgStats = stuBgAnalyze(src, tex); } catch (e) { studio.bgStats = null; console.warn('bgStats', e); }
-    studio.photoFocal = null; if (!studio.hdrIsHDR) { try { studio.photoFocal = stuExifFocal(await file.arrayBuffer()); } catch (e) {} }
+    studio.photoFocal = null; if (!studio.hdrIsHDR && !vid) { try { studio.photoFocal = stuExifFocal(await file.arrayBuffer()); } catch (e) {} }
     fx.stBg = 'hdri'; saveFX(); refreshFXPanel(); updateFxButtons(true);
     const m = studio.pano.mode;
-    toast('写真を背景にしました（貼り方：' + (m === 'sphere' ? '全天球' : m === 'cyl' ? 'パノラマ・円筒' : m === 'plate' ? '2D画像・画面にそのまま' : '普通の写真・遠くの景色') + '）。貼り方は下で変えられます', 2600);
-  } catch (e) { toast('写真を読み込めませんでした: ' + (e.message || e), 3000); }
-  finally { URL.revokeObjectURL(url); }
+    stuVidUI(); if (vid) ensureAudio();
+    toast((vid ? '動画' : '写真') + 'を背景にしました（貼り方：' + (m === 'sphere' ? '全天球' : m === 'cyl' ? 'パノラマ・円筒' : m === 'plate' ? '2D・画面にそのまま' : '遠くの景色') + '）。貼り方は下で変えられます', 2600);
+  } catch (e) { toast((isVideoFile(file) ? '動画' : '写真') + 'を読み込めませんでした: ' + (e.message || e), 3000); }
+  finally { URL.revokeObjectURL(url); if (isVideoFile(file)) procShow(''); }
 }
 // 読み込んだ360°写真を消す
 function stuClearHDRI(quiet) {
-  if (!studio.hdr) return;
+  if (!studio.hdr) return; const wasV = !!studio.vid; stuVidClose(); stuVidUI();
   if (studio.hdrEq && studio.hdrEq !== studio.hdr) studio.hdrEq.dispose();
   studio.hdr.dispose(); if (studio.hdrEnv) studio.hdrEnv.dispose();
   studio.hdr = studio.hdrBg = studio.hdrEq = studio.hdrEnv = null; studio.pano.src = null;
-  if (!quiet) { if (fx.stBg === 'hdri') fx.stBg = 'cyc'; saveFX(); refreshFXPanel(); updateFxButtons(true); toast('360°写真を消しました', 1400); }
+  if (!quiet) { if (fx.stBg === 'hdri') fx.stBg = 'cyc'; saveFX(); refreshFXPanel(); updateFxButtons(true); toast(wasV ? '背景の動画を消しました' : '背景の写真を消しました', 1400); }
 }
 // レンダリングのプリセット（背景・ライト・カメラ・ボケを一式で）
 // ---------- 空間シーン風: カメラを少しだけ回り込ませて、手前の物を浮かせて見せる ----------
@@ -10662,7 +10749,7 @@ function stuPresetMark() {
 }
 function stuApplyPreset(k) {
   const P = STU_PRESETS[k]; if (!P) return;
-  if (k === 'outdoor' && !studio.hdr) { toast('先に「🌐 360°写真を読み込む」で写真を読み込んでください', 2400); return; }
+  if (k === 'outdoor' && !studio.hdr) { toast('先に「🌐 背景の写真・動画を読み込む」で読み込んでください', 2400); return; }
   const cur = fx.stPreset || 'off';
   if (k === 'off') {
     if (cur === 'off') return;
@@ -11149,6 +11236,7 @@ function stuFloorShadow(R, T) {
   }
 }
 function updateStudio(dt) {
+  if (studio.vid) stuVidTick();
   if (!studio.on) { if (cw.on) cwHud(); return; }
   const box = stuBounds();
   // カメラの基準（見る中心と大きさ）を固定している時は、それを使う（モデルを動かした・大きさを変えた結果が画面でわかるように）
@@ -11767,9 +11855,8 @@ function stuPointer() {
     if (tap && psc.picking) { psPickAt(e.clientX, e.clientY); if (pts2.size < 2) studio.pinch = null; studio.mdrag = null; e.stopImmediatePropagation(); return; }
     // タップしたモデルを選ぶ（モデルを動かす時。視点を回す時もボケを使っていなければ）。選んだモデルが動かす対象になる
     if (tap && (studio.drag === 'model' || !fx.stDof)) {
-      ndc.set(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1); raycaster.setFromCamera(ndc, camera);
-      const vis = models.filter(m => m.pivot.visible), h = raycaster.intersectObjects(vis.map(m => m.holder), true).find(i => i.object.visible !== false && !i.object.userData.stAdd);
-      if (h) { const m = vis.find(m => { let o = h.object; while (o) { if (o === m.holder) return true; o = o.parent; } return false; }); if (m && m !== sel) { selectModel(m); stuSetDrag(studio.drag); toast(`${models.indexOf(m) + 1}体目を選びました（${m.name || 'モデル'}）`, 1400); } }
+      const m = pickModel(e.clientX, e.clientY);   // 細い機体や小さく写っている時も選べるよう、指のまわりまで探す
+      if (m && m !== sel) { selectModel(m); stuSetDrag(studio.drag); toast(`${models.indexOf(m) + 1}体目を選びました（${m.name || 'モデル'}）`, 1400); }
     }
     if (fx.stDof && studio.drag !== 'model' && tap) stuFocusAt(e.clientX, e.clientY);
     if (pts2.size < 2) studio.pinch = null; studio.mdrag = null; if (!pts2.size) saveFX(); e.stopImmediatePropagation();
@@ -11857,6 +11944,7 @@ function takeStart() {
   // モデルに入っているアニメーション（リグの動き）の、種類・何秒目か・再生中か・速さも覚える（書き出しを同じ所から始めるため）
   take.snap = { fx: JSON.parse(JSON.stringify(fx)), models: models.map(m => ({ m, p: m.pivot.position.clone(), q: m.pivot.quaternion.clone(), s: m.pivot.scale.clone(), v: m.pivot.visible,
     clip: m.action && m.clips ? m.clips.indexOf(m.action.getClip()) : -1, at: m.action ? m.action.time : 0, playing: !!m.playing, ts: m.mixer ? m.mixer.timeScale : 1 })), sel };
+  take.vt = studio.vid ? studio.vid.el.currentTime : 0;
   take.ev = []; take.rec = true; take.t0 = _realNow();
   takeAudioStart();
   $('takeBadge').hidden = false;
@@ -11911,12 +11999,13 @@ async function stuLoadMusic(file) {
 }
 function stuSndUI() { const el = $('stMusicName'); if (el) el.textContent = stuSnd.buf ? '🎵 ' + stuSnd.name + `（${stuSnd.buf.duration.toFixed(1)}秒）` : '音楽は選ばれていません'; }
 function stuUseTake(mode) { return !!( mode === 'take' && fx.stTakeAudio && take.audio && take.audio.L.length && take.audio.L.some(a => a.some(v => Math.abs(v) > 0.002))); }   // 記録に音が入っていない時は、今のエンジン音を使う
+const stuVidMix = { buf: null, t0: undefined };
 async function stuMixAudio(durSec, mode, log) {
   const useTake = stuUseTake(mode);
   const useMusic = fx.stMusic && stuSnd.buf;
   const sr = useTake ? take.audio.sr : (actx ? actx.sampleRate : 48000), n = Math.ceil(durSec * sr);
   let engS = null; if (!useTake) { try { engS = await sndRender(log, durSec, sr); } catch (err) { console.warn('sndRender', err); toast('エンジン音を作れませんでした: ' + (err.message || err), 3500); } }   // 記録した動きの音には、もう入っている
-  if (!useTake && !useMusic && !engS) return null;
+  if (!useTake && !useMusic && !engS && !stuVidMix.buf) return null;
   const L = new Float32Array(n), R = new Float32Array(n);
   if (useTake) {
     const A = take.audio; let o = Math.round(Math.max(0, A.start) / 1000 * sr);
@@ -11928,6 +12017,10 @@ async function stuMixAudio(durSec, mode, log) {
     }
   }
   if (engS) for (let i = 0; i < n; i++) { L[i] += engS.L[i] || 0; R[i] += engS.R[i] || 0; }
+  if (stuVidMix.buf && studio.vid) {   // 背景の動画の音（映像と同じ時刻の所を入れる）
+    const B = stuVidMix.buf, a = B.getChannelData(0), b = B.numberOfChannels > 1 ? B.getChannelData(1) : a, bs = B.sampleRate, g = fx.stVidVol;
+    for (let i = 0; i < n; i++) { const t = i / sr, raw = (stuVidMix.t0 ?? fx.stVidStart) + t; if (!fx.stVidLoop && raw >= studio.vid.dur) break; const x = stuVidTime(t, stuVidMix.t0) * bs, j = Math.floor(x), f = x - j; if (j + 1 >= B.length) continue; L[i] += (a[j] * (1 - f) + a[j + 1] * f) * g; R[i] += (b[j] * (1 - f) + b[j + 1] * f) * g; }
+  }
   if (useMusic) {
     const B = stuSnd.buf, ch0 = B.getChannelData(0), ch1 = B.numberOfChannels > 1 ? B.getChannelData(1) : ch0;
     const k = B.sampleRate / sr, len = B.length, g = fx.stMusicVol, fadeN = fx.stMusicFade ? Math.min(n, Math.round(2.5 * sr)) : 0;
@@ -12726,7 +12819,8 @@ async function stuExportVideo() {
   if (!vc) return toast(`${W}×${H} を圧縮できる形式がこの端末にありません（小さいサイズで）`, 3500);
   // 音: 記録した動きの音と音楽を混ぜておき、AAC に圧縮できれば動画に入れる（できない端末は別の音声ファイルに）
   if (fx.sfx) ensureAudio();
-  const needA = stuUseTake(mode) || !!(fx.stMusic && stuSnd.buf) || sndExpected(mode), aSr = stuUseTake(mode) ? take.audio.sr : (actx ? actx.sampleRate : 48000), sndLog = [];
+  const vidT0 = mode === 'take' && take.vt ? take.vt : undefined, vidBuf = studio.vid && fx.stBg === 'hdri' && fx.stVidSnd ? await stuVidAudio() : null; stuVidMix.buf = vidBuf; stuVidMix.t0 = vidT0;
+  const needA = !!vidBuf || stuUseTake(mode) || !!(fx.stMusic && stuSnd.buf) || sndExpected(mode), aSr = stuUseTake(mode) ? take.audio.sr : (actx ? actx.sampleRate : 48000), sndLog = [];
   let mix = null, acfg = null, soft = null;
   if (needA) {   // 音の圧縮は、どの端末でもアプリの中の部品を使う（ブラウザごとの違いで無音になるのを防ぐ）。読み込めない時だけブラウザの機能
     procShow('音の準備をしています…', 0.01);
@@ -12755,6 +12849,7 @@ async function stuExportVideo() {
     const spc0 = canvas.setPointerCapture, rpc0 = canvas.releasePointerCapture;
     canvas.setPointerCapture = () => {}; canvas.releasePointerCapture = () => {};
     const rp = { i: 0 }; let mbCv = null, mbG = null;
+    const vidOn = !!(studio.vid && fx.stBg === 'hdri'); if (vidOn) await stuVidExportStart(Array.from({ length: N }, (_, i) => stuVidTime(i / fps, vidT0)));
     if (mode === 'take') takeRestore();
     // アニメのくり返し: カメラの構図を書き出しの間だけ固定する（アニメでモデルの大きさが変わっても、カメラが寄ったり引いたりしない＝最後と最初がつながる）
     if (mode === 'anim') { if (!studio.frame) { stuFreezeFrame(); animFroze = true; } if (ab) stuAnimRestart(); }
@@ -12762,6 +12857,7 @@ async function stuExportVideo() {
     try {
     for (let i = 0; i < N; i++) {
       if (cancelled || err) break;
+      if (vidOn) await stuVidExportFrame(stuVidTime(i / fps, vidT0));   // 背景の動画を、このコマの時刻に合わせる
       let src = canvas;
       if (fx.stMBlur && i > 0) {
         // モーションブラー: 1コマの間（シャッターが開いている間）を何枚も描いて平均する
@@ -12823,7 +12919,7 @@ async function stuExportVideo() {
     if (cancelled) { toast('書き出しをやめました', 1500); return; }
     muxer.finalize();
     { let pk = 0; if (mix) for (let i = 0; i < mix.n; i += 7) pk = Math.max(pk, Math.abs(mix.L[i]));
-      const t = !mix ? !fx.sfx ? '🔇 音なし（「音・設定」の効果音がオフです）' : '🔇 音なし（噴射炎のエンジン音・乗り物の音・音楽のどれも付いていません）' : soft || acfg ? `🔊 音入り（大きさ ${Math.round(pk * 100)}%・${soft ? 'アプリで圧縮' : 'ブラウザで圧縮'}・${soft ? soft.sr : mix.sr}Hz）` : '🔇 音は別ファイル';
+      const t = !mix ? !fx.sfx ? '🔇 音なし（「音・設定」の効果音がオフです）' : '🔇 音なし（噴射炎のエンジン音・乗り物の音・背景の動画の音・音楽のどれも付いていません）' : soft || acfg ? `🔊 音入り（大きさ ${Math.round(pk * 100)}%・${soft ? 'アプリで圧縮' : 'ブラウザで圧縮'}・${soft ? soft.sr : mix.sr}Hz）` : '🔇 音は別ファイル';
       const el = $('stAudInfo'); el.hidden = false; el.textContent = '直前の動画の音：' + t; toast(t, 3500); }
     showResult(new Blob([muxer.target.buffer], { type: 'video/mp4' }), 'video/mp4');
   } catch (e) {
@@ -12831,7 +12927,7 @@ async function stuExportVideo() {
     if (stuClock !== null) stuTimeEnd(); studio.turn = turn0; psc.exp = null; stuRestoreSize(); procShow('');
     if (sfxMaster && mute !== null) sfxMaster.gain.value = mute;
     toast('動画を書き出せませんでした: ' + (e.message || e), 4000);
-  } finally { if (animFroze) studio.frame = null; studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true);  updateFxButtons(true); }
+  } finally { if (animFroze) studio.frame = null; stuVidExportEnd(); studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true);  updateFxButtons(true); }
 }
 
 // ================= 🌌 星空・月・太陽を本当の方角に重ねる =================
@@ -18733,6 +18829,7 @@ function wkGo(fromStart) {
   walk.keepQ = walk.baseQ.clone();
   m.pivot.quaternion.copy(walk.keepQ);
   walk.run = true; walk.u = 0; walk.dir = 1; walk.prevD = null; walk.dop = 1; walk.lastF = null;
+  if (studio.vid && fx.stVidSync && studio.on && !studio.exporting && !take.rec) { stuVidRewind(); studio.vid.play = true; }   // 書き出しと同じように、背景の動画も頭から始める
   walk.T0 = walk.curve.getTangentAt(0.0005, new THREE.Vector3());   // 起点での道の向き（モデルを置いた向きと対応させる基準）
   walk.keepQ = wkStartQ(m); m.pivot.quaternion.copy(walk.keepQ);
   wkVisible();
@@ -20351,7 +20448,7 @@ function updateFxButtons(force) {
     { const r = $('stHdrRow2'); if (r && plate) r.classList.add('dis'); }
     const ph = $('oStPanoH'); if (ph && !(fx.stPanoH > 0)) ph.textContent = '自動' + (ok ? ' ' + stuPanoAutoH(studio.pano.mode) + '°' : '');
     const r3 = $('stHdrRow3'); if (r3) r3.classList.toggle('dis', !ok);
-    const h = $('stHdrHint'); if (h) h.textContent = !ok ? '↑「背景の写真を読み込む」で写真（360°・パノラマ・普通の写真）を読み込むと、ぼかし・回転・映り込みが使えます（背景は「🖼 写真」に切り替わります）' : !show ? 'ぼかしと回転は、背景が「🖼 写真」の時に使えます（映り込みはどの背景でも使えます）' : 'ぼかしで背景の写真だけをぼかし（モデルはくっきり）、回転で写真をぐるっと回します（映り込みもいっしょに回ります）。iPadのパノラマや普通の写真は「パノラマ（円筒）」「普通の写真」で貼ると、上下に引き伸ばされず、はみ出した所は写真のふちの色でうめます。横の広さを小さくすると写真が小さく（遠く）、大きくすると大きく写ります'; }
+    const h = $('stHdrHint'); if (h) h.textContent = !ok ? '↑「背景の写真・動画を読み込む」で写真か動画（360°・パノラマ・普通の写真や動画）を読み込むと、ぼかし・回転・映り込みが使えます（背景は「🖼 写真」に切り替わります）' : !show ? 'ぼかしと回転は、背景が「🖼 写真」の時に使えます（映り込みはどの背景でも使えます）' : 'ぼかしで背景の写真だけをぼかし（モデルはくっきり）、回転で写真をぐるっと回します（映り込みもいっしょに回ります）。iPadのパノラマや普通の写真は「パノラマ（円筒）」「普通の写真」で貼ると、上下に引き伸ばされず、はみ出した所は写真のふちの色でうめます。横の広さを小さくすると写真が小さく（遠く）、大きくすると大きく写ります'; }
   { const fb = $('stDragWrap'); if (fb) {
       // 普段のAR画面でも、モデルがあれば「中心」だけ出す（視点・ガイド・4画面はスタジオ撮影の時だけ）
       const ar = !studio.on && models.length > 0 && !capturing && !(typeof recorder !== 'undefined' && recorder && recorder.state === 'recording');
@@ -21085,7 +21182,7 @@ function initFXPanel() {
       if (!onlyVals) {
         const box = $('layerList'); box.innerHTML = '';
         const mk = (txt, on, fn) => { const b = document.createElement('button'); b.className = 'chip' + (on ? ' on' : ''); b.textContent = txt; b.addEventListener('click', fn); box.appendChild(b); };
-        mk('背景の写真', studio.layerSel < 0, () => { studio.layerSel = -1; layerUIRefresh(); });
+        mk('背景の写真・動画', studio.layerSel < 0, () => { studio.layerSel = -1; layerUIRefresh(); });
         studio.layers.forEach((x, i) => mk(`${i + 1}. ${x.name}${x.front ? '（前）' : ''}${x.vis === false ? '（隠し）' : ''}`, studio.layerSel === i, () => { studio.layerSel = i; layerUIRefresh(); }));
         $('layerBox').hidden = !L; $('layerEdit').classList.toggle('on', !!studio.bgEdit);
         if (L) {
@@ -21519,6 +21616,13 @@ function initFXPanel() {
     stuStandUp(new THREE.Quaternion().setFromAxisAngle(r, -Math.PI / 2)); toast('90°起こしました（立つまで押してください）', 1400);
   });
   for (const k of ['stHdrEnv', 'stFloor', 'stOrbit', 'stTransparent']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); }); }
+  $('stVidPlay').addEventListener('click', () => { const V = studio.vid; if (!V) return; V.play = !V.play; if (V.play) ensureAudio(); stuVidUI(); });
+  $('stVidTop').addEventListener('click', () => { stuVidRewind(); stuVidUI(); });
+  $('stVidEnv').addEventListener('click', stuVidSample);
+  $('stVidLen').addEventListener('click', () => { const V = studio.vid; if (!V) return; fx.stSec = THREE.MathUtils.clamp(Math.round(V.dur - fx.stVidStart), 2, 120); saveFX(); refreshFXPanel(); toast(`書き出しの長さを ${fx.stSec} 秒にしました（ターンテーブル・カメラ固定の時）。ウォークスルーは「時間」で決まります`, 3200); });
+  $('stVidPos').addEventListener('input', e => { const V = studio.vid; if (!V) return; V.play = false; V.el.pause(); V.el.currentTime = Math.min(V.dur - 0.02, +e.target.value); V.t = +e.target.value; stuVidUI(); });
+  for (const k of ['stVidLoop', 'stVidSnd', 'stVidSync']) $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); if (k === 'stVidSnd' && fx[k]) ensureAudio(); });
+  bind('fxStVidStart', 'stVidStart', v => (+v).toFixed(1) + '秒', () => { if (studio.vid) stuVidRewind(); }); bind('fxStVidVol', 'stVidVol', v => Math.round(v * 100) + '%', () => {}); fxRefreshers.push(() => stuVidUI());
   $('stHdrBtn').addEventListener('click', () => { $('stHdrFile').value = ''; $('stHdrFile').click(); });
   $('stHdrFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) { if (!studio.on) setStudio(true); stuLoadHDRI(f); } });
   $('stStillBtn').addEventListener('click', () => stuExportStill());
