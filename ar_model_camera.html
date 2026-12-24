@@ -556,7 +556,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-24 e（ベイパーコーンの形を修正）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-24 f（焦点距離の表示を修正）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -11152,7 +11152,7 @@ function stuGuideDraw(gR, fovE, aspE) {
   const FP = studio.focus || studio.target, dist = camera.position.distanceTo(FP) * s;
   const fy = studio.floor ? studio.floor.position.y : 0, hgt = (camera.position.y - fy) * s;
   const az = ((fx.stAz + studio.turn) % 360 + 540) % 360 - 180;
-  $('camInfoTxt').innerHTML = `${fx.stFocal}mm（35mm判）・画角 横${hf.toFixed(0)}°×縦${vf.toFixed(0)}°<br>`
+  $('camInfoTxt').innerHTML = `${+(+fx.stFocal).toFixed(fx.stFocal < 100 ? 1 : 0)}mm（35mm判）・画角 横${hf.toFixed(0)}°×縦${vf.toFixed(0)}°<br>`
     + `${fx.stDof ? 'F' + fx.stFStop : 'ボケなし'}・${fx.stDof ? 'ピント' : '見る点'}まで ${len(dist)}<br>`
     + `カメラの高さ ${len(hgt)}・${down >= 0 ? '見下ろし' : '見上げ'} ${Math.abs(down).toFixed(1)}°<br>`
     + `向き ${az.toFixed(0)}°・水平の傾き ${roll.toFixed(1)}°` + (fx.stGuideGrid ? `<br>方眼 1マス ${stuGridLabel(stuGridCell().m)}` : '');
