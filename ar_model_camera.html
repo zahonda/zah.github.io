@@ -379,14 +379,14 @@
   #wkCtl[hidden]{display:none} #wkCtl button,#cwBar button{white-space:nowrap} #wkCtl button[hidden],#cwBar button[hidden]{display:none}
   .fgrip{flex:none;width:26px;height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;background:rgba(0,0,0,.35);border-radius:9px;user-select:none;-webkit-user-select:none}
   .fgrip::before{content:'';width:10px;height:18px;background:radial-gradient(circle,#fff 1.6px,transparent 2px) 0 0/5px 6px;opacity:.9} .fmoving .fgrip{cursor:grabbing;background:rgba(255,210,63,.45)}
-  .fmove{touch-action:none} #abPickBadge .fgrip{position:absolute;left:6px;top:6px;height:26px} #abPickBadge{padding-top:11px}
+  .fmove{touch-action:none} :is(#abPickBadge,#vpBadge) .fgrip{position:absolute;left:6px;top:6px;height:26px} :is(#abPickBadge,#vpBadge){padding-top:11px}
   .abH{position:fixed;left:0;top:0;width:0;height:0;z-index:58;display:none;pointer-events:none;color:#3ddc84}
   .abH::before{content:'';position:absolute;left:-9px;top:-9px;width:18px;height:18px;box-sizing:border-box;border:2px solid currentColor;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
   .abH u{position:absolute;left:0;top:-1px;width:45px;height:2px;transform-origin:0 50%;background:linear-gradient(90deg,transparent 9px,currentColor 9px);filter:drop-shadow(0 0 1px #000)}
   .abH i{position:absolute;left:-20px;top:-20px;width:40px;height:40px;box-sizing:border-box;border-radius:50%;border:2px solid currentColor;background:rgba(8,30,18,.72);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
   .abH b{position:absolute;right:-6px;top:-8px;background:currentColor;border-radius:9px;min-width:18px;text-align:center;font-size:12px;line-height:18px;-webkit-text-fill-color:#04210f} .abH.g{color:#ffd23f} .abH.g i{cursor:grabbing}
-  #abPickBadge{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:60;background:rgba(12,16,24,.92);color:#fff;padding:9px 11px;border-radius:14px;font-size:13px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.4);width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box}
-  #abPickBadge .r{display:flex;gap:6px;margin-top:7px;justify-content:center;flex-wrap:wrap} #abPickBadge button{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;min-height:36px;min-width:36px;padding:4px 10px;font-size:13px;font-weight:700} #abPickBadge button.on{background:#2e7d32;border-color:#a5d6a7} #abPickBadge button[hidden]{display:none} #abPickEnd{background:#1f6feb !important}
+  :is(#abPickBadge,#vpBadge){position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:60;background:rgba(12,16,24,.92);color:#fff;padding:9px 11px;border-radius:14px;font-size:13px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.4);width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box}
+  :is(#abPickBadge,#vpBadge) .r{display:flex;gap:6px;margin-top:7px;justify-content:center;flex-wrap:wrap} :is(#abPickBadge,#vpBadge) button{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;min-height:36px;min-width:36px;padding:4px 10px;font-size:13px;font-weight:700} :is(#abPickBadge,#vpBadge) button.on{background:#2e7d32;border-color:#a5d6a7} :is(#abPickBadge,#vpBadge) button[hidden]{display:none} #abPickEnd{background:#1f6feb !important}
   #cwFrame{position:fixed;left:0;top:0;z-index:5;pointer-events:none;display:none;color:#ffd23f}
   #cwFrame i{position:absolute;width:22%;height:22%;border:0 solid currentColor;filter:drop-shadow(0 0 1px #000)}
   #cwFrame i:nth-child(1){left:0;top:0;border-width:2px 0 0 2px} #cwFrame i:nth-child(2){right:0;top:0;border-width:2px 2px 0 0}
@@ -556,7 +556,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-24 a（バーティカルクライムロール）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-24 b（翼に張り付くベイパー）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -846,8 +846,19 @@
   <div class="chips" id="wkEnginesChips"></div>
   <div class="prow"><span>雲が残る時間</span><input type="range" id="fxWkConLife" min="1" max="20" step="0.5"><output id="oWkConLife"></output></div>
   <div class="prow"><span>雲の太さ</span><input type="range" id="fxWkConW" min="0.3" max="3" step="0.1"><output id="oWkConW"></output></div>
-  <div class="prow"><label><input type="checkbox" id="wkVap"> ベイパートレイル（翼の端から出る細い白い筋）</label></div>
+  <div class="prow"><label><input type="checkbox" id="wkVap"> ベイパートレイル（急旋回や引き起こしで翼に出る白い雲）</label></div>
+  <div class="prow"><span>ベイパーの形</span></div>
+  <div class="chips" id="vpKindChips"></div>
+  <div class="prow"><span>ベイパーを出す時</span></div>
   <div class="chips" id="wkVapModeChips"></div>
+  <div class="prow"><span>ベイパーの幅</span><input type="range" id="vpW" min="0.2" max="2.5" step="0.05"><output id="oVpW"></output></div>
+  <div class="prow"><span>ベイパーの長さ</span><input type="range" id="vpL" min="0.2" max="4" step="0.05"><output id="oVpL"></output></div>
+  <div class="prow"><span>ベイパーの濃さ</span><input type="range" id="vpD" min="0.05" max="2" step="0.05"><output id="oVpD"></output></div>
+  <div class="prow"><span>ベイパーの厚み（翼からの高さ）</span><input type="range" id="vpT" min="0.2" max="3" step="0.05"><output id="oVpT"></output></div>
+  <div class="prow"><span>ベイパーが出る場所</span></div>
+  <div class="chips" id="vpWhereChips"></div>
+  <div class="chips"><button class="chip" id="vpPickBtn">📍 出る場所を画面で決める</button></div>
+  <div class="pnote" style="margin-top:0">「曲がる時だけ」は、強く曲がったり引き起こしたりするほど濃く出ます。「いつも」にすると、止まっている時も翼の雲が出るので、位置や濃さを合わせたり静止画を撮ったりできます。📍 では、翼の上の ①（付け根側）と ②（翼端側）をつかんで動かします。反対の翼にも同じように付きます。</div>
   <div class="prow"><span>エンジンの位置</span><input type="range" id="fxWkEngPos" min="-0.1" max="0.5" step="0.01"><output id="oWkEngPos"></output></div>
   <div class="prow"><span>エンジンの間隔</span><input type="range" id="fxWkEngGap" min="0.03" max="0.5" step="0.01"><output id="oWkEngGap"></output></div>
   <div class="prow"><span>翼の端の位置</span><input type="range" id="fxWkWing" min="0.4" max="1.1" step="0.01"><output id="oWkWing"></output></div>
@@ -4845,7 +4856,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
+  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -12902,7 +12913,7 @@ async function stuPathTrace(opt = {}) {
     { const frontL = studio.layers.filter(L => L.front && L.vis !== false), backL2 = studio.layers.filter(L => !L.front && L.vis !== false);
       const plate = fx.stBg === 'hdri' && studio.hdr && studio.pano.mode === 'plate';
       // エフェクト（光の計算の結果を、描いた画面から写す前に取り出す）
-      const ptCopy = document.createElement('canvas'); ptCopy.width = W; ptCopy.height = H; ptCopy.getContext('2d').drawImage(canvas, 0, 0, W, H);
+      const ptCopy = document.createElement('canvas'); ptCopy.width = W; ptCopy.height = H; ptCopy.getContext('2d').drawImage(canvas, 0, 0, W, H); outCv = ptCopy;   // このあと画面の絵は、エフェクトを調べるために描き変わる。重ねる物がなくても、必ず写しの方を使う（使わないと灰色一色になる）
       let FX = null; if (fx.stPtFx !== false) { procShow('エフェクトを重ねています…', 0.993); await sleep(20); try { FX = stuFxPass(W, H, hidden); } catch (e) { console.warn('fxpass', e); } }
       if (plate || backL2.length || frontL.length || FX) { procShow('写真・重ねた画像・エフェクトと合成しています…', 0.995); await sleep(20); outCv = await stuPTComposite(W, H, plate, backL2, frontL, FX, ptCopy); }
       // 仕上げ（ブルーム・色の仕上げ・周辺の暗さ・粒子・フィルム調・背景になじませる処理）を、光の計算の結果にかける
@@ -19775,7 +19786,7 @@ function wkTrailsStart() {
   if (!fx.wkCon && !fx.wkVap) return;
   wkTrailSetup();
   if (fx.wkCon && !fx.smOn) for (const p of walk.trailPts.con) { const T = wkTrailMake('con'); T.local = p; wkTrails.list.push(T); }
-  if (fx.wkVap) for (const p of walk.trailPts.vap) { const T = wkTrailMake('vap'); T.local = p; wkTrails.list.push(T); }
+  if (fx.wkVap && fx.vpKind !== 'wing') for (const p of vpTipPts(walk.m) || walk.trailPts.vap) { const T = wkTrailMake('vap'); T.local = p; wkTrails.list.push(T); }
 }
 function wkTrailsClear() {
   for (const T of wkTrails.list) { scene.remove(T.mesh); T.mesh.geometry.dispose(); T.mesh.material.dispose(); }
@@ -19788,7 +19799,7 @@ function updateWkTrails(dt) {
   let alive = 0;
   for (const T of wkTrails.list) {
     const con = T.kind === 'con';
-    const life = con ? fx.wkConLife : 0.25 + fx.wkConLife * 0.12;
+    const life = con ? fx.wkConLife : 0.75 * fx.vpL;
     // 新しい点（飛んでいる間だけ）
     if (!T.detached && walk.run && walk.m && walk.m.pivot.visible) {
       walk.m.pivot.localToWorld(_wtrW.copy(T.local));
@@ -19824,11 +19835,11 @@ function updateWkTrails(dt) {
       _wtrC.subVectors(camera.position, P.p);
       _wtrS.crossVectors(_wtrA, _wtrC); if (_wtrS.lengthSq() < 1e-12) _wtrS.set(0, 1, 0); _wtrS.normalize();
       // 太さ: コントレイルは時間とともに広がる。ベイパーは細いまま
-      const w = con ? span * fx.wkConW * (0.035 + 0.22 * Math.pow(age, 0.7) + 0.06 * Math.min(1, since)) : span * 0.012 * fx.wkConW;
+      const w = con ? span * fx.wkConW * (0.035 + 0.22 * Math.pow(age, 0.7) + 0.06 * Math.min(1, since)) : span * 0.012 * fx.vpW;
       // 濃さ: コントレイルはエンジンの少し後ろから現れ（出始めは透明）、だんだん薄れる
       const head = THREE.MathUtils.smoothstep(fromHead[i], 0, taper);   // 先端に向かってなめらかに透明に（区切りの線が見えない）
       const tail = 1 - THREE.MathUtils.smoothstep(age, con ? 0.45 : 0.2, 1);
-      const alpha = (con ? 0.85 : 0.75 * P.k) * head * tail * fadeAll;
+      const alpha = (con ? 0.85 : Math.min(1, 0.75 * P.k * fx.vpD)) * head * tail * fadeAll;
       pos[i * 6] = P.p.x - _wtrS.x * w; pos[i * 6 + 1] = P.p.y - _wtrS.y * w; pos[i * 6 + 2] = P.p.z - _wtrS.z * w;
       pos[i * 6 + 3] = P.p.x + _wtrS.x * w; pos[i * 6 + 4] = P.p.y + _wtrS.y * w; pos[i * 6 + 5] = P.p.z + _wtrS.z * w;
       if (i) dist += P.p.distanceTo(T.pts[i - 1].p);
@@ -19842,6 +19853,127 @@ function updateWkTrails(dt) {
   // 消え終わった雲を片付ける
   for (const T of wkTrails.list.slice()) if (T.dead && T.pts.length < 2) { scene.remove(T.mesh); T.mesh.geometry.dispose(); T.mesh.material.dispose(); wkTrails.list.splice(wkTrails.list.indexOf(T), 1); }
 }
+
+// ---------- ☁️ 翼の背に張り付くベイパー ----------
+// 強く曲がる時、翼の上は気圧が下がって冷え、空気中の水分が雲になる。翼の上面の高さを一度だけ測り、その面に沿って細かい雲を後ろへ流す。機体に付いて動く
+let vpUI = () => {};
+const vpPick = { on: false, m: null, id: null, k: 0, sd: 1, els: [] };
+const vpTarget = () => walk.m && models.includes(walk.m) ? walk.m : sel && models.includes(sel) && !sel.image && !sel.video ? sel : models.find(m => !m.image && !m.video) || null;
+function vpMap(m) {   // 真上から見た、いちばん上の面の高さ（pivot の中の座標）
+  const F = wkFrameOf(m); if (m._vpMap && m._vpMapK === m._abBoxK + F.fwd.toArray().join()) return m._vpMap;
+  const n = 220, S = Math.max(F.Lm, F.Wm) * 1.02, cs = S / n, H = new Float32Array(n * n).fill(-1e9), cu = F.c.dot(F.side), cf = F.c.dot(F.fwd), M = new THREE.Matrix4(), v = new THREE.Vector3(); m.pivot.updateMatrixWorld(true); const inv = m.pivot.matrixWorld.clone().invert();
+  m.holder.traverse(o => {
+    if (!o.isMesh || !o.visible || !o.geometry || !o.geometry.attributes.position || (o.userData && o.userData.stAdd)) return; const a = o.geometry.attributes.position, N = a.count, U = new Float32Array(N), V = new Float32Array(N), D = new Float32Array(N); M.multiplyMatrices(inv, o.matrixWorld);
+    for (let i = 0; i < N; i++) { if (o.isSkinnedMesh) o.getVertexPosition(i, v); else v.fromBufferAttribute(a, i); v.applyMatrix4(M); U[i] = (v.dot(F.side) - cu) / cs + n / 2; V[i] = (v.dot(F.fwd) - cf) / cs + n / 2; D[i] = v.y; }
+    const ix = o.geometry.index, T = ix ? ix.count : N;
+    for (let t = 0; t + 2 < T; t += 3) {
+      const i = ix ? ix.getX(t) : t, j = ix ? ix.getX(t + 1) : t + 1, k = ix ? ix.getX(t + 2) : t + 2, x0 = Math.max(0, Math.ceil(Math.min(U[i], U[j], U[k]) - 0.5)), x1 = Math.min(n - 1, Math.floor(Math.max(U[i], U[j], U[k]) - 0.5)), y0 = Math.max(0, Math.ceil(Math.min(V[i], V[j], V[k]) - 0.5)), y1 = Math.min(n - 1, Math.floor(Math.max(V[i], V[j], V[k]) - 0.5)); if (x0 > x1 || y0 > y1) continue;
+      const den = (V[j] - V[k]) * (U[i] - U[k]) + (U[k] - U[j]) * (V[i] - V[k]); if (Math.abs(den) < 1e-9) continue;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x + 0.5 - U[k], Y = y + 0.5 - V[k], a1 = ((V[j] - V[k]) * X + (U[k] - U[j]) * Y) / den, b1 = ((V[k] - V[i]) * X + (U[i] - U[k]) * Y) / den; if (a1 < -1e-4 || b1 < -1e-4 || a1 + b1 > 1.0001) continue; const d = a1 * D[i] + b1 * D[j] + (1 - a1 - b1) * D[k], q = y * n + x; if (d > H[q]) H[q] = d; }
+    }
+  });
+  const at = (u, f) => { const x = Math.floor(u / cs + n / 2), y = Math.floor(f / cs + n / 2); if (x < 0 || y < 0 || x >= n || y >= n) return null; const h = H[y * n + x]; return h < -1e8 ? null : h; };   // u=横, f=前後（どちらも機体の真ん中から）
+  m._vpMapK = m._abBoxK + F.fwd.toArray().join(); return m._vpMap = { F, cs, S, at, cu, cf };
+}
+// u の列で、いちばん前の面の端と、そこから続く前後の長さ
+function vpChord(mp, u, from) {
+  let f = mp.S / 2, e = null; if (from == null) { while (f > -mp.S / 2 && mp.at(u, f) == null) f -= mp.cs; if (f <= -mp.S / 2) return null; } else f = from;
+  e = f; let miss = 0; while (e > -mp.S / 2 && miss < 3) { if (mp.at(u, e) == null) miss++; else miss = 0; e -= mp.cs; } return { lead: f, len: Math.max(0, f - e - miss * mp.cs) };
+}
+// 出る場所（①付け根側・②翼端側）: u=横（正の値。左右とも同じ）, f=前後, y=高さ
+function vpPoints(m) {
+  const mp = vpMap(m), F = mp.F, U = fx.vpPos[m.name];
+  if (U) return U.map(q => ({ u: q[0] * F.Wm, f: q[1] * F.Lm, y: F.c.y + q[2] * F.Hm }));
+  const R = { wing: [0.32, 0.86], root: [0.17, 0.42], tip: [0.62, 0.95] }[fx.vpWhere] || [0.32, 0.86];
+  return R.map(k => { let u = k * F.Wm / 2, c = null; for (let i = 0; i < 12 && !c; i++) { c = vpChord(mp, u); if (!c) u *= 0.94; } if (!c) return { u, f: 0, y: F.c.y }; const f = c.lead - Math.max(mp.cs, c.len * 0.1), h = mp.at(u, f); return { u, f, y: h ?? F.c.y }; });
+}
+function vpTipPts(m) {   // 画面で決めた時は、細い筋も②から出す
+  if (!fx.vpPos[m.name]) return null; const q = vpPoints(m)[1], F = vpMap(m).F; return [-1, 1].map(sd => new THREE.Vector3(0, q.y, 0).addScaledVector(F.side, F.c.dot(F.side) + sd * q.u).addScaledVector(F.fwd, F.c.dot(F.fwd) + q.f));
+}
+const VP_N = 1500;
+function vpBuild(m, key) {
+  let V = m.vapor;
+  if (!V) {
+    const g = new THREE.InstancedBufferGeometry(); g.instanceCount = VP_N; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); g.setAttribute('corner', new THREE.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
+    for (const [k, n] of [['aP', 4], ['aH', 4], ['aR', 4]]) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(VP_N * n), n));
+    if (!smoke.noise) smoke.noise = smNoiseTex();
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false,
+      uniforms: { uT: { value: 0 }, uK: { value: 0 }, uD: { value: 1 }, uTh: { value: 0.02 }, uBack: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3(0.3, 0.8, 0.5) }, uN: { value: smoke.noise } },
+      vertexShader: `attribute vec2 corner; attribute vec4 aP, aH, aR; uniform float uT, uK, uD, uTh; uniform vec3 uBack, uSun; varying vec2 vP, vS; varying float vA; varying vec3 vL;
+        void main(){
+          float t = fract(aR.x + uT * (1.5 + aR.y * 0.7)), len = aP.w, q = t * 4.0;   // t: 0=出る所, 1=後ろの端
+          float h = q < 1.0 ? mix(aP.y, aH.x, q) : q < 2.0 ? mix(aH.x, aH.y, q - 1.0) : q < 3.0 ? mix(aH.y, aH.z, q - 2.0) : mix(aH.z, aH.w, q - 3.0);
+          float grow = smoothstep(0.0, 0.35, t), rad = uTh * (0.45 + 0.75 * grow) * (0.7 + 0.6 * aR.z);
+          vec3 c = vec3(aP.x, h, aP.z) + uBack * (t * len);
+          c.y += rad * 0.30 + uTh * 1.5 * aR.w * aR.w * (0.25 + 0.75 * grow) + uTh * 0.25 * sin(uT * 9.0 + aR.x * 40.0) * t;
+          float sc = length(modelMatrix[0].xyz); vec4 mv = modelViewMatrix * vec4(c, 1.0); vec2 d = (modelViewMatrix * vec4(uBack, 0.0)).xy / sc; float dl = length(d); vec2 ex = dl > 0.05 ? d / dl : vec2(1.0, 0.0), ey = vec2(-ex.y, ex.x);
+          vec2 o = corner.x * ex * (0.9 + 1.1 * dl) + corner.y * ey * 0.9; mv.xy += o * rad * sc; gl_Position = projectionMatrix * mv;
+          vP = corner; vS = corner * vec2(0.20, 0.30) + vec2(aR.y * 7.3 + uT * 0.15, aR.z * 5.1); vL = normalize((viewMatrix * vec4(uSun, 0.0)).xyz);
+          float puff = 0.72 + 0.28 * sin(uT * 7.0 + aP.x * 9.0 / max(len, 1e-4) * 0.3 + aR.y) ;
+          float e = abs(aP.x), k = clamp(uK * 1.35 - aR.z * 0.35, 0.0, 1.0);   // 弱い時は、まばらに出る
+          vA = k * uD * smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(0.42, 1.0, t)) * puff * 0.34;
+        }`,
+      fragmentShader: `uniform sampler2D uN; varying vec2 vP, vS; varying float vA; varying vec3 vL;
+        void main(){
+          float r = length(vP); if (r > 1.0) discard; float n = texture2D(uN, vS).r, m = texture2D(uN, vS * 2.4 + 0.31).r, f = n * 0.6 + m * 0.4;
+          float d = 1.0 - smoothstep(0.05, 0.95, r + (f - 0.5) * 0.8), a = min(0.95, vA * d); if (a < 0.003) discard;
+          vec3 N = normalize(vec3(vP * 0.8 + (vec2(n, m) - 0.5) * 0.6, sqrt(max(0.05, 1.0 - r * r)))); float l = smoothstep(-0.7, 0.8, dot(N, vL));
+          gl_FragColor = vec4(mix(vec3(0.66, 0.72, 0.80), vec3(1.0), l), a);
+          #include <colorspace_fragment>
+        }` });
+    const M = new THREE.Mesh(g, mat); M.userData.stAdd = true; M.frustumCulled = false; M.renderOrder = 8; M.raycast = () => {}; M.castShadow = M.receiveShadow = false; M.visible = false; m.pivot.add(M); V = m.vapor = { mesh: M, k: 0 };
+    const R = V.rnd = new Float32Array(VP_N * 6); for (let i = 0; i < R.length; i++) R[i] = Math.random();
+  }
+  V.key = key; const mp = vpMap(m), F = mp.F, [A, B] = vpPoints(m), g = V.mesh.geometry, P = g.attributes.aP, H = g.attributes.aH, Q = g.attributes.aR, R = V.rnd, clen = q => { const c = vpChord(mp, q.u, q.f); return c && c.len > F.Lm * 0.03 ? c.len : F.Lm * 0.15; }, la = clen(A), lb = clen(B), jump = F.Lm * 0.035, lp = new THREE.Vector3();
+  for (let i = 0; i < VP_N; i++) {
+    const sd = i & 1 ? 1 : -1, r = i * 6, s = 0.5 + (R[r] - 0.5) * fx.vpW, ed = 1 - 0.45 * Math.pow(Math.abs(R[r] - 0.5) * 2, 3), u = Math.max(0, A.u + (B.u - A.u) * s), f0 = A.f + (B.f - A.f) * s, L = (la + (lb - la) * Math.min(1, Math.max(0, s))) * 1.25 * fx.vpL * (0.65 + 0.45 * R[r + 1]) * ed;   // 幅の端ほど短く
+    let y = A.y + (B.y - A.y) * s; const h0 = mp.at(sd * u, f0); if (h0 != null && Math.abs(h0 - y) < jump * 1.5) y = h0; const hs = []; let p = y;
+    for (let j = 1; j <= 4; j++) { const h = mp.at(sd * u, f0 - L * j / 4); if (h != null && Math.abs(h - p) < jump) p = h; hs.push(p); }   // 尾翼など急に高い所へは登らない。翼の後ろでは、そのまま流れる
+    lp.set(0, 0, 0).addScaledVector(F.side, mp.cu + sd * u).addScaledVector(F.fwd, mp.cf + f0); P.setXYZW(i, lp.x, y, lp.z, L); H.setXYZW(i, ...hs); Q.setXYZW(i, R[r + 2], R[r + 3], R[r + 4], R[r + 5]);
+  }
+  P.needsUpdate = H.needsUpdate = Q.needsUpdate = true; V.mesh.material.uniforms.uBack.value.copy(F.fwd).negate(); V.Lm = F.Lm;
+}
+function updateVapor(dt) {
+  const main = fx.wkVap || vpPick.on ? vpTarget() : null, duo = walk.flight && walk.flight.duo && models.includes(walk.flight.duo.m) ? walk.flight.duo.m : null, wing = fx.vpKind !== 'tip';
+  for (const m of models) {
+    const use = vpPick.on ? m === vpPick.m : fx.wkVap && wing && (m === main || m === duo) && m.pivot.visible, want = !use ? 0 : vpPick.on || fx.wkVapMode === 'always' ? 1 : walk.run ? THREE.MathUtils.clamp((walk.bank || 0) / 0.5, 0, 1) : walk.paused && m.vapor ? m.vapor.k : 0; let V = m.vapor; if (!V && want <= 0) continue;
+    if (use) { const key = [m._abBoxK, m.ab && m.ab.dir, fx.vpWhere, fx.vpW, fx.vpL, JSON.stringify(fx.vpPos[m.name] || 0)].join('|'); if (!V || V.key !== key) { try { vpBuild(m, m._abBoxK ? key : ''); } catch (e) { console.warn('vapor', e); continue; } V = m.vapor; } }
+    if (dt > 0) V.k += (want - V.k) * (1 - Math.exp(-dt * (want > V.k ? 9 : 5))); if (want >= 1 && fx.wkVapMode === 'always' || vpPick.on && use) V.k = 1; if (!fx.wkVap && !vpPick.on || !wing && !vpPick.on) V.k = 0; V.mesh.visible = V.k > 0.01; if (!V.mesh.visible) continue;
+    const U = V.mesh.material.uniforms; U.uT.value = (performance.now() / 1000) % 1000; U.uK.value = V.k; U.uD.value = fx.vpD; U.uTh.value = V.Lm * 0.021 * fx.vpT; if (sun) U.uSun.value.copy(sun.position).sub(sun.target ? sun.target.position : new THREE.Vector3()).normalize();
+  }
+  if (vpPick.on || vpPick.els.length) vpHandles();
+}
+// 📍 出る場所を画面で決める: ①②をつかんで、翼の上へ
+function vpPickSet(on) {
+  const m = vpTarget(); if (on && !m) { toast('モデルを読み込んでください', 1500); return; }
+  if (on) { if (abPick.on) abPickSet(false); if (walk.run) wkStop(); fx.wkVap = true; vpPick.m = m; if (fx.vpKind === 'tip') toast('細い筋は②の所から出ます', 1800); }
+  vpPick.on = on; vpPick.id = null; saveFX(); refreshFXPanel();
+  let b = $('vpBadge');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'vpBadge'; b.innerHTML = '<div>📍 ①付け根側・②翼端側を、翼の上へ</div><div class="r"><button id="vpAuto">↺ 自動に戻す</button><button id="vpDone">✔ 完了</button></div>'; document.body.appendChild(b); floatMove(b, 'vpPick');
+    $('vpDone').addEventListener('click', () => vpPickSet(false)); $('vpAuto').addEventListener('click', () => { const o = Object.assign({}, fx.vpPos); delete o[vpPick.m.name]; fx.vpPos = o; saveFX(); vpUI(); toast('自動の位置に戻しました', 1000); });
+  }
+  b.style.display = on ? 'block' : 'none'; if (on) { fxOpen = panelOpen = sceneOpen = false; syncPanels(); } else if (fx.wkVapMode === 'turn') toast('決めました。▶ で飛ばすと、強く曲がる所で出ます', 2200); vpHandles(); updateFxButtons(true);
+}
+function vpDrag(x, y) {
+  const m = vpPick.m, P = abHit(m, x, y); if (!P) return; const mp = vpMap(m), F = mp.F, a = P.dot(F.side) - mp.cu; vpPick.sd = a < 0 ? -1 : 1;
+  const pts = vpPoints(m).map(q => [q.u / F.Wm, q.f / F.Lm, (q.y - F.c.y) / F.Hm]); pts[vpPick.k] = [Math.abs(a) / F.Wm, (P.dot(F.fwd) - mp.cf) / F.Lm, (P.y - F.c.y) / F.Hm].map(v => +v.toFixed(4)); fx.vpPos = Object.assign({}, fx.vpPos, { [m.name]: pts });
+}
+function vpHandles() {
+  while (vpPick.els.length < 2) {
+    const i = vpPick.els.length, d = document.createElement('div'); d.className = 'abH'; d.style.color = '#5cc8ff'; d.innerHTML = `<u></u><i>✥<b>${i + 1}</b></i>`; document.body.appendChild(d); vpPick.els.push(d); const K = d.lastChild; let sx, sy, hx, hy;
+    K.addEventListener('pointerdown', e => { if (!vpPick.on || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault(); e.stopPropagation(); try { K.setPointerCapture(e.pointerId); } catch (er) {} const s = abScreen(vpPick.m, vpAt(i)); vpPick.id = e.pointerId; vpPick.k = i; sx = e.clientX; sy = e.clientY; hx = s.x; hy = s.y; d.classList.add('g'); });
+    K.addEventListener('pointermove', e => { if (vpPick.id !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); vpDrag(hx + e.clientX - sx, hy + e.clientY - sy); });
+    const up = e => { if (vpPick.id !== e.pointerId) return; e.preventDefault(); e.stopPropagation(); vpPick.id = null; d.classList.remove('g'); saveFX(); vpUI(); }; K.addEventListener('pointerup', up); K.addEventListener('pointercancel', up);
+  }
+  const m = vpPick.m, on = vpPick.on && !studio.exporting && models.includes(m); if (vpPick.on && !models.includes(m)) { vpPickSet(false); return; }
+  if (!on) { for (const d of vpPick.els) d.style.display = 'none'; return; }
+  const S = [0, 1].map(i => abScreen(m, vpAt(i))); vpPick.els.forEach((d, i) => {
+    const s = S[i]; if (s.z >= 1) { d.style.display = 'none'; return; } d.style.display = 'block'; d.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`;
+    if (vpPick.id === null || !d._o) { const o = S[1 - i]; let x = (s.x - o.x), y = (s.y - o.y), l = Math.hypot(x, y); if (l > 3) { x = x / l * 0.8; y = y / l * 0.8; } else x = i ? 0.8 : -0.8; y -= 0.6; l = Math.hypot(x, y) || 1; x = x / l * 62; y = y / l * 62; if (s.x + x < 24 || s.x + x > window.innerWidth - 24) x = -x; if (s.y + y < 120) y = -y; d._o = [x, y]; }
+    const [x, y] = d._o; d.lastChild.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; d.firstChild.style.transform = `rotate(${Math.atan2(y, x).toFixed(3)}rad)`; });
+}
+function vpAt(i) { const m = vpPick.m, q = vpPoints(m)[i], mp = vpMap(m); return new THREE.Vector3(0, q.y, 0).addScaledVector(mp.F.side, mp.cu + vpPick.sd * q.u).addScaledVector(mp.F.fwd, mp.cf + q.f); }
 
 // ---------- 🛡 戦車の足回り（車輪を回す・履帯を流す・土煙・振動・排気） ----------
 // 部品が分かれていれば本当に動かす。1つにまとまったモデルでも、土煙と振動で走っている感じを出す
@@ -21018,7 +21150,7 @@ function updateFXInner(dt) {
   updateWater(Math.min(dt, 0.1));
   updateWater2(Math.min(dt, 0.1));
   updateWalk(Math.min(dt, 0.1));
-  updateWkTrails(dt); updateSmoke(dt);
+  updateWkTrails(dt); updateSmoke(dt); updateVapor(dt);
   updateKi(Math.min(dt, 0.1));
   updateAnime(Math.min(dt, 0.1));
   applyViewOffset(Math.min(dt, 0.1));
@@ -22333,6 +22465,10 @@ function initFXPanel() {
   bind('fxWkSpeed', 'wkSpeed', v => (+v).toFixed(1) + '×', () => {});
   chipRow2('wkEaseChips', { const: '一定', accel: '🚀 だんだん加速', smooth: '加速して出発・減速して到着' }, 'wkEase');
   chipRow2('wkEnginesChips', { 1: '1つ', 2: '2つ', 4: '4つ' }, 'wkEngines');
+  chipRow2('vpKindChips', { wing: '☁️ 翼の背に張り付く雲', tip: '➰ 翼端の細い筋', both: '両方' }, 'vpKind');
+  { const pc = v => Math.round(v * 100) + '%', no = () => {}; bind('vpW', 'vpW', pc, no); bind('vpL', 'vpL', pc, no); bind('vpD', 'vpD', pc, no); bind('vpT', 'vpT', pc, no);
+    const draw = () => { const B = $('vpWhereChips'), m = vpTarget(); B.innerHTML = ''; const cur = m && fx.vpPos[m.name] ? 'user' : fx.vpWhere; for (const [k, n] of [['wing', '主翼の背（自動）'], ['root', '翼の付け根'], ['tip', '翼端の近く'], ...(cur === 'user' ? [['user', '📍 画面で決めた所']] : [])]) { const b = document.createElement('button'); b.className = 'chip' + (cur === k ? ' on' : ''); b.textContent = n; b.addEventListener('click', () => { if (k === 'user') return; fx.vpWhere = k; const m = vpTarget(); if (m) { const o = Object.assign({}, fx.vpPos); delete o[m.name]; fx.vpPos = o; } saveFX(); draw(); }); B.appendChild(b); } };
+    vpUI = draw; draw(); fxRefreshers.push(draw); $('vpPickBtn').addEventListener('click', () => vpPickSet(true)); }
   chipRow2('wkVapModeChips', { turn: '曲がる時だけ', always: 'いつも' }, 'wkVapMode');
   bind('fxWkConLife', 'wkConLife', v => (+v).toFixed(1) + '秒', () => {});
   bind('fxWkConW', 'wkConW', v => (+v).toFixed(1) + '×', () => {});
