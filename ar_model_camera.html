@@ -556,7 +556,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-24 c（ベイパーコーン）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-24 d（背景の写真を指で動かす）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1131,10 +1131,11 @@
   <div id="stPlateBox">
     <div class="prow"><span>2Dの写真・動画の大きさ</span></div>
     <div class="chips" id="stPlateFitChips"></div>
+    <div class="chips"><button class="chip" id="stPlateMove">✋ 画面で動かす（指・マウス）</button></div>
     <div class="prow" id="stPlateZRow"><span>拡大・縮小</span><input type="range" id="fxStPlateZoom" min="0.2" max="5" step="0.01"><output id="oStPlateZoom"></output></div>
     <div class="prow" id="stPlateXRow"><span>左右の位置</span><input type="range" id="fxStPlateX" min="-2" max="2" step="0.01"><output id="oStPlateX"></output></div>
     <div class="prow" id="stPlateYRow"><span>上下の位置</span><input type="range" id="fxStPlateY" min="-2" max="2" step="0.01"><output id="oStPlateY"></output></div>
-    <div class="pnote">2D画像は、引き伸ばさずに、書き出しの枠（画面の X・Y の向き）にそのまま貼ります。カメラを回しても画像は動きません（CGソフトの背景画像と同じ）。「全体が入る」＝画像の全体が枠に収まる大きさ（すき間は背景の色1）、「枠いっぱい」＝枠が画像で埋まる大きさ（はみ出しは切れる）、「手動」＝「全体が入る」を1倍として、自由に拡大・縮小・移動。</div>
+    <div class="pnote">2D画像は、引き伸ばさずに、書き出しの枠（画面の X・Y の向き）にそのまま貼ります。カメラを回しても画像は動きません（CGソフトの背景画像と同じ）。「全体が入る」＝画像の全体が枠に収まる大きさ（すき間は背景の色1）、「枠いっぱい」＝枠が画像で埋まる大きさ（はみ出しは切れる）、「手動」＝「全体が入る」を1倍として、自由に拡大・縮小・移動。「手動」を選ぶと、画面で直接動かせるようになります（1本指かドラッグで移動、2本指かホイールで拡大・縮小）。その間はモデルや視点は動きません。画面の「終わる」で元の操作に戻り、「✋ 画面で動かす」でまた動かせます。</div>
   </div>
   <div class="subh">重ねる画像（レイヤー）</div>
   <div class="chips"><button class="chip" id="layerAdd">＋ 画像を重ねる</button><button class="chip" id="layerEdit">✋ 画面で動かす（ドラッグ・つまむ）</button></div>
@@ -3931,7 +3932,7 @@ canvas.addEventListener('wheel', e => {
   e.preventDefault(); e.stopImmediatePropagation();
   const dy = e.deltaY || e.deltaX;
   if (stuViewMaxActive() && studio.drag !== 'model' && studio.ov) { const o = studio.ov[studio.viewMax]; o.z = THREE.MathUtils.clamp(o.z * Math.exp(-dy * 0.0015), 0.2, 30); return; }   // 上面などの拡大・縮小
-  if (studio.bgEdit) { const t = stuLayerTarget(), IA = studio.layerSel >= 0 && studio.layers[studio.layerSel] ? studio.layers[studio.layerSel].asp : 1 / (studio.pano.asp || 1); stuLayerToManual(t, IA); t.zoom = THREE.MathUtils.clamp(t.zoom * Math.exp(-dy * 0.0015), 0.05, 20); if (studio.layerSel < 0) saveFX(); if (typeof layerUIRefresh === 'function') layerUIRefresh(true); return; }   // 背景の画像の拡大・縮小
+  if (studio.bgEdit) { bgZoomAt(Math.exp(-dy * 0.0015), e.clientX, e.clientY); if (studio.layerSel < 0) saveFX(); if (typeof layerUIRefresh === 'function') layerUIRefresh(true); return; }   // 背景の画像の拡大・縮小
   if (studio.drag === 'model') {
     const m = stuDragTarget(); if (!m) return; stuFreezeFrame();
     const f = stuFootOf(m), P = m.pivot;
@@ -9446,6 +9447,27 @@ async function stuLayerAdd(file) {
   finally { URL.revokeObjectURL(url); }
   if (typeof layerUIRefresh === 'function') layerUIRefresh();
 }
+// 選んだ画像を動かす（画面の点）・画面の点を中心に拡大縮小する。位置の単位は、書き出しの枠の半分＝1
+function bgFrame() { const t = stuLayerTarget(), L = studio.layerSel >= 0 && studio.layers[studio.layerSel]; stuLayerToManual(t, L ? L.asp : 1 / (studio.pano.asp || 1)); const g = stuGuideRect(), fh = g ? g.fh : window.innerHeight; return { t, fh, fw: fh * stuExportAspect() }; }
+function bgMoveBy(dx, dy) { const { t, fw, fh } = bgFrame(), c = v => THREE.MathUtils.clamp(v, -20, 20); t.x = c(t.x + 2 * dx / fw); t.y = c(t.y - 2 * dy / fh); }
+function bgZoomAt(k, sx, sy) { const { t, fw, fh } = bgFrame(), z = THREE.MathUtils.clamp(t.zoom * k, 0.05, 20), r = z / t.zoom, px = 2 * (sx - window.innerWidth / 2) / fw, py = -2 * (sy - window.innerHeight / 2) / fh; t.x = px + (t.x - px) * r; t.y = py + (t.y - py) * r; t.zoom = z; }
+// 画面で画像を動かす状態の入り切り。入っている間は、画面の下に「終わる」を出す
+function bgEditSet(on, quiet) {
+  const bg = studio.layerSel < 0;
+  if (on && bg && !studio.hdr) { if (!quiet) toast('先に「背景の写真・動画を読み込む」で、写真か動画を読み込んでください', 2400); on = false; }
+  if (on && bg && studio.pano.mode !== 'plate') { if (studio.hdrIsHDR || studio.pano.mode !== 'flat') { toast('360°・パノラマの写真は、画面では動かせません。貼り方を「🖼 2D」にすると動かせます', 3000); on = false; } else { fx.stPano = 'plate'; stuPanoUpdate(); saveFX(); } }
+  if (on && bg && fx.stBg !== 'hdri') { fx.stBg = 'hdri'; saveFX(); }
+  if (on && !studio.on) setStudio(true);
+  studio.bgEdit = !!on; let b = $('bgEditBar');
+  if (on && !b) {
+    b = document.createElement('div'); b.id = 'bgEditBar'; b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 118px);z-index:46;display:flex;gap:6px;align-items:center;width:max-content;max-width:94vw;box-sizing:border-box;padding:6px 8px 6px 12px;border-radius:14px;background:rgba(20,24,32,.86);color:#fff;font-size:12px;line-height:1.35';
+    b.innerHTML = '<span id="bgEditTxt"></span><button class="chip" id="bgEditReset" style="flex:none;white-space:nowrap">元の大きさ</button><button class="chip on" id="bgEditEnd" style="flex:none;white-space:nowrap">終わる</button>'; document.body.appendChild(b);
+    for (const ev of ['pointerdown', 'touchstart', 'wheel']) b.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+    $('bgEditEnd').addEventListener('click', () => bgEditSet(false)); $('bgEditReset').addEventListener('click', () => { const { t } = bgFrame(); t.zoom = 1; t.x = t.y = 0; saveFX(); refreshFXPanel(); layerUIRefresh(true); });
+  }
+  if (b) { b.hidden = !on; b.style.display = on ? 'flex' : 'none'; if (on) $('bgEditTxt').textContent = (bg ? '背景' : '重ねた画像') + '：' + (isPC ? 'ドラッグ＝移動、ホイール＝大きさ' : '1本指＝移動、2本指＝大きさ'); }
+  if (typeof layerUIRefresh === 'function') layerUIRefresh(); { const m = $('stPlateMove'); if (m) m.classList.toggle('on', !!on && bg); }
+}
 // 画面で動かす: 選んだ画像（背景の写真か、重ねた画像）を、ドラッグで移動・つまむ/ホイールで拡大縮小
 function stuLayerTarget() {
   if (studio.layerSel >= 0 && studio.layers[studio.layerSel]) { const L = studio.layers[studio.layerSel]; return { get fit() { return L.fit; }, set fit(v) { L.fit = v; }, get zoom() { return L.zoom; }, set zoom(v) { L.zoom = v; }, get x() { return L.x; }, set x(v) { L.x = v; }, get y() { return L.y; }, set y(v) { L.y = v; } }; }
@@ -10649,7 +10671,7 @@ function stuReflUpdate(floorY, stTh, stRad, T, R) {
 function setStudio(on) {
   if (on === studio.on) return;
   if (!studio.bg) stuBuild();
-  studio.on = on;
+  studio.on = on; if (!on && studio.bgEdit) bgEditSet(false);
   if (on) {
     if (spc.on) setSpace(false);
     if (bc.on) setBeach(false);
@@ -11960,7 +11982,7 @@ function stuPointer() {
   const pts2 = new Map();
   const down = e => {
     if (studio.on && walk.placing && !studio.exporting && (e.pointerType !== 'mouse' || e.button === 0)) { e.stopImmediatePropagation(); e.preventDefault(); if (e.isPrimary) wkTap(e.clientX, e.clientY); return; }   // 道を決めている間は、タップを道の点にする（視点は回さない）
-    if (!studio.on || !(fx.stOrbit || fx.stDof || studio.drag === 'model' || psc.picking) || studio.exporting) return;
+    if (!studio.on || !(fx.stOrbit || fx.stDof || studio.drag === 'model' || psc.picking || studio.bgEdit) || studio.exporting) return;
     // 新しく触り始めた指（最初の1本）の時は、前の指の記録を消す（iPhoneで指を離した知らせが届かないと、指が2本あると思い込んで動かなくなるため）
     if (e.isPrimary) { pts2.clear(); studio.pinch = null; }
     pts2.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), btn: e.button, shift: e.shiftKey, mouse: e.pointerType === 'mouse' }); studio.mdrag = null;
@@ -11973,11 +11995,8 @@ function stuPointer() {
     p.x = e.clientX; p.y = e.clientY;
     // 背景の画像を画面で動かす: 1本指＝移動、2本指＝拡大・縮小（書き出しの枠が基準）
     if (studio.bgEdit && !stuViewMaxActive()) {
-      const t = stuLayerTarget(), IA = studio.layerSel >= 0 && studio.layers[studio.layerSel] ? studio.layers[studio.layerSel].asp : 1 / (studio.pano.asp || 1);
-      stuLayerToManual(t, IA);
-      const gR = stuGuideRect(), fh = gR ? gR.fh : window.innerHeight, fw = fh * stuExportAspect();
-      if (pts2.size === 1) { t.x += 2 * dx / fw; t.y -= 2 * dy / fh; }
-      else if (pts2.size === 2 && studio.pinch) { const [a, b] = [...pts2.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (studio.pinch.lz == null) studio.pinch.lz = t.zoom; t.zoom = THREE.MathUtils.clamp(studio.pinch.lz * d / Math.max(10, studio.pinch.d), 0.05, 20); }
+      if (pts2.size === 1) bgMoveBy(dx, dy);
+      else if (pts2.size === 2 && studio.pinch) { const [a, b] = [...pts2.values()], z = studio.pinch, d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2; if (z.bd == null) { z.bd = z.d; z.bx = z.cx; z.by = z.cy; } bgMoveBy(cx - z.bx, cy - z.by); bgZoomAt(d / Math.max(10, z.bd), cx, cy); z.bd = d; z.bx = cx; z.by = cy; }
       if (studio.layerSel < 0) saveFX();
       if (typeof layerUIRefresh === 'function') layerUIRefresh(true);
       e.stopImmediatePropagation(); e.preventDefault(); return;
@@ -12028,11 +12047,11 @@ function stuPointer() {
     if (tap && stuQuadTap(e.clientX, e.clientY)) { if (pts2.size < 2) studio.pinch = null; studio.mdrag = null; e.stopImmediatePropagation(); return; }   // 4画面: タップした画面を1画面に
     if (tap && psc.picking) { psPickAt(e.clientX, e.clientY); if (pts2.size < 2) studio.pinch = null; studio.mdrag = null; e.stopImmediatePropagation(); return; }
     // タップしたモデルを選ぶ（モデルを動かす時。視点を回す時もボケを使っていなければ）。選んだモデルが動かす対象になる
-    if (tap && (studio.drag === 'model' || !fx.stDof)) {
+    if (tap && !studio.bgEdit && (studio.drag === 'model' || !fx.stDof)) {
       const m = pickModel(e.clientX, e.clientY);   // 細い機体や小さく写っている時も選べるよう、指のまわりまで探す
       if (m && m !== sel) { selectModel(m); stuSetDrag(studio.drag); toast(`${models.indexOf(m) + 1}体目を選びました（${m.name || 'モデル'}）`, 1400); }
     }
-    if (fx.stDof && studio.drag !== 'model' && tap) stuFocusAt(e.clientX, e.clientY);
+    if (fx.stDof && studio.drag !== 'model' && tap && !studio.bgEdit) stuFocusAt(e.clientX, e.clientY);
     if (pts2.size < 2) studio.pinch = null; studio.mdrag = null; if (!pts2.size) saveFX(); e.stopImmediatePropagation();
   };
   canvas.addEventListener('pointerdown', down, true); canvas.addEventListener('pointermove', move, true);
@@ -21854,7 +21873,9 @@ function initFXPanel() {
   window.addEventListener('resize', () => setTimeout(() => { STU_STILL.screen2 = s2txt(); const b = $('stStillChips').firstElementChild; if (b) b.textContent = STU_STILL.screen2; }, 300)); chipRow2('stVidChips', STU_VID, 'stVid');
   chipRow2('stFpsChips', { 30: '30fps', 60: '60fps' }, 'stFps'); chipRow2('stDirChips', { cw: '↻ 右回り', ccw: '↺ 左回り' }, 'stDir');
   for (const k of ['stC1', 'stC2', 'stKeyC', 'stFogC']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; saveFX(); }); }
-  chipRow2('stPlateFitChips', { contain: '全体が入る（書き出しの大きさに合わせる）', cover: '枠いっぱい（はみ出しは切る）', manual: '手動で拡大・縮小・移動' }, 'stPlateFit'); $('stPlateFitChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0));
+  chipRow2('stPlateFitChips', { contain: '全体が入る（書き出しの大きさに合わせる）', cover: '枠いっぱい（はみ出しは切る）', manual: '手動で拡大・縮小・移動' }, 'stPlateFit'); { let was; $('stPlateFitChips').addEventListener('click', () => { was = fx.stPlateFit; }, true);
+    $('stPlateFitChips').addEventListener('click', e => { if (!e.target.closest('button')) return; setTimeout(() => { const man = fx.stPlateFit === 'manual', sl = studio.layerSel; if (man) { if (was !== 'manual' && studio.hdr) { studio.layerSel = -1; fx.stPlateFit = was; bgFrame(); saveFX(); refreshFXPanel(); } studio.layerSel = -1; bgEditSet(true, true); } else if (studio.bgEdit && sl < 0) bgEditSet(false); updateFxButtons(true); }, 0); });
+    $('stPlateMove').addEventListener('click', () => { const on = studio.bgEdit && studio.layerSel < 0; studio.layerSel = -1; bgEditSet(!on); if (studio.bgEdit) { bgFrame(); saveFX(); refreshFXPanel(); updateFxButtons(true); } }); }
   bind('fxStPlateZoom', 'stPlateZoom', v => (+v).toFixed(2) + '倍', () => {}); bind('fxStPlateX', 'stPlateX', v => (+v).toFixed(2), () => {}); bind('fxStPlateY', 'stPlateY', v => (+v).toFixed(2), () => {});
   chipRow2('stPanoChips', STU_PANO, 'stPano');
   // アフターバーナー（UI）: 選択中のモデルの設定を出し入れする
@@ -21914,7 +21935,7 @@ function initFXPanel() {
   {
     $('layerAdd').addEventListener('click', () => { $('layerFile').value = ''; $('layerFile').click(); });
     $('layerFile').addEventListener('change', async e => { if (!studio.on) setStudio(true); for (const f of e.target.files) await stuLayerAdd(f); });
-    $('layerEdit').addEventListener('click', () => { studio.bgEdit = !studio.bgEdit; layerUIRefresh(); toast(studio.bgEdit ? '選んだ画像を、ドラッグで移動・つまむ（ホイール）で拡大縮小できます（もう一度押すと終わり）' : '画像の移動を終わりました', 2000); });
+    $('layerEdit').addEventListener('click', () => bgEditSet(!studio.bgEdit));
     const cur = () => studio.layerSel >= 0 ? studio.layers[studio.layerSel] : null;
     const setv = (id, v, f) => { $(id).value = v; $('o' + id[0].toUpperCase() + id.slice(1)).textContent = f(v); };
     window.layerUIRefresh = (onlyVals) => {
@@ -21922,12 +21943,12 @@ function initFXPanel() {
       if (!onlyVals) {
         const box = $('layerList'); box.innerHTML = '';
         const mk = (txt, on, fn) => { const b = document.createElement('button'); b.className = 'chip' + (on ? ' on' : ''); b.textContent = txt; b.addEventListener('click', fn); box.appendChild(b); };
-        mk('背景の写真・動画', studio.layerSel < 0, () => { studio.layerSel = -1; layerUIRefresh(); });
-        studio.layers.forEach((x, i) => mk(`${i + 1}. ${x.name}${x.front ? '（前）' : ''}${x.vis === false ? '（隠し）' : ''}`, studio.layerSel === i, () => { studio.layerSel = i; layerUIRefresh(); }));
+        mk('背景の写真・動画', studio.layerSel < 0, () => { studio.layerSel = -1; studio.bgEdit ? bgEditSet(true) : layerUIRefresh(); });
+        studio.layers.forEach((x, i) => mk(`${i + 1}. ${x.name}${x.front ? '（前）' : ''}${x.vis === false ? '（隠し）' : ''}`, studio.layerSel === i, () => { studio.layerSel = i; studio.bgEdit ? bgEditSet(true) : layerUIRefresh(); }));
         $('layerBox').hidden = !L; $('layerEdit').classList.toggle('on', !!studio.bgEdit);
         if (L) {
           const fb = $('layerFront'); fb.innerHTML = ''; for (const [k, t] of [[false, 'モデルの後ろ'], [true, 'モデルの前']]) { const b = document.createElement('button'); b.className = 'chip' + (L.front === k ? ' on' : ''); b.textContent = t; b.addEventListener('click', () => { L.front = k; stuLayerSync(); layerUIRefresh(); }); fb.appendChild(b); }
-          const ft = $('layerFit'); ft.innerHTML = ''; for (const [k, t] of [['contain', '全体が入る'], ['cover', '枠いっぱい'], ['manual', '手動']]) { const b = document.createElement('button'); b.className = 'chip' + (L.fit === k ? ' on' : ''); b.textContent = t; b.addEventListener('click', () => { if (k === 'manual') stuLayerToManual(L, L.asp); else L.fit = k; layerUIRefresh(); }); ft.appendChild(b); }
+          const ft = $('layerFit'); ft.innerHTML = ''; for (const [k, t] of [['contain', '全体が入る'], ['cover', '枠いっぱい'], ['manual', '手動']]) { const b = document.createElement('button'); b.className = 'chip' + (L.fit === k ? ' on' : ''); b.textContent = t; b.addEventListener('click', () => { if (k === 'manual') { stuLayerToManual(L, L.asp); bgEditSet(true); } else { L.fit = k; if (studio.bgEdit) bgEditSet(false); } layerUIRefresh(); }); ft.appendChild(b); }
           $('layerHide').textContent = L.vis === false ? '👁 見せる' : '👁 隠す';
         }
       }
@@ -21942,7 +21963,8 @@ function initFXPanel() {
     $('layerDel').addEventListener('click', () => { const L = cur(); if (!L) return; if (L.mesh) { scene.remove(L.mesh); L.mesh.geometry.dispose(); L.mesh.material.dispose(); } L.tex.dispose(); studio.layers.splice(studio.layerSel, 1); studio.layerSel = Math.min(studio.layerSel, studio.layers.length - 1); stuLayerSync(); layerUIRefresh(); toast('画像を消しました', 1200); });
     layerUIRefresh(); fxRefreshers.push(() => layerUIRefresh());
   } $('stPanoChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0));
-  $('stHdrClr').addEventListener('click', () => stuClearHDRI());
+  $('stHdrClr').addEventListener('click', () => { if (studio.bgEdit && studio.layerSel < 0) bgEditSet(false); stuClearHDRI(); });
+  for (const id of ['stDragFloatBtn', 'stDragBtn']) document.addEventListener('click', e => { if (studio.bgEdit && e.target.closest && e.target.closest('#' + id)) bgEditSet(false); }, true);
   bind('fxStPanoH', 'stPanoH', v => +v > 0 ? Math.round(v) + '°' : '自動' + (studio.hdr ? ' ' + stuPanoAutoH(studio.pano.mode) + '°' : ''), () => {});
   bind('fxStPanoV', 'stPanoV', v => (v > 0 ? '+' : '') + Math.round(v) + '°', () => {});
   for (const [id, key, fmt] of [['fxStBlur', 'stBlur', v => Math.round(v * 100) + '%'], ['fxStHdrYaw', 'stHdrYaw', v => Math.round(v) + '°'], ['fxStEnv', 'stEnv', v => (+v).toFixed(2)],
