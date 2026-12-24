@@ -556,7 +556,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-23 h（機能をさがす）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-24 a（バーティカルクライムロール）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -19071,6 +19071,8 @@ function wkPlace0(u, k) {
 const WK_PRE = {
   cork: { g: 'ブルーインパルス', name: '🌀 コークスクリュー（2機）', duo: true, key: 0.55, spd: 5.5, segs: [],
     info: '1機目（5番機）がくるっと背面になって真っすぐ飛び、少し後ろから2機目（6番機）が、そのまわりをバレルロールで3回転半します。最後は2機とも横へ離れます。モデルを2機読み込み、5番機にする方を選んでから置いてください。', views: ['ckGround', 'ckUnder', 'ckSide', 'ckFix', 'ckRear'] },
+  vclimb: { g: 'ブルーインパルス', name: '🚀 バーティカルクライムロール（1機）', key: 0.12, spd: 5.5, segs: [],
+    info: '会場の左から低く速く入り、正面で一気に真上へ引き起こします。そのまま右へ4回転と1/4ロールしながら昇り、だんだん遅くなって、昇り切った所で水平に戻ります。', views: ['vcGround', 'vcSide', 'vcTail', 'vcTop', 'vcFix'] },
   flyby:  { g: '旅客機・共通', name: '✈️ フライパス', key: 0.42, segs: [{ L: 8, v: 1 }, { L: 9, turn: 30, bank: 32, v: 1 }, { L: 4, v: 1 }],
     info: '目の前をまっすぐ通り過ぎ、最後に翼を傾けて離れていきます。どの機体にも合う、いちばん失敗の少ない飛び方です。', views: ['crowd', 'side', 'front34'] },
   cruise: { g: '旅客機・共通', name: '🛫 ゆるやかな旋回', key: 0.5, segs: [{ L: 4, v: 1 }, { L: 20, turn: 100, bank: 25, v: 1 }, { L: 4, v: 1 }],
@@ -19106,6 +19108,11 @@ const WK_VIEW = {
   ckSide:   { name: '↔️ 真横について飛ぶ', ck: 'side', az: 90, el: -6, mm: 60, d: 1, why: '横に並んで飛びます。まっすぐな5番機のスモークに、6番機のらせんが巻き付く形がいちばんわかります。' },
   ckFix:    { name: '📷 真横で固定', ck: 'fix', az: 90, el: -8, mm: 50, d: 1, why: 'カメラを動かさず、2機が画面を横切ります。らせんのスモークがその場に残ります。' },
   ckRear:   { name: '👀 後ろ下から追う', ck: 'rear', az: 160, el: -20, mm: 50, d: 1, why: '後ろの低い所から追いかけます。右エンジンから出るスモークがよく見えます。' },
+  vcGround: { name: '🎪 地上から見上げて追う', ck: 'vground', az: -75, el: -10, mm: 85, d: 1, why: '地上の観客の目線です。左から来た機体が正面で真上へ向きを変え、小さくなるまで昇っていくのを、見上げて追います。ズームは自動です。' },
+  vcSide:   { name: '↔️ 真横について昇る', ck: 'vside', az: -90, el: 0, mm: 60, d: 1, why: '機体と一緒に昇ります。背中・翼・腹が順に見えるので、ロールがいちばんよくわかります。' },
+  vcTail:   { name: '🔥 後ろ下から追って昇る', ck: 'vtail', az: -155, el: -20, mm: 50, d: 1, why: '排気口の側から追いかけます。スモークの柱の先で、機体が回りながら昇っていきます。' },
+  vcTop:    { name: '☁️ 上空で待ち受ける', ck: 'vtop', az: -90, el: 40, mm: 60, d: 1, why: '空の上で待ち、下から回りながら昇ってくる機体とすれ違います。' },
+  vcFix:    { name: '📷 全体を固定で', ck: 'vfix', az: -90, el: 0, mm: 50, d: 1, why: 'カメラを動かさず、入ってくる所から昇り切るまでの道をすべて入れます。スモークの柱の形が残ります。縦長の画面に向いています。' },
   crowd:    { name: '🎪 観客席から振って追う', az: 72, el: -12, mm: 100, pan: true, d: 2.3, why: '航空ショーの観客と同じ撮り方です。カメラの場所は動かさず、向きだけで追います。近づくと大きく、離れると小さくなり、音の変化とも合います。' },
   side:     { name: '↔️ 真横で固定', az: 90, el: 3, mm: 85, fix: 2.6, d: 1.0, why: 'カメラを固定して、見せ場で画面を横切らせます。速さがいちばん伝わる撮り方です。' },
   front34:  { name: '📸 斜め前から追う', az: 38, el: 8, mm: 135, d: 1.25, why: '機首・主翼・胴体が一度に見える、航空写真の基本の角度（正面から35〜45°）。望遠にすると、おもちゃっぽい遠近感が消えます。' },
@@ -19181,6 +19188,27 @@ function ckSim(F0, Y, L, side) {
   }
   return { A, B };
 }
+// ---- 🚀 バーティカルクライムロール: 低く速い進入 → 垂直へ引き起こし → 右へ4回転と1/4ロールしながら上昇 → 水平に戻る ----
+// 速さは進入の約1/4まで落ちる（本物は約400ノット→約100ノット）。昇る高さは、回転が見えるように本物（全長の約200倍）より縮めている
+const VC = { lead: 12, pull: 12, set: 1.6, climb: 37, turns: 4.25, over: 5.2, out: 5.5, v0: 1.45, v1: 0.36 };
+function vcSim(F0, Y, L, side) {
+  const D = Math.PI / 180, ds = 0.06, ss = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, a1 = VC.lead, a2 = a1 + VC.pull, a3 = a2 + VC.set, a4 = a3 + VC.climb, a5 = a4 + 0.8, a6 = a5 + VC.over, tot = a6 + VC.out, N = Math.round(tot / ds);
+  const vPull = 1.3, vel = c => c < a1 ? VC.v0 : c < a2 ? VC.v0 + (vPull - VC.v0) * ss((c - a1) / VC.pull) : c < a5 ? Math.sqrt(vPull * vPull - (vPull * vPull - VC.v1 * VC.v1) * (c - a2) / (a5 - a2)) : VC.v1 + 0.34 * ss((c - a5 - 1) / 6);   // 昇る間は、高さの分だけ勢いが減る
+  // 区間ごとの回す量の配分（なめらかに始めて、なめらかに終える）
+  const dist = (b, e, r, f = () => 1) => { const w = new Float64Array(N + 1); let sum = 0; for (let i = 0; i <= N; i++) { const x = (i * ds - b) / (e - b); if (x > 0 && x < 1) sum += w[i] = ss(x / r) * ss((1 - x) / r) * f(i * ds); } return w.map(q => q / sum); };
+  const wp = dist(a1, a2, 0.2), wr = dist(a3, a4, 0.05, c => 1 / Math.sqrt(vel(c))), wo = dist(a5, a6, 0.25), wh = dist(a6 - 0.6, a6 + 3.6, 0.3);   // ロールは、遅くなるほど1回転で進む長さが短くなる
+  const S = [], q = new THREE.Vector3(), F = F0.clone(), U = Y.clone(), R = new THREE.Vector3(); let t = 0, k0 = 0;
+  for (let i = 0; i <= N; i++) {
+    const c = i * ds; if (c < a1 + 0.5) k0 = i;
+    const pf = F.clone(), an = (wp[i] * 90 + wo[i] * 88) * D, ro = (wr[i] * 360 * VC.turns + wh[i] * 180) * D * side;
+    if (an) { R.crossVectors(F, U).normalize(); F.applyAxisAngle(R, an); U.applyAxisAngle(R, an); } if (ro) U.applyAxisAngle(F, ro);
+    F.normalize(); U.addScaledVector(F, -U.dot(F)).normalize();
+    const aoa = 1.5 * (1 - ss((c - a1) / 3)) + 9 * ss((c - a1) / 2.5) * ss((a2 + 0.8 - c) / 2.5) + 8 * ss((c - a5) / 2) * ss((a6 + 0.5 - c) / 2); R.crossVectors(F, U).normalize();
+    if (i) { q.addScaledVector(pf.add(F).normalize(), ds * L); t += ds / vel(c); }
+    S.push({ p: q.clone(), f: F.clone(), nf: F.clone().applyAxisAngle(R, aoa * D), nu: U.clone().applyAxisAngle(R, aoa * D), t, g: c > a1 && c < a2 ? 4 + 12 * ss((c - a1) / 3) * ss((a2 - c) / 3) : 2, ab: 0, body: c > a1 && c < a6 });
+  }
+  S.k0 = k0; return S;   // k0=引き起こす所。ここが、モデルを置いた場所になる
+}
 function ckWing(m) { const d = walk.flight && walk.flight.duo; if (d && d.m !== m && models.includes(d.m)) return d.m; return models.find(x => x !== m && x.pivot.visible && !x.image && !x.video) || null; }
 function ckPlace(e) {   // 6番機を、5番機と同じ時刻の場所へ
   const d = walk.flight.duo; if (!d || !models.includes(d.m)) return; const k = wkFlightAt(e, {}, d.S), P = d.m.pivot;
@@ -19205,11 +19233,18 @@ function ckAddCopy() {   // 選んだ機体と同じモデルを、もう1機増
 }
 // カメラ: 場所と向きとズームを、2機の位置から毎コマ決める。指でのドラッグ・拡大縮小は、この動きに足される
 function ckPose() {
-  const FL = walk.flight, id = FL && FL.ck; if (!id || cw.on || !models.includes(FL.m) || !FL.c || FL.id !== 'cork') return null;
-  const L = FL.L * fx.wkPreSize, u = wkEase(THREE.MathUtils.clamp(walk.u, 0, 1)), a = wkFlightAt(u), b = FL.duo && models.includes(FL.duo.m) ? wkFlightAt(u, {}, FL.duo.S).p : a.p, key = wkFlightAt(WK_PRE.cork.key).p, Y = FL.Y, F = FL.F0, S = new THREE.Vector3().crossVectors(F, Y).normalize().multiplyScalar(fx.wkPreSide === 'l' ? 1 : -1);
+  const FL = walk.flight, id = FL && FL.ck; if (!id || cw.on || !models.includes(FL.m) || !FL.c || FL.id !== 'cork' && FL.id !== 'vclimb') return null;
+  const vc = FL.id === 'vclimb';
+  const L = FL.L * fx.wkPreSize, u = wkEase(THREE.MathUtils.clamp(walk.u, 0, 1)), a = wkFlightAt(u), b = FL.duo && models.includes(FL.duo.m) ? wkFlightAt(u, {}, FL.duo.S).p : a.p, key = vc ? FL.kp : wkFlightAt(WK_PRE.cork.key).p, Y = FL.Y, F = FL.F0, S = new THREE.Vector3().crossVectors(F, Y).normalize().multiplyScalar((fx.wkPreSide === 'l') === vc ? -1 : 1);   // バーティカルは観客から見て左→右に飛ぶ側、コークスクリューは離れていく側と反対
   const mid = a.p.clone().lerp(b, 0.3), D = Math.PI / 180, ss = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, z = THREE.MathUtils.clamp(fx.stDist, 0.3, 4);
   let off, aim = mid, E = 2.25, org = mid;   // E=画面に入れる半径（全長の何倍）
-  if (id === 'ground') { off = Y.clone().multiplyScalar(-6.2).addScaledVector(S, 3.1); org = key; }
+  let vfit = null;
+  if (id === 'vground') { off = S.clone().multiplyScalar(14).addScaledVector(Y, -1.6).addScaledVector(F, 3); org = key; const d = key.clone().addScaledVector(off, L).distanceTo(mid) / L; E = 1.3 * Math.pow(Math.max(1, d / 13), 0.45); }   // 昇るほど小さくなっていく
+  else if (id === 'vside') { off = S.clone().multiplyScalar(12); const f = a.p.clone().sub(wkFlightAt(Math.max(0, u - 0.02)).p); if (f.lengthSq() > 1e-12) aim = org = mid.clone().addScaledVector(f.normalize(), -0.45 * L); E = 1.5; }
+  else if (id === 'vtail') { const f = new THREE.Vector3(); for (let i = -4; i <= 4; i++) f.add(wkFlightAt(Math.min(1, u + 0.012 + i * 0.008)).p).sub(wkFlightAt(Math.max(0, u - 0.012 + i * 0.008)).p); if (f.lengthSq() < 1e-12) f.copy(F); f.normalize(); off = f.multiplyScalar(-8.5).addScaledVector(S, 4.2).addScaledVector(Y, -0.8); E = 1.35; }
+  else if (id === 'vtop') { off = S.clone().multiplyScalar(6.5).addScaledVector(F, 10).addScaledVector(Y, 31); org = key; const d = key.clone().addScaledVector(off, L).distanceTo(mid) / L; E = 1.35 * Math.pow(Math.max(1, d / 7), 0.45); }
+  else if (id === 'vfix') { const c = FL.box.getCenter(new THREE.Vector3()), z2 = FL.box.getSize(new THREE.Vector3()), w = Math.abs(z2.x * F.x) + Math.abs(z2.z * F.z); org = aim = c; off = S.clone().multiplyScalar(95); vfit = Math.max(z2.y / 2 + 1.6 * L, (w / 2 + 1.2 * L) / cwAsp()) * z / (95 * L); }
+  else if (id === 'ground') { off = Y.clone().multiplyScalar(-6.2).addScaledVector(S, 3.1); org = key; }
   else if (id === 'fix') { off = S.clone().multiplyScalar(30).addScaledVector(Y, -4); org = aim = key; E = 13; }
   else if (id === 'side') { off = S.clone().multiplyScalar(16).addScaledVector(Y, -1.6); org = aim = mid.clone().addScaledVector(F, -3.6 * L); E = 6.6; }
   else { const al = id === 'rear' ? 152 : 12 + 141 * ss((u - 0.3) / 0.42), d = 9.5; off = F.clone().multiplyScalar(Math.cos(al * D) * d).addScaledVector(Y, -Math.sin(al * D) * d * 0.93).addScaledVector(S, Math.sin(al * D) * d * 0.36); if (al > 90) { aim = mid.clone().addScaledVector(F, -0.9 * L * ss((al - 90) / 50)); } }
@@ -19218,8 +19253,8 @@ function ckPose() {
   const pos = org.clone().addScaledVector(off, L), dist = Math.max(0.5 * L, pos.distanceTo(aim));
   if (id === 'ground') E *= Math.pow(Math.max(1, dist / (7 * L)), 0.45);   // 遠い時は少し引いておく＝近づくにつれて大きくなる
   const half = Math.asin(Math.min(0.85, E * z * L / dist)), asp = cwAsp(), v = asp < 1 && id !== 'side' || asp < 1 ? Math.atan(Math.tan(half) / asp) : id === 'side' || id === 'fix' ? Math.atan(Math.tan(half) / Math.max(1, asp * 0.85)) : half;
-  fx.stFocal = THREE.MathUtils.clamp(12 / Math.tan(Math.min(1.3, v)), 8, 600);
-  if (camera.far < L * 70) { camera.far = L * 70; camera.updateProjectionMatrix(); }
+  fx.stFocal = THREE.MathUtils.clamp(12 / (vfit || Math.tan(Math.min(1.3, v))), 8, 600);
+  const far = L * (vc ? 170 : 70); if (camera.far < far) { camera.far = far; camera.updateProjectionMatrix(); }
   return { pos, aim, R: FL.R };
 }
 // ---------- 💨 スモーク（ブルーインパルスの発煙） ----------
@@ -19335,15 +19370,15 @@ function wkPreApply(quiet) {
   const Y = studio.on ? new THREE.Vector3(0, 1, 0) : wkUp(), M = wkModelFrame(m), sc = new THREE.Vector3().setFromMatrixScale(PV.matrixWorld).x;
   const F0 = M.fwd.clone().applyQuaternion(homeQ); F0.addScaledVector(Y, -F0.dot(Y)); if (F0.lengthSq() < 1e-6) F0.set(0, 0, 1).addScaledVector(Y, -Y.z); F0.normalize().applyAxisAngle(Y, -fx.wkPreYaw * Math.PI / 180);
   let floorY = null; if (P.ground) { const fb = new THREE.Box3(); boxOf(m, fb); floorY = fb.min.y; }
-  const L = M.len * sc * fx.wkPreSize, sim2 = P.duo ? ckSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : null, S = sim2 ? sim2.A : wkFlightSim(P, F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1);
+  const L = M.len * sc * fx.wkPreSize, sim2 = P.duo ? ckSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : null, S = sim2 ? sim2.A : fx.wkPre === 'vclimb' ? vcSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : wkFlightSim(P, F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1);
   // 見せ場（または滑走の始め・止まる所）が、今の場所に来るようにずらす
-  const cw = M.c.clone().multiplyScalar(sc).applyQuaternion(homeQ).add(homeP), T = S[S.length - 1].t; let k = 0; while (k < S.length - 1 && S[k].t < P.key * T) k++; if (P.low) k = 0;
+  const cw = M.c.clone().multiplyScalar(sc).applyQuaternion(homeQ).add(homeP), T = S[S.length - 1].t; let k = 0; while (k < S.length - 1 && S[k].t < P.key * T) k++; if (P.low) k = 0; if (S.k0 != null) k = S.k0;
   const off = cw.clone().sub(S[k].p), loc = new THREE.Matrix4(), wm = new THREE.Matrix4(), Li = wkBasis(M.fwd, new THREE.Vector3(0, 1, 0), loc).clone().transpose();
   const bb = new THREE.Box3();
   for (const q of S) { q.p.add(off); q.q = new THREE.Quaternion().setFromRotationMatrix(wkBasis(q.nf, q.nu, wm).multiply(Li)); bb.expandByPoint(q.p); }
   for (let i = 1; i < S.length; i++) if (S[i].q.dot(S[i - 1].q) < 0) S[i].q.set(-S[i].q.x, -S[i].q.y, -S[i].q.z, -S[i].q.w);
   const R = M.rad * sc;
-  walk.flight = { m, S, T, L: M.len * sc, homeP, homeQ, cl: M.c.clone().multiplyScalar(sc), R, F0, Y, box: bb, lastP: null, id: fx.wkPre, floorY, ck: FL && FL.id === fx.wkPre ? FL.ck : null, ckAz: FL ? FL.ckAz : 0, ckEl: FL ? FL.ckEl : 0 };
+  walk.flight = { m, S, T, L: M.len * sc, homeP, homeQ, cl: M.c.clone().multiplyScalar(sc), R, F0, Y, box: bb, kp: S[k].p.clone(), lastP: null, id: fx.wkPre, floorY, ck: FL && FL.id === fx.wkPre ? FL.ck : null, ckAz: FL ? FL.ckAz : 0, ckEl: FL ? FL.ckEl : 0 };
   if (wing) {
     const V = wing.pivot, hp = V.position.clone(), hq = V.quaternion.clone(); let W = wkModelFrame(wing), s2 = new THREE.Vector3().setFromMatrixScale(V.matrixWorld).x;
     if (fx.ckFit && Math.abs(W.len * s2 / (M.len * sc) - 1) > 0.02) { V.scale.multiplyScalar(M.len * sc / (W.len * s2)); V.updateMatrixWorld(true); s2 = new THREE.Vector3().setFromMatrixScale(V.matrixWorld).x; }   // 2機の全長をそろえる
@@ -19381,7 +19416,7 @@ function wkViewApply(id) {
   let FL = walk.flight; const P = WK_PRE[FL.id], sd = fx.wkPreSide === 'l' ? -1 : 1;
   if (!studio.on) {   // AR: カメラは手で持っているので、道の方を回して合わせる
     const c = FL.homeP.clone().sub(camera.position); c.addScaledVector(FL.Y, -c.dot(FL.Y)); if (c.lengthSq() < 1e-8) return; c.normalize().negate();   // モデルから見たカメラの方角
-    const want = c.clone().applyAxisAngle(FL.Y, (V.inner ? 1 : 1) * V.az * Math.PI / 180), F = FL.F0, ang = Math.atan2(new THREE.Vector3().crossVectors(F, want).dot(FL.Y), F.dot(want)) * 180 / Math.PI;
+    const want = c.clone().applyAxisAngle(FL.Y, (V.ck && V.ck[0] === 'v' ? -1 : 1) * V.az * Math.PI / 180), F = FL.F0, ang = Math.atan2(new THREE.Vector3().crossVectors(F, want).dot(FL.Y), F.dot(want)) * 180 / Math.PI;
     let y = Math.round((fx.wkPreYaw - ang) / 5) * 5; y = ((y + 540) % 360) - 180; fx.wkPreYaw = y; wkPreApply(true);
     toast(`道を「${V.name}」の向きに回しました。${V.el < -3 ? '端末を低く構えて、見上げてください' : V.el > 15 ? '端末を高めに構えてください' : '端末をモデルと同じ高さに構えてください'}`, 3500); return;
   }
@@ -22350,7 +22385,7 @@ function initFXPanel() {
     const ui = () => {
       box.innerHTML = '';
       for (const g of gs) { const h = document.createElement('div'); h.style.cssText = 'flex-basis:100%;font-size:12px;opacity:.7'; h.textContent = g; box.appendChild(h);
-        for (const [k, p] of Object.entries(WK_PRE)) if (p.g === g) { const b = document.createElement('button'); b.className = 'chip' + (fx.wkPre === k ? ' on' : ''); b.textContent = p.name; b.addEventListener('click', () => { fx.wkPre = k; if (p.duo && !fx.smOn) { fx.smOn = true; smUI(); } saveFX(); if (walk.flight) wkPreApply(true); ui(); }); box.appendChild(b); } }
+        for (const [k, p] of Object.entries(WK_PRE)) if (p.g === g) { const b = document.createElement('button'); b.className = 'chip' + (fx.wkPre === k ? ' on' : ''); b.textContent = p.name; b.addEventListener('click', () => { fx.wkPre = k; if (p.g === 'ブルーインパルス' && !fx.smOn) { fx.smOn = true; smUI(); } saveFX(); if (walk.flight) wkPreApply(true); ui(); }); box.appendChild(b); } }
       $('ckBox').hidden = fx.wkPre !== 'cork'; $('ckFit').checked = fx.ckFit; { const FL = walk.flight, d = FL && FL.id === 'cork' && FL.duo; $('ckWho').textContent = d && models.includes(d.m) && models.includes(FL.m) ? `5番機（真ん中を背面で直進）：${FL.m.name}　／　6番機（まわりを回る）：${d.m.name}` : '選んでいるモデルが5番機、もう1機が6番機になります。'; }
       const P = WK_PRE[fx.wkPre] || WK_PRE.flyby; $('wkPreInfo').textContent = P.info;
       const nb = $('wkNoseChips'), nm = wkTarget(); nb.innerHTML = '';
@@ -22367,7 +22402,7 @@ function initFXPanel() {
     let tm = 0; const re = () => { if (!walk.flight) return; clearTimeout(tm); tm = setTimeout(() => { if (walk.flight) wkPreApply(true); }, 120); };
     bind('fxWkPreSize', 'wkPreSize', v => (+v).toFixed(1) + '×', re); bind('fxWkPreYaw', 'wkPreYaw', v => (+v > 0 ? '右へ ' : +v < 0 ? '左へ ' : '') + Math.abs(v) + '°', re);
     $('wkAutoAB').checked = fx.wkAutoAB; fxRefreshers.push(() => { $('wkAutoAB').checked = fx.wkAutoAB; }); $('wkAutoAB').addEventListener('change', e => { fx.wkAutoAB = e.target.checked; saveFX(); if (!fx.wkAutoAB) for (const m of models) m.abOv = null; });
-    const ckAuto = () => { const FL = walk.flight; if (FL && FL.id === 'cork' && studio.on && !FL.ck && !cw.on) wkViewApply('ckGround'); };   // コークスクリューは、おすすめのカメラを初めから付ける
+    const ckAuto = () => { const FL = walk.flight; if (FL && WK_PRE[FL.id].g === 'ブルーインパルス' && studio.on && !FL.ck && !cw.on) wkViewApply(WK_PRE[FL.id].views[0]); };   // ブルーインパルスの課目は、おすすめのカメラを初めから付ける
     $('wkPreSet').addEventListener('click', () => { if (wkPreApply()) ckAuto(); });
     $('wkPreGo').addEventListener('click', () => { if (fx.sfx) ensureAudio(); if (wkPreApply(true)) { ckAuto(); wkGo(true); } });
   }
