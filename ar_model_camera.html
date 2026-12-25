@@ -556,7 +556,6 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-25 a（ダイヤモンドダスト・光の柱）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -788,6 +787,23 @@
   <div class="chips" id="wkPreChips"></div>
   <div class="chips"><button class="chip" id="wkPreSet">📍 この道を置く</button><button class="chip" id="wkPreGo">▶ 置いて動かす</button></div>
   <div class="pnote" id="wkPreInfo" style="margin-top:0"></div>
+  <div id="lnBox" hidden>
+    <div class="chips"><button class="chip" id="lnSample">🚀 見本のロケットを出す</button></div>
+    <div class="prow"><span>カウントダウンの長さ</span><input type="range" id="lnCount" min="4" max="20" step="1"><output id="oLnCount"></output></div>
+    <div class="prow"><span>離床してからの長さ</span><input type="range" id="lnFly" min="8" max="40" step="1"><output id="oLnFly"></output></div>
+    <div class="prow"><span>昇る速さ</span><input type="range" id="lnSpd" min="0.5" max="2.5" step="0.05"><output id="oLnSpd"></output></div>
+    <div class="prow"><span>噴射炎の大きさ</span><input type="range" id="lnFire" min="0.4" max="2.5" step="0.05"><output id="oLnFire"></output></div>
+    <div class="prow"><span>煙の量</span><input type="range" id="lnSmoke" min="0" max="2" step="0.05"><output id="oLnSmoke"></output></div>
+    <div class="prow"><span>カメラの揺れ</span><input type="range" id="lnShake" min="0" max="3" step="0.05"><output id="oLnShake"></output></div>
+    <div class="prow"><span>時間帯</span></div><div class="chips" id="lnTodChips"></div>
+    <div class="prow"><span>発射場の景色</span></div><div class="chips" id="lnLandChips"></div>
+    <div class="prow"><label><input type="checkbox" id="lnPad"> 発射台と塔を出す</label></div>
+    <div class="prow"><span>カウントの文字</span></div><div class="chips" id="lnTxtChips"></div>
+    <div class="prow"><label><input type="checkbox" id="lnSnd"> 秒読みと轟音を鳴らす（動画にも入ります）</label></div>
+    <div class="prow"><span>打ち上げの音量</span><input type="range" id="lnVol" min="0.1" max="1.5" step="0.05"><output id="oLnVol"></output></div>
+    <div class="prow"><span>ロケットの立て方</span></div><div class="chips" id="lnStandChips"></div>
+    <div class="pnote">寝かせて作られたモデルも、自動で立てます。機首が下になった時は「上下を逆に」を選びます。</div>
+  </div>
   <div id="vkBox" hidden>
     <div class="prow"><span>来る向き（画面で見て）</span></div>
     <div class="chips" id="vkFromChips"></div>
@@ -1883,6 +1899,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-25 b</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -4926,7 +4943,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, iceOn: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
+  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, lnCount: 10, lnFly: 26, lnSpd: 1, lnFire: 1, lnSmoke: 1, lnShake: 1, lnStand: 'auto', lnTod: 'day', lnLand: 'cape', lnPad: true, lnTxt: 'both', lnSnd: true, lnVol: 1, lnSav: null, iceOn: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -11649,7 +11666,7 @@ function updateStudio(dt) {
   // ライト: 方位はカメラから見た向き（ターンテーブルで回してもライトはカメラと一緒＝被写体が回るのと同じ）
   const camAz = az; studio.camAz = az;
   const place = (Lt, a, e, k) => { const A = camAz + a * D2, E = e * D2; Lt.position.set(T.x + Math.sin(A) * Math.cos(E) * R * k, T.y + Math.sin(E) * R * k, T.z + Math.cos(A) * Math.cos(E) * R * k); Lt.target.position.copy(T); Lt.target.updateMatrixWorld(); };
-  ice.floor = floorY; iceLight(camAz);
+  ice.floor = floorY; iceLight(camAz); lnLight(camAz);
   sun.intensity = fx.stKey; sun.color.set(fx.stKeyC); sun.castShadow = fx.stFloor;
   place(sun, fx.stKeyAz, fx.stKeyEl, 6);
   sun.shadow.radius = 1 + fx.stSoft * 14; sun.shadow.blurSamples = 24; sun.shadow.bias = -0.0002;
@@ -19109,7 +19126,7 @@ function wkResume() {
   m.pivot.visible = true;
   wkVisible();
   wkTrailsStart();
-  if (fx.wkSndOn && fx.wkSnd !== 'none') walk.snd = wkEngine(fx.wkSnd);
+  if (fx.wkSndOn && fx.wkSnd !== 'none' && !lnFL()) walk.snd = wkEngine(fx.wkSnd);
   updateFxButtons(true);
 }
 function wkGo(fromStart) {
@@ -19135,7 +19152,7 @@ function wkGo(fromStart) {
   walk.bank = 0;
   wkPlace(0, 1);
   wkTrailsStart();
-  if (fx.wkSndOn && fx.wkSnd !== 'none') walk.snd = wkEngine(fx.wkSnd);
+  if (fx.wkSndOn && fx.wkSnd !== 'none' && !lnFL()) walk.snd = wkEngine(fx.wkSnd);
   if (fx.tkOn && !walk.rigToast) {
     const R = tankRig(m); walk.rigToast = true;
     toast(R.wheels.length || R.tracks.length
@@ -19214,6 +19231,10 @@ const WK_PRE = {
     info: '1機目（5番機）がくるっと背面になって真っすぐ飛び、少し後ろから2機目（6番機）が、そのまわりをバレルロールで3回転半します。最後は2機とも横へ離れます。モデルを2機読み込み、5番機にする方を選んでから置いてください。', views: ['ckGround', 'ckUnder', 'ckSide', 'ckFix', 'ckRear'] },
   vclimb: { g: 'ブルーインパルス', name: '🚀 バーティカルクライムロール（1機）', key: 0.12, spd: 5.5, segs: [],
     info: '会場の左から低く速く入り、正面で一気に真上へ引き起こします。そのまま右へ4回転と1/4ロールしながら昇り、だんだん遅くなって、昇り切った所で水平に戻ります。', views: ['vcGround', 'vcSide', 'vcTail', 'vcTop', 'vcFix'] },
+  lnf9:   { g: 'ロケット打ち上げ', name: '🚀 打ち上げ（ファルコン9風）', key: 0, spd: 1, launch: 'f9', cam0: true, segs: [],
+    info: 'カウントダウンから始まり、離床の3秒前に点火。爆炎と水蒸気の雲が左右へ噴き出し、勢いよく昇っていきます。', views: ['lnAuto', 'lnFull', 'lnPad', 'lnTower', 'lnHeli', 'lnTele', 'lnSee', 'lnBody'] },
+  lnsat:  { g: 'ロケット打ち上げ', name: '🌕 打ち上げ（アポロ・サターンV風）', key: 0, spd: 1, launch: 'sat', cam0: true, segs: [],
+    info: '9秒前に点火の合図。エンジンが順に火を噴き、押さえたまま全力になってから、巨体がゆっくり浮き上がります。氷がはがれ落ち、塔を抜けるまで約12秒かかります。', views: ['lnAuto', 'lnFull', 'lnPad', 'lnTower', 'lnHeli', 'lnTele', 'lnSee', 'lnBody'] },
   plcross: { g: '光の柱', name: '☀️ 光の柱を横切る', key: 0.5, spd: 3.2, pil: true, cam0: true, segs: [{ L: 13, v: 1 }, { L: 13, v: 1 }],
     info: 'サンピラー・ムーンピラーの前を、機体が真横に横切ります。ちょうど真ん中の時刻に、柱と重なってシルエットになります。', views: ['pxFix', 'pxTele', 'pxPan'] },
   plaway: { g: '光の柱', name: '🌄 光の柱へ飛んでいく', key: 0.12, spd: 3.4, pil: true, cam0: true, segs: [{ L: 5, v: 1, ab: 0.8 }, { L: 34, climb: 5, aoa: 1, v: 1.1, ab: 0.9 }],
@@ -19272,6 +19293,14 @@ const WK_VIEW = {
   vkOrbit:  { name: '🌀 前から後ろへ回り込む', ck: 'korbit', az: 14, el: 4, mm: 85, d: 1, why: '一緒に飛びながら、正面・真横・後ろと回り込みます。1回で全部の角度が見られます。' },
   vkTop:    { name: '⬇️ 真上から', ck: 'ktop', az: 90, el: 78, mm: 85, d: 1, why: '翼と雲の重なり方が見えます。' },
   vkFix:    { name: '📷 固定で横切らせる', ck: 'kfix', az: 90, el: 0, mm: 85, d: 1, why: 'カメラを止めたまま、画面を一気に横切らせます。速さがいちばん伝わります。' },
+  lnAuto:   { name: '🎬 おまかせ（自動でカメラを切り替え）', ck: 'lauto', az: 0, el: 0, mm: 50, d: 1, why: '中継番組のように、全体 → 発射台の足元 → 塔の上から見下ろす → 空から追う → 遠くの広い絵 → 望遠、と自動で切り替えます。まずはこれがおすすめです。' },
+  lnFull:   { name: '🎯 正面から全体', ck: 'lfull', az: 0, el: 0, mm: 85, d: 1, why: '発射台と塔、左右へ広がる雲までを正面から入れて、昇り始めたら見上げて追います。' },
+  lnPad:    { name: '🔥 発射台の足元から', ck: 'lpad', az: 0, el: 0, mm: 35, d: 1, why: 'エンジンのすぐそばの低いカメラです。点火の瞬間の爆炎と、頭の上へ抜けていく機体がいちばんの迫力です。' },
+  lnTower:  { name: '🏗 塔の上から見下ろす', ck: 'ltower', az: 0, el: 0, mm: 20, d: 1, why: '見下ろした機体が目の前を昇っていき、そのまま空へ見上げて見送ります。' },
+  lnHeli:   { name: '🚁 空から俯瞰して追う', ck: 'lheli', az: 0, el: 0, mm: 50, d: 1, why: '斜め上から見下ろしながら、少しずつ回り込んで一緒に昇ります。発射場と海が下へ遠ざかっていきます。' },
+  lnTele:   { name: '🔭 遠くから望遠で追う', ck: 'ltele', az: 0, el: 0, mm: 400, d: 1, why: '遠く離れた追跡カメラの絵です。長い炎と、後ろに残る煙の柱が圧縮されて写ります。' },
+  lnSee:    { name: '🏖 離れた所から広く', ck: 'lsee', az: 0, el: 0, mm: 40, d: 1, why: '見物席からの眺めです。発射場から空へ、煙の柱が1本伸びていきます。縦長の動画にも向いています。' },
+  lnBody:   { name: '📹 機体につけたカメラ', ck: 'lbody', az: 0, el: 0, mm: 20, d: 1, why: '機体の横から下を見ます。炎の向こうで、地面がみるみる小さくなります。' },
   pxFix:    { name: '📷 固定で、柱の前を横切らせる', ck: 'pxfix', az: 90, el: -4, mm: 100, d: 1, why: '柱を画面の真ん中に立てて待ちます。カメラが動かないので、柱がいちばんきれいに写ります。' },
   pxTele:   { name: '🔭 超望遠で、太陽・月を大きく', ck: 'pxtele', az: 90, el: -3, mm: 400, d: 1, why: '遠くから超望遠で狙うと、機体に比べて太陽や月が大きく写ります。月面・日面通過の写真と同じ考え方です。' },
   pxPan:    { name: '🎪 遠くから振って追う', ck: 'pxpan', az: 90, el: -4, mm: 135, d: 1, why: '機体を追って振っていくと、途中で柱が後ろから現れ、機体と重なって、また離れていきます。' },
@@ -19403,7 +19432,12 @@ function ckAddCopy() {   // 選んだ機体と同じモデルを、もう1機増
 }
 // カメラ: 場所と向きとズームを、2機の位置から毎コマ決める。指でのドラッグ・拡大縮小は、この動きに足される
 function ckPose() {
-  const FL = walk.flight, id = FL && FL.ck; if (!id || cw.on || !models.includes(FL.m) || !FL.c || FL.id !== 'cork' && FL.id !== 'vclimb' && FL.id !== 'vcone' && !(WK_PRE[FL.id] || {}).pil) return null;
+  const FL = walk.flight, id = FL && FL.ck; if (!id || cw.on || !models.includes(FL.m) || !FL.c || FL.id !== 'cork' && FL.id !== 'vclimb' && FL.id !== 'vcone' && !(WK_PRE[FL.id] || {}).pil && !FL.ln) return null;
+  if (FL.ln) {   // 打ち上げ
+    const u0 = THREE.MathUtils.clamp(walk.u, 0, 1), a0 = wkFlightAt(u0); a0.up = lnAt(FL.ln, lnTm()).up; const q = lnPose(id, FL, a0), D0 = Math.PI / 180, o = q.pos.clone().sub(q.aim), da = cwWrap(fx.stAz - FL.ckAz), de = fx.stEl - FL.ckEl, z = THREE.MathUtils.clamp(fx.stDist, 0.3, 4), L = FL.ln.L;
+    if (Math.abs(da) > 0.01) o.applyAxisAngle(FL.Y, da * D0); if (Math.abs(de) > 0.01) { const r = new THREE.Vector3().crossVectors(FL.Y, o); if (r.lengthSq() > 1e-9) o.applyAxisAngle(r.normalize(), -de * D0); }
+    const pos = q.aim.clone().add(o), gy = FL.ln.G.y + 0.03 * L; if (pos.y < gy) pos.y = gy; const asp = cwAsp(); fx.stFocal = THREE.MathUtils.clamp(12 / (q.tn * z * (asp < 1 ? 1.12 : 1)), 6, 900); { if (ln.near0 == null) { ln.near0 = camera.near; ln.far0 = camera.far; } const nr = Math.max(ln.near0, pos.distanceTo(q.aim) * 0.03 * (id === 'lbody' ? 0.2 : 1)), fa = Math.max(ln.far0, L * 260); if (Math.abs(camera.near / nr - 1) > 0.05 || camera.far !== fa) { camera.near = nr; camera.far = fa; camera.updateProjectionMatrix(); } } return { pos, aim: q.aim, R: FL.R };
+  }
   const PL = WK_PRE[FL.id], pl = !!PL.pil, vk = FL.id === 'vcone' || pl, vc = FL.id === 'vclimb' || vk;
   const L = PL.stay ? 2 * FL.R : FL.L * fx.wkPreSize, u = wkEase(THREE.MathUtils.clamp(walk.u, 0, 1)), a = wkFlightAt(u), b = FL.duo && models.includes(FL.duo.m) ? wkFlightAt(u, {}, FL.duo.S).p : a.p, key = vc ? FL.kp : wkFlightAt(WK_PRE.cork.key).p, Y = FL.Y, F = FL.F0, S = new THREE.Vector3().crossVectors(F, Y).normalize().multiplyScalar(vk ? (fx.vkFrom === 'r' ? -1 : 1) : (fx.wkPreSide === 'l') === vc ? -1 : 1);   // バーティカルは観客から見て左→右に飛ぶ側、コークスクリューは離れていく側と反対
   const mid = a.p.clone().lerp(b, 0.3), D = Math.PI / 180, ss = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, z = THREE.MathUtils.clamp(fx.stDist, 0.3, 4);
@@ -19564,17 +19598,18 @@ function wkPreApply(quiet) {
   const wing = P.duo ? (ckForce && ckForce !== m ? ckForce : ckWing(m)) : null;
   const Y = studio.on ? new THREE.Vector3(0, 1, 0) : wkUp(), M = wkModelFrame(m), sc = new THREE.Vector3().setFromMatrixScale(PV.matrixWorld).x;
   const F0 = M.fwd.clone().applyQuaternion(homeQ); F0.addScaledVector(Y, -F0.dot(Y)); if (F0.lengthSq() < 1e-6) F0.set(0, 0, 1).addScaledVector(Y, -Y.z); F0.normalize().applyAxisAngle(Y, -fx.wkPreYaw * Math.PI / 180);
-  let floorY = null; if (P.ground) { const fb = new THREE.Box3(); boxOf(m, fb); floorY = fb.min.y; }
-  const L = M.len * sc * fx.wkPreSize, sim2 = P.duo ? ckSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : null, S = sim2 ? sim2.A : P.stay ? Array.from({ length: 101 }, (_, i) => ({ p: new THREE.Vector3(), f: F0.clone(), nf: F0.clone(), nu: Y.clone(), t: i / 10, g: 0, ab: 0, body: false })) : fx.wkPre === 'vclimb' ? vcSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : wkFlightSim(P, F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1);
+  let floorY = null; if (P.ground || P.launch) { const fb = new THREE.Box3(); boxOf(m, fb); floorY = fb.min.y; }
+  const LN = P.launch ? lnSetup(P, m, M, sc, homeP, homeQ, F0, Y, floorY) : null; if (LN && fx.iceOn) iceSet(false);
+  const L = LN ? LN.L : M.len * sc * fx.wkPreSize, sim2 = P.duo ? ckSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : null, S = sim2 ? sim2.A : LN ? LN.S : P.stay ? Array.from({ length: 101 }, (_, i) => ({ p: new THREE.Vector3(), f: F0.clone(), nf: F0.clone(), nu: Y.clone(), t: i / 10, g: 0, ab: 0, body: false })) : fx.wkPre === 'vclimb' ? vcSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : wkFlightSim(P, F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1);
   // 見せ場（または滑走の始め・止まる所）が、今の場所に来るようにずらす
   const cw = M.c.clone().multiplyScalar(sc).applyQuaternion(homeQ).add(homeP), T = S[S.length - 1].t; let k = 0; while (k < S.length - 1 && S[k].t < P.key * T) k++; if (P.low) k = 0; if (S.k0 != null) k = S.k0;
   const off = cw.clone().sub(S[k].p), loc = new THREE.Matrix4(), wm = new THREE.Matrix4(), Li = wkBasis(M.fwd, new THREE.Vector3(0, 1, 0), loc).clone().transpose();
   const bb = new THREE.Box3();
   for (const q of S) { q.p.add(off); q.q = new THREE.Quaternion().setFromRotationMatrix(wkBasis(q.nf, q.nu, wm).multiply(Li)); bb.expandByPoint(q.p); }
-  if (P.stay) for (const q of S) q.q.copy(homeQ);
+  if (P.stay) for (const q of S) q.q.copy(homeQ); if (LN) LN.fix(bb);
   for (let i = 1; i < S.length; i++) if (S[i].q.dot(S[i - 1].q) < 0) S[i].q.set(-S[i].q.x, -S[i].q.y, -S[i].q.z, -S[i].q.w);
   const R = M.rad * sc;
-  walk.flight = { m, S, T, L: M.len * sc, homeP, homeQ, cl: M.c.clone().multiplyScalar(sc), R, F0, Y, box: bb, kp: S[k].p.clone(), lastP: null, id: fx.wkPre, floorY, ck: FL && FL.id === fx.wkPre ? FL.ck : null, ckAz: FL ? FL.ckAz : 0, ckEl: FL ? FL.ckEl : 0 };
+  walk.flight = { ln: LN, m, S, T, L: LN ? LN.L : M.len * sc, homeP, homeQ, cl: M.c.clone().multiplyScalar(sc), R, F0, Y, box: bb, kp: S[k].p.clone(), lastP: null, id: fx.wkPre, floorY, ck: FL && FL.id === fx.wkPre ? FL.ck : null, ckAz: FL ? FL.ckAz : 0, ckEl: FL ? FL.ckEl : 0 };
   if (wing) {
     const V = wing.pivot, hp = V.position.clone(), hq = V.quaternion.clone(); let W = wkModelFrame(wing), s2 = new THREE.Vector3().setFromMatrixScale(V.matrixWorld).x;
     if (fx.ckFit && Math.abs(W.len * s2 / (M.len * sc) - 1) > 0.02) { V.scale.multiplyScalar(M.len * sc / (W.len * s2)); V.updateMatrixWorld(true); s2 = new THREE.Vector3().setFromMatrixScale(V.matrixWorld).x; }   // 2機の全長をそろえる
@@ -19586,7 +19621,7 @@ function wkPreApply(quiet) {
   walk.m = m; walk.mode = 'air'; walk.U = Y.clone(); walk.s = Math.max(0.05, R); walk.prev = null; walk.paused = false; walk.ctlHidden = false; walk.u = 0; walk.dir = 1; walk.rigToast = false;
   walk.pts = [S[0].p.clone(), S[S.length - 1].p.clone()]; walk.homeP = homeP.clone(); walk.baseQ = S[0].q.clone();
   // 時間: 見た目の速さが、1秒に全長の約3倍になるように
-  fx.wkTime = THREE.MathUtils.clamp(Math.round(T * fx.wkPreSize / (P.spd || 3.2) * 2) / 2, 2, 60); fx.wkEase = 'const'; if (fx.wkEnd === 'back') fx.wkEnd = 'stop'; saveFX();
+  fx.wkTime = LN ? T : THREE.MathUtils.clamp(Math.round(T * fx.wkPreSize / (P.spd || 3.2) * 2) / 2, 2, 60); fx.wkEase = 'const'; if (fx.wkEnd === 'back') fx.wkEnd = 'stop'; saveFX();
   wkDraw(); wkRewind(); refreshFXPanel();
   if (!quiet) toast(`「${P.name}」の道を置きました（黄色の線）。▶ で動きます`, 2200);
   return true;
@@ -20242,7 +20277,7 @@ function vkWant() {
 }
 function updateCone(dt) {
   if (fx.vkOn && fx.vkWhen === 'time') vkTimeUI(true);
-  const main = fx.vkOn ? vpTarget() : null, duo = walk.flight && walk.flight.duo && models.includes(walk.flight.duo.m) ? walk.flight.duo.m : null;
+  const main = fx.vkOn && !lnFL() ? vpTarget() : null, duo = walk.flight && walk.flight.duo && models.includes(walk.flight.duo.m) ? walk.flight.duo.m : null;
   for (const m of models) {
     const use = !!main && (m === main || m === duo) && m.pivot.visible; let V = m.vcone; if (!use) { if (V) { V.k = 0; V.mesh.visible = false; } m.vkWing = 0; continue; }
     let w = vkWant(); if (!walk.run && walk.paused && V && fx.vkWhen === 'pass') w = V.k;
@@ -20398,6 +20433,240 @@ function updateIce() {
     if (!ice.S || w / ice.S > 1.5 || w / ice.S < 0.62) ice.S = w; v.uB.value = ice.S; v.uB2.value = ice.S * 0.45; v.uC.value.copy(T); v.uC2.value.set(e[12] - e[8] * D * 0.33, e[13] - e[9] * D * 0.33, e[14] - e[10] * D * 0.33);
   };
 }
+
+// ---------- 🚀 ロケット打ち上げ ----------
+// 炎も煙も、離床からの秒数 tm（負=カウントダウン中）だけで決まる。途中で止めても、書き出しても同じ絵になる
+// 時間割: Falcon 9 は離床の約3秒前に点火。サターンVは8.9秒前に始動の合図→約6秒前から順に点火→押さえたまま全力になってから離床し、塔を抜けるまで約12秒
+const LN_T = {
+  f9: { ig: -3, full: -1.6, a: 0.046, len: 1.35, dark: 0, ice: 0.25, soot: 0.35, real: 70, ev: [[-10, '最終カウントダウン'], [-3, 'エンジン点火'], [0, 'LIFTOFF'], ['clear', '発射塔を通過']] },
+  sat: { ig: -6.4, full: -1.8, a: 0.0150, len: 1.7, dark: 1, ice: 1, soot: 0.6, real: 110, ev: [[-10, '最終カウントダウン'], [-8.9, 'IGNITION SEQUENCE START'], [-1.6, '全エンジン 全力'], [0, 'LIFTOFF'], ['clear', '発射塔を通過']] },
+};
+const LN_TOD = {
+  day: { name: '☀️ 昼', el: 38, az: 40, key: 3.0, col: '#fff3e2', st: { stFill: 0.75, stFillC: '#cfe2ff', stEnv: 0.75, stRim: 0.3, stRimC: '#ffffff' }, c1: '#2a63b0', c2: '#b4d0e6', amb: 0.62, sun: 0.62 },
+  dawn: { name: '🌅 朝焼け', el: 5, az: 62, key: 2.3, col: '#ffb27a', st: { stFill: 0.5, stFillC: '#a9b8e0', stEnv: 0.45, stRim: 0.5, stRimC: '#ffc08a' }, c1: '#33538f', c2: '#e6a27c', amb: 0.40, sun: 0.52 },
+  night: { name: '🌙 夜', el: 30, az: -40, key: 0.38, col: '#a9c0ff', st: { stFill: 0.20, stFillC: '#8aa4dc', stEnv: 0.14, stRim: 0.3, stRimC: '#cfdcff' }, c1: '#050a18', c2: '#131d33', amb: 0.055, sun: 0.045 },
+};
+const ln = { sky: null, cl: null, pl: null, ice: null, txt: null, pad: null, light: null, key: '', prev: null, snd: null, clear: 7, busy: false };
+const lnSS = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+function lnFL() { const FL = walk.flight; return FL && FL.ln && models.includes(FL.m) ? FL : null; }
+function lnTm() { const FL = lnFL(); return FL ? Math.min(1, Math.max(0, walk.u)) * FL.T - FL.ln.count : null; }
+function lnPow(P, t) { return t < P.ig ? 0 : P === LN_T.sat ? 0.30 * lnSS(P.ig, P.ig + 0.8, t) + 0.70 * lnSS(P.ig + 1.2, P.full, t) : lnSS(P.ig, P.full, t); }
+// 軌道: ゆっくり離れて、だんだん速くなり、塔を抜けてから進む方向へ傾いていく
+function lnSetup(P, m, M, sc, homeP, homeQ, F0, Y, floorY) {
+  const K = LN_T[P.launch], fr = abFrame(m), dims = [[fr.Hm, new THREE.Vector3(0, 1, 0)], [fr.Lm, fr.fwd.clone()], [fr.Wm, fr.side.clone()]].sort((a, b) => b[0] - a[0]), L = dims[0][0] * sc, r = THREE.MathUtils.clamp(dims[2][0] * sc / 2, 0.022 * L, 0.075 * L);
+  let nose = dims[0][1].clone().applyQuaternion(homeQ); const st = fx.lnStand; if (st === 'up') nose = Y.clone(); else if (Math.abs(nose.dot(Y)) > 0.7) nose.multiplyScalar(Math.sign(nose.dot(Y)));
+  const q0 = new THREE.Quaternion().setFromUnitVectors(nose, Y).multiply(homeQ); if (st === 'flip') q0.premultiply(new THREE.Quaternion().setFromAxisAngle(F0, Math.PI));
+  const R = new THREE.Vector3().crossVectors(Y, F0).normalize().multiplyScalar(fx.wkPreSide === 'l' ? -1 : 1), cw = M.c.clone().multiplyScalar(sc).applyQuaternion(homeQ).add(homeP), padH = fx.lnPad ? 0.13 : 0.02;
+  const G = cw.clone().addScaledVector(Y, -cw.dot(Y)).addScaledVector(Y, floorY), c0 = G.clone().addScaledVector(Y, (padH + 0.5) * L), count = fx.lnCount, fly = fx.lnFly, dt = 0.1, S = [];
+  let h = 0, x = 0, v = 0, clear = null; const N = Math.round((count + fly) / dt);
+  for (let i = 0; i <= N; i++) {
+    const t = i * dt - count, th = 26 * Math.PI / 180 * lnSS(P.launch === 'sat' ? 12 : 8, 46, t); if (t > 0) { v += K.a * fx.lnSpd * fx.lnSpd * (1 + t / 26) * lnSS(-0.2, 0.6, t) * dt; h += v * Math.cos(th) * dt; x += v * Math.sin(th) * dt; } if (clear == null && h > 1.05) clear = t;
+    const up = Y.clone().multiplyScalar(Math.cos(th)).addScaledVector(R, Math.sin(th)); S.push({ p: new THREE.Vector3(), f: up, nf: F0.clone(), nu: Y.clone(), t: i * dt, g: 0, ab: 0, body: false, h, x, v, up, wp: c0.clone().addScaledVector(Y, h * L).addScaledVector(R, x * L), wq: new THREE.Quaternion().setFromUnitVectors(Y, up).multiply(q0) });
+  }
+  return { K, type: P.launch, L, r, R, F: F0.clone(), Y: Y.clone(), G, padH, count, fly, S, clear: clear ?? fly, fix(bb) { bb.makeEmpty(); for (const q of S) { q.p.copy(q.wp); q.q.copy(q.wq); bb.expandByPoint(q.p); } } };
+}
+function lnAt(W, t) { const S = W.S, x = THREE.MathUtils.clamp((t + W.count) / 0.1, 0, S.length - 1), i = Math.min(S.length - 2, Math.floor(x)), f = x - i, a = S[i], b = S[i + 1]; return { h: a.h + (b.h - a.h) * f, x: a.x + (b.x - a.x) * f, v: a.v + (b.v - a.v) * f, up: a.up }; }
+// ---- 描くもの ----
+const LN_GL = `float h1(float x){ return fract(sin(x * 127.1) * 43758.5453); }
+  vec3 fire(float k){ return mix(mix(vec3(0.42, 0.075, 0.012), vec3(1.0, 0.30, 0.045), smoothstep(0.0, 0.36, k)), vec3(1.0, 0.78, 0.42), smoothstep(0.4, 1.0, k)); }`;
+function lnInit() {
+  const q4 = N => { const g = new THREE.InstancedBufferGeometry(); g.instanceCount = N; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); g.setAttribute('corner', new THREE.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
+  const add = (g, mat, ro) => { const M = new THREE.Mesh(g, mat); M.userData.stAdd = true; M.frustumCulled = false; M.renderOrder = ro; M.raycast = () => {}; M.castShadow = M.receiveShadow = false; M.visible = false; scene.add(M); return M; };
+  const pm = { transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
+  if (!smoke.noise) smoke.noise = smNoiseTex(); const V3 = () => ({ value: new THREE.Vector3() }), F = v => ({ value: v });
+  // 空と地面（岬の発射場）
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('corner', new THREE.BufferAttribute(new Float32Array([-1, -1, 3, -1, -1, 3]), 2));
+  ln.sky = add(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: true, toneMapped: false, uniforms: { uS: V3(), uSc: { value: new THREE.Color() }, uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uCam: V3(), uR: V3(), uF: V3(), uAlt: F(0), uNi: F(0), uFl: F(0), uFh: F(0), uT: F(0), uLand: F(1), uAm: F(0.6) },
+    vertexShader: `attribute vec2 corner; varying vec3 vD; void main(){ if (projectionMatrix[3][3] > 0.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vD = vec3(0.0); return; } vec3 v = vec3((corner.x + projectionMatrix[2][0]) / projectionMatrix[0][0], (corner.y + projectionMatrix[2][1]) / projectionMatrix[1][1], -1.0); vD = transpose(mat3(viewMatrix)) * v; gl_Position = vec4(corner, 1.0, 1.0); }`,
+    fragmentShader: `uniform vec3 uS, uSc, uC1, uC2, uCam, uR, uF; uniform float uAlt, uNi, uFl, uFh, uT, uLand, uAm; varying vec3 vD;
+      float h2(vec2 p){ p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+      float fb(vec2 p, float w){ float s = 0.0, a = 0.5, n = 0.0; for (int i = 0; i < 6; i++) { float k = a * (1.0 - smoothstep(0.25, 0.8, w)); s += n2(p) * k + 0.5 * (a - k); n += a; a *= 0.55; p = p * 2.13 + 7.1; w *= 2.13; } return s / n; }
+      void main(){
+        vec3 d = normalize(vD); float px = max(1e-4, fwidth(d.y)), h = max(0.0, d.y), mu = max(0.0, dot(d, uS));
+        vec3 sky = mix(uC2, mix(uC1, uC1 * 0.22, uAlt), 1.0 - exp(-h * mix(4.2, 7.0, uAlt))); sky += uSc * (0.30 * pow(mu, 9.0) * (1.0 - uNi) * exp(-h * 1.5) + 0.35 * pow(mu, 220.0) * (1.0 - uNi)) + uSc * smoothstep(0.99994, 0.99997, mu) * 6.0 * (1.0 - uNi);
+        if (uNi > 0.5) { vec2 sp = vec2(atan(d.x, d.z), d.y) * 90.0, c = floor(sp); float q = h2(c); if (q > 0.86) { vec2 o = vec2(h2(c + 3.0), h2(c + 5.0)) * 0.7 + 0.15 - fract(sp); float s0 = max(0.05, px * 90.0 * 0.9); sky += vec3(0.85, 0.92, 1.0) * exp(-dot(o, o) / (s0 * s0)) * (q - 0.86) * 5.0 * smoothstep(0.02, 0.15, d.y); } }
+        if (d.y > 0.015) { vec2 cp = (d.xz / d.y) * 26.0 + uCam.xz; float w = fwidth(cp.x) + fwidth(cp.y), n = fb(cp * 0.030 + 2.0, w * 0.03), k = smoothstep(0.52, 0.80, n) * smoothstep(0.015, 0.10, d.y) * 0.75 * (1.0 - 0.6 * uAlt); sky = mix(sky, mix(uC2, uSc, 0.35) * mix(0.10, 1.05, 1.0 - uNi) * (0.75 + 0.5 * n), k); }
+        vec3 col = sky;
+        if (uLand > 0.5) { float gm = 1.0 - smoothstep(-px, px, d.y);
+          if (gm > 0.0) { float dy = max(0.0004, -d.y); vec2 g = uCam.xz + d.xz / dy * uCam.y; vec2 q = vec2(dot(g, uR.xz), dot(g, uF.xz)); float w = fwidth(q.x) + fwidth(q.y), rr = length(q), ds = uCam.y / dy;
+            float n = fb(q * 0.45, w * 0.45), n3 = fb(q * 3.1 + 5.0, w * 3.1), wt = smoothstep(0.545, 0.565, fb(q * 0.16 + 11.0, w * 0.16)) * smoothstep(3.6, 5.0, rr);
+            vec3 grass = mix(vec3(0.060, 0.085, 0.030), vec3(0.17, 0.17, 0.075), n) * (0.75 + 0.6 * n3), con = vec3(0.36, 0.35, 0.33) * (0.80 + 0.35 * n3), c;
+            float ro = max(1.0 - smoothstep(1.55, 1.62 + w, rr), (1.0 - smoothstep(0.26, 0.30 + w, abs(q.x))) * step(0.0, -q.y) * 0.9); ro = max(ro, (1.0 - smoothstep(0.16, 0.19 + w, abs(q.y - 0.3))) * step(abs(q.x), 30.0) * 0.75);
+            c = mix(grass, con, ro); c = mix(c, con * 0.35, (1.0 - smoothstep(0.17, 0.20 + w, abs(q.y))) * step(abs(q.x), 1.25) * 0.8);   /* 炎を逃がす溝 */
+            float co = q.x + 5.0 * (n2(q.yy * 0.07) - 0.5) - 17.0, sea = smoothstep(-0.15, 0.15 + w, co); c = mix(c, vec3(0.52, 0.46, 0.34), smoothstep(-0.9, -0.5, co)); wt = max(wt * (1.0 - ro), sea);
+            float lit = uAm + 0.55 * (1.0 - uNi) * max(0.15, uS.y + 0.25); vec3 lc = c * mix(vec3(1.0), uSc, 0.4) * lit * 1.5, wc = mix(uC1 * 0.35, uC2, 0.35 + 0.35 * exp(-dy * 5.0)) * (0.85 + 0.25 * n2(q * vec2(3.0, 9.0) + uT * 0.4)); vec3 hv = normalize(uS - d); wc += uSc * pow(max(0.0, hv.y), 260.0) * 0.8 * (1.0 - uNi);
+            c = mix(lc, wc, wt); c += (0.2 + con * ro) * uNi * vec3(1.0, 0.80, 0.55) * 0.55 * exp(-rr * rr * 0.5);
+            float fd = length(vec3(q, uFh)); c += (c + 0.05 + 0.10 * ro) * vec3(1.0, 0.45, 0.14) * uFl * (3.0 / (0.6 + fd * fd)); c += wt * vec3(1.0, 0.45, 0.14) * uFl * 0.5 * exp(-abs(dot(normalize(d.xz), normalize(uCam.xz + 1e-4)) + 1.0) * 400.0) * smoothstep(0.0, 6.0, rr);
+            if (uNi > 0.5) { vec2 lp = q * 1.1, li = floor(lp); float lq = h2(li + 9.0); vec2 lo = fract(lp) - 0.5; if (lq > 0.93 && rr > 2.5 && wt < 0.5) c += vec3(1.0, 0.72, 0.4) * exp(-dot(lo, lo) / max(0.0006, w * w * 0.5)) * 0.9; }
+            c = mix(c, sky, 1.0 - exp(-ds * 0.012)); col = mix(col, c, gm); } }
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+      }` }), -900);
+  // 煙（発射台の水蒸気と煙・通り道の煙・液体酸素の白い息）
+  const NC = 5200, gc = q4(0); for (const k of ['aA', 'aB', 'aC', 'aD']) gc.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(NC * 4), 4));
+  ln.cl = add(gc, new THREE.ShaderMaterial(Object.assign({}, pm, { uniforms: { uTm: F(0), uL: F(1), uB: V3(), uX: V3(), uY: V3(), uZ: V3(), uSun: V3(), uSc: { value: new THREE.Color() }, uAc: { value: new THREE.Color() }, uAm: F(0.6), uSu: F(0.6), uNz: V3(), uFl: F(0), uDn: F(1), uSz: F(1), uN: { value: smoke.noise } },
+    vertexShader: `attribute vec2 corner; attribute vec4 aA, aB, aC, aD; uniform float uTm, uL, uFl, uDn, uSz; uniform vec3 uB, uX, uY, uZ, uSun, uNz; varying vec2 vP, vS; varying float vA, vG, vH, vT, vY, vR; varying vec3 vL, vN; varying vec3 vW;
+      void main(){
+        float age = uTm - aA.w; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vA = vG = vH = vT = vY = vR = 0.0; vP = corner; vS = corner; vL = vN = vW = vec3(0.0); if (age <= 0.0 || age > aD.z || aD.z <= 0.0) return;
+        float sd = aC.w, e = 1.0 - exp(-age / aB.w), rad = (aC.x + (aC.y - aC.x) * (1.0 - exp(-age / (aB.w * 1.25))) + 0.006 * age * step(0.05, aC.y)) * (0.7 + 0.6 * fract(sd * 7.13)) * mix(1.0, uSz, step(0.1, aC.y));
+        vec3 l = aA.xyz + aB.xyz * e; l += 0.10 * min(1.0, age * 0.3) * vec3(sin(l.y * 3.0 + l.z * 2.0 + age * 0.4), 0.6 * sin(l.x * 2.6 + age * 0.35 + 1.7), sin(l.x * 2.2 + l.y * 2.4 - age * 0.3 + 4.1)) * smoothstep(0.05, 0.3, aC.y); l.x += 0.012 * age * step(0.05, aC.y);
+        l.y = max(l.y, rad * 0.42); vec3 c = uB + (uX * l.x + uY * l.y + uZ * l.z) * uL; float r = sd * 6.2831 + age * (fract(sd * 3.7) - 0.5) * 0.35, C = cos(r), S = sin(r);
+        vec4 mv = viewMatrix * vec4(c, 1.0); vec2 o = vec2(corner.x * C - corner.y * S, corner.x * S + corner.y * C); mv.xy += o * rad * uL * 1.35; if (mv.z > -0.02 * uL) return; gl_Position = projectionMatrix * mv;
+        vec3 wo = transpose(mat3(viewMatrix)) * vec3(o * rad * 1.35, 0.0); vY = l.y + dot(wo, uY); vR = rad; vS = corner * 0.30 + vec2(fract(sd * 17.31), fract(sd * 5.77)) + age * 0.004; vL = normalize((viewMatrix * vec4(uSun, 0.0)).xyz); vN = (viewMatrix * vec4(uY, 0.0)).xyz;
+        vec3 dl = (l - uNz) ; float dd = length(dl); vG = uFl * (1.3 * exp(-dd * dd * 4.0) + 0.30 * exp(-dd * 1.5)); vW = normalize((viewMatrix * vec4(-(uX * dl.x + uY * dl.y + uZ * dl.z), 0.0)).xyz + 1e-4); vH = aD.y * exp(-age * 2.4); vT = aD.x * exp(-age * 0.10);
+        float nr = smoothstep(0.10, 0.95, -mv.z / uL - rad * 0.6); vA = aC.z * uDn * smoothstep(0.0, 0.10 + 0.25 * step(aC.y, 0.1), age) * (1.0 - smoothstep(0.55, 1.0, age / aD.z)) * nr;
+      }`,
+    fragmentShader: `uniform sampler2D uN; uniform vec3 uSc, uAc; uniform float uAm, uSu; varying vec2 vP, vS; varying float vA, vG, vH, vT, vY, vR; varying vec3 vL, vN, vW; ${LN_GL}
+      void main(){
+        float r = length(vP); if (r > 1.0) discard; float n = texture2D(uN, vS).r, m = texture2D(uN, vS * 2.4 + 0.31).r, f = n * 0.62 + m * 0.38; float a = min(0.97, vA * (1.0 - smoothstep(0.22, 0.98, r + (f - 0.5) * 1.15))) * (1.0 - smoothstep(0.72, 1.0, r)) * smoothstep(-0.02, 0.10 + 0.25 * vR, vY); if (a < 0.004) discard;
+        vec3 N = normalize(vec3(vP + (vec2(n, m) - 0.5) * 1.5, sqrt(max(0.06, 1.0 - r * r)))); float l = smoothstep(-0.55, 0.95, dot(N, vL)), up = 0.5 + 0.5 * dot(N, vN), gl = smoothstep(-0.7, 0.9, dot(N, vW));
+        vec3 alb = mix(vec3(0.93, 0.94, 0.96), vec3(0.42, 0.33, 0.27), clamp(vT, 0.0, 1.0)); vec3 c = alb * (uAc * uAm * (0.24 + 0.38 * up) * (0.40 + 0.95 * f) + uSc * uSu * l * l * 0.52) * mix(0.55, 1.0, smoothstep(0.0, 0.55, vY)) * mix(0.72, 1.08, f) + alb * vec3(1.0, 0.40, 0.10) * vG * (0.25 + 1.1 * gl) * 0.80;
+        float hk = clamp(vH * (0.55 + 0.9 * f), 0.0, 1.0); c += fire(hk) * smoothstep(0.02, 0.35, hk) * 1.7;
+        gl_FragColor = vec4(c * a, a);
+        #include <colorspace_fragment>
+      }` })), 9);
+  // 噴射炎
+  const NP = 3000, gp = q4(NP); gp.setAttribute('aS', new THREE.InstancedBufferAttribute(Float32Array.from({ length: NP * 4 }, () => Math.random()), 4));
+  ln.pl = add(gp, new THREE.ShaderMaterial(Object.assign({}, pm, { uniforms: { uT: F(0), uL: F(1), uRn: F(0.05), uNz: V3(), uD: V3(), uX: V3(), uZ: V3(), uY: V3(), uLen: F(1.3), uCl: F(1), uPw: F(0), uDk: F(0), uGr: F(0), uNh: F(1), uN: { value: smoke.noise } },
+    vertexShader: `attribute vec2 corner; attribute vec4 aS; uniform float uT, uL, uRn, uLen, uCl, uPw, uDk, uNh; uniform vec3 uNz, uD, uX, uZ, uY; varying vec2 vP, vS; varying float vK, vA, vI, vO, vY; ${LN_GL}
+      void main(){
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vP = corner; vK = vA = vI = vO = vY = 0.0; vS = corner; if (uPw < 0.01) return;
+        float s = fract(aS.x + uT * (0.9 + 0.5 * aS.y) * 1.35 / max(0.7, uLen)), cy = floor(aS.x + uT * (0.9 + 0.5 * aS.y) * 1.35 / max(0.7, uLen)), j = h1(cy + aS.z * 91.0), j2 = h1(cy * 1.7 + aS.w * 57.0);
+        float Ln = uLen * (0.25 + 0.75 * uPw), d = s * Ln, fl = 1.0 + 0.10 * sin(uT * 31.0 + aS.x * 5.0) + 0.07 * sin(uT * 53.0); d *= fl; float ph = j * 6.2831, q = sqrt(j2), w = uRn * (0.60 + 0.55 * smoothstep(0.0, 0.30, s) + 1.25 * s), over = max(0.0, d - uCl); vec3 e1 = normalize(cross(uD, uZ)), e2 = cross(uD, e1);
+        vec3 c = uNz + uL * (uD * min(d, uCl) + (e1 * cos(ph) + e2 * sin(ph)) * q * w * 0.80);
+        if (over > 0.0) { float sg = cos(ph) < 0.0 ? -1.0 : 1.0; vec3 lt = normalize(uX * sg * (0.75 + 0.35 * j2) + uZ * sin(ph) * 0.55); float tb = h1(aS.w * 33.0 + cy), oo = over * (0.45 + 0.75 * tb); c += uL * (lt * oo + uY * (0.02 + 0.30 * oo * oo * j2 + 0.10 * oo * sin(uT * 9.0 + aS.z * 30.0))); w = w * 0.75 + oo * 0.16 * (0.4 + aS.y); }
+        float rad = w * (0.50 + 0.45 * aS.z) * (1.0 + 0.5 * s); vec4 mv = viewMatrix * vec4(c, 1.0); vec2 ax = (viewMatrix * vec4(uD, 0.0)).xy; float al = length(ax); ax = al > 0.05 ? ax / al : vec2(0.0, 1.0); float st = over > 0.0 ? 1.0 : 1.0 + 1.1 * al; mv.xy += (corner.x * vec2(-ax.y, ax.x) + corner.y * ax * st) * rad * uL; vY = uNh + dot(c - uNz, uY) / uL + dot(transpose(mat3(viewMatrix)) * vec3((corner.x * vec2(-ax.y, ax.x) + corner.y * ax * st) * rad, 0.0), uY); if (mv.z > -0.01 * uL) return; gl_Position = projectionMatrix * mv;
+        vS = corner * 0.33 + aS.zw * 7.0 + vec2(0.0, -uT * 0.7); float edge = q; vK = clamp(1.12 - 0.85 * s - 0.55 * edge * edge - 0.08 * step(0.001, over), 0.0, 1.0); vA = uPw * smoothstep(0.0, 0.03, s) * (1.0 - smoothstep(0.70, 1.0, s)) * mix(0.85, 0.42, s); vI = mix(3.4, 1.15, smoothstep(0.0, 0.75, s)) * (1.0 - 0.35 * edge) * (0.7 + 0.6 * h1(floor(uT * 24.0) + aS.y * 40.0));
+        vO = uDk * (1.0 - smoothstep(0.05, 0.20, s + 0.05 * j)) * smoothstep(0.35, 0.75, edge);
+      }`,
+    fragmentShader: `uniform sampler2D uN; uniform float uGr; varying vec2 vP, vS; varying float vK, vA, vI, vO, vY; ${LN_GL}
+      void main(){ float r = length(vP); if (r > 1.0) discard; float n = texture2D(uN, vS).r; float a = vA * (1.0 - smoothstep(0.10, 0.98, r + (n - 0.5) * 1.25)) * (1.0 - smoothstep(0.75, 1.0, r)) * smoothstep(-0.01, 0.03, vY); if (a < 0.004) discard; vec3 c = fire(clamp(vK * (0.45 + 1.0 * n), 0.0, 1.0)) * vI * (0.45 + 1.1 * n); c = mix(c, vec3(0.30, 1.7, 0.45), uGr); c = mix(c, vec3(0.055, 0.030, 0.018), vO); float o = mix(0.42 + 0.35 * (1.0 - vK), 0.95, vO);
+        gl_FragColor = vec4(c * a * mix(0.40, 1.0, vO), a * o);
+        #include <colorspace_fragment>
+      }` })), 8);
+  // 剥がれ落ちる氷
+  const NI = 520, gi = q4(NI); gi.setAttribute('aS', new THREE.InstancedBufferAttribute(Float32Array.from({ length: NI * 4 }, () => Math.random()), 4)); gi.setAttribute('aE', new THREE.InstancedBufferAttribute(new Float32Array(NI * 4), 4));
+  ln.ice = add(gi, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { uTm: F(0), uL: F(1), uB: V3(), uX: V3(), uY: V3(), uZ: V3(), uR: F(0.05), uAm: F(0.6), uGa: F(0.14), uFl: F(0), uNz: V3() },
+    vertexShader: `attribute vec2 corner; attribute vec4 aS, aE; uniform float uTm, uL, uR, uGa, uAm, uFl; uniform vec3 uB, uX, uY, uZ, uNz; varying vec2 vP; varying vec3 vC; varying float vA;
+      void main(){ gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vP = corner; vA = 0.0; vC = vec3(0.0); float age = uTm - aE.w; if (aE.w > 90.0 || age < 0.0 || age > 5.0) return; float an = aS.x * 6.2831; vec3 l = aE.xyz + vec3(cos(an), 0.0, sin(an)) * (uR * 1.03 + 0.030 * age * (0.4 + aS.y)); l.y -= 0.5 * uGa * age * age * (0.7 + 0.3 * aS.z); if (l.y < 0.01) return;
+        vec4 mv = viewMatrix * vec4(uB + (uX * l.x + uY * l.y + uZ * l.z) * uL, 1.0); float t = age * (4.0 + 9.0 * aS.w) + aS.y * 9.0; mv.xy += vec2(corner.x * (0.3 + 0.7 * abs(cos(t))), corner.y) * mat2(cos(t * 0.6), sin(t * 0.6), -sin(t * 0.6), cos(t * 0.6)) * uL * (0.0022 + 0.0060 * pow(aS.z, 3.0)); gl_Position = projectionMatrix * mv; float dd = distance(l, uNz); vC = vec3(0.95, 0.97, 1.0) * (uAm * 1.5 + 0.03) * (0.6 + 0.4 * abs(sin(t))) + vec3(1.0, 0.5, 0.2) * uFl * exp(-dd * 2.0) * 1.6; vA = 0.92; }`,
+    fragmentShader: `varying vec2 vP; varying vec3 vC; varying float vA; void main(){ if (abs(vP.x) + abs(vP.y) * 0.7 > 1.05) discard; gl_FragColor = vec4(vC, vA);
+        #include <colorspace_fragment>
+      }` }), 10);
+  // 数字と中継の表示（書き出しの枠に合わせる）
+  const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720; ln.cv = cv; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter; ln.tx = tx;
+  const gt = new THREE.BufferGeometry(); gt.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); gt.setAttribute('corner', new THREE.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2)); gt.setIndex([0, 1, 2, 0, 2, 3]);
+  ln.txt = add(gt, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, toneMapped: false, uniforms: { uM: { value: tx }, uH: F(0.3), uA: F(1.78) }, vertexShader: `attribute vec2 corner; uniform float uH, uA; varying vec2 vU; void main(){ if (projectionMatrix[3][3] > 0.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; } float s = min(uA, 1.7778) ; vU = corner * 0.5 + 0.5; gl_Position = vec4(corner.x * uH * s * projectionMatrix[0][0], (corner.y * s / 1.7778 - (1.0 - s / 1.7778)) * uH * projectionMatrix[1][1], 0.0, 1.0); }`,
+    fragmentShader: `uniform sampler2D uM; varying vec2 vU; void main(){ vec4 c = texture2D(uM, vU); if (c.a < 0.004) discard; gl_FragColor = c;
+        #include <colorspace_fragment>
+      }` }), 3000);
+  ln.light = new THREE.PointLight(0xff8a3a, 0, 0, 2); scene.add(ln.light); lnPadMake();
+}
+// 発射台と塔（どのロケットにも合うように、全長を1とした寸法で作る）
+function lnPadMake() {
+  const G = new THREE.Group(); G.userData.stAdd = true; G.visible = false; const box = new THREE.BoxGeometry(1, 1, 1), up = new THREE.Vector3(0, 1, 0), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), A = [], B = [], dm = new THREE.Vector3();
+  const bar = (o, a, b, w) => { const p = new THREE.Vector3(...a), e = new THREE.Vector3(...b); dm.copy(e).sub(p); const l = dm.length(); q.setFromUnitVectors(up, dm.normalize()); o.push(new THREE.Matrix4().compose(p.add(e).multiplyScalar(0.5), q, new THREE.Vector3(w, l, w))); };
+  const bx = (o, c, z) => o.push(new THREE.Matrix4().compose(new THREE.Vector3(...c), new THREE.Quaternion(), new THREE.Vector3(...z)));
+  // 台: 真ん中が空いていて、炎が下と左右へ抜ける
+  for (const s of [-1, 1]) { bx(B, [s * 0.19, 0.112, 0], [0.18, 0.030, 0.46]); bx(B, [0, 0.112, s * 0.165], [0.21, 0.030, 0.13]); for (const z of [-1, 1]) bx(B, [s * 0.24, 0.05, z * 0.19], [0.05, 0.10, 0.05]); }
+  // 塔
+  const X = -0.30, W = 0.055, H = 1.22, n = 15; for (const a of [-1, 1]) for (const b of [-1, 1]) bar(A, [X + a * W, 0, b * W], [X + a * W, H, b * W], 0.0085);
+  for (let i = 0; i <= n; i++) { const y = H * i / n, y2 = H * (i + 1) / n; for (const a of [-1, 1]) { bar(A, [X - W, y, a * W], [X + W, y, a * W], 0.0050); bar(A, [X + a * W, y, -W], [X + a * W, y, W], 0.0050); if (i < n) { bar(A, [X - W, y, a * W], [X + W, y2, a * W], 0.0034); bar(A, [X + a * W, i % 2 ? y : y2, -W], [X + a * W, i % 2 ? y2 : y, W], 0.0034); } } if (i % 3 === 0) bx(A, [X, y, 0], [W * 2, 0.004, W * 2]); }
+  bar(A, [X, H, 0], [X, H + 0.17, 0], 0.005); for (const [x, z] of [[-1.05, -0.8], [1.0, -0.95], [0.15, -1.35]]) { bar(A, [x, 0, z], [x, 1.5, z], 0.010); bar(A, [x, 1.5, z], [x, 1.62, z], 0.004); }
+  const mk = (L, mat) => { const m = new THREE.InstancedMesh(box, mat, L.length); L.forEach((k, i) => m.setMatrixAt(i, k)); m.frustumCulled = false; m.raycast = () => {}; m.userData.stAdd = true; m.castShadow = m.receiveShadow = false; G.add(m); return m; };
+  mk(A, new THREE.MeshStandardMaterial({ color: 0x9a4a35, roughness: 0.7, metalness: 0.3 })); mk(B, new THREE.MeshStandardMaterial({ color: 0x8b8f94, roughness: 0.85, metalness: 0.1 }));
+  // 離床の直前に開く腕
+  ln.arms = [0.42, 0.68, 0.93].map(y => { const a = new THREE.Group(); a.position.set(X + W, 0.13 + y * 0.95, 0); const m = new THREE.Mesh(box, new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.6, metalness: 0.4 })); m.scale.set(0.2, 0.020, 0.024); m.position.x = 0.1; m.userData.stAdd = true; m.raycast = () => {}; a.add(m); G.add(a); return a; });
+  scene.add(G); ln.pad = G;
+}
+// 粒の予定表: いつ・どこから・どちらへ出るか
+function lnBuild(FL) {
+  const W = FL.ln, K = W.K, g = ln.cl.geometry, [A, B, C, D] = ['aA', 'aB', 'aC', 'aD'].map(k => g.attributes[k]), rnd = Math.random, NG = 2700, NT = 1900, NV = 260, tEnd = Math.min(W.fly, W.clear * 1.25 + 2), nz = W.padH; let i = 0; const put = (a, b, c, d) => { A.setXYZW(i, ...a); B.setXYZW(i, ...b); C.setXYZW(i, ...c); D.setXYZW(i, ...d); i++; };
+  const L1 = []; const zf = z => z > 0 ? z * 0.42 : z;   /* 正面（撮る側）へは、あまり押し寄せないようにする */
+  for (let k = 0; k < NG; k++) { let t; do t = K.ig + 0.15 + rnd() * (tEnd - K.ig); while (rnd() > (0.25 + 0.75 * lnPow(K, t)) * (1 - 0.75 * lnSS(0.5, 2.6, lnAt(W, t).h)) * (t < K.ig + 2.2 ? 1.6 : 1)); L1.push(t); } L1.sort((a, b) => a - b);
+  for (const t of L1) { const side = rnd() < 0.72, sg = rnd() < 0.5 ? -1 : 1, an = side ? (rnd() - 0.5) * 0.75 : rnd() * Math.PI * 2, dx = side ? sg * Math.cos(an) : Math.cos(an), dz = side ? Math.sin(an) : Math.sin(an) * (0.6 + 0.4 * rnd()), h = lnAt(W, t).h, D0 = (side ? 0.45 + 3.1 * Math.pow(rnd(), 0.9) : 0.35 + 0.9 * rnd()) * (0.55 + 0.45 * lnPow(K, t)), r1 = 0.07 + 0.15 * rnd() + 0.05 * D0 * rnd(), ph = 1 - 0.5 * lnSS(1, 2.6, h);
+    put([dx * 0.16, 0.04, dz * 0.12, t], [dx * D0 * (dz > 0.5 ? 0.8 : 1), (0.02 + 0.62 * rnd() * rnd() * lnSS(0.2, 1.6, D0)) * (side ? 1 : 0.5), zf(dz * D0), 1.1 + 1.5 * rnd()], [0.040, r1, 0.60 * ph, rnd()], [(t < K.ig + 1.8 ? 0.95 : 0.35) * (0.4 + 0.6 * rnd()) * (0.4 + K.soot), rnd() < 0.55 ? 1.25 : 0.35, 26 + 14 * rnd(), 0]); }
+  const hE = lnAt(W, W.fly).h, xs = []; for (let k = 0; k < NT; k++) { const hh = 0.25 + (hE - 0.25) * (k + rnd()) / NT; let a = 0, b = W.S.length - 1; while (b - a > 1) { const c = (a + b) >> 1; if (W.S[c].h < hh) a = c; else b = c; } xs.push(W.S[b].t - W.count - 0.1 * (W.S[b].h - hh) / Math.max(1e-5, W.S[b].h - W.S[a].h)); }
+  for (const t of xs) { const s = lnAt(W, t), u = s.up, ux = u.dot(W.R), uy = u.dot(W.Y), of = K.len * (0.55 + 0.45 * rnd()), jx = (rnd() - 0.5) * 0.07, jz = (rnd() - 0.5) * 0.07, py = nz + s.h - uy * of; if (py < 0.05) continue; put([s.x - ux * of + jx, py, jz, t + 0.12 + 0.1 * rnd()], [-ux * 0.35 + (rnd() - 0.5) * 0.30, -uy * 0.35 + (rnd() - 0.5) * 0.12, (rnd() - 0.5) * 0.30, 1.6 + rnd()], [0.055, 0.10 + 0.12 * rnd(), 0.30, rnd()], [0.25 + 0.35 * K.soot * rnd(), 0.55, 18 + 14 * rnd(), 1]); }
+  for (let k = 0; k < NV; k++) { const t = -W.count - 2 + rnd() * (W.count + 2.4), an = rnd() * 6.28, y = nz + [0.36, 0.66][k % 2] + 0.03 * (rnd() - 0.5), r = W.r / W.L; put([Math.cos(an) * r, y, Math.sin(an) * r, t], [Math.cos(an) * 0.05 + 0.07, -0.12 - 0.12 * rnd(), Math.sin(an) * 0.08, 1.6], [0.006, 0.045, 0.030, rnd()], [0, 0, 2.6, 2]); }
+  g.instanceCount = i; for (const a of [A, B, C, D]) a.needsUpdate = true;
+  const E = ln.ice.geometry.attributes.aE, n = E.count; for (let k = 0; k < n; k++) { if (rnd() > K.ice) { E.setXYZW(k, 0, 0, 0, 99); continue; } const t = K.ig + 0.3 + rnd() * (W.clear * 0.55 - K.ig), s = lnAt(W, t); E.setXYZW(k, s.x, nz + s.h + 0.22 + 0.68 * rnd(), 0, t); } E.needsUpdate = true;
+}
+function lnText(W, t) {
+  const g = ln.cv.getContext('2d'), WW = 1280, H = 720, K = W.K, big = fx.lnTxt === 'big' || fx.lnTxt === 'both', tv = fx.lnTxt === 'tv' || fx.lnTxt === 'both', n = Math.ceil(-t - 1e-4), s = lnAt(W, Math.max(0, t)), sec = Math.floor(Math.abs(t < 0 ? n : t));
+  let ev = ''; for (const [a, b] of K.ev) { const at = a === 'clear' ? W.clear : a; if (t >= at && t < at + 3) ev = b; }
+  const km = s.h * K.real / 1000, kmh = s.v * K.real * 3.6, key = [n, ev, t > 0 ? Math.round(t * 10) : 0, fx.lnTxt, Math.round((t % 1) * 12), t < 0].join(); if (key === ln.txK) return; ln.txK = key; g.clearRect(0, 0, WW, H); g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 14; const font = (w, z) => `${w} ${z}px "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif`;
+  if (big && t < 0 && n <= 10 && n >= 1) { const f = -t - (n - 1), z = 1 + 0.10 * f; g.save(); g.translate(WW * 0.83, H * 0.42); g.scale(z, z); g.globalAlpha = Math.min(1, 0.25 + 1.5 * f); g.textAlign = 'center'; g.fillStyle = n <= 3 ? '#ffb14a' : '#fff'; g.font = font(200, 230); g.fillText(String(n), 0, 80); g.restore(); }
+  if (big && t >= 0 && t < 3) { g.save(); g.globalAlpha = Math.min(1, t * 5) * Math.min(1, (3 - t) * 1.5); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = font(700, 92); if ('letterSpacing' in g) g.letterSpacing = '14px'; g.fillText('LIFTOFF', WW / 2, H * 0.24); g.restore(); }
+  if (tv) { g.save(); const y = H - 40; const gr = g.createLinearGradient(0, H - 150, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.shadowBlur = 0; g.fillStyle = gr; g.fillRect(0, H - 150, WW, 150); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = font(600, 50); if ('fontVariantNumeric' in g) g.fontVariantNumeric = 'tabular-nums'; g.fillText(`T${t < 0 ? '−' : '+'}00:${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`, WW / 2, y); g.font = font(500, 22); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(ev || (t < 0 ? 'カウントダウン' : '上昇中'), WW / 2, y - 58);
+    for (const [x, a, b, u] of [[170, '速度', Math.round(kmh).toLocaleString('en-US'), 'km/h'], [WW - 170, '高度', km.toFixed(1), 'km']]) { g.textAlign = 'center'; g.font = font(500, 19); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText(a, x, y - 46); g.fillStyle = '#fff'; g.font = font(600, 40); g.fillText(b, x - 24, y - 2); const w = g.measureText(b).width; g.textAlign = 'left'; g.font = font(500, 19); g.fillText(u, x - 24 + w / 2 + 8, y - 2); } g.restore(); }
+  ln.tx.needsUpdate = true;
+}
+// ---- 音: 秒読みの「ピッ」と、点火から続く轟音（低いうなり＋バリバリという破裂音） ----
+function lnBeep(k) { if (!fx.sfx || !(sndOffline || ensureAudio())) return; const t = actx.currentTime, out = sfxEvent(), o = actx.createOscillator(), z = k === 0; o.type = 'sine'; o.frequency.value = z ? 1480 : k <= 3 ? 1100 : 880; o.connect(envGain(t, 0.42 * fx.lnVol, 0.004, z ? 0.7 : 0.13)).connect(out); o.start(t); o.stop(t + 0.9); setTimeout(() => out.disconnect(), 1500); }
+function lnRoar(dur, ramp, fade) {
+  if (!fx.sfx || !(sndOffline || ensureAudio())) return null; const t = actx.currentTime, out = sfxEvent(), sr = actx.sampleRate, n = sr * 5;
+  if (!ln.crk || ln.crk.sampleRate !== sr) { ln.crk = actx.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const d = ln.crk.getChannelData(c); let e = 0, y = 0; for (let i = 0; i < n; i++) { if (Math.random() < 95 / sr) e = Math.max(e, Math.pow(Math.random(), 2.5) * 1.3); e *= 1 - 190 / sr; y += ((Math.random() * 2 - 1) * e - y) * 0.42; d[i] = y; } } }
+  const g = actx.createGain(), v = fx.lnVol; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.35 * v, t + Math.min(0.25, ramp)); g.gain.linearRampToValueAtTime(1.0 * v, t + Math.max(0.3, ramp)); g.gain.setValueAtTime(1.0 * v, t + Math.max(ramp, fade[0])); g.gain.linearRampToValueAtTime(0.42 * v, t + Math.max(ramp, fade[0]) + 0.05 + Math.max(0.1, dur - Math.max(ramp, fade[0]))); g.gain.setTargetAtTime(0, t + dur, 0.5); g.connect(out); const src = [];
+  const lay = (buf, rate, fl, gain) => { const s0 = actx.createBufferSource(); s0.buffer = buf; s0.loop = true; s0.playbackRate.value = rate; let o = s0; for (const f of fl) { o.connect(f); o = f; } const gg = actx.createGain(); gg.gain.value = gain; o.connect(gg); gg.connect(g); s0.start(t, Math.random() * 3); s0.stop(t + dur + 2.5); src.push(s0); };
+  lay(noiseBuf, 0.35, [filt('lowpass', 85, 0.9)], 2.6); lay(noiseBuf, 0.6, [filt('bandpass', 190, 0.6)], 1.0); lay(noiseBuf, 1, [filt('bandpass', 620, 0.5)], 0.20); lay(ln.crk, 0.8, [filt('lowpass', 1900, 0.5), filt('highpass', 90, 0.5)], 1.5); lay(ln.crk, 0.45, [filt('lowpass', 420, 0.7)], 1.7);
+  return { stop() { try { const n2 = actx.currentTime; g.gain.cancelScheduledValues(n2); g.gain.setTargetAtTime(0, n2, 0.08); src.forEach(q => q.stop(n2 + 0.5)); setTimeout(() => out.disconnect(), 900); } catch (e) {} } };
+}
+function lnSound(W, t) {
+  const run = walk.run && walk.dir > 0, p = ln.prev, sp = lnFL().T / wkDur(); ln.prev = run ? t : null; if (!fx.lnSnd || !fx.sfx || !run) { if (ln.snd) { ln.snd.stop(); ln.snd = null; } ln.on = false; return; }
+  if (p != null && t < p - 0.01) { if (ln.snd) ln.snd.stop(); ln.snd = null; ln.on = false; }
+  const a = Math.ceil(-t - 1e-6), b = p == null || t < p ? a + 1 : Math.ceil(-p - 1e-6); if (a < b && a >= 0 && a <= 10) lnBeep(a);
+  if (!ln.on && t >= W.K.ig) { ln.on = true; const left = (W.fly - t) / sp; if (left > 0.2) ln.snd = lnRoar(left, Math.max(0.15, (W.K.full - t) / sp), [Math.max(0.2, (W.clear - t) / sp)]); }
+}
+// ---- ライトと毎コマの更新 ----
+function lnSunDir(W) { const T = LN_TOD[fx.lnTod] || LN_TOD.day, D = Math.PI / 180, a = T.az * D, e = T.el * D; return W.F.clone().multiplyScalar(Math.cos(a)).addScaledVector(W.R, Math.sin(a)).multiplyScalar(Math.cos(e)).addScaledVector(W.Y, Math.sin(e)); }
+function lnLight(camAz) {
+  const FL = studio.on ? lnFL() : null; if (!FL) { if (fx.lnSav) { Object.assign(fx, fx.lnSav); fx.lnSav = null; ln.stT = null; saveFX(); refreshFXPanel(); } return; }
+  const T = LN_TOD[fx.lnTod] || LN_TOD.day; if (!fx.lnSav) { fx.lnSav = {}; for (const k of ICE_SAVK) fx.lnSav[k] = fx[k]; ln.stT = null; } if (ln.stT !== fx.lnTod) { ln.stT = fx.lnTod; Object.assign(fx, T.st); saveFX(); }
+  const S = lnSunDir(FL.ln); fx.stKeyAz = cwWrap((Math.atan2(S.x, S.z) - camAz) * 180 / Math.PI); fx.stKeyEl = T.el; fx.stKey = T.key; fx.stKeyC = T.col;
+}
+function updateLaunch() {
+  if (ln.near0 != null && !(lnFL() && walk.flight.ck && studio.on)) { camera.near = ln.near0; camera.far = ln.far0; ln.near0 = null; camera.updateProjectionMatrix(); }
+  const FL = lnFL(); if (!FL) { if (ln.sky && ln.active) { for (const k of ['sky', 'cl', 'pl', 'ice', 'txt', 'pad']) ln[k].visible = false; ln.light.intensity = 0; ln.active = false; ln.key = ''; if (ln.snd) ln.snd.stop(); ln.snd = null; } ln.prev = null; return; }
+  if (!ln.sky) lnInit(); const W = FL.ln, K = W.K; if (ln.W !== W) { ln.W = W; lnBuild(FL); ln.txK = ''; } ln.active = true;
+  const t = lnTm(), s = lnAt(W, t), L = W.L, T = LN_TOD[fx.lnTod] || LN_TOD.day, ni = fx.lnTod === 'night' ? 1 : 0, S = lnSunDir(W), pw = lnPow(K, t), now = (performance.now() / 1000) % 1000, fl = pw * (0.93 + 0.07 * Math.sin(now * 37) + 0.05 * Math.sin(now * 61)); FL.lnP = pw; lnSound(W, t);
+  const nzL = new THREE.Vector3(s.x + s.up.dot(W.R) * -0.5, W.padH + 0.5 + s.h - 0.5 * s.up.dot(W.Y), 0), wp = l => W.G.clone().addScaledVector(W.R, l.x * L).addScaledVector(W.Y, l.y * L).addScaledVector(W.F, l.z * L), nz = wp(nzL);
+  const sc = new THREE.Color(T.col), u = ln.sky.material.uniforms, vis = studio.on;
+  u.uS.value.copy(S); u.uSc.value.copy(sc); u.uC1.value.set(T.c1); u.uC2.value.set(T.c2); u.uR.value.copy(W.R); u.uF.value.copy(W.F); u.uAlt.value = 0.85 * lnSS(6, 60, s.h); u.uNi.value = ni; u.uFl.value = fl * (ni ? 0.5 : 0.35); u.uFh.value = nzL.y; u.uT.value = now; u.uLand.value = fx.lnLand === 'cape' ? 1 : 0; u.uAm.value = T.amb; ln.sky.visible = vis && fx.lnLand !== 'keep';
+  ln.sky.onBeforeRender = (r, sn, cam) => { const e = cam.matrixWorld.elements; u.uCam.value.set((e[12] - W.G.x) / L, Math.max(0.03, (e[13] - W.G.y) / L), (e[14] - W.G.z) / L); };
+  const c = ln.cl.material.uniforms; c.uTm.value = t; c.uL.value = L; c.uB.value.copy(W.G); c.uX.value.copy(W.R); c.uY.value.copy(W.Y); c.uZ.value.copy(W.F); c.uSun.value.copy(S); c.uSc.value.copy(sc); c.uAc.value.set(T.c2).lerp(new THREE.Color(1, 1, 1), ni ? 0.15 : 0.55); c.uAm.value = ni ? 0.35 : T.amb; c.uSu.value = T.sun; c.uNz.value.copy(nzL).addScaledVector(new THREE.Vector3(s.up.dot(W.R), s.up.dot(W.Y), 0), -Math.min(0.35, nzL.y * 0.6)); c.uFl.value = fl * (ni ? 1.0 : 0.72); c.uDn.value = Math.min(1.5, fx.lnSmoke); c.uSz.value = 0.75 + 0.25 * fx.lnSmoke; ln.cl.visible = fx.lnSmoke > 0.02;
+  const p = ln.pl.material.uniforms; p.uT.value = now; p.uL.value = L; p.uRn.value = W.r / L * 1.05 * Math.sqrt(fx.lnFire); p.uNz.value.copy(nz); p.uD.value.copy(s.up).negate(); p.uX.value.copy(W.R); p.uY.value.copy(W.Y); p.uZ.value.copy(W.F); p.uLen.value = K.len * fx.lnFire * (0.75 + 0.35 * lnSS(0, 6, s.h) + 0.35 * lnSS(6, 30, s.h)); p.uCl.value = Math.max(0.02, nzL.y - 0.03); p.uNh.value = nzL.y; p.uPw.value = pw; p.uDk.value = K.dark; p.uGr.value = W.type === 'f9' ? 0.7 * lnSS(K.ig, K.ig + 0.08, t) * (1 - lnSS(K.ig + 0.12, K.ig + 0.5, t)) : 0; ln.pl.visible = pw > 0.01;
+  const q = ln.ice.material.uniforms; q.uTm.value = t; q.uL.value = L; q.uB.value.copy(W.G); q.uX.value.copy(W.R); q.uY.value.copy(W.Y); q.uZ.value.copy(W.F); q.uR.value = W.r / L; q.uAm.value = ni ? 0.12 : T.amb; q.uFl.value = fl; q.uNz.value.copy(nzL); ln.ice.visible = t > K.ig && t < W.clear + 6;
+  ln.light.position.copy(nz).addScaledVector(s.up, -0.10 * L).addScaledVector(W.F, 0.08 * L); ln.light.intensity = fl * L * L * (ni ? 5.5 : 3.5) * fx.lnFire;
+  ln.pad.visible = fx.lnPad && vis; ln.pad.position.copy(W.G); ln.pad.scale.setScalar(L); ln.pad.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(W.R, W.Y, new THREE.Vector3().crossVectors(W.R, W.Y))); const op = lnSS(W.type === 'sat' ? -0.6 : -5, W.type === 'sat' ? 2.2 : -1.2, t); ln.arms.forEach((a, i) => { a.rotation.y = -op * (1.75 - i * 0.12); });
+  ln.txt.visible = fx.lnTxt !== 'none' && (walk.run || walk.paused || studio.exporting) && !(typeof stuQuadActive === 'function' && stuQuadActive()); if (ln.txt.visible) { lnText(W, t); ln.txt.onBeforeRender = (r, sn, cam) => { const ex = studio.exporting || !studio.on; ln.txt.material.uniforms.uH.value = Math.tan((ex ? cam.fov : studio.fovE || cam.fov) * Math.PI / 360); ln.txt.material.uniforms.uA.value = ex ? cam.aspect : stuExportAspect(); }; }
+}
+// ---- カメラ ----
+function lnPose(id, FL, a) {
+  const W = FL.ln, L = W.L, t = lnTm(), s = lnAt(W, t), c = a.p, slow = W.type === 'sat' ? 1.75 : 1, g = (x, y, z) => W.G.clone().addScaledVector(W.R, x * L).addScaledVector(W.Y, y * L).addScaledVector(W.F, z * L), mix = (p, q, k) => p.clone().lerp(q, k), pw = lnPow(W.K, t), h = s.h; let pos, aim, tn, sh = 0;
+  const fit = (E, p, m) => Math.tan(Math.asin(Math.min(0.9, E * L / Math.max(0.3 * L, p.distanceTo(m)))));
+  if (id === 'lauto') { const cut = [[-5, 'lfull'], [1.0 * slow, 'lpad'], [W.clear * 1.02, 'ltower'], [W.clear * 1.02 + 5, 'lheli'], [W.clear * 1.02 + 9, 'lsee']]; id = 'ltele'; for (const [x, v] of cut) if (t < Math.max(x, v === 'lfull' ? W.K.ig - 1.2 : -99)) { id = v; break; } }
+  if (id === 'lpad') { pos = g(0.62, 0.05, 1.05); aim = mix(g(0, 0.17, 0), c.clone().addScaledVector(a.up, -0.30 * L), lnSS(0.02, 0.5, h)); tn = fit(0.30 + 0.32 * lnSS(0.2, 2.5, h), pos, aim); sh = 1; }
+  else if (id === 'ltower') { pos = g(-0.34, 1.62, 0.62); aim = mix(g(0, 0.45, 0), c.clone().addScaledVector(W.Y, 0.05 * L), lnSS(0.05, 0.9, h)); tn = Math.min(0.62, Math.max(0.12, fit(0.60, pos, aim))); tn = 0.62 + (tn - 0.62) * lnSS(1.4, 3.5, h); sh = 0.8; }
+  else if (id === 'lheli') { const an = (32 + 1.4 * (t + W.count)) * Math.PI / 180, hy = 2.7 + 0.80 * h; pos = W.G.clone().addScaledVector(W.R, (s.x * 0.8 + Math.sin(an) * 3.6) * L).addScaledVector(W.Y, hy * L).addScaledVector(W.F, Math.cos(an) * 3.6 * L); aim = c.clone().addScaledVector(W.Y, -0.18 * L); tn = fit(0.95, pos, aim); }
+  else if (id === 'ltele') { pos = g(-11, 0.35, 44); aim = c.clone().addScaledVector(a.up, -0.32 * L); tn = fit(1.02, pos, aim); sh = 0.10; }
+  else if (id === 'lsee') { pos = g(-6.5, 0.10, 20); aim = g(0.35 * s.x, Math.max(4.4, 0.62 * h + 1.6), 0); tn = Math.max(0.255, fit(0.62 * h + 2.2, pos, aim)); }
+  else if (id === 'lbody') { pos = c.clone().addScaledVector(a.up, 0.20 * L).addScaledVector(W.F, W.r + 0.10 * L).addScaledVector(W.R, 0.05 * L); aim = c.clone().addScaledVector(a.up, -0.75 * L).addScaledVector(W.F, W.r + 0.16 * L); tn = 0.55; sh = 0.10; }
+  else { pos = g(0.9, 0.16, 6.2); aim = mix(g(0, 0.66, 0), c.clone().addScaledVector(W.Y, -0.05 * L), lnSS(0.15, 1.6, h)); tn = fit(0.92 + 0.5 * lnSS(0.3, 6, h), pos, aim); sh = 0.35; }
+  if (sh && fx.lnShake > 0 && pw > 0) { const k = sh * fx.lnShake * pw * 0.0055 * L / (1 + h * 0.8) * (id === 'ltele' ? 6 : 1), q = t * 1.0; aim = aim.clone().addScaledVector(W.R, k * (Math.sin(q * 71) + 0.7 * Math.sin(q * 113 + 1)) * 0.6).addScaledVector(W.Y, k * (Math.sin(q * 83 + 2) + 0.7 * Math.sin(q * 131 + 4)) * 0.6); }
+  return { pos, aim, tn };
+}
+// 見本のロケット（どの実機の写しでもない、自前の形）
+function lnSample() {
+  const G = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color: 0xf2f3f4, roughness: 0.42, metalness: 0.05 }), k = new THREE.MeshStandardMaterial({ color: 0x23272d, roughness: 0.6, metalness: 0.2 }), o = new THREE.MeshStandardMaterial({ color: 0xe06a2b, roughness: 0.5 }), mt = new THREE.MeshStandardMaterial({ color: 0x7d8288, roughness: 0.35, metalness: 0.9, side: THREE.DoubleSide }), cy = (a, b, h, y, m, n = 48) => { const q = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, n), m); q.position.y = y + h / 2; G.add(q); return q; };
+  cy(0.50, 0.50, 7.4, 0.55, w); cy(0.512, 0.512, 0.28, 2.6, k); cy(0.512, 0.512, 0.12, 5.4, o); cy(0.40, 0.50, 0.55, 7.95, k); cy(0.40, 0.40, 2.3, 8.5, w); cy(0.412, 0.412, 0.12, 9.6, o); cy(0.53, 0.40, 0.4, 10.8, w); cy(0.53, 0.53, 1.1, 11.2, w);
+  const pr = []; for (let i = 0; i <= 14; i++) { const x = i / 14; pr.push(new THREE.Vector2(0.53 * Math.sqrt(Math.max(0, 1 - x * x)) + 0.0005, 1.35 * x)); } const n = new THREE.Mesh(new THREE.LatheGeometry(pr, 48), w); n.position.y = 12.3; G.add(n); cy(0.50, 0.56, 0.5, 0.35, k);
+  for (let i = 0; i < 7; i++) { const a = i * Math.PI / 3, r = i === 6 ? 0 : 0.33, q = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.145, 0.38, 20, 1, true), mt); q.position.set(Math.cos(a) * r, 0.19, Math.sin(a) * r); G.add(q); }
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.55, -0.28); sh.lineTo(0.55, 0.12); sh.lineTo(0, 1.25); const q = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: false }), i % 2 ? o : w); const h = new THREE.Group(); q.position.set(0.48, 0.65, -0.025); h.add(q); h.rotation.y = a; G.add(h); }
+  pendingSrc = null; addModel(G, [], '見本のロケット'); return models[models.length - 1];
+}
+let lnApT = 0; function lnReapply() { clearTimeout(lnApT); lnApT = setTimeout(() => { if (lnFL() && !walk.run) { const u = walk.u, pa = walk.paused; wkPreApply(true); if (pa) { walk.u = u; walk.paused = true; wkFlightPlace(u); } } }, 250); }
 
 // ---------- 🛡 戦車の足回り（車輪を回す・履帯を流す・土煙・振動・排気） ----------
 // 部品が分かれていれば本当に動かす。1つにまとまったモデルでも、土煙と振動で走っている感じを出す
@@ -20658,10 +20927,10 @@ function sndProbe(t) {
   const o = { t }, info = m => { const b = new THREE.Box3(); boxOf(m, b); const c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3()).length() * 0.5 || 1, d = c.distanceTo(camera.position), q = c.project(camera); return { sz, d, x: q.z < 1 ? q.x : 0 }; };
   if (!fx.sfx) return o; const L = sndLens();
   const b = fx.abSnd ? abSndTarget() : null; if (b) o.e = Object.assign(info(b.m), { eng: b.A.eng, pow: b.A.pow, ab: b.A.mode === 'ab', L, fly: !!(walk.run && walk.m === b.m) });
-  if (fx.wkSndOn && fx.wkSnd !== 'none' && walk.run && walk.m && walk.m.pivot.visible) o.v = Object.assign(info(walk.m), { s: walk.s || 1, sp: walk.curSpeed || 0, L });
+  if (fx.wkSndOn && fx.wkSnd !== 'none' && !lnFL() && walk.run && walk.m && walk.m.pivot.visible) o.v = Object.assign(info(walk.m), { s: walk.s || 1, sp: walk.curSpeed || 0, L });
   return o;
 }
-function sndExpected(mode) { return !!(fx.sfx && (fx.abSnd && abSndTarget() || mode === 'walk' && fx.wkSndOn && fx.wkSnd !== 'none')); }
+function sndExpected(mode) { return !!(fx.sfx && (mode === 'walk' && lnFL() && fx.lnSnd || fx.abSnd && abSndTarget() || mode === 'walk' && fx.wkSndOn && fx.wkSnd !== 'none')); }
 async function sndRender(log, sec, sr) {
   const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OC || !log || !log.some(o => o.e || o.v)) return null;
   const n = Math.ceil(sec * sr), ctx = new OC(2, n, sr), cp = ctx.createDynamicsCompressor(), ms = ctx.createGain(); cp.threshold.value = -12; cp.ratio.value = 4; ms.gain.value = fx.sfxVol; ms.connect(cp); cp.connect(ctx.destination);
@@ -20710,7 +20979,7 @@ function sndWrap(f, hasOut) {
 tankSound = sndWrap(tankSound); msHitSound = sndWrap(msHitSound); msSound = sndWrap(msSound); burnSound = sndWrap(burnSound); sbSound = sndWrap(sbSound); sbClashSound = sndWrap(sbClashSound);
 pcChargeSound = sndWrap(pcChargeSound); pcFireSound = sndWrap(pcFireSound); pcZap = sndWrap(pcZap);
 beamChargeSound = sndWrap(beamChargeSound); beamFireSound = sndWrap(beamFireSound); beamSoundOff = sndWrap(beamSoundOff);
-playExplosion = sndWrap(playExplosion, true); playThunder = sndWrap(playThunder, true);
+lnBeep = sndWrap(lnBeep); lnRoar = sndWrap(lnRoar); playExplosion = sndWrap(playExplosion, true); playThunder = sndWrap(playThunder, true);
 async function sndRenderEv(sec, sr) {
   const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OC || !sndCap.ev.length) return null;
   const n = Math.ceil(sec * sr), ctx = new OC(2, n, sr), cp = ctx.createDynamicsCompressor(), ms = ctx.createGain(); cp.threshold.value = -12; cp.ratio.value = 4; ms.gain.value = fx.sfxVol; ms.connect(cp); cp.connect(ctx.destination);
@@ -21574,7 +21843,7 @@ function updateFXInner(dt) {
   updateWater(Math.min(dt, 0.1));
   updateWater2(Math.min(dt, 0.1));
   updateWalk(Math.min(dt, 0.1));
-  updateWkTrails(dt); updateSmoke(dt); updateCone(dt); updateVapor(dt); updateIce();
+  updateWkTrails(dt); updateSmoke(dt); updateCone(dt); updateVapor(dt); updateIce(); updateLaunch();
   updateKi(Math.min(dt, 0.1));
   updateAnime(Math.min(dt, 0.1));
   applyViewOffset(Math.min(dt, 0.1));
@@ -22177,6 +22446,14 @@ function initFXPanel() {
     $('iceFront').addEventListener('click', () => { iceFront(); toast('今のカメラの正面に柱を立てました', 1500); });
     $('icePath').addEventListener('click', () => { $('fxPanel')._goto($('wkPreChips')); toast('お手本の道の「光の柱」から選んでください', 2400); });
     fxRefreshers.push(iceUI); iceUI();
+  }
+  {
+    const pct = v => Math.round(v * 100) + '%', no = () => {}, sec = v => v + '秒', re = () => lnReapply();
+    for (const [id, f, cb] of [['lnCount', sec, re], ['lnFly', sec, re], ['lnSpd', pct, re], ['lnFire', pct, no], ['lnSmoke', pct, no], ['lnShake', v => +v < 0.03 ? 'なし' : pct(v), no], ['lnVol', pct, no]]) bind(id, id, f, cb);
+    chipRow2('lnTodChips', Object.fromEntries(Object.entries(LN_TOD).map(([k, v]) => [k, v.name])), 'lnTod'); chipRow2('lnLandChips', { cape: '🏝 岬の発射場', sky: '☁️ 空だけ', keep: '🖼 今の背景のまま' }, 'lnLand'); chipRow2('lnTxtChips', { both: '数字と中継風', big: '大きな数字', tv: '中継風（時刻・速度・高度）', none: '出さない' }, 'lnTxt'); chipRow2('lnStandChips', { auto: '✨ 自動', up: 'そのまま', flip: '🔃 上下を逆に' }, 'lnStand');
+    for (const id of ['lnStandChips']) $(id).addEventListener('click', () => setTimeout(re, 0));
+    for (const k of ['lnPad', 'lnSnd']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); if (k === 'lnPad') re(); }); }
+    $('lnSample').addEventListener('click', () => { lnSample(); toast('見本のロケットを出しました。「📍 この道を置く」で発射台に載ります', 2400); });
   }
   chipRow2('stFlowChips', { off: '流さない', link: '🏃 カメラに合わせて流す', once: '↔️ 端から端まで1回' }, 'stFlow'); $('stFlowChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0)); bind('stFlowSpd', 'stFlowSpd', v => Math.round(v * 100) + '%', () => {}); bind('stFlowBlur', 'stFlowBlur', v => +v < 0.03 ? 'なし' : Math.round(v * 100) + '%', () => {});
   bind('fxStPlateZoom', 'stPlateZoom', v => (+v).toFixed(2) + '倍', () => {}); bind('fxStPlateX', 'stPlateX', v => (+v).toFixed(2), () => {}); bind('fxStPlateY', 'stPlateY', v => (+v).toFixed(2), () => {});
@@ -22975,7 +23252,7 @@ function initFXPanel() {
       box.innerHTML = '';
       for (const g of gs) { const h = document.createElement('div'); h.style.cssText = 'flex-basis:100%;font-size:12px;opacity:.7'; h.textContent = g; box.appendChild(h);
         for (const [k, p] of Object.entries(WK_PRE)) if (p.g === g) { const b = document.createElement('button'); b.className = 'chip' + (fx.wkPre === k ? ' on' : ''); b.textContent = p.name; b.addEventListener('click', () => { fx.wkPre = k; if (p.pil && !fx.iceOn) iceSet(true, fx.iceScene); if (k === 'vcone' && !fx.vkOn) { fx.vkOn = true; refreshFXPanel(); } if (p.g === 'ブルーインパルス' && !fx.smOn) { fx.smOn = true; smUI(); } saveFX(); if (walk.flight) wkPreApply(true); ui(); }); box.appendChild(b); } }
-      $('ckBox').hidden = fx.wkPre !== 'cork'; $('vkBox').hidden = fx.wkPre !== 'vcone' && fx.wkPre !== 'plcross'; $('ckFit').checked = fx.ckFit; { const FL = walk.flight, d = FL && FL.id === 'cork' && FL.duo; $('ckWho').textContent = d && models.includes(d.m) && models.includes(FL.m) ? `5番機（真ん中を背面で直進）：${FL.m.name}　／　6番機（まわりを回る）：${d.m.name}` : '選んでいるモデルが5番機、もう1機が6番機になります。'; }
+      $('ckBox').hidden = fx.wkPre !== 'cork'; $('lnBox').hidden = !(WK_PRE[fx.wkPre] || {}).launch; $('vkBox').hidden = fx.wkPre !== 'vcone' && fx.wkPre !== 'plcross'; $('ckFit').checked = fx.ckFit; { const FL = walk.flight, d = FL && FL.id === 'cork' && FL.duo; $('ckWho').textContent = d && models.includes(d.m) && models.includes(FL.m) ? `5番機（真ん中を背面で直進）：${FL.m.name}　／　6番機（まわりを回る）：${d.m.name}` : '選んでいるモデルが5番機、もう1機が6番機になります。'; }
       const P = WK_PRE[fx.wkPre] || WK_PRE.flyby; $('wkPreInfo').textContent = P.info;
       const nb = $('wkNoseChips'), nm = wkTarget(); nb.innerHTML = '';
       for (const [k, t] of [['auto', '自動'], ['+z', '＋Z'], ['-z', '－Z'], ['+x', '＋X'], ['-x', '－X']]) { const b = document.createElement('button'); b.className = 'chip' + (nm && (nm.ab ? nm.ab.dir : 'auto') === k ? ' on' : ''); b.textContent = t;
