@@ -556,7 +556,7 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-24 h（ベイパーコーンの出る秒数）</div>
+  <div class="pnote" id="appVer" style="text-align:right;margin:0 0 4px;opacity:.75">アプリの版：2026-12-25 a（ダイヤモンドダスト・光の柱）</div>
   <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
   <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
   <div class="pnote" id="bodyStatus"></div>
@@ -1313,6 +1313,39 @@
   <div class="prow"><span>光の方を見ると明るく光る（前に散る強さ）</span><input type="range" id="fxStFogG" min="0" max="0.9" step="0.05"><output id="oStFogG"></output></div>
   <div class="prow"><span>霧の色</span><input type="color" id="stFogC"></div>
   <div class="pnote">空気中に細かい粒（霧・ほこり・煙）があると、キーライトの光が粒に当たって散り、光の通り道が見えます。モデルが光をさえぎった所は暗い筋になり、光の筋（天使のはしご）が見えます。キーライトを後ろや横に回して、カメラが光の方を向くようにすると、筋がよく見えます。濃いほど遠くがかすみます。「前に散る強さ」は、本物の霧のように、光の方を見た時ほど明るく光らせる強さです（光の計算では、全方向に同じように散ります）。画面・静止画・動画・光の計算（🟡）に入ります。光の計算では、霧の中を光が何度も散る様子まで計算するので、計算の回数を多め（パソコンで1024回以上）にしてください。</div>
+  <h4>📸 スタジオ撮影：ダイヤモンドダスト・サンピラー・ムーンピラー</h4>
+  <div class="prow"><label><input type="checkbox" id="iceOn"> ダイヤモンドダスト・光の柱を出す</label></div>
+  <div class="prow"><span>場面（押すと全部そろいます）</span></div>
+  <div class="chips" id="iceScChips"></div>
+  <div class="pnote" id="iceScInfo" style="margin-top:0"></div>
+  <div id="iceBox" hidden>
+    <div class="subh">☀️ 太陽・月の光</div>
+    <div class="chips" id="iceSrcChips"></div>
+    <div class="prow"><span>光源の高さ</span><input type="range" id="iceEl" min="-3" max="30" step="0.1"><output id="oIceEl"></output></div>
+    <div class="pnote" id="iceInfo" style="margin-top:0"></div>
+    <div class="prow"><span>光源の方角（画面で見て）</span><input type="range" id="iceRel" min="-180" max="180" step="0.5"><output id="oIceRel"></output></div>
+    <div class="chips"><button class="chip" id="iceFront">🎯 今のカメラの正面に柱を立てる</button></div>
+    <div class="prow" id="iceAgeRow"><span>月齢（満ち欠け）</span><input type="range" id="iceAge" min="0" max="29.5" step="0.1"><output id="oIceAge"></output></div>
+    <div class="prow"><span>太陽・月の見かけの大きさ</span><input type="range" id="iceMag" min="0.5" max="5" step="0.1"><output id="oIceMag"></output></div>
+    <div class="prow"><label><input type="checkbox" id="iceLit"> モデルにも太陽・月の光を当てる</label></div>
+    <div class="prow"><span>モデルに当たる光の強さ</span><input type="range" id="iceLitK" min="0" max="3" step="0.05"><output id="oIceLitK"></output></div>
+    <div class="subh">🕯 光の柱</div>
+    <div class="prow"><span>柱の明るさ</span><input type="range" id="icePil" min="0" max="3" step="0.05"><output id="oIcePil"></output></div>
+    <div class="prow"><span>結晶の傾き（柱の長さ）</span><input type="range" id="iceTilt" min="0.8" max="9" step="0.1"><output id="oIceTilt"></output></div>
+    <div class="prow"><span>柱の太さ</span><input type="range" id="iceW" min="0.4" max="4" step="0.05"><output id="oIceW"></output></div>
+    <div class="prow"><span>かさ・幻日の強さ</span><input type="range" id="iceHalo" min="0" max="1.5" step="0.05"><output id="oIceHalo"></output></div>
+    <div class="subh">✨ ダイヤモンドダスト</div>
+    <div class="prow"><span>氷の粒の量</span><input type="range" id="iceDust" min="0" max="1" step="0.02"><output id="oIceDust"></output></div>
+    <div class="prow"><span>氷の粒の大きさ</span><input type="range" id="iceSize" min="0.4" max="3" step="0.05"><output id="oIceSize"></output></div>
+    <div class="prow"><span>きらめきの速さ</span><input type="range" id="iceTwk" min="0.1" max="3" step="0.05"><output id="oIceTwk"></output></div>
+    <div class="prow"><span>漂う速さ</span><input type="range" id="iceSpd" min="0" max="4" step="0.05"><output id="oIceSpd"></output></div>
+    <div class="prow"><span>きらめきの虹色</span><input type="range" id="iceHue" min="0" max="1" step="0.05"><output id="oIceHue"></output></div>
+    <div class="subh">🏔 まわりの景色</div>
+    <div class="chips" id="iceLandChips"></div>
+    <div class="prow"><span>上空の色</span><input type="color" id="iceC1"><span>地平線の色</span><input type="color" id="iceC2"></div>
+    <div class="pnote">「今の背景のまま」は、読み込んだ写真・動画などの上に、太陽・月と柱と氷の粒だけを重ねます。写真の地平線が画面の真ん中の高さと違う時は、カメラの高さで合わせます。撮影用の道は、ウォークスルーのお手本の道の「光の柱」にあります。</div>
+    <div class="chips"><button class="chip" id="icePath">🎬 撮影用の道を選ぶ</button></div>
+  </div>
   <h4>📸 スタジオ撮影：カメラとボケ</h4>
   <div class="subh">カメラの位置</div>
   <div class="prow"><span>方位</span><input type="range" id="fxStAz" min="-180" max="180" step="1"><output id="oStAz"></output></div>
@@ -4893,7 +4926,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
+  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, iceOn: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -9285,14 +9318,14 @@ function stuLayersDraw2D(g, W, H, list) {
 async function stuPTComposite(W, H, plate, backL, frontL, F, ptSrc) {
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
   const pt = mk(); pt.getContext('2d').drawImage(ptSrc || canvas, 0, 0, W, H);   // 光の計算の結果（モデル＋背景の色）
-  const needMask = plate || backL.length;
+  const iceSh = F && fx.iceOn && fx.iceLand !== 'keep' && fx.stFloor, needMask = plate || backL.length || iceSh;   // iceSh=光の柱の雪原: 景色を後から重ねるので、影もその上に重ね直す
   let maskA = null;
   if (needMask) {   // モデルの形（画面と同じ書き出しのカメラで描く）
     const mb = await stuAuxPass('mask', W, H); const bm = await createImageBitmap(mb); const mc = mk(), mg = mc.getContext('2d', { willReadFrequently: true }); mg.drawImage(bm, 0, 0, W, H); bm.close && bm.close();
     maskA = mg.getImageData(0, 0, W, H).data;
   }
   let shadow = null;
-  if (plate && fx.stFloor) shadow = stuShadowPass(W, H);   // 床の影だけを白の上に描いた絵（掛け算で重ねる）
+  if ((plate || iceSh) && fx.stFloor) shadow = stuShadowPass(W, H);   // 床の影だけを白の上に描いた絵（掛け算で重ねる）
   const out = mk(), g = out.getContext('2d');
   if (plate) {
     g.fillStyle = fx.stC1; g.fillRect(0, 0, W, H);
@@ -9317,13 +9350,15 @@ async function stuPTComposite(W, H, plate, backL, frontL, F, ptSrc) {
     g.restore();
   } else g.drawImage(pt, 0, 0);
   stuLayersDraw2D(g, W, H, backL);
-  if (shadow) { g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(shadow, 0, 0); g.restore(); }
+  if (shadow && !iceSh) { g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(shadow, 0, 0); g.restore(); }
   if (maskA) {   // モデルだけを、形の通りに上に重ねる（ふちはなめらかに）
     const pg = pt.getContext('2d', { willReadFrequently: true }), id = pg.getImageData(0, 0, W, H), d = id.data;
     for (let i = 0; i < d.length; i += 4) d[i + 3] = maskA[i];
     pg.putImageData(id, 0, 0); g.drawImage(pt, 0, 0);
   }
-  if (F) { g.drawImage(F.dark, 0, 0); g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(F.emit, 0, 0); g.restore(); }   // エフェクト: 光の計算の後に、画面と同じ描き方で重ねる（モデルの陰になる所は隠れる）
+  if (F) { g.drawImage(F.dark, 0, 0); g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(F.emit, 0, 0); g.restore();
+    if (iceSh && shadow) { const c = mk(), q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(shadow, 0, 0, W, H); const id = q.getImageData(0, 0, W, H), d = id.data; for (let i = 0; i < d.length; i += 4) { const k = maskA[i] / 255; d[i] += (255 - d[i]) * k; d[i + 1] += (255 - d[i + 1]) * k; d[i + 2] += (255 - d[i + 2]) * k; } q.putImageData(id, 0, 0); g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(c, 0, 0); g.restore(); }
+  }   // エフェクト: 光の計算の後に、画面と同じ描き方で重ねる（モデルの陰になる所は隠れる）
   stuLayersDraw2D(g, W, H, frontL);
   return out;
 }
@@ -11466,7 +11501,7 @@ function stuFloorShadow(R, T) {
   C.position.copy(sun.position); C.up.set(0, 1, 0); if (Math.abs(sun.position.clone().sub(T).normalize().y) > 0.999) C.up.set(0, 0, 1);
   C.lookAt(T); C.updateMatrixWorld(); C.updateProjectionMatrix();
   S.mat.uniforms.uVP.value.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse);
-  S.mat.uniforms.uOp.value = fx.stShadow; S.mat.uniforms.uShC.value.set(fx.stShadowC || '#000000');
+  S.mat.uniforms.uOp.value = fx.stShadow * (fx.iceOn && fx.iceLit ? iceSS(-0.6, 1.2, fx.iceEl) * (fx.iceSrc === 'moon' ? 0.3 + 0.7 * Math.sqrt(iceMoonI()) : 1) : 1);   /* 太陽が沈んだら影も消える */ S.mat.uniforms.uShC.value.set(fx.stShadowC || '#000000');
   S.mat.uniforms.uRad.value = (R * (0.01 + fx.stSoft * 0.22)) / (2 * ext);   // ぼかしの広さ（影の柔らかさ）
   // 影を落とす物だけを黒で描く（髪などの透かし模様は切り抜いたまま）
   _fshKeep.length = 0;
@@ -11614,6 +11649,7 @@ function updateStudio(dt) {
   // ライト: 方位はカメラから見た向き（ターンテーブルで回してもライトはカメラと一緒＝被写体が回るのと同じ）
   const camAz = az; studio.camAz = az;
   const place = (Lt, a, e, k) => { const A = camAz + a * D2, E = e * D2; Lt.position.set(T.x + Math.sin(A) * Math.cos(E) * R * k, T.y + Math.sin(E) * R * k, T.z + Math.cos(A) * Math.cos(E) * R * k); Lt.target.position.copy(T); Lt.target.updateMatrixWorld(); };
+  ice.floor = floorY; iceLight(camAz);
   sun.intensity = fx.stKey; sun.color.set(fx.stKeyC); sun.castShadow = fx.stFloor;
   place(sun, fx.stKeyAz, fx.stKeyEl, 6);
   sun.shadow.radius = 1 + fx.stSoft * 14; sun.shadow.blurSamples = 24; sun.shadow.bias = -0.0002;
@@ -19178,6 +19214,14 @@ const WK_PRE = {
     info: '1機目（5番機）がくるっと背面になって真っすぐ飛び、少し後ろから2機目（6番機）が、そのまわりをバレルロールで3回転半します。最後は2機とも横へ離れます。モデルを2機読み込み、5番機にする方を選んでから置いてください。', views: ['ckGround', 'ckUnder', 'ckSide', 'ckFix', 'ckRear'] },
   vclimb: { g: 'ブルーインパルス', name: '🚀 バーティカルクライムロール（1機）', key: 0.12, spd: 5.5, segs: [],
     info: '会場の左から低く速く入り、正面で一気に真上へ引き起こします。そのまま右へ4回転と1/4ロールしながら昇り、だんだん遅くなって、昇り切った所で水平に戻ります。', views: ['vcGround', 'vcSide', 'vcTail', 'vcTop', 'vcFix'] },
+  plcross: { g: '光の柱', name: '☀️ 光の柱を横切る', key: 0.5, spd: 3.2, pil: true, cam0: true, segs: [{ L: 13, v: 1 }, { L: 13, v: 1 }],
+    info: 'サンピラー・ムーンピラーの前を、機体が真横に横切ります。ちょうど真ん中の時刻に、柱と重なってシルエットになります。', views: ['pxFix', 'pxTele', 'pxPan'] },
+  plaway: { g: '光の柱', name: '🌄 光の柱へ飛んでいく', key: 0.12, spd: 3.4, pil: true, cam0: true, segs: [{ L: 5, v: 1, ab: 0.8 }, { L: 34, climb: 5, aoa: 1, v: 1.1, ab: 0.9 }],
+    info: '柱に向かって飛び去り、ゆるく上がりながら、柱に沿って小さくなっていきます。', views: ['paSee', 'paRear'] },
+  plcome: { g: '光の柱', name: '😮 光の柱から迫って来る', key: 0.8, aimU: 0.08, spd: 4.2, pil: true, cam0: true, climb0: -2, segs: [{ L: 36, climb: -1.6, v: 1 }, { L: 9, climb: 4, v: 1 }],
+    info: '柱の根元から現れた小さな機影が、逆光のままだんだん大きくなって、すぐ横を抜けます。', views: ['pcFront', 'pcRide'] },
+  plstay: { g: '光の柱', name: '📷 置いたまま（カメラが動く）', key: 0.5, spd: 1, pil: true, stay: true, ground: true, cam0: true, segs: [],
+    info: 'モデルは動かさず、カメラだけがゆっくり動きます。人物・車・機関車・駐機中の飛行機など、どのモデルにも使えます。', views: ['psOrbit', 'psCrane', 'psPush', 'psSlide'] },
   flyby:  { g: '旅客機・共通', name: '✈️ フライパス', key: 0.42, segs: [{ L: 8, v: 1 }, { L: 9, turn: 30, bank: 32, v: 1 }, { L: 4, v: 1 }],
     info: '目の前をまっすぐ通り過ぎ、最後に翼を傾けて離れていきます。どの機体にも合う、いちばん失敗の少ない飛び方です。', views: ['crowd', 'side', 'front34'] },
   cruise: { g: '旅客機・共通', name: '🛫 ゆるやかな旋回', key: 0.5, segs: [{ L: 4, v: 1 }, { L: 20, turn: 100, bank: 25, v: 1 }, { L: 4, v: 1 }],
@@ -19228,6 +19272,17 @@ const WK_VIEW = {
   vkOrbit:  { name: '🌀 前から後ろへ回り込む', ck: 'korbit', az: 14, el: 4, mm: 85, d: 1, why: '一緒に飛びながら、正面・真横・後ろと回り込みます。1回で全部の角度が見られます。' },
   vkTop:    { name: '⬇️ 真上から', ck: 'ktop', az: 90, el: 78, mm: 85, d: 1, why: '翼と雲の重なり方が見えます。' },
   vkFix:    { name: '📷 固定で横切らせる', ck: 'kfix', az: 90, el: 0, mm: 85, d: 1, why: 'カメラを止めたまま、画面を一気に横切らせます。速さがいちばん伝わります。' },
+  pxFix:    { name: '📷 固定で、柱の前を横切らせる', ck: 'pxfix', az: 90, el: -4, mm: 100, d: 1, why: '柱を画面の真ん中に立てて待ちます。カメラが動かないので、柱がいちばんきれいに写ります。' },
+  pxTele:   { name: '🔭 超望遠で、太陽・月を大きく', ck: 'pxtele', az: 90, el: -3, mm: 400, d: 1, why: '遠くから超望遠で狙うと、機体に比べて太陽や月が大きく写ります。月面・日面通過の写真と同じ考え方です。' },
+  pxPan:    { name: '🎪 遠くから振って追う', ck: 'pxpan', az: 90, el: -4, mm: 135, d: 1, why: '機体を追って振っていくと、途中で柱が後ろから現れ、機体と重なって、また離れていきます。' },
+  paSee:    { name: '👋 その場から見送る', ck: 'pasee', az: 180, el: -4, mm: 100, d: 1, why: 'カメラは動かさず、柱に沿って小さくなる後ろ姿を見送ります。' },
+  paRear:   { name: '🔥 後ろについて飛ぶ', ck: 'parear', az: 180, el: -4, mm: 85, d: 1, why: '柱を正面に見ながら一緒に飛びます。氷の粒がカメラの横を流れていきます。' },
+  pcFront:  { name: '😮 正面で待つ', ck: 'pcfront', az: 8, el: -4, mm: 200, d: 1, why: '柱を背にした逆光の機影が、近づいてすぐ横を抜けます。' },
+  pcRide:   { name: '📸 前について飛ぶ', ck: 'pcride', az: 8, el: -4, mm: 85, d: 1, why: '柱を背負った機体の正面を、同じ大きさで撮り続けます。' },
+  psOrbit:  { name: '🌀 ゆっくり回り込む', ck: 'psorbit', az: 35, el: -2, mm: 85, d: 1, why: '少し回り込むだけで、柱がモデルの後ろを端から端まで横切ります。真ん中でモデルと重なります。' },
+  psCrane:  { name: '🏗 柱に沿って見上げる', ck: 'pscrane', az: 35, el: -2, mm: 85, d: 1, why: 'モデルから始めて、柱の先までゆっくり見上げます。縦長の動画に向いています。' },
+  psPush:   { name: '➡️ ゆっくり近づく', ck: 'pspush', az: 35, el: -2, mm: 100, d: 1, why: 'レンズはそのままで近づくので、モデルだけが大きくなり、柱の大きさは変わりません。雪原の広さが伝わります。' },
+  psSlide:  { name: '↔️ 横へ滑らせる', ck: 'psslide', az: 35, el: -2, mm: 85, d: 1, why: 'カメラが横へ平行に動き、モデルが柱の前を通り過ぎるように見えます。' },
   crowd:    { name: '🎪 観客席から振って追う', az: 72, el: -12, mm: 100, pan: true, d: 2.3, why: '航空ショーの観客と同じ撮り方です。カメラの場所は動かさず、向きだけで追います。近づくと大きく、離れると小さくなり、音の変化とも合います。' },
   side:     { name: '↔️ 真横で固定', az: 90, el: 3, mm: 85, fix: 2.6, d: 1.0, why: 'カメラを固定して、見せ場で画面を横切らせます。速さがいちばん伝わる撮り方です。' },
   front34:  { name: '📸 斜め前から追う', az: 38, el: 8, mm: 135, d: 1.25, why: '機首・主翼・胴体が一度に見える、航空写真の基本の角度（正面から35〜45°）。望遠にすると、おもちゃっぽい遠近感が消えます。' },
@@ -19348,13 +19403,30 @@ function ckAddCopy() {   // 選んだ機体と同じモデルを、もう1機増
 }
 // カメラ: 場所と向きとズームを、2機の位置から毎コマ決める。指でのドラッグ・拡大縮小は、この動きに足される
 function ckPose() {
-  const FL = walk.flight, id = FL && FL.ck; if (!id || cw.on || !models.includes(FL.m) || !FL.c || FL.id !== 'cork' && FL.id !== 'vclimb' && FL.id !== 'vcone') return null;
-  const vk = FL.id === 'vcone', vc = FL.id === 'vclimb' || vk;
-  const L = FL.L * fx.wkPreSize, u = wkEase(THREE.MathUtils.clamp(walk.u, 0, 1)), a = wkFlightAt(u), b = FL.duo && models.includes(FL.duo.m) ? wkFlightAt(u, {}, FL.duo.S).p : a.p, key = vc ? FL.kp : wkFlightAt(WK_PRE.cork.key).p, Y = FL.Y, F = FL.F0, S = new THREE.Vector3().crossVectors(F, Y).normalize().multiplyScalar(vk ? (fx.vkFrom === 'r' ? -1 : 1) : (fx.wkPreSide === 'l') === vc ? -1 : 1);   // バーティカルは観客から見て左→右に飛ぶ側、コークスクリューは離れていく側と反対
+  const FL = walk.flight, id = FL && FL.ck; if (!id || cw.on || !models.includes(FL.m) || !FL.c || FL.id !== 'cork' && FL.id !== 'vclimb' && FL.id !== 'vcone' && !(WK_PRE[FL.id] || {}).pil) return null;
+  const PL = WK_PRE[FL.id], pl = !!PL.pil, vk = FL.id === 'vcone' || pl, vc = FL.id === 'vclimb' || vk;
+  const L = PL.stay ? 2 * FL.R : FL.L * fx.wkPreSize, u = wkEase(THREE.MathUtils.clamp(walk.u, 0, 1)), a = wkFlightAt(u), b = FL.duo && models.includes(FL.duo.m) ? wkFlightAt(u, {}, FL.duo.S).p : a.p, key = vc ? FL.kp : wkFlightAt(WK_PRE.cork.key).p, Y = FL.Y, F = FL.F0, S = new THREE.Vector3().crossVectors(F, Y).normalize().multiplyScalar(vk ? (fx.vkFrom === 'r' ? -1 : 1) : (fx.wkPreSide === 'l') === vc ? -1 : 1);   // バーティカルは観客から見て左→右に飛ぶ側、コークスクリューは離れていく側と反対
   const mid = a.p.clone().lerp(b, 0.3), D = Math.PI / 180, ss = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, z = THREE.MathUtils.clamp(fx.stDist, 0.3, 4);
   let off, aim = mid, E = 2.25, org = mid;   // E=画面に入れる半径（全長の何倍）
   let vfit = null;
-  if (vk) {
+  if (pl) {   // 光の柱: カメラ→モデル→柱が一直線に並ぶように撮る。look=カメラの向き（水平の向き B と、見上げる角度）
+    const e = THREE.MathUtils.clamp(fx.iceEl, -1, 14), look = (B, p) => B.clone().multiplyScalar(Math.cos(p * D)).addScaledVector(Y, Math.sin(p * D)), far = (E0, near, pw) => { E = E0 * Math.pow(Math.max(1, key.clone().addScaledVector(off, L).distanceTo(mid) / L / near), pw); }, NS = S.clone().negate(), NF = F.clone().negate(), s = ss(u);
+    if (id === 'pxfix') { org = aim = key; off = look(NS, e + 2.2).multiplyScalar(-9); E = 1.15; }
+    else if (id === 'pxtele') { org = aim = key; off = look(NS, e + 0.35).multiplyScalar(-26); E = 0.85; }
+    else if (id === 'pxpan') { org = key; off = look(NS, e + 2.2).multiplyScalar(-9); far(0.8, 9, 0.6); }
+    else if (id === 'pasee') { org = key; off = look(F, e + 1.5).multiplyScalar(-6); far(0.85, 6, 0.55); }
+    else if (id === 'parear') { off = look(F, e + 1.8).multiplyScalar(-7.5); E = 0.95; }
+    else if (id === 'pcfront') { org = key; off = look(NF, e + 1).multiplyScalar(-5.5).addScaledVector(S, 1.1); far(0.6, 5.5, 0.5); }
+    else if (id === 'pcride') { off = look(NF, e + 1.8).multiplyScalar(-7.5); E = 0.8; }
+    else {   // 置いたまま: 斜め前の少し低い所から
+      const Q = F.clone().multiplyScalar(Math.cos(35 * D)).addScaledVector(S, Math.sin(35 * D)), sd = new THREE.Vector3().crossVectors(Q, Y); const hC = Math.max(0.03 * L, FL.floorY != null ? key.y - FL.floorY : 0.3 * L), wd = 1 + Math.max(0, e - 5) / 8, cy = -0.1 * hC, d0 = 5.5 * Math.pow(wd, -0.8); /* カメラの高さ＝モデルの真ん中あたり。光源が高い時は広く撮る */ aim = key.clone().addScaledVector(Y, cy + Math.tan((2 + 1.5 * wd) * D) * d0 * L); org = key.clone().addScaledVector(Y, cy); off = Q.clone().multiplyScalar(d0); E = 0.92 * Math.pow(wd, 0.2);
+      if (id === 'psorbit') off.applyAxisAngle(Y, (18 * s - 9) * D);
+      else if (id === 'pscrane') { off.addScaledVector(Y, 0.12 * s); aim = key.clone().addScaledVector(Y, (0.12 + 0.75 * s * wd) * L); }
+      else if (id === 'pspush') { off.multiplyScalar(1.9 - 1.0 * s); E *= off.length() / d0; aim = org.clone().addScaledVector(Y, Math.tan((2 + 1.5 * wd) * D) * off.length() * L); }
+      else { const k = (2.2 * s - 1.1) * L; org = org.clone().addScaledVector(sd, k); aim = aim.clone().addScaledVector(sd, k); }
+    }
+  }
+  else if (vk) {
     const s0 = a.p.clone().sub(key).dot(F) / L, fd = (o, E0, near, pw) => { org = key; off = o; const d = key.clone().addScaledVector(off, L).distanceTo(mid) / L; E = E0 * Math.pow(Math.max(1, d / near), pw); }, ride = (al, d, up, e) => { off = F.clone().multiplyScalar(Math.cos(al * D) * d).addScaledVector(S, Math.sin(al * D) * d).addScaledVector(Y, up); E = e; };
     if (id === 'kpan') fd(S.clone().multiplyScalar(9).addScaledVector(Y, -0.9), 0.6, 9, 0.62);
     else if (id === 'kfront') { fd(S.clone().multiplyScalar(3.4).addScaledVector(Y, -1.3), 0.6, 3.8, 0.45); }
@@ -19372,12 +19444,12 @@ function ckPose() {
   else if (id === 'side') { off = S.clone().multiplyScalar(16).addScaledVector(Y, -1.6); org = aim = mid.clone().addScaledVector(F, -3.6 * L); E = 6.6; }
   else { const al = id === 'rear' ? 152 : 12 + 141 * ss((u - 0.3) / 0.42), d = 9.5; off = F.clone().multiplyScalar(Math.cos(al * D) * d).addScaledVector(Y, -Math.sin(al * D) * d * 0.93).addScaledVector(S, Math.sin(al * D) * d * 0.36); if (al > 90) { aim = mid.clone().addScaledVector(F, -0.9 * L * ss((al - 90) / 50)); } }
   // ドラッグで、撮る方角と高さをずらす
-  const da = cwWrap(fx.stAz - FL.ckAz), de = fx.stEl - FL.ckEl; if (Math.abs(da) > 0.01) off.applyAxisAngle(Y, da * D); if (Math.abs(de) > 0.01) { const r = new THREE.Vector3().crossVectors(Y, off); if (r.lengthSq() > 1e-9) off.applyAxisAngle(r.normalize(), -de * D); }
+  const da = cwWrap(fx.stAz - FL.ckAz), de = fx.stEl - FL.ckEl; if (pl) ice.da = da;   /* 回して構図を変えたら、柱も一緒に回す（いつもモデルの後ろに立つ） */ if (Math.abs(da) > 0.01) off.applyAxisAngle(Y, da * D); if (Math.abs(de) > 0.01) { const r = new THREE.Vector3().crossVectors(Y, off); if (r.lengthSq() > 1e-9) off.applyAxisAngle(r.normalize(), -de * D); }
   const pos = org.clone().addScaledVector(off, L), dist = Math.max(0.5 * L, pos.distanceTo(aim));
   if (id === 'ground') E *= Math.pow(Math.max(1, dist / (7 * L)), 0.45);   // 遠い時は少し引いておく＝近づくにつれて大きくなる
   const half = Math.asin(Math.min(0.85, E * z * L / dist)), asp = cwAsp(), v = asp < 1 && id !== 'side' || asp < 1 ? Math.atan(Math.tan(half) / asp) : id === 'side' || id === 'fix' ? Math.atan(Math.tan(half) / Math.max(1, asp * 0.85)) : half;
   fx.stFocal = THREE.MathUtils.clamp(12 / (vfit || Math.tan(Math.min(1.3, v))), 8, 600);
-  const far = L * (vc ? 170 : 70); if (camera.far < far) { camera.far = far; camera.updateProjectionMatrix(); }
+  const far = L * (vc ? 170 : 70); if (camera.far < far || PL.stay && camera.far < far * 2) { camera.far = PL.stay ? far * 2 : far; camera.updateProjectionMatrix(); }
   return { pos, aim, R: FL.R };
 }
 // ---------- 💨 スモーク（ブルーインパルスの発煙） ----------
@@ -19493,12 +19565,13 @@ function wkPreApply(quiet) {
   const Y = studio.on ? new THREE.Vector3(0, 1, 0) : wkUp(), M = wkModelFrame(m), sc = new THREE.Vector3().setFromMatrixScale(PV.matrixWorld).x;
   const F0 = M.fwd.clone().applyQuaternion(homeQ); F0.addScaledVector(Y, -F0.dot(Y)); if (F0.lengthSq() < 1e-6) F0.set(0, 0, 1).addScaledVector(Y, -Y.z); F0.normalize().applyAxisAngle(Y, -fx.wkPreYaw * Math.PI / 180);
   let floorY = null; if (P.ground) { const fb = new THREE.Box3(); boxOf(m, fb); floorY = fb.min.y; }
-  const L = M.len * sc * fx.wkPreSize, sim2 = P.duo ? ckSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : null, S = sim2 ? sim2.A : fx.wkPre === 'vclimb' ? vcSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : wkFlightSim(P, F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1);
+  const L = M.len * sc * fx.wkPreSize, sim2 = P.duo ? ckSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : null, S = sim2 ? sim2.A : P.stay ? Array.from({ length: 101 }, (_, i) => ({ p: new THREE.Vector3(), f: F0.clone(), nf: F0.clone(), nu: Y.clone(), t: i / 10, g: 0, ab: 0, body: false })) : fx.wkPre === 'vclimb' ? vcSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : wkFlightSim(P, F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1);
   // 見せ場（または滑走の始め・止まる所）が、今の場所に来るようにずらす
   const cw = M.c.clone().multiplyScalar(sc).applyQuaternion(homeQ).add(homeP), T = S[S.length - 1].t; let k = 0; while (k < S.length - 1 && S[k].t < P.key * T) k++; if (P.low) k = 0; if (S.k0 != null) k = S.k0;
   const off = cw.clone().sub(S[k].p), loc = new THREE.Matrix4(), wm = new THREE.Matrix4(), Li = wkBasis(M.fwd, new THREE.Vector3(0, 1, 0), loc).clone().transpose();
   const bb = new THREE.Box3();
   for (const q of S) { q.p.add(off); q.q = new THREE.Quaternion().setFromRotationMatrix(wkBasis(q.nf, q.nu, wm).multiply(Li)); bb.expandByPoint(q.p); }
+  if (P.stay) for (const q of S) q.q.copy(homeQ);
   for (let i = 1; i < S.length; i++) if (S[i].q.dot(S[i - 1].q) < 0) S[i].q.set(-S[i].q.x, -S[i].q.y, -S[i].q.z, -S[i].q.w);
   const R = M.rad * sc;
   walk.flight = { m, S, T, L: M.len * sc, homeP, homeQ, cl: M.c.clone().multiplyScalar(sc), R, F0, Y, box: bb, kp: S[k].p.clone(), lastP: null, id: fx.wkPre, floorY, ck: FL && FL.id === fx.wkPre ? FL.ck : null, ckAz: FL ? FL.ckAz : 0, ckEl: FL ? FL.ckEl : 0 };
@@ -19536,7 +19609,7 @@ const WK_VKEYS = ['stAz', 'stEl', 'stDist', 'stFocal', 'stPan', 'stTilt', 'stLif
 function wkViewApply(id) {
   if (cw.on) { cwOff(); toast('追尾カメラを切って、おすすめの角度にします', 1200); }
   const V = WK_VIEW[id]; if (!walk.flight || walk.flight.id !== fx.wkPre || !models.includes(walk.m)) { if (!wkPreApply(true)) return; }
-  if (V.ck && V.ck[0] === 'k') vkView = id;
+  if (V.ck && V.ck[0] === 'k') vkView = id; if (V.ck && V.ck[0] === 'p') plView = id;
   let FL = walk.flight; const P = WK_PRE[FL.id], sd = fx.wkPreSide === 'l' ? -1 : 1;
   if (!studio.on) {   // AR: カメラは手で持っているので、道の方を回して合わせる
     const c = FL.homeP.clone().sub(camera.position); c.addScaledVector(FL.Y, -c.dot(FL.Y)); if (c.lengthSq() < 1e-8) return; c.normalize().negate();   // モデルから見たカメラの方角
@@ -19545,10 +19618,11 @@ function wkViewApply(id) {
     toast(`道を「${V.name}」の向きに回しました。${V.el < -3 ? '端末を低く構えて、見上げてください' : V.el > 15 ? '端末を高めに構えてください' : '端末をモデルと同じ高さに構えてください'}`, 3500); return;
   }
   if (!wkViewPrev) { wkViewPrev = Object.fromEntries(WK_VKEYS.map(k => [k, fx[k]])); wkViewPrev.frame = studio.frame; }
-  const h = Math.atan2(FL.F0.x, FL.F0.z) * 180 / Math.PI, az = h + (V.ck && V.ck[0] === 'k' ? (fx.vkFrom === 'r' ? 1 : -1) * V.az : V.inner ? -sd * V.az : sd * V.az);   // 曲がっていく側と反対から撮ると、離れていかず見やすい
-  Object.assign(fx, { stAz: ((Math.round(az) + 540) % 360) - 180, stEl: V.el, stFocal: V.mm, stDist: V.d, stPan: 0, stTilt: 0, stLift: 0, stFloor: !!P.ground && !!(V.fix || V.pan), stKeepSize: true });
+  const h = Math.atan2(FL.F0.x, FL.F0.z) * 180 / Math.PI, az = h + (V.ck && (V.ck[0] === 'k' || V.ck[0] === 'p') ? (fx.vkFrom === 'r' ? 1 : -1) * V.az : V.inner ? -sd * V.az : sd * V.az);   // 曲がっていく側と反対から撮ると、離れていかず見やすい
+  Object.assign(fx, { stAz: ((Math.round(az) + 540) % 360) - 180, stEl: V.el, stFocal: V.mm, stDist: V.d, stPan: 0, stTilt: 0, stLift: 0, stFloor: !!P.ground && !!(V.fix || V.pan || P.stay), stKeepSize: true });
   studio.turn = 0;
   FL.ck = V.ck || null; FL.ckAz = fx.stAz; FL.ckEl = fx.stEl;
+  if (V.ck && V.ck[0] === 'p') iceAim();
   const kc = wkFlightAt(P.cam ?? P.key).p; FL.pan = null;
   if (V.fix === 'body' && FL.S.some(q => q.body)) { const b = new THREE.Box3(); for (const q of FL.S) if (q.body) b.expandByPoint(q.p); studio.frame = { T: b.getCenter(new THREE.Vector3()), R: b.getSize(new THREE.Vector3()).length() / 2 * 0.85 + FL.R }; }
   else if (V.fix) studio.frame = { T: kc.clone(), R: FL.L * (+V.fix || 3) };
@@ -20101,7 +20175,7 @@ const VK_TYPES = {
   t4: { name: '小型機（T-4・T-38など）', info: '小さく薄い円すい形です。', re: /(^|[^a-z])t[\W_]?(4|38|45|50|7)(?!\d)|blue ?impulse|ブルー/i, c: [{ a: 0.32, b: 0.64, r0: 0.03, w: 0.30, h: 0.26, p: 0.95, lean: 0.04, n: 0.8, q: 1 }] },
   jet: { name: '旅客機・大型機', info: '円い雲にはならず、主翼の上だけに幕のように出ます。', re: /(^|[^a-z])(a3\d\d|b?7[0-8]7(?!\d)|c[\W_]?(17|130|2|5)(?!\d))|airbus|boeing|旅客/i, wing: true, c: [] },
 };
-let vkView = 'vkPan';
+let vkView = 'vkPan', plView = 'pxFix';
 function vkInfoOf(m) {   // 自動: 名前から機種を当て、わからなければ翼の位置と大きさから形を決める
   if (fx.vkType !== 'auto') return { k: fx.vkType, t: VK_TYPES[fx.vkType] || VK_TYPES.f18 };
   if (m) for (const [k, t] of Object.entries(VK_TYPES)) if (t.re.test(m.name || '')) return { k, t }; return { k: 'gen', t: null };
@@ -20177,6 +20251,152 @@ function updateCone(dt) {
     V.k = w; V.mesh.visible = w > 0.01; if (!V.mesh.visible) continue;
     const U = V.mesh.material.uniforms; U.uT.value = (performance.now() / 1000) % 500; U.uK.value = w; U.uDn.value = fx.vkDens; U.uSz.value = fx.vkSize; U.uLn.value = fx.vkLen; U.uPs.value = fx.vkPos; U.uFl.value = fx.vkFl; U.uEd.value = fx.vkEdge; U.uBw.value = fx.vkBowl; V.mesh.position.set(0, fx.vkY * U.uL.value, 0); if (sun) U.uSun.value.copy(sun.position).sub(sun.target ? sun.target.position : new THREE.Vector3()).normalize();
   }
+}
+
+// ---------- ❄️ ダイヤモンドダスト・サンピラー・ムーンピラー ----------
+// 光の柱: ほぼ水平に浮く板状の氷の結晶が、鏡のように光を返してできる。高さ e の光が、高さ h の方向に見えるのに要る結晶の傾きは (e+h)/2。
+// 傾きの小さい結晶ほど多いので、光源が低いほど上の柱は長く明るく、高いと消える。結晶が目の前にも浮いていると（ダイヤモンドダスト）、地平線より下にも柱が伸びる
+const ICE_SC = {
+  morning: { name: '☀️ 朝のサンピラー', src: 'sun', v: { iceEl: 2, iceTilt: 2.8, icePil: 1, iceDust: 0.6, iceHalo: 0.15, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476' }, st: { stFill: 0.55, stFillC: '#a9c4ea', stEnv: 0.55, stRim: 0.3, stRimC: '#ffc79a' }, why: '日の出直後の冷えこんだ雪原。柱と氷の粒が両方そろう、いちばんの撮り時です。' },
+  dusk: { name: '🌇 日没直後の柱', src: 'sun', v: { iceEl: -0.8, iceTilt: 4.2, icePil: 1.2, iceDust: 0.25, iceHalo: 0, iceLand: 'trees', iceC1: '#1c2950', iceC2: '#a85a4c' }, st: { stFill: 0.4, stFillC: '#8d9fd6', stEnv: 0.35, stRim: 0.5, stRimC: '#ff8a5a' }, why: '太陽が沈んだ後も、上空の結晶には光が届きます。太陽のまぶしさがなく、上へ長く伸びた赤い柱だけが残ります。' },
+  noon: { name: '✨ 晴れた昼のダイヤモンドダスト', src: 'sun', v: { iceEl: 14, iceTilt: 3, icePil: 0.8, iceDust: 1, iceHalo: 0.7, iceLand: 'trees', iceC1: '#2a66b4', iceC2: '#9fc3e2' }, st: { stFill: 0.8, stFillC: '#cfe2ff', stEnv: 0.8, stRim: 0.3, stRimC: '#ffffff' }, why: '逆光で氷の粒がいちばんきらめく場面です。太陽が高いので柱はほとんど出ず、代わりに22°のかさ（ハロ）と幻日が出ます。' },
+  moon: { name: '🌕 満月のムーンピラー', src: 'moon', v: { iceEl: 3, iceAge: 14.8, iceTilt: 3, icePil: 1, iceDust: 0.45, iceHalo: 0.05, iceLand: 'snow', iceC1: '#070e22', iceC2: '#1d2a48' }, st: { stFill: 0.22, stFillC: '#7f9ce0', stEnv: 0.16, stRim: 0.25, stRimC: '#b9cdfa' }, why: '昇ったばかりの満月。月の柱は太陽よりずっと淡いので、明るい満月の前後が向いています。' },
+  moondust: { name: '🌙 月夜のダイヤモンドダスト', src: 'moon', v: { iceEl: 11, iceAge: 13, iceTilt: 3.4, icePil: 0.9, iceDust: 0.9, iceHalo: 0.35, iceLand: 'trees', iceC1: '#070d20', iceC2: '#1b2840' }, st: { stFill: 0.25, stFillC: '#8aa6e6', stEnv: 0.18, stRim: 0.4, stRimC: '#c6d6ff' }, why: '月明かりで氷の粒が青白く光ります。淡い月のかさ（月暈）も出ます。' },
+};
+const ICE_SAVK = ['stKey', 'stKeyC', 'stKeyAz', 'stKeyEl', 'stFill', 'stFillC', 'stEnv', 'stRim', 'stRimC'];
+const ice = { sky: null, dust: null, N: 9000, S: 0, S2: 0, floor: 0, da: 0 };
+const iceSS = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+// 光の色: 低いほど大気を長く通るので赤い
+function iceColor() {
+  const e = Math.max(-1, fx.iceEl), P = [[-1, 255, 92, 44], [0, 255, 118, 58], [3, 255, 164, 98], [8, 255, 205, 152], [18, 255, 232, 204], [40, 255, 246, 234]]; let i = 0; while (i < P.length - 2 && e > P[i + 1][0]) i++;
+  const a = P[i], b = P[i + 1], k = Math.min(1, Math.max(0, (e - a[0]) / (b[0] - a[0]))), c = new THREE.Color().setRGB((a[1] + (b[1] - a[1]) * k) / 255, (a[2] + (b[2] - a[2]) * k) / 255, (a[3] + (b[3] - a[3]) * k) / 255, THREE.SRGBColorSpace);
+  return fx.iceSrc === 'moon' ? c.lerp(new THREE.Color().setRGB(0.80, 0.88, 1.0, THREE.SRGBColorSpace), 0.82) : c;   // 月は、暗い所の目の見え方に合わせて青白く寄せる
+}
+// 光の強さ（0〜1）: 太陽は高さによる弱まり、月はさらに満ち欠け（半月は満月の約1/10。差が見やすいように平方根でならす）
+function icePhase() { return fx.iceAge / 29.53 * 360 - 180; }   // 満月=0
+function iceMoonI() { const a = Math.abs(icePhase()); return Math.pow(10, -0.4 * (0.026 * a + 4e-9 * a ** 4)); }
+function icePow() { return (0.28 + 0.72 * iceSS(0, 14, fx.iceEl)) * (fx.iceSrc === 'moon' ? Math.sqrt(iceMoonI()) : 1); }
+function iceDir(o = new THREE.Vector3()) { const D = Math.PI / 180, a = (fx.iceAz + ice.da) * D, e = fx.iceEl * D; return o.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); }
+// モデルのライト: スタジオのメインの光を、太陽・月の向きと色に合わせる（カメラを回しても、光は空に固定）
+function iceLight(camAz) {
+  if (!fx.iceOn || !fx.iceLit) return; const up = iceSS(-1.2, 0.8, fx.iceEl); fx.stKeyAz = cwWrap(fx.iceAz + ice.da - camAz * 180 / Math.PI); fx.stKeyEl = Math.max(0.5, fx.iceEl);
+  fx.stKey = (fx.iceSrc === 'moon' ? 1.5 : 4.2) * icePow() * up * fx.iceLitK; fx.stKeyC = '#' + iceColor().getHexString();
+}
+function iceKeep(on) {   // 前のライトを覚える・戻す
+  if (on) { if (!fx.iceSav) { fx.iceSav = {}; for (const k of ICE_SAVK) fx.iceSav[k] = fx[k]; } }
+  else if (fx.iceSav) { Object.assign(fx, fx.iceSav); fx.iceSav = null; }
+}
+function iceSet(on, scene) {
+  if (scene) { const P = ICE_SC[scene]; fx.iceScene = scene; fx.iceSrc = P.src; Object.assign(fx, P.v); }
+  fx.iceOn = on; if (on && !studio.on) setStudio(true);
+  if (on && fx.iceLit) { iceKeep(true); if (scene) Object.assign(fx, ICE_SC[scene].st); } else if (!on || !fx.iceLit) iceKeep(false);
+  saveFX(); refreshFXPanel(); updateFxButtons(true); if (typeof stuSyncSliders === 'function') stuSyncSliders(); iceUI();
+}
+function iceLookAz() { const e = camera.matrixWorld.elements; return Math.atan2(-e[8], -e[10]) * 180 / Math.PI; }
+function iceFront() { ice.da = 0; const FL = walk.flight; if (FL) { FL.ckAz = fx.stAz; } fx.iceAz = Math.round(iceLookAz() * 10) / 10; saveFX(); iceUI(); }
+function iceAim() {   // 撮影パス: 見せ場でモデルの真後ろに柱が来る向きに、太陽・月を置く
+  const FL = walk.flight, P = FL && WK_PRE[FL.id]; if (!P || !P.pil) return; const u = walk.u; ice.da = 0; walk.u = P.aimU ?? P.key; const c = ckPose(); walk.u = u; if (!c) return; const d = c.aim.clone().sub(c.pos); fx.iceAz = Math.round(Math.atan2(d.x, d.z) * 1800 / Math.PI) / 10; saveFX();
+}
+function iceUI() {
+  const b = $('iceBox'); if (!b) return; b.hidden = !fx.iceOn; $('iceOn').checked = fx.iceOn; $('iceLit').checked = fx.iceLit; document.querySelectorAll('#iceScChips .chip').forEach(x => x.classList.toggle('on', fx.iceOn && x.dataset.k === fx.iceScene)); $('iceAgeRow').hidden = fx.iceSrc !== 'moon';
+  const up = Math.exp(-Math.pow(Math.max(0, fx.iceEl) / fx.iceTilt, 1.3)), n = fx.iceSrc === 'moon' ? '月' : '太陽';
+  $('iceInfo').textContent = (fx.iceEl < -0.3 ? `${n}は地平線の下です。上の柱だけが見えます。` : up > 0.45 ? `${n}が低いので、柱がはっきり出ます。` : up > 0.12 ? `${n}が少し高く、上の柱は弱めです。` : `${n}が高いので、上の柱はほとんど出ません。柱を出すには、高さを5°以下にするか「結晶の傾き」を上げます。`) + (fx.iceSrc === 'moon' ? ` 月明かりは満月の${Math.max(1, Math.round(iceMoonI() * 100))}%です。` : '');
+  const a = $('iceRel'); if (a && document.activeElement !== a) { const v = cwWrap(fx.iceAz + ice.da - iceLookAz()); a.value = v; $('oIceRel').textContent = (Math.abs(v) < 0.5 ? '正面' : (v > 0 ? '左 ' : '右 ') + Math.abs(v).toFixed(0) + '°'); }
+}
+function iceInit() {
+  const add = (g, mat, ro) => { const M = new THREE.Mesh(g, mat); M.userData.stAdd = true; M.frustumCulled = false; M.renderOrder = ro; M.raycast = () => {}; M.castShadow = M.receiveShadow = false; M.visible = false; scene.add(M); return M; };
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('corner', new THREE.BufferAttribute(new Float32Array([-1, -1, 3, -1, -1, 3]), 2));
+  ice.sky = add(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: true, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    uniforms: { uT: { value: 0 }, uS: { value: new THREE.Vector3() }, uCol: { value: new THREE.Color() }, uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uE: { value: 2 }, uPw: { value: 1 }, uMoon: { value: 0 }, uPh: { value: 0 }, uMag: { value: 1 }, uPil: { value: 1 }, uTi: { value: 3 }, uW: { value: 1 }, uDu: { value: 0.5 }, uHa: { value: 0 }, uLand: { value: 1 }, uCam: { value: new THREE.Vector3() } },
+    vertexShader: `attribute vec2 corner; varying vec3 vD; void main(){ if (projectionMatrix[3][3] > 0.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vD = vec3(0.0); return; }
+      vec3 v = vec3((corner.x + projectionMatrix[2][0]) / projectionMatrix[0][0], (corner.y + projectionMatrix[2][1]) / projectionMatrix[1][1], -1.0); vD = transpose(mat3(viewMatrix)) * v; gl_Position = vec4(corner, 1.0, 1.0); }`,
+    fragmentShader: `uniform float uT, uE, uPw, uMoon, uPh, uMag, uPil, uTi, uW, uDu, uHa, uLand; uniform vec3 uS, uCol, uC1, uC2, uCam; varying vec3 vD;
+      float h2(vec2 p){ p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+      float fb(vec2 p){ return n2(p) * 0.5 + n2(p * 2.1 + 7.3) * 0.25 + n2(p * 4.3 + 3.1) * 0.13 + n2(p * 8.7 + 1.7) * 0.07 + n2(p * 17.9 + 5.2) * 0.05; }
+      float gs(float x){ return exp(-x * x); }
+      const float DG = 57.29578;
+      void main(){
+        vec3 d = normalize(vD); float h = asin(clamp(d.y, -1.0, 1.0)) * DG, az = atan(d.x, d.z), sa = atan(uS.x, uS.z), da = az - sa; da = (da - 6.283185 * floor(da / 6.283185 + 0.5)) * DG;
+        float x = da * cos(h / DG), y = h - uE, th = acos(clamp(dot(d, uS), -1.0, 1.0)) * DG, px = max(1e-4, fwidth(h));
+        float r0 = 0.266 * uMag, up = smoothstep(-1.5, 0.5, uE);
+        // 光の柱（結晶の傾きの分布から）
+        float tau = abs(h + uE) * 0.5, w = (0.24 * uMag + 0.045 * abs(y)) * uW + 0.05, tw = 0.86 + 0.28 * n2(vec2(x * 5.0 / max(0.4, w), h * 1.7 - uT * 0.12)) ;
+        float pil = exp(-pow(tau / uTi, 1.3)) / (1.0 + abs(y) * 0.05) * (0.62 * gs(x / w) + 0.38 * exp(-abs(x) / (w * 1.9))) * tw * uPil * (uMoon > 0.5 ? 0.95 : 1.7);
+        // まわりのにじみ
+        float au = (0.50 * exp(-th / (0.55 * uMag)) + 0.13 * exp(-th / 3.2) + 0.05 * exp(-th / 14.0)) * (uMoon > 0.5 ? 0.6 : 1.0) * (0.45 + 0.55 * uDu) * mix(0.35, 1.0, up);
+        // 22度のかさと幻日（内側が赤い）
+        vec3 hr = vec3(21.6, 21.8, 22.0), hv = smoothstep(hr - 0.5, hr + 0.7, vec3(th)) * exp(-max(vec3(0.0), vec3(th) - hr) / 1.7) * 0.42;
+        float pa = 22.0 + 0.008 * uE * uE, ax = abs(da) * cos(uE / DG); vec3 pv = smoothstep(pa - vec3(0.7, 0.35, 0.0), pa + vec3(0.1, 0.5, 0.9), vec3(ax)) * exp(-max(0.0, ax - pa) / 2.4) * gs(y / 0.75) * 1.3 * smoothstep(40.0, 15.0, uE);
+        vec3 hs = hv + pv, halo = mix(vec3(dot(hs, vec3(0.3333))), hs, uMoon > 0.5 ? 0.35 : 0.9) * uHa;
+        // 太陽・月の本体
+        float disc = 1.0 - smoothstep(r0 - px, r0 + px, th); vec3 body = uCol * disc * 9.0;
+        if (uMoon > 0.5) { vec2 q = vec2(-x, y) / r0; float rr = dot(q, q); vec3 N = vec3(q, sqrt(max(0.0, 1.0 - rr))); float lit = smoothstep(-0.02, 0.10, dot(N, vec3(sin(-uPh), 0.0, cos(uPh)))); body = mix(uCol, vec3(1.0, 0.95, 0.86), 0.5) * disc * (lit * (1.02 - 0.42 * smoothstep(0.40, 0.60, fb(q * 1.6 + 4.0)) + 0.10 * n2(q * 9.0)) * (0.72 + 0.28 * N.z) + 0.01); }
+        float hz = 0.0, over = smoothstep(-px, px, h - hz);
+        vec3 L = uCol * uPw, far = L * (pil * 1.5 + au) + L * halo, col; float a = 0.0, fr = min(1.0, uDu * 0.85) * mix(exp(min(0.0, h) / 5.0), 1.0, smoothstep(1.0, 4.0, uCam.y));
+        if (uLand < 0.5) { col = body * over + far * mix(fr, 1.0, over); }   // 今の背景（写真など）に重ねるだけ
+        else {
+          float hh = max(0.0, h); vec3 sky = mix(uC2, uC1, 1.0 - exp(-hh / 13.0)); sky += uCol * uC2 * (uMoon > 0.5 ? 0.15 : 0.32) * exp(-hh / 5.0) * exp(-da * da / 1800.0);
+          if (uMoon > 0.5) { vec2 sp = vec2(da * cos(h / DG), h) * 1.6, ci = floor(sp); float q = h2(ci + 11.0); if (q > 0.93) { vec2 o = vec2(h2(ci + 3.0), h2(ci + 5.0)) * 0.7 + 0.15 - fract(sp); float rs = length(o) / 1.6, s0 = max(px * 0.9, 0.018); sky += vec3(0.85, 0.92, 1.0) * gs(rs / s0) * (q - 0.93) * 9.0 * smoothstep(0.5, 6.0, h) * (0.8 + 0.2 * sin(uT * 5.0 + q * 900.0)); } }
+          col = sky + body + far;
+          if (uLand < 2.5) {   // 雪原と山並み・針葉樹の森
+            vec2 c = vec2(sin(az), cos(az)); float open = 0.30 + 0.70 * smoothstep(3.0, 16.0, abs(da)), aa = px * 0.8;
+            float r1 = (0.25 + 2.7 * pow(fb(c * 5.0 + 3.0), 1.5)) * open, m1 = 1.0 - smoothstep(r1 - aa, r1 + aa, h);
+            vec3 cold = mix(uC1, uC2, 0.35), mt = mix(uC2, cold * 0.55, 0.62) * (0.75 + 0.5 * fb(vec2(az * 60.0, h * 3.0)));
+            col = mix(col, mt + L * au * 0.35, m1);
+            if (uLand > 1.5) { float tx = az * DG * 3.4, k = 0.0; for (int i = 0; i < 3; i++) { float fi = float(i), qx = tx * (1.0 - fi * 0.22) + fi * 7.7, id = floor(qx), ht = (0.35 + 0.75 * h2(vec2(id, fi + 2.0))) * (0.55 + 0.45 * open), fx = abs(fract(qx) - 0.5) * 2.0; k = max(k, 1.0 - smoothstep(-aa * 2.0, aa * 2.0, h - ht * (1.0 - fx * 1.05) * (0.86 + 0.14 * sin(h * 60.0 + fi)))); }
+              col = mix(col, uC1 * 0.10 + uC2 * 0.035 + L * au * 0.10, max(k, 1.0 - smoothstep(0.16, 0.20, h))); }
+            float gm = 1.0 - smoothstep(-aa, aa, h - 0.02);
+            if (gm > 0.0) { float dep = max(0.02, -h) / DG; vec2 g = uCam.xz + d.xz / max(0.0015, -d.y) * uCam.y; float ds = 1.0 / dep, dt = exp(-fwidth(g.x + g.y) * 0.8), sn = mix(0.5, fb(g * 0.35), dt), gl = pow(max(0.0, 1.0 - abs(x) / (3.0 + abs(y) * 0.8)), 2.0);
+              vec3 snow = mix(mix(uC2, uC1, 0.55) * 0.42, mix(uC2, uC1, 0.28) * 0.95, smoothstep(0.28, 0.66, sn)) + uCol * uC2 * 0.12; snow = mix(snow, uC2 * 0.92, exp(-dep * 45.0)); snow += L * gl * (0.10 + 0.16 * sn) * up;
+              float sg = h2(floor(g * 34.0)); snow += L * step(0.9985, sg) * pow(max(0.0, sin(uT * 1.7 + sg * 9000.0)), 8.0) * dt * 1.6 * (0.25 + gl); col = mix(col, snow, gm); }
+            float lm = max(gm, m1); col += L * (pil * 1.5 + au * 0.5) * fr * lm;
+          }
+          a = 1.0;
+        }
+        gl_FragColor = vec4(col, a);
+        #include <colorspace_fragment>
+      }` }), -900);
+  const N = ice.N, q = new THREE.InstancedBufferGeometry(); q.instanceCount = N; q.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); q.setAttribute('corner', new THREE.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2)); q.setIndex([0, 1, 2, 0, 2, 3]);
+  q.setAttribute('aP', new THREE.InstancedBufferAttribute(Float32Array.from({ length: N * 4 }, () => Math.random()), 4)); q.setAttribute('aQ', new THREE.InstancedBufferAttribute(Float32Array.from({ length: N * 4 }, (_, i) => i % 4 === 3 ? ((i >> 2) % 16 === 0 ? 1 : 0) : Math.random()), 4));
+  ice.dust = add(q, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uS: { value: new THREE.Vector3() }, uCol: { value: new THREE.Color() }, uPw: { value: 1 }, uC: { value: new THREE.Vector3() }, uC2: { value: new THREE.Vector3() }, uB: { value: 1 }, uB2: { value: 1 }, uTi: { value: 3 }, uSz: { value: 1 }, uSp: { value: 1 }, uTw: { value: 1 }, uHu: { value: 0.3 }, uDu: { value: 0.5 }, uHa: { value: 0 }, uTE: { value: 0.3 }, uMoon: { value: 0 } },
+    vertexShader: `attribute vec2 corner; attribute vec4 aP, aQ; uniform float uT, uPw, uB, uB2, uTi, uSz, uSp, uTw, uHu, uDu, uHa, uTE, uMoon; uniform vec3 uS, uCol, uC, uC2; varying vec2 vP; varying vec3 vC; varying float vN;
+      void main(){
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vP = corner; vC = vec3(0.0); vN = aQ.w; if (aP.w > uDu || projectionMatrix[3][3] > 0.5) return;
+        float near = aQ.w, B = near > 0.5 ? uB2 : uB; vec3 C = near > 0.5 ? uC2 : uC;
+        // 空気に浮いてゆっくり落ちながら流れる（場所は空間に固定。箱の端まで来たら反対側へ）
+        vec3 o = aP.xyz + vec3(uT * 0.010 + 0.012 * sin(uT * 0.5 + aQ.x * 30.0), -uT * (0.014 + 0.012 * aQ.y), uT * 0.006 + 0.012 * sin(uT * 0.4 + aQ.y * 30.0)) * uSp;
+        vec3 f = fract(o - C / B) - 0.5, w = C + f * B; vec3 e = smoothstep(0.5, 0.40, abs(f)); float ed = e.x * e.y * e.z;
+        vec3 d = normalize(w - cameraPosition), H = uS - d; float hl = length(H), til = degrees(acos(clamp(abs(H.y) / max(1e-4, hl), 0.0, 1.0))), th = degrees(acos(clamp(dot(uS, d), -1.0, 1.0)));
+        // 水平な板の結晶は柱の所で光り、向きのばらばらな結晶は光源に近い向き（逆光）ほどよく光る
+        float plate = step(aQ.x, 0.55), ga = plate > 0.5 ? 1.7 * exp(-pow(til / (uTi * 1.5), 2.0)) * exp(-th / 28.0) + 0.05 * exp(-th / 30.0) : 0.16 + 0.95 * exp(-th / 24.0) + uHa * 1.4 * exp(-pow((th - 22.5) / 1.6, 2.0));
+        float t = uT * uTw * (0.35 + 0.9 * aQ.z) + aQ.y * 17.0, k = floor(t), rnd = fract(sin(k * 12.99 + aQ.x * 78.2) * 43758.5), fl = exp(-pow((fract(t) - 0.5) / 0.13, 2.0)) * pow(rnd, 2.2);
+        float br = ga * fl * ed * uPw * smoothstep(-2.5, 0.5, asin(uS.y) * 57.3 + max(0.0, d.y) * 20.0); if (br < 0.012) return;
+        float hue = fract(rnd * 7.3 + aQ.z); vec3 pr = clamp(abs(mod(hue * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); vC = uCol * mix(vec3(1.0), pr * 1.6, uHu * (1.0 - plate * 0.7) * (uMoon > 0.5 ? 0.4 : 1.0)) * br * (near > 0.5 ? 0.30 : 4.5);
+        vec4 c = projectionMatrix * viewMatrix * vec4(w, 1.0); if (c.w <= 0.0) return; float s = uTE * uSz * (near > 0.5 ? 0.034 * (0.35 + aQ.y * aQ.y) : 0.0155 * (0.55 + 0.9 * min(1.6, br)) * (0.5 + 0.4 * aQ.z + 2.0 * pow(aQ.y, 9.0)));
+        gl_Position = c + vec4(corner.x * s * projectionMatrix[0][0], corner.y * s * projectionMatrix[1][1], 0.0, 0.0) * c.w;
+      }`,
+    fragmentShader: `varying vec2 vP; varying vec3 vC; varying float vN; void main(){ float r = length(vP); if (r > 1.0) discard; float a;
+        if (vN > 0.5) a = (1.0 - smoothstep(0.35, 1.0, r)) * 0.9;   // 手前の粒はピンぼけの丸
+        else a = exp(-r * r * 26.0) * 1.5 + 0.35 * exp(-r * r * 6.0) * (1.0 - r) + 0.55 * (exp(-abs(vP.x) * 34.0) + exp(-abs(vP.y) * 34.0)) * pow(1.0 - r, 2.5);
+        gl_FragColor = vec4(vC * a, 1.0);
+        #include <colorspace_fragment>
+      }` }), 60);
+}
+function updateIce() {
+  const on = fx.iceOn && studio.on; if (!on) { if (ice.sky) ice.sky.visible = ice.dust.visible = false; return; }
+  if (!ice.sky) iceInit(); const S = iceDir(), col = iceColor(), pw = icePow(), t = (performance.now() / 1000) % 1000, FL = walk.flight, P = FL && WK_PRE[FL.id], air = FL && !(P && (P.stay || P.ground)), u = ice.sky.material.uniforms, v = ice.dust.material.uniforms;
+  const size = FL ? Math.max(FL.L, FL.R) : 2 * (studio.R || 1), gy = (air ? FL.kp.y - 5 * size : ice.floor) - 0.001 * size; if (!(walk.run || walk.paused) || !FL || !FL.ck || FL.ck[0] !== 'p') { if (!FL || !FL.ck || FL.ck[0] !== 'p') ice.da = 0; }
+  u.uT.value = v.uT.value = t; u.uS.value.copy(S); v.uS.value.copy(S); u.uCol.value.copy(col); v.uCol.value.copy(col); u.uC1.value.set(fx.iceC1); u.uC2.value.set(fx.iceC2); u.uE.value = fx.iceEl; u.uPw.value = fx.iceSrc === 'moon' ? pw * 0.75 : pw * 1.25; v.uPw.value = (fx.iceSrc === 'moon' ? 0.65 : 1) * (0.5 + 0.5 * pw); u.uMoon.value = v.uMoon.value = fx.iceSrc === 'moon' ? 1 : 0; u.uPh.value = icePhase() * Math.PI / 180; u.uMag.value = fx.iceMag; u.uPil.value = fx.icePil; u.uTi.value = v.uTi.value = fx.iceTilt; u.uW.value = fx.iceW; u.uDu.value = v.uDu.value = fx.iceDust; u.uHa.value = v.uHa.value = fx.iceHalo;
+  u.uLand.value = { keep: 0, snow: 1, trees: 2, sky: 3 }[fx.iceLand] ?? 1; v.uSz.value = fx.iceSize; v.uSp.value = fx.iceSpd; v.uTw.value = fx.iceTwk; v.uHu.value = fx.iceHue;
+  if ((ice.uiN = (ice.uiN || 0) + 1) % 20 === 0) { const a = $('iceRel'); if (a && a.offsetParent) iceUI(); }
+  ice.gy = gy; ice.size = size; ice.sky.visible = true; ice.dust.visible = fx.iceDust > 0.005;
+  ice.sky.onBeforeRender = (r, sc, cam) => { const e = cam.matrixWorld.elements; u.uCam.value.set(e[12] / size, Math.max(0.12, (e[13] - gy) / size), e[14] / size); };
+  ice.dust.onBeforeRender = (r, sc, cam) => {   // 粒を置く箱: モデルのまわり（遠い層）と、カメラの近く（ぼけた丸）
+    if (!cam.isPerspectiveCamera) return; const e = cam.matrixWorld.elements, T = studio.target, D = Math.max(1e-3, Math.hypot(e[12] - T.x, e[13] - T.y, e[14] - T.z)), tE = Math.tan((studio.exporting ? cam.fov : studio.fovE || cam.fov) * Math.PI / 360), w = 2 * D * tE * Math.max(1, cam.aspect) * 1.5; v.uTE.value = tE;
+    if (!ice.S || w / ice.S > 1.5 || w / ice.S < 0.62) ice.S = w; v.uB.value = ice.S; v.uB2.value = ice.S * 0.45; v.uC.value.copy(T); v.uC2.value.set(e[12] - e[8] * D * 0.33, e[13] - e[9] * D * 0.33, e[14] - e[10] * D * 0.33);
+  };
 }
 
 // ---------- 🛡 戦車の足回り（車輪を回す・履帯を流す・土煙・振動・排気） ----------
@@ -21354,7 +21574,7 @@ function updateFXInner(dt) {
   updateWater(Math.min(dt, 0.1));
   updateWater2(Math.min(dt, 0.1));
   updateWalk(Math.min(dt, 0.1));
-  updateWkTrails(dt); updateSmoke(dt); updateCone(dt); updateVapor(dt);
+  updateWkTrails(dt); updateSmoke(dt); updateCone(dt); updateVapor(dt); updateIce();
   updateKi(Math.min(dt, 0.1));
   updateAnime(Math.min(dt, 0.1));
   applyViewOffset(Math.min(dt, 0.1));
@@ -21945,6 +22165,19 @@ function initFXPanel() {
   chipRow2('stPlateFitChips', { contain: '全体が入る（書き出しの大きさに合わせる）', cover: '枠いっぱい（はみ出しは切る）', manual: '手動で拡大・縮小・移動' }, 'stPlateFit'); { let was; $('stPlateFitChips').addEventListener('click', () => { was = fx.stPlateFit; }, true);
     $('stPlateFitChips').addEventListener('click', e => { if (!e.target.closest('button')) return; setTimeout(() => { const man = fx.stPlateFit === 'manual', sl = studio.layerSel; if (man) { if (was !== 'manual' && studio.hdr) { studio.layerSel = -1; fx.stPlateFit = was; bgFrame(); saveFX(); refreshFXPanel(); } studio.layerSel = -1; bgEditSet(true, true); } else if (studio.bgEdit && sl < 0) bgEditSet(false); updateFxButtons(true); }, 0); });
     $('stPlateMove').addEventListener('click', () => { const on = studio.bgEdit && studio.layerSel < 0; studio.layerSel = -1; bgEditSet(!on); if (studio.bgEdit) { bgFrame(); saveFX(); refreshFXPanel(); updateFxButtons(true); } }); }
+  {
+    const box = $('iceScChips'), pct = v => Math.round(v * 100) + '%', ui = () => iceUI(); for (const [k, P] of Object.entries(ICE_SC)) { const b = document.createElement('button'); b.className = 'chip'; b.dataset.k = k; b.textContent = P.name; b.addEventListener('click', () => { const f = !fx.iceOn; iceSet(true, k); $('iceScInfo').textContent = P.why; if (f && !(walk.flight && walk.flight.ck && walk.flight.ck[0] === 'p')) iceFront(); }); box.appendChild(b); }
+    $('iceScInfo').textContent = (ICE_SC[fx.iceScene] || ICE_SC.morning).why;
+    $('iceOn').addEventListener('change', e => { const f = e.target.checked; iceSet(f, f ? fx.iceScene : null); if (f) iceFront(); }); $('iceLit').addEventListener('change', e => { fx.iceLit = e.target.checked; iceSet(fx.iceOn); if (fx.iceOn && fx.iceLit) { Object.assign(fx, (ICE_SC[fx.iceScene] || ICE_SC.morning).st); saveFX(); } });
+    chipRow2('iceSrcChips', { sun: '☀️ 太陽', moon: '🌕 月' }, 'iceSrc'); chipRow2('iceLandChips', { snow: '🏔 雪原と山並み', trees: '🌲 針葉樹の森', sky: '☁️ 空だけ', keep: '🖼 今の背景のまま' }, 'iceLand'); $('iceSrcChips').addEventListener('click', () => setTimeout(ui, 0));
+    bind('iceEl', 'iceEl', v => (+v).toFixed(1) + '°', ui); bind('iceAge', 'iceAge', v => { v = +v; const n = v < 1.5 || v > 28 ? '新月' : v < 6 ? '三日月' : v < 9 ? '上弦' : v < 13.3 ? '十日夜' : v < 16.3 ? '満月' : v < 20.5 ? '寝待月' : v < 24 ? '下弦' : '有明月'; return v.toFixed(1) + ' ' + n; }, ui); bind('iceTilt', 'iceTilt', v => (+v).toFixed(1) + '°', ui); bind('iceMag', 'iceMag', v => Math.abs(v - 1) < 0.05 ? '本物' : (+v).toFixed(1) + '倍', () => {});
+    for (const [id, k] of [['iceLitK', 'iceLitK'], ['icePil', 'icePil'], ['iceW', 'iceW'], ['iceHalo', 'iceHalo'], ['iceDust', 'iceDust'], ['iceSize', 'iceSize'], ['iceTwk', 'iceTwk'], ['iceSpd', 'iceSpd'], ['iceHue', 'iceHue']]) bind(id, k, pct, () => {});
+    for (const k of ['iceC1', 'iceC2']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; saveFX(); }); }
+    $('iceRel').addEventListener('input', e => { fx.iceAz = cwWrap(iceLookAz() + +e.target.value - ice.da); $('oIceRel').textContent = Math.abs(e.target.value) < 0.5 ? '正面' : (e.target.value > 0 ? '左 ' : '右 ') + Math.abs(e.target.value).toFixed(0) + '°'; saveFX(); });
+    $('iceFront').addEventListener('click', () => { iceFront(); toast('今のカメラの正面に柱を立てました', 1500); });
+    $('icePath').addEventListener('click', () => { $('fxPanel')._goto($('wkPreChips')); toast('お手本の道の「光の柱」から選んでください', 2400); });
+    fxRefreshers.push(iceUI); iceUI();
+  }
   chipRow2('stFlowChips', { off: '流さない', link: '🏃 カメラに合わせて流す', once: '↔️ 端から端まで1回' }, 'stFlow'); $('stFlowChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0)); bind('stFlowSpd', 'stFlowSpd', v => Math.round(v * 100) + '%', () => {}); bind('stFlowBlur', 'stFlowBlur', v => +v < 0.03 ? 'なし' : Math.round(v * 100) + '%', () => {});
   bind('fxStPlateZoom', 'stPlateZoom', v => (+v).toFixed(2) + '倍', () => {}); bind('fxStPlateX', 'stPlateX', v => (+v).toFixed(2), () => {}); bind('fxStPlateY', 'stPlateY', v => (+v).toFixed(2), () => {});
   chipRow2('stPanoChips', STU_PANO, 'stPano');
@@ -22682,7 +22915,7 @@ function initFXPanel() {
       for (const [id, f] of [['vkT0', v => sec(Math.max(0, v))], ['vkTD', sec], ['vkIn', v => +v < 0.02 ? 'すぐ' : sec(v)], ['vkOut', v => +v < 0.02 ? 'すぐ' : sec(v)]]) bind(id, id, f, upd);
       $('vkTKey').addEventListener('click', () => { if (!walk.curve) return toast('先にお手本の道をセットしてください', 2000); key(); done(); toast(`真横を通る ${vkKeyT().toFixed(1)}秒が真ん中になるようにしました`, 1800); });
       $('vkTNow').addEventListener('click', () => { if (!walk.curve || !(walk.run || walk.paused)) return toast('道を再生して、出したい所で止めてから押してください', 2400); fx.vkT0 = r2(walk.u * wkDur()); done(); toast(`${fx.vkT0.toFixed(1)}秒から出るようにしました`, 1600); }); } chipRow2('vkFromChips', { l: '➡️ 左から右へ', r: '⬅️ 右から左へ' }, 'vkFrom');
-    $('vkFromChips').addEventListener('click', () => setTimeout(() => { const FL = walk.flight; if (FL && FL.id === 'vcone' && (FL.ck || !studio.on)) wkViewApply(vkView); }, 0));
+    $('vkFromChips').addEventListener('click', () => setTimeout(() => { const FL = walk.flight; if (FL && FL.id === 'vcone' && (FL.ck || !studio.on)) wkViewApply(vkView); else if (FL && FL.id === 'plcross' && FL.ck) wkViewApply(plView); }, 0));
     const pc = v => Math.round(v * 100) + '%', no = () => {}, sg = (a, b) => v => Math.abs(v) < 0.001 ? '標準' : (v > 0 ? a : b) + Math.abs(v * 100).toFixed(1).replace('.0', '') + '%'; bind('vkSize', 'vkSize', pc, no); bind('vkLen', 'vkLen', pc, no); bind('vkDens', 'vkDens', pc, no); bind('vkEdge', 'vkEdge', v => +v < 0.03 ? 'くっきり' : pc(v), no); bind('vkBowl', 'vkBowl', v => Math.abs(v) < 0.03 ? '円すい' : +v > 0 ? 'おわん ' + pc(v) : 'ラッパ ' + pc(-v), no); bind('vkFl', 'vkFl', v => +v < 0.03 ? 'なし' : pc(v), no); bind('vkPos', 'vkPos', sg('後ろへ ', '前へ '), no); bind('vkY', 'vkY', sg('上へ ', '下へ '), no); vkUI();
   }
   chipRow2('vpKindChips', { wing: '☁️ 翼の背に張り付く雲', tip: '➰ 翼端の細い筋', both: '両方' }, 'vpKind');
@@ -22741,8 +22974,8 @@ function initFXPanel() {
     const ui = () => {
       box.innerHTML = '';
       for (const g of gs) { const h = document.createElement('div'); h.style.cssText = 'flex-basis:100%;font-size:12px;opacity:.7'; h.textContent = g; box.appendChild(h);
-        for (const [k, p] of Object.entries(WK_PRE)) if (p.g === g) { const b = document.createElement('button'); b.className = 'chip' + (fx.wkPre === k ? ' on' : ''); b.textContent = p.name; b.addEventListener('click', () => { fx.wkPre = k; if (k === 'vcone' && !fx.vkOn) { fx.vkOn = true; refreshFXPanel(); } if (p.g === 'ブルーインパルス' && !fx.smOn) { fx.smOn = true; smUI(); } saveFX(); if (walk.flight) wkPreApply(true); ui(); }); box.appendChild(b); } }
-      $('ckBox').hidden = fx.wkPre !== 'cork'; $('vkBox').hidden = fx.wkPre !== 'vcone'; $('ckFit').checked = fx.ckFit; { const FL = walk.flight, d = FL && FL.id === 'cork' && FL.duo; $('ckWho').textContent = d && models.includes(d.m) && models.includes(FL.m) ? `5番機（真ん中を背面で直進）：${FL.m.name}　／　6番機（まわりを回る）：${d.m.name}` : '選んでいるモデルが5番機、もう1機が6番機になります。'; }
+        for (const [k, p] of Object.entries(WK_PRE)) if (p.g === g) { const b = document.createElement('button'); b.className = 'chip' + (fx.wkPre === k ? ' on' : ''); b.textContent = p.name; b.addEventListener('click', () => { fx.wkPre = k; if (p.pil && !fx.iceOn) iceSet(true, fx.iceScene); if (k === 'vcone' && !fx.vkOn) { fx.vkOn = true; refreshFXPanel(); } if (p.g === 'ブルーインパルス' && !fx.smOn) { fx.smOn = true; smUI(); } saveFX(); if (walk.flight) wkPreApply(true); ui(); }); box.appendChild(b); } }
+      $('ckBox').hidden = fx.wkPre !== 'cork'; $('vkBox').hidden = fx.wkPre !== 'vcone' && fx.wkPre !== 'plcross'; $('ckFit').checked = fx.ckFit; { const FL = walk.flight, d = FL && FL.id === 'cork' && FL.duo; $('ckWho').textContent = d && models.includes(d.m) && models.includes(FL.m) ? `5番機（真ん中を背面で直進）：${FL.m.name}　／　6番機（まわりを回る）：${d.m.name}` : '選んでいるモデルが5番機、もう1機が6番機になります。'; }
       const P = WK_PRE[fx.wkPre] || WK_PRE.flyby; $('wkPreInfo').textContent = P.info;
       const nb = $('wkNoseChips'), nm = wkTarget(); nb.innerHTML = '';
       for (const [k, t] of [['auto', '自動'], ['+z', '＋Z'], ['-z', '－Z'], ['+x', '＋X'], ['-x', '－X']]) { const b = document.createElement('button'); b.className = 'chip' + (nm && (nm.ab ? nm.ab.dir : 'auto') === k ? ' on' : ''); b.textContent = t;
