@@ -595,6 +595,7 @@
   <div class="subh">⏱ 時間と昇り方</div>
   <div class="prow"><span>カウントダウンの長さ</span><input type="range" id="lnCount" min="4" max="20" step="1"><output id="oLnCount"></output></div>
   <div class="prow"><span>離床してからの長さ</span><input type="range" id="lnFly" min="8" max="40" step="1"><output id="oLnFly"></output></div>
+  <div class="pnote">道を置いた後にロケットを動かすと、そこが発射位置になります（発射台も付いてきます）。「✋ モデルを動かす」の「↕ 上下（Y）」で上げ下げすると、地面はそのままで機体の高さだけ変わるので、台や地面に手で着地させられます。「📍 この道を置く」を押すと、自動で台に載せ直します。</div>
   <div class="pnote">打ち上げは、いつも実際の秒数で進みます（「動き方」のスピード・秒数・終点の設定は効きません）。録画は、ロケットが飛んでいる途中で終わります。</div>
   <div class="prow"><span>昇る速さ</span><input type="range" id="lnSpd" min="0.5" max="2.5" step="0.05"><output id="oLnSpd"></output></div>
   <div class="prow"><span>傾いていく向き</span></div>
@@ -2020,7 +2021,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-25 j</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-25 k</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -5401,7 +5402,7 @@ function undoStep(dir) {
   else Object.assign(walk, { pts: [], curve: null, flight: null, baseQ: null, homeP: null }); walk.u = 0; walk.paused = false; walk.prev = null; walk.lastP = null; if (walk.flight) walk.flight.lastP = null, walk.flight.c = null;
   for (const r of S.models) { const m = r.m; if (!models.includes(m)) continue; m.pivot.position.copy(r.p); m.pivot.quaternion.copy(r.q); m.pivot.scale.copy(r.s); m.pivot.visible = m.pivot.visible || m === walk.m; m.pivot.updateMatrixWorld(true); m.ab = r.ab ? JSON.parse(r.ab) : m.ab ? Object.assign({}, AB_DEF) : null; m.abOv = null; abBuild(m); }
   if (S.c.m === cw.m) { cw.keys = JSON.parse(S.c.keys); cw.tgt.copy(S.c.tgt); cw.tname = S.c.tn; cw.hold = null; cw.jump = true; }
-  _stLockKey = ''; wkDraw(); undo.base = undoTake(); undo.cand = ''; undoBtns(); saveFX(); refreshFXPanel(); updateFxButtons(true); if (abPick.on) abPickBadge(); toast(dir < 0 ? '↶ 元に戻しました' : '↷ やり直しました', 900);
+  _stLockKey = ''; wkDraw(); if (walk.flight && walk.m && models.includes(walk.m)) { walk.keepQ = walk.baseQ.clone(); wkPlace(0, 1); walk.m.pivot.updateMatrixWorld(true); } undo.base = undoTake(); undo.cand = ''; undoBtns(); saveFX(); refreshFXPanel(); updateFxButtons(true); if (abPick.on) abPickBadge(); toast(dir < 0 ? '↶ 元に戻しました' : '↷ やり直しました', 900);
 }
 function undoBtns() { for (const b of document.querySelectorAll('[data-undo]')) b.style.opacity = (b.dataset.undo === 'u' ? undo.back : undo.fwd).length ? '' : '.4'; }
 window.addEventListener('pointerdown', () => { undo.down = 1; }, true); for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, () => { undo.down = 0; }, true);
@@ -11245,7 +11246,7 @@ function stuFloorBase(minY, R) {
 }
 function stuToFloor() {   // 選んでいるモデルを床に下ろす
   const m = stuDragTarget(); if (!m || !studio.on) return toast('モデルを選んでください', 1500); const b = new THREE.Box3(); boxOf(m, b);
-  m.pivot.position.y += (studio.fl && studio.fl.y != null ? studio.fl.y : b.min.y) - b.min.y; m.pivot.updateMatrixWorld(true); _stLockKey = ''; toast('床に下ろしました', 1200);
+  m.pivot.position.y += (lnFL() && walk.m === m ? walk.flight.floorY : studio.fl && studio.fl.y != null ? studio.fl.y : b.min.y) - b.min.y; m.pivot.updateMatrixWorld(true); _stLockKey = ''; toast('床に下ろしました', 1200);
 }
 function stuBoundsRaw() {
   _stBox.makeEmpty();
@@ -11757,7 +11758,7 @@ function updateStudio(dt) {
   if (!sOn('env')) scene.environmentIntensity = 0;
   if (hemiLight) hemiLight.intensity = sOn('env') ? fx.stEnv * 0.25 : 0;
   // 床: ホリゾントは床の色＝背景の下の色（ふちは背景に溶ける）。それ以外は影だけの床
-  const wkFl = walk.flight && walk.flight.floorY != null && walk.flight.c && walk.flight.lastP.distanceTo(walk.flight.m.pivot.position) < 1e-4 * (1 + walk.flight.L) ? walk.flight : null;   // 離陸・着陸: 床は滑走路の高さに固定（機体と一緒に上がらない）
+  const wkFl = walk.flight && walk.flight.floorY != null && walk.flight.c && walk.flight.lastP && (walk.flight.ln && models.includes(walk.flight.m) || walk.flight.lastP.distanceTo(walk.flight.m.pivot.position) < 1e-4 * (1 + walk.flight.L)) ? walk.flight : null;   // 離陸・着陸: 床は滑走路の高さに固定（機体と一緒に上がらない）
   const floorY = (wkFl ? wkFl.floorY : stuFloorBase(box.min.y, R)) - R * 0.002 + fx.stFloorOff * R;   // 床の高さは、モデルの足元から別に上下できる
   // 台を出す時は、床を台の厚みの分だけ下げる（台の上面と床が同じ高さで重なってちらつかないように）
   const _ssz = box.getSize(_stV), stRad = Math.max(0.05, Math.hypot(_ssz.x, _ssz.z) / 2 * 1.12) * fx.stStageSize, stTh = fx.stStage ? Math.max(0.01, stRad * 0.06) : 0;
@@ -19247,8 +19248,37 @@ function wkStartQ(m) {
   const T0 = walk.T0, U = walk.U; if (walk.flight || walk.mode !== 'air' || fx.wkAlign === false || !fx.wkTurn || !U || Math.abs(T0.dot(U)) > 0.97) return walk.baseQ.clone();
   return new THREE.Quaternion().setFromRotationMatrix(wkBasis(T0, U, new THREE.Matrix4()).multiply(wkBasis(wkModelFrame(m).fwd, new THREE.Vector3(0, 1, 0), new THREE.Matrix4()).transpose()));
 }
+// 道を置いた後に手で動かした・回した・大きさを変えた時: 初めの場所に戻さず、道の方を今の場所へ移す。
+// ロケットは、今の場所が発射位置になる（地面の高さはそのままで、機体の高さだけ手で決められる）
+function wkAdopt() {
+  const m = walk.m, FL = walk.flight; if (!m || !models.includes(m) || !walk.curve || walk.run || walk.placing || !walk.lastP || !walk.lastQ || (m.entr && m.entr.on)) return false;
+  const P = m.pivot, d = P.position.clone().sub(walk.lastP), dq = P.quaternion.clone().multiply(walk.lastQ.clone().invert()), mv = d.length() > 1e-3 * walk.s, rt = 2 * Math.acos(Math.min(1, Math.abs(dq.w))) > 0.004, sc = Math.abs(P.scale.x / walk.lastS - 1) > 0.002; if (!mv && !rt && !sc) return false;
+  const want = P.position.clone();
+  if (!FL) {
+    if (rt && walk.baseQ) { walk.baseQ = dq.multiply(walk.baseQ); if (walk.keepQ) walk.keepQ = dq.clone().multiply(walk.keepQ); }
+    if (mv) { const up = walk.mode === 'ground' && walk.U ? d.dot(walk.U) : 0; if (up) { walk.footOff += up; d.addScaledVector(walk.U, -up); } walk.pts = walk.pts.map(p => p.clone().add(d)); if (walk.homeP) walk.homeP = walk.homeP.clone().add(d); const u = walk.u, pa = walk.paused; wkDraw(); walk.u = u; walk.paused = pa; }
+    walk.lastP = want; walk.lastQ = P.quaternion.clone(); walk.lastS = P.scale.x; return true;
+  }
+  const u0 = walk.u, pa0 = walk.paused;
+  if (rt || sc) {   // 向き・大きさが変わった時は、今の姿で道を作り直してから、場所を合わせる
+    const LQ = FL.ln && FL.ln.man, hq = rt ? dq.clone().multiply(FL.homeQ) : FL.homeQ.clone(); P.position.copy(FL.homeP); P.quaternion.copy(hq); P.updateMatrixWorld(true); FL.lastP = null; if (!wkPreApply(true)) return false; if (walk.flight.ln) walk.flight.ln.man = LQ;
+  }
+  const F = walk.flight, st = wkFlightAt(0), s0 = st.p.clone().sub(F.cl.clone().applyQuaternion(st.q)), D = F.ln || rt || sc ? want.clone().sub(s0) : d;
+  if (F.ln && !mv) D.addScaledVector(F.Y, -D.dot(F.Y));
+  if (!F.ln && (rt || sc) && u0 > 0) D.set(0, 0, 0);
+  wkShift(D);
+  if (F.ln) { walk.u = 0; walk.paused = false; } else { walk.u = u0; walk.paused = pa0; }
+  wkDraw(); wkPlace(walk.u, 1); updateFxButtons(true); return true;
+}
+function wkShift(D) {   // お手本の道を、まるごと D だけずらす（「元に戻す」のために、新しい物を作る）
+  const F = walk.flight, mvS = S => { const o = S.map(q => Object.assign({}, q, { p: q.p.clone().add(D) })); if (S.k0 != null) o.k0 = S.k0; return o; }, N = Object.assign({}, F, { S: mvS(F.S), kp: F.kp.clone().add(D), box: F.box.clone().translate(D), uid: 0 });
+  if (F.pan) N.pan = F.pan.clone().add(D); N.cam = null; if (F.duo) N.duo = Object.assign({}, F.duo, { S: mvS(F.duo.S), homeP: F.duo.homeP.clone().add(D) });
+  if (F.ln) { const y = D.dot(F.Y), H = D.clone().addScaledVector(F.Y, -y), W = N.ln = Object.assign({}, F.ln, { G: F.ln.G.clone().add(H), S: N.S, padH: F.ln.padH + y / F.ln.L }); if (Math.abs(y) > 1e-3 * F.ln.L || F.ln.man != null) W.man = W.padH; N.homeP = F.homeP.clone().add(H); }
+  else { N.homeP = F.homeP.clone().add(D); if (F.floorY != null) N.floorY = F.floorY + D.dot(F.Y); }
+  walk.flight = N; walk.homeP = N.homeP.clone(); walk.pts = [N.S[0].p.clone(), N.S[N.S.length - 1].p.clone()];
+}
 function wkRewind() {
-  const m = walk.m;
+  wkAdopt(); const m = walk.m;
   if (!m || !models.includes(m) || !walk.curve) return;
   if (walk.run) wkStop();
   walk.paused = false; walk.u = 0; walk.dir = 1;
@@ -19262,7 +19292,7 @@ function wkRewind() {
 // 一時停止したところから続きを動かす
 function wkResume() {
   const m = walk.m;
-  if (!walk.paused || !m || !models.includes(m) || !walk.curve) return wkGo(true);
+  wkAdopt(); if (!walk.paused || !m || !models.includes(m) || !walk.curve) return wkGo(true);
   if (fx.sfx) ensureAudio();
   walk.paused = false; walk.run = true; walk.prevD = null;
   m.pivot.visible = true;
@@ -19275,7 +19305,7 @@ function wkGo(fromStart) {
   const m = walk.m;
   if (!m || !models.includes(m) || !walk.curve) { toast('先に「道を決める」で起点と終点を決めてください', 1800); return; }
   if (walk.run && !fromStart) { wkStop(); return; }
-  if (walk.run) wkStop();
+  if (walk.run) wkStop(); else wkAdopt();
   walk.paused = false;
   if (studio.on && !walk.flight && !cw.on && !studio.frame && !walk.follow) {   // スタジオの外で決めた道: 道全体が入る所にカメラを固定する（追い続けると、止まって見えるため）
     const b = new THREE.Box3(); for (let i = 0; i <= 40; i++) b.expandByPoint(walk.curve.getPointAt(i / 40)); studio.frame = { T: b.getCenter(new THREE.Vector3()), R: Math.max(walk.s * 1.5, b.getSize(new THREE.Vector3()).length() / 2 + walk.s) };
@@ -19326,7 +19356,7 @@ function wkBasis(f, u, out) {
   const F = f.clone().normalize(), Uu = u.clone().addScaledVector(F, -u.dot(F)).normalize(), S = new THREE.Vector3().crossVectors(F, Uu);
   return out.makeBasis(F, Uu, S);
 }
-function wkPlace(u, k) { wkPlace0(u, k); if (walk.m) (walk.lastP || (walk.lastP = new THREE.Vector3())).copy(walk.m.pivot.position); }
+function wkPlace(u, k) { wkPlace0(u, k); if (walk.m) { const p = walk.m.pivot; (walk.lastP || (walk.lastP = new THREE.Vector3())).copy(p.position); (walk.lastQ || (walk.lastQ = new THREE.Quaternion())).copy(p.quaternion); walk.lastS = p.scale.x; } }
 function wkPlace0(u, k) {
   if (walk.flight) return wkFlightPlace(u);
   const m = walk.m, U = walk.U;
@@ -19741,7 +19771,7 @@ function wkPreApply(quiet) {
   const Y = studio.on ? new THREE.Vector3(0, 1, 0) : wkUp(), M = wkModelFrame(m), sc = new THREE.Vector3().setFromMatrixScale(PV.matrixWorld).x;
   const F0 = M.fwd.clone().applyQuaternion(homeQ); F0.addScaledVector(Y, -F0.dot(Y)); if (F0.lengthSq() < 1e-6) F0.set(0, 0, 1).addScaledVector(Y, -Y.z); F0.normalize().applyAxisAngle(Y, -fx.wkPreYaw * Math.PI / 180);
   let floorY = null; if (P.ground || P.launch) { const fb = new THREE.Box3(); boxOf(m, fb); floorY = fb.min.y; }
-  const LN = P.launch ? lnSetup(P, m, M, sc, homeP, homeQ, F0, Y, floorY) : null; if (LN && fx.iceOn) iceSet(false);
+  const LN = P.launch ? lnSetup(P, m, M, sc, homeP, homeQ, F0, Y, studio.on && !fx.stFloorFollow && studio.fl && studio.fl.y != null ? studio.fl.y : floorY, quiet && FL && FL.m === m && FL.ln ? FL.ln.man : null) : null; if (LN) floorY = LN.fy; if (LN && fx.iceOn) iceSet(false);
   const L = LN ? LN.L : M.len * sc * fx.wkPreSize, sim2 = P.duo ? ckSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : null, S = sim2 ? sim2.A : LN ? LN.S : P.stay ? Array.from({ length: 101 }, (_, i) => ({ p: new THREE.Vector3(), f: F0.clone(), nf: F0.clone(), nu: Y.clone(), t: i / 10, g: 0, ab: 0, body: false })) : fx.wkPre === 'vclimb' ? vcSim(F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1) : wkFlightSim(P, F0, Y, L, fx.wkPreSide === 'l' ? -1 : 1);
   // 見せ場（または滑走の始め・止まる所）が、今の場所に来るようにずらす
   const cw = M.c.clone().multiplyScalar(sc).applyQuaternion(homeQ).add(homeP), T = S[S.length - 1].t; let k = 0; while (k < S.length - 1 && S[k].t < P.key * T) k++; if (P.low) k = 0; if (S.k0 != null) k = S.k0;
@@ -19761,7 +19791,7 @@ function wkPreApply(quiet) {
   if (FL && FL.id === fx.wkPre && FL.pan && !studio.frame) walk.flight.pan = wkFlightAt(P.cam ?? P.key).p;
   wkTrailsClear();
   walk.m = m; walk.mode = 'air'; walk.U = Y.clone(); walk.s = Math.max(0.05, R); walk.prev = null; walk.paused = false; walk.ctlHidden = false; walk.u = 0; walk.dir = 1; walk.rigToast = false;
-  walk.pts = [S[0].p.clone(), S[S.length - 1].p.clone()]; walk.homeP = homeP.clone(); walk.baseQ = S[0].q.clone();
+  walk.pts = [S[0].p.clone(), S[S.length - 1].p.clone()]; walk.homeP = homeP.clone(); walk.baseQ = S[0].q.clone(); walk.lastP = null;
   // 時間: 見た目の速さが、1秒に全長の約3倍になるように
   fx.wkTime = LN ? T : THREE.MathUtils.clamp(Math.round(T * fx.wkPreSize / (P.spd || 3.2) * 2) / 2, 2, 60); fx.wkEase = 'const'; if (fx.wkEnd === 'back') fx.wkEnd = 'stop'; saveFX();
   wkDraw(); wkRewind(); refreshFXPanel();
@@ -20051,7 +20081,7 @@ function updateWalk(dt) {
   if (walk.m && !models.includes(walk.m) && !walk.placing) { walk.m = null; walk.flight = null; walk.pts = []; walk.curve = null; walk.baseQ = null; walk.prev = null; if (walk.run) wkStop(); wkDraw(); }
   if (walk.flight && walk.flight.duo && !models.includes(walk.flight.duo.m)) { walk.flight.duo = null; wkDraw(); }   // 2機目が削除された
   if (walk.line || walk.marks.length) wkVisible();
-  if (!walk.run) return;
+  if (!walk.run) { if (!undo.down && !studio.exporting && !capturing && !take.rec) wkAdopt(); return; }   // 指を離した所で、道を今の場所へ移す
   const m = walk.m;
   if (!models.includes(m) || !walk.curve) { wkStop(); return; }
   // 戦車の足回り: 前のフレームの振動を外してから、今の位置を決める
@@ -20730,18 +20760,18 @@ function lnFL() { const FL = walk.flight; return FL && FL.ln && models.includes(
 function lnTm() { const FL = lnFL(); return FL ? Math.min(1, Math.max(0, walk.u)) * FL.T - FL.ln.count : null; }
 function lnPow(P, t) { return t < P.ig ? 0 : P === LN_T.sat ? 0.30 * lnSS(P.ig, P.ig + 0.8, t) + 0.70 * lnSS(P.ig + 1.2, P.full, t) : lnSS(P.ig, P.full, t); }
 // 軌道: ゆっくり離れて、だんだん速くなり、塔を抜けてから進む方向へ傾いていく
-function lnSetup(P, m, M, sc, homeP, homeQ, F0, Y, floorY) {
+function lnSetup(P, m, M, sc, homeP, homeQ, F0, Y, floorY, man = null) {   // man=手で決めた、地面から機体の下端までの高さ（全長の何倍）
   const K = LN_T[P.launch], fr = abFrame(m), dims = [[fr.Hm, new THREE.Vector3(0, 1, 0)], [fr.Lm, fr.fwd.clone()], [fr.Wm, fr.side.clone()]].sort((a, b) => b[0] - a[0]), L = dims[0][0] * sc, r = THREE.MathUtils.clamp(dims[2][0] * sc / 2, 0.022 * L, 0.075 * L);
   let nose = dims[0][1].clone().applyQuaternion(homeQ); const st = fx.lnStand; if (st === 'up') nose = Y.clone(); else if (Math.abs(nose.dot(Y)) > 0.7) nose.multiplyScalar(Math.sign(nose.dot(Y)));
   const q0 = new THREE.Quaternion().setFromUnitVectors(nose, Y).multiply(homeQ); if (st === 'flip') q0.premultiply(new THREE.Quaternion().setFromAxisAngle(F0, Math.PI));
-  const R = new THREE.Vector3().crossVectors(Y, F0).normalize().multiplyScalar(fx.wkPreSide === 'l' ? -1 : 1), cw = M.c.clone().multiplyScalar(sc).applyQuaternion(homeQ).add(homeP), padH = fx.lnPad ? 0.13 : 0.02;
+  const R = new THREE.Vector3().crossVectors(Y, F0).normalize().multiplyScalar(fx.wkPreSide === 'l' ? -1 : 1), cw = M.c.clone().multiplyScalar(sc).applyQuaternion(homeQ).add(homeP), padH = man ?? (fx.lnPad ? 0.13 : 0.02);
   const G = cw.clone().addScaledVector(Y, -cw.dot(Y)).addScaledVector(Y, floorY), c0 = G.clone().addScaledVector(Y, (padH + 0.5) * L), count = fx.lnCount, fly = fx.lnFly, dt = 0.1, S = [];
   let h = 0, x = 0, v = 0, clear = null; const N = Math.round((count + fly) / dt);
   for (let i = 0; i <= N; i++) {
     const t = i * dt - count, th = 26 * Math.PI / 180 * lnSS(P.launch === 'sat' ? 12 : 8, 46, t); if (t > 0) { v += K.a * fx.lnSpd * fx.lnSpd * (1 + t / 26) * lnSS(-0.2, 0.6, t) * dt; h += v * Math.cos(th) * dt; x += v * Math.sin(th) * dt; } if (clear == null && h > 1.05) clear = t;
     const up = Y.clone().multiplyScalar(Math.cos(th)).addScaledVector(R, Math.sin(th)); S.push({ p: new THREE.Vector3(), f: up, nf: F0.clone(), nu: Y.clone(), t: i * dt, g: 0, ab: 0, body: false, h, x, v, up, wp: c0.clone().addScaledVector(Y, h * L).addScaledVector(R, x * L), wq: new THREE.Quaternion().setFromUnitVectors(Y, up).multiply(q0) });
   }
-  return { K, type: P.launch, L, r, R, F: F0.clone(), Y: Y.clone(), G, padH, count, fly, S, clear: clear ?? fly, fix(bb) { bb.makeEmpty(); for (const q of S) { q.p.copy(q.wp); q.q.copy(q.wq); bb.expandByPoint(q.p); } } };
+  return { K, type: P.launch, L, r, R, F: F0.clone(), Y: Y.clone(), G, padH, man, fy: floorY, count, fly, S, clear: clear ?? fly, fix(bb) { bb.makeEmpty(); for (const q of S) { q.p.copy(q.wp); q.q.copy(q.wq); bb.expandByPoint(q.p); } } };
 }
 function lnAt(W, t) { const S = W.S, x = THREE.MathUtils.clamp((t + W.count) / 0.1, 0, S.length - 1), i = Math.min(S.length - 2, Math.floor(x)), f = x - i, a = S[i], b = S[i + 1]; return { h: a.h + (b.h - a.h) * f, x: a.x + (b.x - a.x) * f, v: a.v + (b.v - a.v) * f, up: a.up }; }
 // ---- 描くもの ----
@@ -21041,7 +21071,8 @@ function lnLight(camAz) {
 function updateLaunch() {
   if (ln.near0 != null && !(lnFL() && walk.flight.ck && studio.on)) { camera.near = ln.near0; camera.far = ln.far0; ln.near0 = null; camera.updateProjectionMatrix(); }
   const FL = lnFL(); if (!FL) { if (ln.sky && ln.active) { for (const k of ['sky', 'st', 'sl', 'cl', 'pl', 'ice', 'txt', 'pad']) ln[k].visible = false; ln.light.intensity = 0; ln.active = false; ln.key = ''; if (ln.snd) ln.snd.stop(); ln.snd = null; } ln.prev = null; return; }
-  if (!ln.sky) lnInit(); const W = FL.ln, K = W.K; if (ln.W !== W) { ln.W = W; lnBuild(FL); ln.txK = ''; } ln.active = true;
+  if (!ln.sky) lnInit(); const W = FL.ln, K = W.K; if (ln.W !== W) { ln.W = W; lnBuild(FL); ln.txK = ''; }   // 場所を移した時も、煙をその場所に合わせる
+  ln.active = true;
   const t = lnTm(), s = lnAt(W, t), L = W.L, T = LN_TOD[fx.lnTod] || LN_TOD.day, ni = fx.lnTod === 'night' ? 1 : 0, S = lnSunDir(W), pw = lnPow(K, t), now = (performance.now() / 1000) % 1000, fl = pw * (0.93 + 0.07 * Math.sin(now * 37) + 0.05 * Math.sin(now * 61)); FL.lnP = pw; lnSound(W, t);
   const nzL = new THREE.Vector3(s.x + s.up.dot(W.R) * -0.5, W.padH + 0.5 + s.h - 0.5 * s.up.dot(W.Y), 0), wp = l => W.G.clone().addScaledVector(W.R, l.x * L).addScaledVector(W.Y, l.y * L).addScaledVector(W.F, l.z * L), nz = wp(nzL);
   const sc = new THREE.Color(T.col), u = ln.sky.material.uniforms, vis = studio.on;
@@ -22897,7 +22928,7 @@ function initFXPanel() {
     chipRow2('lnSiteChips', Object.fromEntries(Object.entries(LN_SITE).map(([k, v]) => [k, v[0]])), 'lnSite'); chipRow2('lnSeasChips', LN_SEAS, 'lnSeas'); chipRow2('lnCntChips', { heavy: '重い衝撃音', horn: '低い警報', beep: '電子音', none: 'なし' }, 'lnCnt'); chipRow2('lnVoChips', { male: '英語・男性', female: '英語・女性', off: 'なし' }, 'lnVo'); $('lnVoChips').addEventListener('click', () => setTimeout(() => lnVoice(3), 0)); $('lnCntChips').addEventListener('click', () => setTimeout(() => { lnBeep(3); }, 0));
     chipRow2('lnTodChips', Object.fromEntries(Object.entries(LN_TOD).map(([k, v]) => [k, v.name])), 'lnTod'); chipRow2('lnLandChips', { cape: '🏝 岬の発射場', sky: '☁️ 空だけ', keep: '🖼 今の背景のまま' }, 'lnLand'); chipRow2('lnTxtChips', { both: '数字と中継風', big: '大きな数字', tv: '中継風（時刻・速度・高度）', none: '出さない' }, 'lnTxt'); chipRow2('lnStandChips', { auto: '✨ 自動', up: 'そのまま', flip: '🔃 上下を逆に' }, 'lnStand');
     for (const id of ['lnStandChips']) $(id).addEventListener('click', () => setTimeout(re, 0));
-    for (const k of ['lnPad', 'lnSnd', 'lnLines', 'lnVoR']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); if (k === 'lnPad') re(); }); }
+    for (const k of ['lnPad', 'lnSnd', 'lnLines', 'lnVoR']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); if (k === 'lnPad') { if (lnFL()) walk.flight.ln.man = null; re(); } }); }
     $('lnSample').addEventListener('click', () => { lnSample(); toast('見本のロケットを出しました。「📍 この道を置く」で発射台に載ります', 2400); });
   }
   chipRow2('stFlowChips', { off: '流さない', link: '🏃 カメラに合わせて流す', once: '↔️ 端から端まで1回' }, 'stFlow'); $('stFlowChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0)); bind('stFlowSpd', 'stFlowSpd', v => Math.round(v * 100) + '%', () => {}); bind('stFlowBlur', 'stFlowBlur', v => +v < 0.03 ? 'なし' : Math.round(v * 100) + '%', () => {});
