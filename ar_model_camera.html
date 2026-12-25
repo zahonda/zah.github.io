@@ -262,6 +262,27 @@
   .scopeT .y{color:#7ee08a}.scopeT .n{color:#ff8a8a}.scopeT .z{opacity:.4}
   .prow.dis,.chips.dis,.chip.dis{opacity:.35;pointer-events:none}
   .subh{font-size:12px;font-weight:600;color:#9fd3ff;margin:10px 0 3px;padding-left:7px;border-left:3px solid #4aa3ff}
+  /* 大項目＝対象の色で塗った帯（開いている間は上に留まる）、小項目＝一段下げた箱 */
+  #fxPanel .fxCat{margin:18px 0 6px;padding:0 0 4px 2px;font-size:15px;font-weight:700;color:var(--cc);border-bottom:2px solid var(--cc)}
+  #fxPanel .fxCat[hidden]{display:none}
+  #fxPanel .fxSec{border-left:4px solid var(--cc,#ffcc33);padding-left:9px}
+  #fxPanel .fxSec > h4{color:var(--cc,#ffcc33);font-size:14px;justify-content:flex-start;text-align:left}
+  #fxPanel .fxSec > h4::after{margin-left:auto;padding-left:8px}
+  #fxPanel .fxSec:not(.closed){border-color:var(--cc,#ffcc33);background:rgba(255,255,255,.03);padding-bottom:10px}
+  #fxPanel .fxSec:not(.closed) > h4{position:sticky;top:var(--gh,0px);z-index:2;margin:-2px -10px 6px -9px;padding:9px 10px;background:var(--cc,#ffcc33);color:#11151d;font-size:15px;font-weight:700;border-radius:7px 10px 0 0}
+  #fxPanel .fxSec:not(.closed) > h4::after{color:#11151d}
+  #fxPanel .fxTgt{font-size:11.5px;color:#dbe4f0;margin:0 0 6px}
+  #fxPanel .fxTgt b{display:inline-block;margin-right:7px;padding:1px 7px;border-radius:7px;font-weight:600;color:var(--cc);border:1px solid var(--cc)}
+  #fxPanel .fxSub{margin:7px 0 0 2px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.05);padding:0 9px 8px}
+  #fxPanel .fxSub > .subh{margin:0 -9px 4px;padding:8px 9px;border-left:none;border-bottom:1px solid rgba(255,255,255,.12);color:#fff;font-size:12.5px;display:flex;align-items:center;cursor:pointer;-webkit-user-select:none;user-select:none}
+  #fxPanel .fxSub > .subh::before{content:'▾';flex:none;width:16px;color:var(--cc);transition:transform .15s}
+  #fxPanel .fxSub.closed{padding-bottom:0}
+  #fxPanel .fxSub.closed > .subh{margin-bottom:0;border-bottom:none}
+  #fxPanel .fxSub.closed > .subh::before{transform:rotate(-90deg)}
+  #fxPanel .fxSub.closed > :not(.subh){display:none !important}
+  #fxPanel .fxSub.in{margin-left:0;background:none;border:none;border-top:1px dashed rgba(255,255,255,.2);border-radius:0;padding:4px 0 0}
+  #fxPanel .fxSub.in > .subh{margin:0;padding:3px 0;border:none;color:#9fd3ff;cursor:default}
+  #fxPanel .fxSub.in > .subh::before{content:'・';transform:none}
   .fxOpenAll{display:flex;gap:6px;justify-content:flex-end;margin:2px 0 -2px}
   .fxOpenAll button{background:none;border:1px solid rgba(255,255,255,.2);color:#cfd8e6;border-radius:10px;padding:3px 9px;font-size:11px}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
@@ -556,192 +577,62 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <h4>🧍 人物にエフェクト（体の動きについてくる）</h4>
-  <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
-  <div class="pnote" id="bodyStatus"></div>
-  <div class="prow" style="margin-top:4px"><span>部位</span></div>
-  <div class="chips" id="bodyPartChips"></div>
-  <div class="prow"><span>エフェクト</span></div>
-  <div class="chips" id="bodyFxChips"></div>
-  <div class="prow"><span>色</span></div>
-  <div class="chips" id="bodyColorChips"></div>
-  <div class="chips">
-    <button class="chip" id="bodyAddBtn">＋ つける</button>
-    <button class="chip" id="bodyPickBtn">👆 画面の人をタップしてつける</button>
+  <h4 data-c="rk" data-t="選んだロケットのモデル">🚀 ロケット打ち上げ</h4>
+  <div class="pnote" style="margin-top:0">①ロケットのモデルを選ぶ（ない時は見本を出す）→ ②打ち上げ方を選ぶ → ③「この道を置く」→ ④撮り方を選んで動かします。</div>
+  <div class="chips"><button class="chip" id="lnSample">🚀 見本のロケットを出す</button></div>
+  <div class="chips" id="wkPreChips_rk"></div>
+  <div class="chips"><button class="chip" id="wkPreSet_rk">📍 この道を置く</button><button class="chip" id="wkPreGo_rk">▶ 置いて動かす</button></div>
+  <div class="pnote" id="wkPreInfo_rk" style="margin-top:0"></div>
+  <div class="subh">🎥 撮り方（カメラ）</div>
+  <div class="chips" id="wkViewChips_rk"></div>
+  <div class="pnote" id="wkViewInfo_rk" style="margin-top:0"></div>
+  <div class="prow"><span>カメラの揺れ</span><input type="range" id="lnShake" min="0" max="3" step="0.05"><output id="oLnShake"></output></div>
+  <div class="subh">⏱ 時間と昇り方</div>
+  <div class="prow"><span>カウントダウンの長さ</span><input type="range" id="lnCount" min="4" max="20" step="1"><output id="oLnCount"></output></div>
+  <div class="prow"><span>離床してからの長さ</span><input type="range" id="lnFly" min="8" max="40" step="1"><output id="oLnFly"></output></div>
+  <div class="prow"><span>昇る速さ</span><input type="range" id="lnSpd" min="0.5" max="2.5" step="0.05"><output id="oLnSpd"></output></div>
+  <div class="prow"><span>傾いていく向き</span></div>
+  <div class="chips" id="wkPreSideChips_rk"></div>
+  <div class="subh">🔥 噴射炎と煙</div>
+  <div class="prow"><span>噴射炎の大きさ</span><input type="range" id="lnFire" min="0.4" max="2.5" step="0.05"><output id="oLnFire"></output></div>
+  <div class="prow"><span>煙の量</span><input type="range" id="lnSmoke" min="0" max="2" step="0.05"><output id="oLnSmoke"></output></div>
+  <div class="subh">🏝 発射場と時間帯</div>
+  <div class="prow"><span>時間帯</span></div><div class="chips" id="lnTodChips"></div>
+  <div class="prow"><span>発射場の景色</span></div><div class="chips" id="lnLandChips"></div>
+  <div class="prow"><label><input type="checkbox" id="lnPad"> 発射台と塔を出す</label></div>
+  <div class="subh">🔢 カウントの文字と音</div>
+  <div class="prow"><span>カウントの文字</span></div><div class="chips" id="lnTxtChips"></div>
+  <div class="prow"><label><input type="checkbox" id="lnSnd"> 秒読みと轟音を鳴らす（動画にも入ります）</label></div>
+  <div class="prow"><span>打ち上げの音量</span><input type="range" id="lnVol" min="0.1" max="1.5" step="0.05"><output id="oLnVol"></output></div>
+  <div class="subh">🧍 ロケットの立て方</div>
+  <div class="prow"><span>ロケットの立て方</span></div><div class="chips" id="lnStandChips"></div>
+  <div class="pnote">寝かせて作られたモデルも、自動で立てます。機首が下になった時は「上下を逆に」を選びます。</div>
+  <h4 data-c="air" data-t="選んだ飛行機のモデル">🛩️ 飛び方（お手本の道とカメラ）</h4>
+  <div class="pnote" style="margin-top:0">モデルを選び、飛び方を選んで「この道を置く」を押すと、本物の飛び方に近い道が今の場所に置かれます。機首の上げ下げ・機体の傾き・背面・速さの変化も道に入っています。</div>
+  <div class="chips" id="wkPreChips"></div>
+  <div class="chips"><button class="chip" id="wkPreSet">📍 この道を置く</button><button class="chip" id="wkPreGo">▶ 置いて動かす</button></div>
+  <div class="pnote" id="wkPreInfo" style="margin-top:0"></div>
+  <div id="vkBox" hidden>
+    <div class="prow"><span>来る向き（画面で見て）</span></div>
+    <div class="chips" id="vkFromChips"></div>
   </div>
-  <div class="prow"><span>大きさ</span><input type="range" id="fxBodySize" min="0.4" max="2.5" step="0.1"><output id="oBodySize"></output></div>
-  <div class="prow"><span>つけているもの</span></div>
-  <div class="chips" id="bodyList"></div>
-  <div class="pnote">人の動きは自動で追います。部位を選んで「＋ つける」だけで、その部位に付いて動きます（タップは部位を画面で指したい時の別の方法です）。左右は本人から見た左右です。3人まで同時に追えます。手が体の後ろに隠れるなど部位が見えないと薄れて消えます。「人物の前後関係：距離で判定」と一緒に使うと、体の後ろ側のエフェクトは体で隠れます。炎の音・照り返しは「炎」の設定と共通です。</div>
-  <h4>💧 水</h4>
-  <div class="chips">
-    <button class="chip" id="bubbleBtn">🫧 シャボン玉</button>
-    <button class="chip" id="splashBtn">💦 水しぶき（タップした所に）</button>
-    <button class="chip" id="uwBtn">🌊 水中モード</button>
+  <div id="ckBox" hidden>
+    <div class="chips"><button class="chip" id="ckCopy">👯 同じ機体をもう1機増やす</button><button class="chip" id="ckSwapBtn">🔁 5番機と6番機を入れ替える</button></div>
+    <div class="prow"><label><input type="checkbox" id="ckFit"> 2機の大きさ（全長）をそろえる</label></div>
+    <div class="pnote" id="ckWho" style="margin-top:0"></div>
   </div>
-  <div class="chips">
-    <button class="chip" id="lensBtn">💦 レンズの水滴</button>
-    <button class="chip" id="tornadoBtn">🌀 水の竜巻</button>
-    <button class="chip" id="puddleBtn">🪞 水たまりの映り込み</button>
-    <button class="chip" id="wballBtn">🫧 水の玉（タップした所に）</button>
-    <button class="chip" id="wballClearBtn">水の玉をすべて消す</button>
-  </div>
-  <div class="subh">🌀 水の竜巻</div>
-  <div class="prow"><span>竜巻の対象</span></div>
-  <div class="chips" id="wtTargetChips"></div>
-  <div class="prow"><span>竜巻の強さ</span><input type="range" id="fxTornadoPow" min="0.4" max="2" step="0.1"><output id="oTornadoPow"></output></div>
-  <div class="subh">💦 レンズの水滴</div>
-  <div class="prow"><span>水滴の量</span><input type="range" id="fxLensAmt" min="0.3" max="3" step="0.1"><output id="oLensAmt"></output></div>
-  <div class="subh">🪞 水たまり</div>
-  <div class="prow"><span>水たまりの大きさ</span><input type="range" id="fxPuddleSize" min="0.5" max="3" step="0.1"><output id="oPuddleSize"></output></div>
-  <div class="prow"><label><input type="checkbox" id="rainRipples"> 雨の時は床に波紋を出す</label></div>
-  <div class="subh">🫧 水の玉</div>
-  <div class="prow"><span>水の玉の大きさ</span><input type="range" id="fxWballSize" min="0.3" max="3" step="0.1"><output id="oWballSize"></output></div>
-  <div class="subh">🫧 シャボン玉</div>
-  <div class="prow"><span>シャボン玉の量</span><input type="range" id="fxBubbleRate" min="0.3" max="5" step="0.1"><output id="oBubbleRate"></output></div>
-  <div class="prow"><span>シャボン玉の大きさ</span><input type="range" id="fxBubbleSize" min="0.4" max="3" step="0.1"><output id="oBubbleSize"></output></div>
-  <div class="subh">💦 水しぶき</div>
-  <div class="prow"><span>しぶきの大きさ</span><input type="range" id="fxSplashSize" min="0.4" max="3" step="0.1"><output id="oSplashSize"></output></div>
-  <div class="subh">🌊 水中モード</div>
-  <div class="prow"><span>水中の強さ</span><input type="range" id="fxUwAmt" min="0.3" max="2" step="0.1"><output id="oUwAmt"></output></div>
-  <div class="pnote">シャボン玉はタップするとパチンと割れます。水しぶきは「水しぶき」を押してから画面をタップ（床ならしぶきと波紋、モデルならその場所でしぶき）。水中モードは背景がゆらゆら揺れ、モデルに水底の光の網目が映ります。</div>
-  <h4>🔥 画像を燃やす</h4>
-  <div class="chips">
-    <button class="chip" id="burnBtn">🔥 画像に火をつける（タップ）</button>
-    <button class="chip" id="burnRestoreBtn">💫 燃やした画像を元に戻す</button>
-  </div>
-  <div class="prow"><span>燃え始め</span></div>
-  <div class="chips" id="burnFromChips"></div>
-  <div class="prow"><span>燃え尽きるまで</span><input type="range" id="fxBurnTime" min="2" max="20" step="0.5"><output id="oBurnTime"></output></div>
-  <div class="prow"><span>炎の量</span><input type="range" id="fxBurnFlame" min="0.3" max="2.5" step="0.1"><output id="oBurnFlame"></output></div>
-  <div class="pnote">JPEG・PNG・APNG・WebP・GIF の画像に使えます。「画像に火をつける」を押してから画像をタップすると、そこから火がつき、赤く光る縁がゆらぎながら広がって、焦げて灰になって消えます。燃える縁には炎と火の粉、煙が上がります。透過画像は切り抜いた形のとおりに燃え、影も一緒に消えます。消えた画像は「元に戻す」で戻せます。</div>
-  <h4>🗡 ライトセイバー</h4>
-  <div class="chips">
-    <button class="chip" id="sbBtn">🗡 刃を出す（選んだモデル）</button>
-    <button class="chip" id="sbFlipBtn">↕ 刃の向きを反対に</button>
-    <button class="chip" id="sbPickBtn">🎯 刃が出る端をタップ</button>
-    <button class="chip" id="sbDualBtn">✌️ 二刀流（指1本ずつで振る）</button>
-  </div>
-  <div class="pnote" id="sbWhich"></div>
-  <div class="chips" id="sbList"></div>
-  <div class="subh">種類と色</div>
-  <div class="prow"><span>種類（選んだモデル）</span></div>
-  <div class="chips" id="sbTypeChips"></div>
-  <div class="prow" id="sbColorLbl"><span>刃の色（選んだモデルの刃）</span></div>
-  <div class="chips" id="sbColorChips"></div>
-  <div class="prow" id="sbFireLbl"><span>炎の色（炎の刃・炎の鞭）</span></div>
-  <div class="chips" id="sbFireChips"></div>
-  <div class="subh">刃の形と位置</div>
-  <div class="prow"><span>刃の傾き（前後）</span><input type="range" id="fxSbA" min="-45" max="45" step="0.5"><output id="oSbA"></output></div>
-  <div class="prow"><span>刃の傾き（左右）</span><input type="range" id="fxSbB" min="-45" max="45" step="0.5"><output id="oSbB"></output></div>
-  <div class="prow"><span>根元・縦</span><input type="range" id="fxSbOff" min="-0.6" max="0.6" step="0.01"><output id="oSbOff"></output></div>
-  <div class="prow"><span>根元・左右</span><input type="range" id="fxSbX" min="-0.3" max="0.3" step="0.005"><output id="oSbX"></output></div>
-  <div class="prow"><span>根元・前後</span><input type="range" id="fxSbY" min="-0.3" max="0.3" step="0.005"><output id="oSbY"></output></div>
-  <div class="prow"><span>刃の長さ（選んだ刃）</span><input type="range" id="fxSbLen" min="1" max="8" step="0.1"><output id="oSbLen"></output></div>
-  <div class="prow"><span>刃の太さ（選んだ刃）</span><input type="range" id="fxSbWidth" min="0.3" max="3" step="0.1"><output id="oSbWidth"></output></div>
-  <div class="subh">音と光</div>
-  <div class="prow"><label><input type="checkbox" id="sbHum"> うなり音・振る音（ブーン／ヴォン）</label></div>
-  <div class="prow"><label><input type="checkbox" id="sbTrail"> 振った時の残像</label></div>
-  <div class="prow"><label><input type="checkbox" id="sbLight"> 刃の光でまわりを照らす</label></div>
-  <div class="subh">当たった所の跡</div>
-  <div class="prow"><label><input type="checkbox" id="sbMark"> 当たった所に跡（炎は燃える・光は切り傷）</label></div>
-  <div class="prow"><label><input type="checkbox" id="sbHitFloor"> 床に当たる</label></div>
-  <div class="prow"><span>床の低さ</span><input type="range" id="fxSbFloorOff" min="0" max="4" step="0.05"><output id="oSbFloorOff"></output></div>
-  <div class="prow"><label><input type="checkbox" id="sbHitModels"> ほかのモデル・画像に当たる</label></div>
-  <div class="prow"><span>跡が消えるまで</span><input type="range" id="fxSbMarkLife" min="5" max="120" step="1"><output id="oSbMarkLife"></output></div>
-  <div class="chips"><button class="chip" id="sbWallBtn">🧱 壁の位置をタップ</button><button class="chip" id="sbWallDel">壁を消す</button><button class="chip" id="sbFloorBtn">🟫 床の高さを取り直す</button><button class="chip" id="sbMarkClr">🧽 跡を全部消す</button></div>
-  <div class="pnote">本物の壁や床の位置はブラウザからは分からないので、当たる面は「床（読み込んだモデルのいちばん下から、柄の長さ×『床の低さ』だけ下）」「タップで置いた見えない壁（柄と同じくらいの奥行きに、こちらを向いた縦の面）」「ほかのモデル・画像」です。光の刃・光の鞭は、当たった所が赤く溶けた細い切り傷になり、火花と「ジジッ」。冷えると黒い溝になります。炎の刃・炎の鞭は、焦げ跡が付き、そこから数秒小さな炎と火の粉が立ちのぼります（最初に「ボッ」、続けてパチパチ）。</div>
-  <div class="pnote">柄のモデルを選んで「刃を出す」を押すと、モデルのいちばん長い向きを柄とみなし、その端から光の刃が「シュイーン」と伸びます（もう一度押すとしまう）。刃はモデルに付いているので、指で動かしたり回したり、ウォークスルーで動かしてもついて来ます。反対の端から出た時は「刃の向きを反対に」か「刃が出る端をタップ」（柄の端の近くをタップすれば当たらなくても選べます）で直し、細かいずれは「刃の傾き」「根元・縦（柄に沿って）／左右／前後」で合わせてください（％は柄の長さに対する割合）。2本以上の時は、モデルをタップして選んでから色や傾きを変えると、その刃だけが変わります（新しい刃は自動で別の色になります）。速く動かすと「ヴォン」と鳴って残像が残り、2本の刃が触れると火花と「バチッ」。色・長さ・太さは出したままでも変えられます。「二刀流」をオンにすると、刃（または柄）の近くに置いた指1本ごとに刃1本を担当し、柄の根元を中心に刃先が指の方を向くので、右手と左手で2本を同時に振って打ち合えます（終わる時は上の帯を押す）。光を強く見せるには「見た目」タブのブルームをオンに。</div>
-  <h4>🗡 グリップを色で追う（カメラに写った人が持つおもちゃ）</h4>
-  <div class="pnote">おもちゃのライトセイバーのグリップに、はっきりした色のビニールテープ（赤・青・緑・黄など）を巻き、その色を登録します。カメラに写ったその色の部分を毎フレーム探し、向きと端から光の刃を伸ばします。2色登録すれば2人で打ち合えます（刃が画面上で交わると火花と「バチッ」）。</div>
-  <div class="subh">1本目</div>
-  <div class="prow"><button class="chip" id="ctReg0">🎨 1本目の色を登録（グリップをタップ）</button><span id="ctSw0" style="display:inline-block;width:26px;height:26px;border-radius:6px;border:1px solid #fff8;margin-left:6px"></span></div>
-  <div class="chips" id="ctCol0"></div>
-  <div class="chips"><button class="chip" id="ctFlip0">↕ 1本目の刃の向きを反対に</button></div>
-  <div class="prow"><span>1本目 根元・縦</span><input type="range" id="ctOffA0" min="-3" max="4" step="0.05" value="0"><output id="oCtOffA0">0</output></div>
-  <div class="prow"><span>1本目 根元・横</span><input type="range" id="ctOffS0" min="-1.5" max="1.5" step="0.05" value="0"><output id="oCtOffS0">0</output></div>
-  <div class="subh">2本目</div>
-  <div class="prow"><button class="chip" id="ctReg1">🎨 2本目の色を登録（グリップをタップ）</button><span id="ctSw1" style="display:inline-block;width:26px;height:26px;border-radius:6px;border:1px solid #fff8;margin-left:6px"></span></div>
-  <div class="chips" id="ctCol1"></div>
-  <div class="chips"><button class="chip" id="ctFlip1">↕ 2本目の刃の向きを反対に</button></div>
-  <div class="prow"><span>2本目 根元・縦</span><input type="range" id="ctOffA1" min="-3" max="4" step="0.05" value="0"><output id="oCtOffA1">0</output></div>
-  <div class="prow"><span>2本目 根元・横</span><input type="range" id="ctOffS1" min="-1.5" max="1.5" step="0.05" value="0"><output id="oCtOffS1">0</output></div>
-  <div class="subh">刃を出す</div>
-  <div class="prow"><span>色の付け方</span></div>
-  <div class="chips" id="ctShapeChips"></div>
-  <div class="chips"><button class="chip" id="ctGo">▶ 色を追いかけて刃を出す</button></div>
-  <div class="subh">細かい設定</div>
-  <div class="prow"><span>刃の長さ（色の部分の何倍）</span><input type="range" id="fxCtLen" min="0.5" max="10" step="0.1"><output id="oCtLen"></output></div>
-  <div class="prow"><span>刃の太さ</span><input type="range" id="fxCtWidth" min="0.3" max="4" step="0.1"><output id="oCtWidth"></output></div>
-  <div class="prow"><span>色の幅（見つけにくい時は広く）</span><input type="range" id="fxCtTol" min="4" max="35" step="1"><output id="oCtTol"></output></div>
-  <div class="prow"><label><input type="checkbox" id="ctDebug"> 見つけた所を白い線で表示（確認用・録画には写らない）</label></div>
-  <div class="prow"><label><input type="checkbox" id="ctShake"> 打ち合った時に画面を揺らす</label></div>
-  <div class="prow"><label><input type="checkbox" id="ctStrict"> 同じ色の服などに反応しにくくする（テープの大きさと、前の場所の近くだけで探す）</label></div>
-  <div class="pnote">「柄に巻いた帯」は、グリップにぐるっと巻いた細いテープ用です（帯の向きと直角に刃が出ます。刃の長さは柄の太さが基準）。「柄に沿って長く」は、テープを柄に縦に長く貼った時や、おもちゃの刃の筒に色がある時用です。刃は、色の部分の「刃が出る側の端」から伸びます。テープを巻いた所と刃を出したい所が違う時は「根元・縦（柄に沿って）／根元・横」でずらせます（×は色の部分の長さの何倍）。最初は画面の上側の端から出るので、手の方から出てしまう時は「向きを反対に」を押してください。おもちゃの刃（光る筒）そのものに色が付いている時は、刃の長さを 1.0 くらいにすると、筒にぴったり重なります。他の物が同じ色で反応する時は「色の幅」をせまく、見失う時は広くしてください。うなり音・残像は上のライトセイバーの設定と同じです。</div>
-  <h4>💠 光束粒子砲（戦艦の艦首砲）</h4>
-  <div class="chips">
-    <button class="chip" id="pcFireBtn">💠 発射（選んだ戦艦）</button>
-    <button class="chip" id="pcFindBtn">🔍 砲口を自動で探す</button>
-    <button class="chip" id="pcPickBtn">🎯 砲口をタップで指定</button>
-    <button class="chip" id="pcFlipBtn">↔ 向きを反対に</button>
-  </div>
-  <div class="subh">種類</div>
-  <div class="chips" id="pcStyleChips"></div>
-  <div class="prow"><span>本数</span><input type="range" id="fxPcStrands" min="2" max="8" step="1"><output id="oPcStrands"></output></div>
-  <div class="pnote">本数（レーザーの数）は らせん束・収束レーザー・分裂拡散 で使います</div>
-  <div class="subh">溜めと放射</div>
-  <div class="prow"><span>溜めの時間</span><input type="range" id="fxPcCharge" min="0.5" max="8" step="0.1"><output id="oPcCharge"></output></div>
-  <div class="prow"><span>太さ</span><input type="range" id="fxPcWidth" min="0.3" max="4" step="0.1"><output id="oPcWidth"></output></div>
-  <div class="prow"><span>放射時間</span><input type="range" id="fxPcDur" min="0.5" max="8" step="0.1"><output id="oPcDur"></output></div>
-  <div class="prow"><span>届く距離</span><input type="range" id="fxPcRange" min="2" max="30" step="0.5"><output id="oPcRange"></output></div>
-  <div class="subh">色と演出</div>
-  <div class="chips" id="pcColorChips"></div>
-  <div class="prow"><label><input type="checkbox" id="pcBoom"> 届いた所で大爆発</label></div>
-  <div class="prow"><label><input type="checkbox" id="pcShake"> 画面を揺らす（溜め・発射）</label></div>
-  <div class="pnote">戦艦のモデルを選んで「発射」を押すと、艦首の砲口にまわりから光の粒が吸い込まれ、光の輪が縮み、放電が走って高まり、最後に一瞬静まってから、太い光束が一直線に放たれます。種類は、💫 光輪（光の輪がらせんに流れる）／🌀 らせん束（レーザーが何本もねじれ合って束になる）／🔱 収束レーザー（砲口のまわりから何本ものレーザーが出て、前で一本に集まる）／⚡ 連射パルス（短い光弾を次々に連射）／🎆 分裂拡散（途中で光束がはじけ、細いレーザーが扇のように広がって降り注ぐ）から選べます。反動で船体が押され、届いた所で大爆発します。砲口は、上から見て細長い船体の「細くとがった方の端（艦首）」から自動で探します。「砲口を自動で探す」で青い点と矢印（撃つ向き）が出るので確認し、艦尾から出る時は「向きを反対に」、位置がずれる時は「砲口をタップで指定」で砲口をタップしてください。ウォークスルーで動かしながらでも撃てます（再生バーの 💠）。</div>
-  <h4>🛡 戦車の砲撃</h4>
-  <div class="chips">
-    <button class="chip" id="tankFireBtn">💥 撃つ（選んだ戦車）</button>
-    <button class="chip" id="tankFindBtn">🔍 砲身を自動で探す</button>
-    <button class="chip" id="tankPickBtn">🎯 砲口をタップで指定</button>
-  </div>
-  <div class="prow"><span>砲弾の強さ</span><input type="range" id="fxTankPow" min="0.3" max="3" step="0.1"><output id="oTankPow"></output></div>
-  <div class="prow"><label><input type="checkbox" id="tankShell"> 砲弾を飛ばして着弾で爆発させる</label></div>
-  <div class="prow"><span>着弾までの距離</span><input type="range" id="fxTankRange" min="1" max="15" step="0.5"><output id="oTankRange"></output></div>
-  <div class="prow"><label><input type="checkbox" id="tankShake"> 画面も揺らす</label></div>
-  <div class="pnote">戦車のモデルを選んで「撃つ」を押すと、砲身の先端から閃光と爆風が出て「ドンッ」と鳴り、反動で車体が後ろへ押されて前が持ち上がり、揺れ戻ります。砲身はモデルの形から自動で探します（砲塔の高さで、いちばん外へ突き出た細長い部分）。「砲身を自動で探す」で赤い点が砲口に出るので確認でき、ずれていたら「砲口をタップで指定」で砲身の先端をタップしてください。「砲弾の強さ」で閃光・煙・砂ぼこり・音・車体の揺れ・画面の揺れがまとめて大きくなります。ウォークスルーで走らせながらでも撃てます（走る音は効果音の「戦車（キャタピラ）」）。</div>
-  <h4>🚀 ミサイル攻撃</h4>
-  <div class="chips">
-    <button class="chip" id="msBtn">🚀 ミサイルで狙う（タップで標的）</button>
-    <button class="chip" id="msRestoreBtn">💫 壊した物を元に戻す</button>
-  </div>
-  <div class="chips"><button class="chip" id="podBtn">🎯 照準ポッド</button></div>
-  <div class="prow"><label><input type="checkbox" id="msPodRec"> 照準を録画・写真にも写す</label></div>
-  <div class="prow"><span>当たった後</span></div>
-  <div class="chips" id="msBreakChips"></div>
-  <div class="prow"><span>ミサイルの数</span><input type="range" id="fxMsCount" min="1" max="12" step="1"><output id="oMsCount"></output></div>
-  <div class="prow"><span>ミサイルの速さ</span><input type="range" id="fxMsSpeed" min="0.4" max="2.5" step="0.1"><output id="oMsSpeed"></output></div>
-  <div class="prow"><label><input type="checkbox" id="msMulti"> 続けて狙う（何個でもタップできる）</label></div>
-  <div class="pnote">「ミサイルで狙う」を押してから、壊したいモデルや画像をタップすると、ロックオンして、自分の肩のあたりからミサイルを撃ち出します。最後の1発が当たると、その物は大爆発とともにこなごなに砕けて消えます（爆発の見た目は「アニメ調／実写調」の切り替えに従います）。消えた物は「壊した物を元に戻す」か、いつもの表示ボタンで戻せます。「照準ポッド」をオンにすると、画面に照準が重なり、左にコントロールパネルが出ます。壊したい物を画面の中央（十字）に入れて LOCK → ロックオンが終わると FIRE が赤く光るので押して発射。SAFE にすると撃てなくなります。</div>
-  <h4>🍃 木の葉の術</h4>
-  <div class="chips">
-    <button class="chip" id="leafBtn">🍃 木の葉の渦</button>
-    <button class="chip" id="leafJutsuBtn">🍃 木の葉隠れ（消えて現れる）</button>
-  </div>
-  <div class="subh">🍃 木の葉の渦</div>
-  <div class="prow"><span>葉の種類</span></div>
-  <div class="chips" id="leafKindChips"></div>
-  <div class="prow"><span>渦の対象</span></div>
-  <div class="chips" id="leafTargetChips"></div>
-  <div class="prow"><span>葉の量</span><input type="range" id="fxLeafAmt" min="0.3" max="3" step="0.1"><output id="oLeafAmt"></output></div>
-  <div class="prow"><span>渦の速さ</span><input type="range" id="fxLeafPow" min="0.4" max="2.5" step="0.1"><output id="oLeafPow"></output></div>
-  <div class="prow"><span>葉の大きさ</span><input type="range" id="fxLeafSize" min="0.4" max="3" step="0.1"><output id="oLeafSize"></output></div>
-  <div class="subh">🍃 木の葉隠れ</div>
-  <div class="prow"><span>消えている秒数</span><input type="range" id="fxLeafHide" min="0.2" max="6" step="0.1"><output id="oLeafHide"></output></div>
-  <div class="prow"><span>現れる場所</span></div>
-  <div class="chips" id="leafWhereChips"></div>
-  <div class="pnote">「木の葉の渦」は対象のまわりを木の葉が渦を巻いて舞い上がり、上から外へ舞い散ります。「木の葉隠れ」は葉が集まって選んだモデルを包み、ぱっと散ると同時に消えます。「消えている秒数」たつと、ふたたび葉が渦を巻いて集まり、その中から現れます。「現れる場所」を「となりへ瞬身」にすると、左右どちらかの少し離れた所に現れます。</div>
-  <h4>🔥 アフターバーナー（ジェットの噴射炎）</h4>
+  <div class="prow"><span>機首の向き（反対に進む時に変える）</span></div>
+  <div class="chips" id="wkNoseChips"></div>
+  <div class="prow"><span>曲がる向き</span></div>
+  <div class="chips" id="wkPreSideChips"></div>
+  <div class="prow"><span>道の大きさ</span><input type="range" id="fxWkPreSize" min="0.4" max="5" step="0.1"><output id="oWkPreSize"></output></div>
+  <div class="prow"><span>道の向き</span><input type="range" id="fxWkPreYaw" min="-180" max="180" step="5"><output id="oWkPreYaw"></output></div>
+  <div class="prow"><label><input type="checkbox" id="wkAutoAB"> 飛び方に合わせてアフターバーナーを自動で切り替える（噴射炎を付けている時）</label></div>
+  <div class="chips"><button class="chip" data-goto="fxWkTime">⏱ 秒数・速さ・くり返しを変える</button></div>
+  <div class="subh">🎥 撮り方（本物らしく見える角度）</div>
+  <div class="chips" id="wkViewChips"></div>
+  <div class="pnote" id="wkViewInfo" style="margin-top:0"></div>
+  <h4 data-c="air" data-t="選んだ飛行機のモデル（エンジンの後ろ）">🔥 アフターバーナー（ジェットの噴射炎）</h4>
   <div class="pnote" style="margin-top:0">選択中のモデル（戦闘機など）の後ろに、ジェットエンジンの噴射炎を付けます。単発・双発、出力、炎の長さ・太さ・色、ショックダイヤモンド（炎の中の明るい輪）を調整できます。</div>
   <div class="prow"><label><input type="checkbox" id="abOn"> 選択中のモデルに噴射炎を付ける</label></div>
   <div class="chips" id="abEngChips"></div>
@@ -776,70 +667,7 @@
   <div class="prow"><span>ノズルの前後</span><input type="range" id="abZ" min="-1" max="1" step="0.005"><output id="oAbZ"></output></div>
   <div class="prow"><span>ノズルの左右</span><input type="range" id="abX" min="-1" max="1" step="0.005"><output id="oAbX"></output></div>
   <div class="pnote">「機首の向き」は、モデルの前（機首）がどちらを向いているかです。炎は反対側（後ろ）に出ます。ノズルの位置は、モデルの外枠の後ろの面の中心からのずれ（外枠の大きさに対する割合）で、間隔・高さ・前後・左右で実機のノズルに合わせます。<b>ミリタリー</b>＝アフターバーナーなしの最大出力（うすい青い炎・短い）、<b>アフターバーナー</b>＝燃料を追加で燃やした長く明るい炎（オレンジ〜青白・ショックダイヤモンド）。出力のつまみで炎の勢いを連続して変えられます。</div>
-  <h4>🛤️ ウォークスルー（道を決めて動かす）</h4>
-  <div class="chips">
-    <button class="chip" id="wkSetBtn">✏️ 道を決める（画面をタップ）</button>
-    <button class="chip" id="wkGoBtn">▶ 動かす</button>
-    <button class="chip" id="wkClearBtn">🗑 道を消す</button>
-  </div>
-  <div class="subh">🛩️ お手本の道（飛行機・戦闘機）</div>
-  <div class="pnote" style="margin-top:0">モデルを選び、飛び方を選んで「この道を置く」を押すと、本物の飛び方に近い道が今の場所に置かれます。機首の上げ下げ・機体の傾き・背面・速さの変化も道に入っています。</div>
-  <div class="chips" id="wkPreChips"></div>
-  <div class="chips"><button class="chip" id="wkPreSet">📍 この道を置く</button><button class="chip" id="wkPreGo">▶ 置いて動かす</button></div>
-  <div class="pnote" id="wkPreInfo" style="margin-top:0"></div>
-  <div id="lnBox" hidden>
-    <div class="chips"><button class="chip" id="lnSample">🚀 見本のロケットを出す</button></div>
-    <div class="prow"><span>カウントダウンの長さ</span><input type="range" id="lnCount" min="4" max="20" step="1"><output id="oLnCount"></output></div>
-    <div class="prow"><span>離床してからの長さ</span><input type="range" id="lnFly" min="8" max="40" step="1"><output id="oLnFly"></output></div>
-    <div class="prow"><span>昇る速さ</span><input type="range" id="lnSpd" min="0.5" max="2.5" step="0.05"><output id="oLnSpd"></output></div>
-    <div class="prow"><span>噴射炎の大きさ</span><input type="range" id="lnFire" min="0.4" max="2.5" step="0.05"><output id="oLnFire"></output></div>
-    <div class="prow"><span>煙の量</span><input type="range" id="lnSmoke" min="0" max="2" step="0.05"><output id="oLnSmoke"></output></div>
-    <div class="prow"><span>カメラの揺れ</span><input type="range" id="lnShake" min="0" max="3" step="0.05"><output id="oLnShake"></output></div>
-    <div class="prow"><span>時間帯</span></div><div class="chips" id="lnTodChips"></div>
-    <div class="prow"><span>発射場の景色</span></div><div class="chips" id="lnLandChips"></div>
-    <div class="prow"><label><input type="checkbox" id="lnPad"> 発射台と塔を出す</label></div>
-    <div class="prow"><span>カウントの文字</span></div><div class="chips" id="lnTxtChips"></div>
-    <div class="prow"><label><input type="checkbox" id="lnSnd"> 秒読みと轟音を鳴らす（動画にも入ります）</label></div>
-    <div class="prow"><span>打ち上げの音量</span><input type="range" id="lnVol" min="0.1" max="1.5" step="0.05"><output id="oLnVol"></output></div>
-    <div class="prow"><span>ロケットの立て方</span></div><div class="chips" id="lnStandChips"></div>
-    <div class="pnote">寝かせて作られたモデルも、自動で立てます。機首が下になった時は「上下を逆に」を選びます。</div>
-  </div>
-  <div id="vkBox" hidden>
-    <div class="prow"><span>来る向き（画面で見て）</span></div>
-    <div class="chips" id="vkFromChips"></div>
-  </div>
-  <div id="ckBox" hidden>
-    <div class="chips"><button class="chip" id="ckCopy">👯 同じ機体をもう1機増やす</button><button class="chip" id="ckSwapBtn">🔁 5番機と6番機を入れ替える</button></div>
-    <div class="prow"><label><input type="checkbox" id="ckFit"> 2機の大きさ（全長）をそろえる</label></div>
-    <div class="pnote" id="ckWho" style="margin-top:0"></div>
-  </div>
-  <div class="prow"><span>機首の向き（反対に進む時に変える）</span></div>
-  <div class="chips" id="wkNoseChips"></div>
-  <div class="prow"><span>曲がる向き</span></div>
-  <div class="chips" id="wkPreSideChips"></div>
-  <div class="prow"><span>道の大きさ</span><input type="range" id="fxWkPreSize" min="0.4" max="5" step="0.1"><output id="oWkPreSize"></output></div>
-  <div class="prow"><span>道の向き</span><input type="range" id="fxWkPreYaw" min="-180" max="180" step="5"><output id="oWkPreYaw"></output></div>
-  <div class="prow"><label><input type="checkbox" id="wkAutoAB"> 飛び方に合わせてアフターバーナーを自動で切り替える（噴射炎を付けている時）</label></div>
-  <div class="subh">🎥 本物らしく見える角度</div>
-  <div class="chips" id="wkViewChips"></div>
-  <div class="pnote" id="wkViewInfo" style="margin-top:0"></div>
-  <div class="subh">道（自分で打つ）</div>
-  <div class="prow"><span>道を置く所</span></div>
-  <div class="chips" id="wkModeChips"></div>
-  <div class="prow"><span>道の形</span></div>
-  <div class="chips" id="wkShapeChips"></div>
-  <div class="subh">動き方</div>
-  <div class="prow"><span>起点→終点の秒数</span><input type="range" id="fxWkTime" min="1" max="60" step="0.5"><output id="oWkTime"></output></div>
-  <div class="prow"><label><input type="checkbox" id="wkWithRec"> 録画ボタンで録画と同時に動かし、終点に着いたら録画を止める</label></div>
-  <div class="prow"><span>スピード</span><input type="range" id="fxWkSpeed" min="0.1" max="10" step="0.1"><output id="oWkSpeed"></output></div>
-  <div class="prow"><span>速さの変わり方</span></div>
-  <div class="chips" id="wkEaseChips"></div>
-  <div class="prow"><span>終点に着いたら</span></div>
-  <div class="chips" id="wkEndChips"></div>
-  <div class="prow"><label><input type="checkbox" id="wkTurn"> 道が曲がる分だけ向きを変える（置いた向きが基準）</label></div>
-  <div class="prow"><label><input type="checkbox" id="wkAlign"> 「空中」の道では、機首を進む向きに合わせる（飛行機向け。反対に向く時は下の「機首の向き」を変える）</label></div>
-  <div class="prow"><label><input type="checkbox" id="wkTilt"> 空中では機首を上下・曲がる時に機体を傾ける</label></div>
-  <div class="subh">💨 スモーク（ブルーインパルス）</div>
+  <h4 data-c="air" data-t="道を飛んでいる飛行機">💨 スモーク（ブルーインパルス）</h4>
   <div class="prow"><label><input type="checkbox" id="smOn"> スモークを使う</label></div>
   <div class="chips"><button class="chip" id="smBtn">💨 今の所から出す</button><button class="chip" id="smClr">🧹 出ている煙を消す</button><button class="chip" id="smReset">↺ タイミングを初めに戻す</button></div>
   <div class="pnote" id="smMarkTxt" style="margin-top:0"></div>
@@ -860,12 +688,14 @@
   <div class="prow"><span>風で流れる速さ</span><input type="range" id="smWind" min="0" max="1.5" step="0.05"><output id="oSmWind"></output></div>
   <div class="prow"><span>煙の明るさ</span><input type="range" id="smLit" min="0.2" max="1.3" step="0.05"><output id="oSmLit"></output></div>
   <div class="pnote">飛んでいる間に、画面の小さな操作パネルの「💨 出す／止める」を押すと、その場でスモークが切り替わります。押したタイミングは道の何%かで覚えるので、次に動かした時や🔴 動画の書き出しでも同じ所で出ます。どのお手本の道でも、自分で決めた道でも使えます。煙は噴射炎の「ノズルの位置」から出るので、排気口とずれる時は、噴射炎を付けて「🎯 炎をつかんで燃焼口に合わせる」で合わせてください（合わせた後は噴射炎を消してもかまいません）。</div>
-  <div class="subh">✈️ 飛行機雲</div>
+  <h4 data-c="air" data-t="道を飛んでいる飛行機">✈️ 飛行機雲・ベイパートレイル</h4>
+  <div class="subh">✈️ コントレイル（エンジンの後ろの飛行機雲）</div>
   <div class="prow"><label><input type="checkbox" id="wkCon"> コントレイル（エンジンの後ろの白い飛行機雲）</label></div>
   <div class="prow"><span>エンジンの数</span></div>
   <div class="chips" id="wkEnginesChips"></div>
   <div class="prow"><span>雲が残る時間</span><input type="range" id="fxWkConLife" min="1" max="20" step="0.5"><output id="oWkConLife"></output></div>
   <div class="prow"><span>雲の太さ</span><input type="range" id="fxWkConW" min="0.3" max="3" step="0.1"><output id="oWkConW"></output></div>
+  <div class="subh">☁️ ベイパートレイル（翼の上の白い雲）</div>
   <div class="prow"><label><input type="checkbox" id="wkVap"> ベイパートレイル（急旋回や引き起こしで翼に出る白い雲）</label></div>
   <div class="prow"><span>ベイパーの形</span></div>
   <div class="chips" id="vpKindChips"></div>
@@ -879,7 +709,11 @@
   <div class="chips" id="vpWhereChips"></div>
   <div class="chips"><button class="chip" id="vpPickBtn">📍 出る場所を画面で決める</button></div>
   <div class="pnote" style="margin-top:0">「曲がる時だけ」は、強く曲がったり引き起こしたりするほど濃く出ます。「いつも」にすると、止まっている時も翼の雲が出るので、位置や濃さを合わせたり静止画を撮ったりできます。📍 では、翼の上の ①（付け根側）と ②（翼端側）をつかんで動かします。反対の翼にも同じように付きます。</div>
-  <div class="subh">💥 ベイパーコーン（音速近くの円い雲）</div>
+  <div class="subh">📐 エンジンと翼の位置を合わせる</div>
+  <div class="prow"><span>エンジンの位置</span><input type="range" id="fxWkEngPos" min="-0.1" max="0.5" step="0.01"><output id="oWkEngPos"></output></div>
+  <div class="prow"><span>エンジンの間隔</span><input type="range" id="fxWkEngGap" min="0.03" max="0.5" step="0.01"><output id="oWkEngGap"></output></div>
+  <div class="prow"><span>翼の端の位置</span><input type="range" id="fxWkWing" min="0.4" max="1.1" step="0.01"><output id="oWkWing"></output></div>
+  <h4 data-c="air" data-t="道を飛んでいる飛行機">💥 ベイパーコーン（音速近くの円い雲）</h4>
   <div class="prow"><label><input type="checkbox" id="vkOn"> ベイパーコーンを出す</label></div>
   <div class="prow"><span>機種に合う形</span></div>
   <div class="chips" id="vkTypeChips"></div>
@@ -904,10 +738,18 @@
   <div class="prow"><span>コーンの上下の位置</span><input type="range" id="vkY" min="-0.15" max="0.15" step="0.005"><output id="oVkY"></output></div>
   <div class="prow"><span>コーンのまたたき</span><input type="range" id="vkFl" min="0" max="1" step="0.05"><output id="oVkFl"></output></div>
   <div class="pnote">お手本の道の「💥 ハイスピードパス」と組み合わせると、通過の前後で出て消えます。位置や大きさを合わせる時は「いつも」にすると、止まっている時も出ます。</div>
-  <div class="prow"><span>エンジンの位置</span><input type="range" id="fxWkEngPos" min="-0.1" max="0.5" step="0.01"><output id="oWkEngPos"></output></div>
-  <div class="prow"><span>エンジンの間隔</span><input type="range" id="fxWkEngGap" min="0.03" max="0.5" step="0.01"><output id="oWkEngGap"></output></div>
-  <div class="prow"><span>翼の端の位置</span><input type="range" id="fxWkWing" min="0.4" max="1.1" step="0.01"><output id="oWkWing"></output></div>
-  <div class="subh">🛡 戦車の足回り</div>
+  <h4 data-c="veh" data-t="選んだ戦車のモデル">🛡 戦車の砲撃</h4>
+  <div class="chips">
+    <button class="chip" id="tankFireBtn">💥 撃つ（選んだ戦車）</button>
+    <button class="chip" id="tankFindBtn">🔍 砲身を自動で探す</button>
+    <button class="chip" id="tankPickBtn">🎯 砲口をタップで指定</button>
+  </div>
+  <div class="prow"><span>砲弾の強さ</span><input type="range" id="fxTankPow" min="0.3" max="3" step="0.1"><output id="oTankPow"></output></div>
+  <div class="prow"><label><input type="checkbox" id="tankShell"> 砲弾を飛ばして着弾で爆発させる</label></div>
+  <div class="prow"><span>着弾までの距離</span><input type="range" id="fxTankRange" min="1" max="15" step="0.5"><output id="oTankRange"></output></div>
+  <div class="prow"><label><input type="checkbox" id="tankShake"> 画面も揺らす</label></div>
+  <div class="pnote">戦車のモデルを選んで「撃つ」を押すと、砲身の先端から閃光と爆風が出て「ドンッ」と鳴り、反動で車体が後ろへ押されて前が持ち上がり、揺れ戻ります。砲身はモデルの形から自動で探します（砲塔の高さで、いちばん外へ突き出た細長い部分）。「砲身を自動で探す」で赤い点が砲口に出るので確認でき、ずれていたら「砲口をタップで指定」で砲身の先端をタップしてください。「砲弾の強さ」で閃光・煙・砂ぼこり・音・車体の揺れ・画面の揺れがまとめて大きくなります。ウォークスルーで走らせながらでも撃てます（走る音は効果音の「戦車（キャタピラ）」）。</div>
+  <h4 data-c="veh" data-t="道を走っている戦車・車">🛞 戦車・車の足回り</h4>
   <div class="prow"><label><input type="checkbox" id="tkOn"> 走る時に足回りを動かす（戦車・車）</label></div>
   <div class="prow"><label><input type="checkbox" id="tkWheels"> 車輪を回す（部品が分かれている時）</label></div>
   <div class="prow"><label><input type="checkbox" id="tkTracks"> 履帯の模様を流す（模様の画像がある時）</label></div>
@@ -915,163 +757,49 @@
   <div class="prow"><label><input type="checkbox" id="tkDust"> 土煙を巻き上げる</label></div>
   <div class="prow"><label><input type="checkbox" id="tkVib"> 車体をガタガタ揺らす</label></div>
   <div class="prow"><label><input type="checkbox" id="tkExhaust"> 排気の煙</label></div>
-  <div class="subh">🔊 乗り物の効果音</div>
+  <h4 data-c="veh" data-t="道を動いている乗り物（飛行機も）">🔊 乗り物の効果音</h4>
   <div class="prow"><label><input type="checkbox" id="wkSndOn"> 乗り物の効果音を鳴らす</label></div>
   <div class="chips" id="wkSndChips"></div>
   <div class="prow"><span>効果音の大きさ</span><input type="range" id="fxWkVol" min="0.2" max="2" step="0.1"><output id="oWkVol"></output></div>
-  <div class="pnote">モデルを選んで「道を決める」を押し、画面を 起点 → 経由点（何か所でも）→ 終点 の順にタップして ✔ で決定します（緑＝起点、赤＝終点、黄色の線＝道）。「動かす」を押すとモデルが起点から道に沿って進みます。動いている間と、録画中・写真を撮る瞬間は道の線は写りません（効果パネルを開くと確認できます）。「録画と同時に動かす」をオンにすると、ビデオで録画ボタンを押すだけで、録画開始の少し後に起点から動き出し、終点に着いて飛行機雲が流れ終わる頃に録画が止まります（引き返す・最初からの時は自分で止めてください）。「地面」は床の上、「空中」はモデルの今の高さの面に道を置きます（飛行機は空中がおすすめ）。乗り物の音は、近いほど大きく、画面の左右に合わせて聞こえ、近づくと高く遠ざかると低くなります。人のモデルを歩かせる時は効果音をオフに。「戦車の足回り」をオンにすると、走り出す時にモデルの部品を調べ、車輪（名前や丸い形で判断）が別の部品なら走った距離に合わせて回し、履帯が別の部品で模様の画像があれば速さに合わせて模様を流します（流れる向きが逆なら速さをマイナスに）。部品が1つにまとまったモデルでも、履帯の後ろからの土煙・車体の細かい揺れ・排気の煙で走っている感じを出します。「スピード」は起点→終点の秒数を何倍の速さで進むか（戦闘機・レーシングカーは大きく）。飛行機雲は、動かした時の機首の向き（起点の道の向き）と機体の形から、エンジン（後ろの端）と翼の端の位置を自動で決めて引きます。ずれていたら「エンジンの位置・間隔」「翼の端の位置」で合わせてください（次に動かした時から反映）。コントレイルは機体の少し後ろから現れ、だんだん太く広がって消えます。ベイパートレイルは「曲がる時だけ」にすると、カーブで機体が傾いた時に濃く出ます（空中・機体を傾けるがオンの時）。向きは、モデルを置いた向き（回して決めた向き）がそのまま起点での向きになり、道が曲がった分だけ同じように曲がります。機首を起点→次の点の方へ向けて置いておくと、道に沿って飛びます。オフにすると向きは一切変えず、置いた向きのまま移動します。</div>
-  <h4>👥 分身の術</h4>
-  <div class="chips"><button class="chip" id="bsBtn">👥 分身の術（選んだモデル）</button></div>
-  <div class="subh">分身の出方</div>
-  <div class="prow"><span>分身の数</span><input type="range" id="fxBsCount" min="1" max="8" step="1"><output id="oBsCount"></output></div>
-  <div class="prow"><span>間隔</span><input type="range" id="fxBsGap" min="0.3" max="2" step="0.05"><output id="oBsGap"></output></div>
-  <div class="prow"><span>薄くなり方</span><input type="range" id="fxBsFade" min="-1" max="1" step="0.05"><output id="oBsFade"></output></div>
-  <div class="prow"><span>動きの遅れ</span><input type="range" id="fxBsDelay" min="0" max="0.4" step="0.01"><output id="oBsDelay"></output></div>
-  <div class="prow"><span>並べ方</span></div><div class="chips" id="bsDirChips"></div>
-  <div class="subh">点滅</div>
-  <div class="prow"><span>出ている秒数</span><input type="range" id="fxBsShow" min="0.2" max="5" step="0.1"><output id="oBsShow"></output></div>
-  <div class="prow"><span>消えている秒数</span><input type="range" id="fxBsHide" min="0" max="5" step="0.1"><output id="oBsHide"></output></div>
-  <div class="prow"><label><input type="checkbox" id="bsPop"> 出るたびに「シュッ」</label></div>
-  <div class="subh">色</div>
-  <div class="prow"><span>色</span></div><div class="chips" id="bsTintChips"></div>
-  <div class="pnote">選んだモデル（3Dモデル・写真・アニメ画像）の横に、だんだん薄くなる分身を並べます。透過画像は切り抜いた形のまま、アニメ画像やモデルのアニメも一緒に動きます。「動きの遅れ」を上げると、分身ほど少し遅れて動く残像のようになります。「🎲 ランダム」は本体のまわりにばらばらに置き（間隔で広さが変わります）、「消えている秒数」を0より大きくすると、分身ごとにずれたタイミングで出る・消えるをくり返し、出るたびに場所が変わります。並べ方が横並びでも点滅は使えます。数・間隔・並べ方は出したままでも変えられます。</div>
-  <h4>💢 アニメ調／🔥 実写調</h4>
-  <div class="subh">爆発の表現</div>
-  <div class="prow"><span style="width:auto">爆発の表現（タップ・光線・連射弾の 💥 すべて）</span></div>
-  <div class="chips" id="boomLookChips"></div>
-  <div class="subh">出す</div>
+  <h4 data-c="veh" data-t="選んだ戦艦のモデル">💠 光束粒子砲（戦艦の艦首砲）</h4>
   <div class="chips">
-    <button class="chip" id="animeBtn">💥 アニメ爆発（タップした所に）</button>
-    <button class="chip" id="animeImpactBtn">⚡ インパクトだけ</button>
-    <button class="chip" id="animeLinesBtn">💨 集中線を出しっぱなし</button>
+    <button class="chip" id="pcFireBtn">💠 発射（選んだ戦艦）</button>
+    <button class="chip" id="pcFindBtn">🔍 砲口を自動で探す</button>
+    <button class="chip" id="pcPickBtn">🎯 砲口をタップで指定</button>
+    <button class="chip" id="pcFlipBtn">↔ 向きを反対に</button>
   </div>
-  <div class="subh">色と擬音</div>
+  <div class="subh">種類</div>
+  <div class="chips" id="pcStyleChips"></div>
+  <div class="prow"><span>本数</span><input type="range" id="fxPcStrands" min="2" max="8" step="1"><output id="oPcStrands"></output></div>
+  <div class="pnote">本数（レーザーの数）は らせん束・収束レーザー・分裂拡散 で使います</div>
+  <div class="subh">溜めと放射</div>
+  <div class="prow"><span>溜めの時間</span><input type="range" id="fxPcCharge" min="0.5" max="8" step="0.1"><output id="oPcCharge"></output></div>
+  <div class="prow"><span>太さ</span><input type="range" id="fxPcWidth" min="0.3" max="4" step="0.1"><output id="oPcWidth"></output></div>
+  <div class="prow"><span>放射時間</span><input type="range" id="fxPcDur" min="0.5" max="8" step="0.1"><output id="oPcDur"></output></div>
+  <div class="prow"><span>届く距離</span><input type="range" id="fxPcRange" min="2" max="30" step="0.5"><output id="oPcRange"></output></div>
+  <div class="subh">色と演出</div>
+  <div class="chips" id="pcColorChips"></div>
+  <div class="prow"><label><input type="checkbox" id="pcBoom"> 届いた所で大爆発</label></div>
+  <div class="prow"><label><input type="checkbox" id="pcShake"> 画面を揺らす（溜め・発射）</label></div>
+  <div class="pnote">戦艦のモデルを選んで「発射」を押すと、艦首の砲口にまわりから光の粒が吸い込まれ、光の輪が縮み、放電が走って高まり、最後に一瞬静まってから、太い光束が一直線に放たれます。種類は、💫 光輪（光の輪がらせんに流れる）／🌀 らせん束（レーザーが何本もねじれ合って束になる）／🔱 収束レーザー（砲口のまわりから何本ものレーザーが出て、前で一本に集まる）／⚡ 連射パルス（短い光弾を次々に連射）／🎆 分裂拡散（途中で光束がはじけ、細いレーザーが扇のように広がって降り注ぐ）から選べます。反動で船体が押され、届いた所で大爆発します。砲口は、上から見て細長い船体の「細くとがった方の端（艦首）」から自動で探します。「砲口を自動で探す」で青い点と矢印（撃つ向き）が出るので確認し、艦尾から出る時は「向きを反対に」、位置がずれる時は「砲口をタップで指定」で砲口をタップしてください。ウォークスルーで動かしながらでも撃てます（再生バーの 💠）。</div>
+  <h4 data-c="man" data-t="カメラに写った人">🧍 人物にエフェクト（体の動きについてくる）</h4>
+  <div class="chips"><button class="chip" id="bodyBtn">🧍 人物エフェクト</button></div>
+  <div class="pnote" id="bodyStatus"></div>
+  <div class="prow" style="margin-top:4px"><span>部位</span></div>
+  <div class="chips" id="bodyPartChips"></div>
+  <div class="prow"><span>エフェクト</span></div>
+  <div class="chips" id="bodyFxChips"></div>
   <div class="prow"><span>色</span></div>
-  <div class="chips" id="animePalChips"></div>
-  <div class="prow"><span>擬音</span></div>
-  <div class="chips" id="animeTextChips"></div>
-  <div class="prow"><span>大きさ</span><input type="range" id="fxAnimeSize" min="0.4" max="2.5" step="0.1"><output id="oAnimeSize"></output></div>
-  <div class="subh">演出</div>
-  <div class="prow"><label><input type="checkbox" id="animeOno"> 擬音文字</label></div>
-  <div class="prow"><label><input type="checkbox" id="animeImpact"> インパクトフレーム（一瞬の白黒反転）</label></div>
-  <div class="prow"><label><input type="checkbox" id="animeShake"> 画面の揺れ</label></div>
-  <div class="prow"><label><input type="checkbox" id="animeLines"> 集中線</label></div>
-  <div class="prow"><span>集中線の色</span></div>
-  <div class="chips" id="animeLinesColorChips"></div>
-  <div class="pnote">「アニメ爆発」を押してから画面をタップ。モデルに当てるとそこで、何もない所なら床で爆発します。インパクトフレームは画面が一瞬ちらつくので、光に敏感な方はオフにしてください。どれも写真・動画に写ります。</div>
-  <h4>🐠 サンゴ礁の海中</h4>
-  <div class="chips"><button class="chip" id="rfBtn">🐠 サンゴ礁の海に入る</button></div>
-  <div class="subh">水と景色</div>
-  <div class="chips" id="rfWaterChips"></div>
-  <div class="prow"><span>透明度（見通し）</span><input type="range" id="fxRfVis" min="5" max="80" step="1"><output id="oRfVis"></output></div>
-  <div class="prow"><span>海底までの高さ</span><input type="range" id="fxRfDepth" min="0.3" max="6" step="0.05"><output id="oRfDepth"></output></div>
-  <div class="prow"><span>サンゴの量</span><input type="range" id="fxRfCoral" min="0" max="2.5" step="0.1"><output id="oRfCoral"></output></div>
-  <div class="prow"><span>サンゴの大きさ</span><input type="range" id="fxRfCoralSize" min="0.4" max="3" step="0.05"><output id="oRfCoralSize"></output></div>
-  <div class="prow"><span>向き</span><input type="range" id="fxRfYaw" min="-180" max="180" step="1"><output id="oRfYaw"></output></div>
-  <div class="prow"><label><input type="checkbox" id="rfRays"> 上から差す光の筋</label></div>
-  <div class="prow"><label><input type="checkbox" id="rfSnow"> 浮遊物・泡</label></div>
-  <div class="prow"><label><input type="checkbox" id="rfSnd"> 海の中の音</label></div>
-  <div class="subh">☀️ 海面を見上げる</div>
-  <div class="chips"><button class="chip" id="rfUpBtn">☀️ 海底から海面を見上げる</button></div>
-  <div class="prow"><span>見上げる角度</span><input type="range" id="fxRfPitch" min="0" max="90" step="1"><output id="oRfPitch"></output></div>
-  <div class="prow"><span>太陽の高さ</span><input type="range" id="fxRfSunEl" min="15" max="90" step="1"><output id="oRfSunEl"></output></div>
-  <div class="prow"><span>太陽の方向</span><input type="range" id="fxRfSunAz" min="-180" max="180" step="1"><output id="oRfSunAz"></output></div>
-  <div class="prow"><span>水面のキラキラ</span><input type="range" id="fxRfGlit" min="0" max="3" step="0.05"><output id="oRfGlit"></output></div>
-  <div class="prow"><span>水面までの深さ</span><input type="range" id="fxRfSurfH" min="1" max="15" step="0.1"><output id="oRfSurfH"></output></div>
-  <div class="pnote">水面が波打ち、太陽がゆらめいて輝き、細かい波がキラキラ光ります。真上の明るい丸（スネルの窓）の外側は、水の中が鏡のように映ります。スマホを上に向けて見上げるか、「見上げる角度」で海の景色ごと傾けて、正面に水面を持ってこられます（90°で真上）。水面が浅いほど波とキラキラが大きく、深いほど水の色に溶けます。</div>
-  <div class="subh">🐟 熱帯魚</div>
-  <div class="prow"><label><input type="checkbox" id="rfFish"> 熱帯魚を泳がせる</label></div>
-  <div class="chips" id="rfSpChips"></div>
-  <div class="prow"><span>魚の数</span><input type="range" id="fxRfFishN" min="5" max="150" step="1"><output id="oRfFishN"></output></div>
-  <div class="prow"><span>魚の大きさ</span><input type="range" id="fxRfFishSize" min="0.4" max="4" step="0.05"><output id="oRfFishSize"></output></div>
-  <div class="prow"><span>泳ぐ速さ</span><input type="range" id="fxRfFishSpd" min="0.2" max="2.5" step="0.05"><output id="oRfFishSpd"></output></div>
-  <div class="subh">📷 実写の素材</div>
-  <div class="chips"><button class="chip" id="rfTexRock">🪨 岩に写真を貼る</button><button class="chip" id="rfTexCoral">🪸 サンゴに写真を貼る</button><button class="chip" id="rfTexSand">🏝 砂地に写真を貼る</button><button class="chip" id="rfTexClr">写真をはがす</button></div>
-  <div class="prow"><span>写真の細かさ</span><input type="range" id="fxRfTexScale" min="0.3" max="6" step="0.05"><output id="oRfTexScale"></output></div>
-  <div class="prow"><span>サンゴの色付け</span><input type="range" id="fxRfTint" min="0" max="1" step="0.05"><output id="oRfTint"></output></div>
-  <div class="chips"><button class="chip" id="rfModelBtn">🪸 実写の3Dモデルを並べる（.glb／.fbx）</button><button class="chip" id="rfModelClr">並べたモデルを消す</button></div>
-  <div class="prow"><span>並べる数（1種類あたり）</span><input type="range" id="fxRfModelN" min="1" max="40" step="1"><output id="oRfModelN"></output></div>
-  <div class="prow"><span>モデルの大きさ</span><input type="range" id="fxRfModelSize" min="0.2" max="5" step="0.05"><output id="oRfModelSize"></output></div>
-  <input type="file" id="rfTexFile" accept="image/*" hidden><input type="file" id="rfModelFile" hidden multiple>
-  <div class="pnote">カメラのまわりを、透明度の高い南の海の中にします（画像は不要）。上には明るい水面のゆらめきと光の筋、砂地とサンゴにはゆらめく網目の光。サンゴは枝サンゴ・脳サンゴ・テーブルサンゴ・筒サンゴ・イソギンチャク（ゆらゆら揺れる）・岩をいろいろな色で並べ、出した時のカメラの正面にも塊を置きます。熱帯魚（クマノミ・ナンヨウハギ・チョウチョウウオ・スズメダイ・ツノダシ）は種類ごとに群れで泳ぎ、尾をくねらせ、ぶつからず、海底やカメラに近づきすぎません。種類のボタンで出す魚を選べます。遠くは水の色に溶け、置いたモデルも同じように遠くほど青くかすみます。【実写】岩・サンゴ・砂地にはそれぞれ写真を貼れます（継ぎ目のない「シームレス」の写真が向いています。どの向きからも伸びないよう3方向から投影して貼ります）。「サンゴの色付け」を上げると写真にサンゴの色を混ぜて色とりどりに、0なら写真の色のまま。写真から作ったサンゴや岩の3Dモデル（.glb／.fbx）は「実写の3Dモデルを並べる」で、正面の手前に大きめに数個、まわりに散らして並べます（何種類でも追加できます）。写真・モデルは保存されないので、次に開いた時はもう一度読み込んでください。🧭固定がオンなら、スマホを動かして海の中を見回せます。</div>
-  <h4>🏖 砂浜と海</h4>
-  <div class="chips"><button class="chip" id="bcBtn">🏖 砂浜と海を出す</button><button class="chip" id="tsBtn">🌊 津波を起こす</button></div>
-  <div class="subh">海と空</div>
-  <div class="prow"><label><input type="checkbox" id="bcSky"> 空も描く（オフだと水平線より上はカメラ映像）</label></div>
-  <div class="chips" id="bcTimeChips"></div>
-  <div class="prow"><span>波の高さ</span><input type="range" id="fxBcWave" min="0" max="3" step="0.05"><output id="oBcWave"></output></div>
-  <div class="prow"><span>波の速さ</span><input type="range" id="fxBcSpeed" min="0.3" max="2" step="0.05"><output id="oBcSpeed"></output></div>
-  <div class="prow"><label><input type="checkbox" id="bcSnd"> 波の音</label></div>
-  <div class="subh">水平線と景色</div>
-  <div class="prow"><span>水平線の上下</span><input type="range" id="fxBcPitch" min="-25" max="25" step="0.5"><output id="oBcPitch"></output></div>
-  <div class="prow"><span>水平線の傾き</span><input type="range" id="fxBcRoll" min="-20" max="20" step="0.5"><output id="oBcRoll"></output></div>
-  <div class="prow"><span>海の向き</span><input type="range" id="fxBcYaw" min="-180" max="180" step="1"><output id="oBcYaw"></output></div>
-  <div class="prow"><span>目の高さ</span><input type="range" id="fxBcEye" min="0.2" max="5" step="0.05"><output id="oBcEye"></output></div>
-  <div class="prow"><span>波打ち際まで</span><input type="range" id="fxBcShore" min="1" max="30" step="0.5"><output id="oBcShore"></output></div>
-  <div class="prow"><span>砂浜の傾き</span><input type="range" id="fxBcSlope" min="0.01" max="0.2" step="0.005"><output id="oBcSlope"></output></div>
-  <div class="subh">🌊 津波</div>
-  <div class="prow"><span>津波の高さ</span><input type="range" id="fxTsH" min="0.2" max="5" step="0.1"><output id="oTsH"></output></div>
-  <div class="prow"><span>津波の速さ</span><input type="range" id="fxTsV" min="4" max="40" step="1"><output id="oTsV"></output></div>
-  <div class="prow"><span>津波の幅</span><input type="range" id="fxTsW" min="2" max="30" step="0.5"><output id="oTsW"></output></div>
-  <div class="prow"><label><input type="checkbox" id="tsShake"> 津波が来たら画面を揺らす</label></div>
-  <div class="pnote">カメラのまわりに、手前の砂浜と水平線まで続く海を描きます（画像は不要）。波は沖から寄せて、波打ち際で泡を立てながら砂浜を上り下りします。「水平線の上下・傾き」で画面の中の水平線の位置と角度、「海の向き」で海がある方向を変えられます（出した時のカメラの正面が海）。🧭固定がオンなら、スマホを動かすと海も景色として動きます。「津波を起こす」と、沖から一つの大きな波が近づき（ゴゴゴ…）、岸で泡立って砂浜を駆け上がり（ドォーッ）、ゆっくり引いていきます。駆け上がった砂浜はしばらく濡れたままです。モデルが砂に埋もれる時は「目の高さ」を下げてください。</div>
-  <h4>🪐 宇宙空間（背景）</h4>
-  <div class="chips"><button class="chip" id="spcBtn">🪐 宇宙空間を背景にする</button></div>
-  <div class="subh">星</div>
-  <div class="prow"><label><input type="checkbox" id="spcReal"> ⭐ 本物の星の配置（今の時刻・方角の星座・月・惑星・天の川）</label></div>
-  <div class="prow"><span>星の明るさ</span><input type="range" id="fxSpcStars" min="0.3" max="2" step="0.05"><output id="oSpcStars"></output></div>
-  <div class="prow"><label><input type="checkbox" id="spcMW"> 天の川</label></div>
-  <div class="prow"><label><input type="checkbox" id="spcSun"> 恒星（太陽）</label></div>
-  <div class="prow"><label><input type="checkbox" id="spcTwinkle"> 星のまたたき</label></div>
-  <div class="subh">星雲</div>
-  <div class="chips" id="spcNebChips"></div>
-  <div class="prow"><span>星雲の濃さ</span><input type="range" id="fxSpcNebAmt" min="0" max="2" step="0.05"><output id="oSpcNebAmt"></output></div>
-  <div class="subh">動き</div>
-  <div class="prow"><label><input type="checkbox" id="spcFollow"> スマホの動きに合わせて背景を動かす（🧭固定をオン）</label></div>
-  <div class="prow"><span>航行の速さ</span><input type="range" id="fxSpcDust" min="0" max="3" step="0.05"><output id="oSpcDust"></output></div>
-  <div class="prow"><label><input type="checkbox" id="spcDrift"> 背景をゆっくり回す</label></div>
-  <div class="subh">🚀 ワープ（超光速航行）</div>
-  <div class="chips"><button class="chip" id="wpBtn">🚀 ワープする</button></div>
-  <div class="prow"><span>星の色</span></div>
-  <div class="chips" id="wpColorChips"></div>
-  <div class="prow"><span>ためる時間</span><input type="range" id="fxWpCharge" min="0" max="6" step="0.1"><output id="oWpCharge"></output></div>
-  <div class="prow"><span>ワープの長さ</span><input type="range" id="fxWpDur" min="0" max="30" step="0.5"><output id="oWpDur"></output></div>
-  <div class="prow"><span>ワープの速さ</span><input type="range" id="fxWpSpeed" min="0.3" max="3" step="0.05"><output id="oWpSpeed"></output></div>
-  <div class="prow"><span>行き先の位置（左右）</span><input type="range" id="fxWpCx" min="-0.4" max="0.4" step="0.01"><output id="oWpCx"></output></div>
-  <div class="prow"><span>行き先の位置（上下）</span><input type="range" id="fxWpCy" min="-0.4" max="0.4" step="0.01"><output id="oWpCy"></output></div>
-  <div class="prow"><label><input type="checkbox" id="wpTunnel"> 光のトンネル（ワープ中）</label></div>
-  <div class="prow"><label><input type="checkbox" id="wpFlash"> 突入・脱出の閃光</label></div>
-  <div class="prow"><label><input type="checkbox" id="wpShake"> 突入・脱出で画面を揺らす</label></div>
-  <div class="prow"><label><input type="checkbox" id="wpSnd"> ワープの音</label></div>
-  <div class="prow"><span>抜ける時の音</span></div>
-  <div class="chips" id="wpExitChips"></div>
-  <div class="pnote">「🚀 ワープする」で、星が少しずつ前方へ引き伸ばされ（ためる時間）、閃光とともに光の筋になって飛び込み、青く渦巻く光のトンネルの中を進みます。「ワープの長さ」が過ぎるか、もう一度ボタンを押すと、閃光とともに通常の宇宙に戻ります（長さ0は止めるまで続く）。行き先の位置で、星が流れ出す中心をずらせます。モデルはそのまま手前に写るので、宇宙戦艦などを置くと一緒にワープしているように見えます。宇宙空間の背景がオフの時は自動でオンになります。</div>
-  <div class="pnote">カメラ映像の代わりに宇宙を背景にします（昼間でも暗い宇宙になります）。「本物の星の配置」がオンだと、下の「🌌 星空・月・太陽」も自動でオンになり、今いる場所・時刻の本当の星・星座・月・惑星・太陽と天の川が、スマホを向けた方角に見えます（星座線・名前・方角の線などの表示は🌌の設定で切り替え。時刻をずらすこともできます）。星雲・天の川・恒星は自動で描きます（画像は不要）。「スマホの動きに合わせて」がオンだと🧭固定も自動でオンになり、スマホを向けた方向の宇宙が見えます（モデルもその場に留まります）。「航行の速さ」を上げると、宇宙の塵が光の筋になって前から後ろへ流れ、進んでいるように見えます。宇宙戦艦などのモデルを置いて、光束粒子砲などのエフェクトと組み合わせてください。録画・写真にもそのまま写ります。</div>
-  <h4>🌌 星空・月・太陽（本当の方角）</h4>
-  <div class="pnote">今いる場所（GPS）と時刻から、星・星座・惑星・月・太陽を本当の方角と高さに重ねます。写真・録画にも写ります。背面カメラで使います。</div>
-  <div class="prow"><label><input type="checkbox" id="skyNight"> 🌃 昼でも夜空にする（カメラ映像を暗く）</label></div>
-  <div class="prow"><span>暗さ</span><input type="range" id="fxSkyNightAmt" min="0.3" max="1" step="0.01"><output id="oSkyNightAmt"></output></div>
-  <div class="chips"><button class="chip" id="skyBtn">🌌 星空を重ねる</button><button class="chip" id="skyCalBtn">🎯 本物の月・太陽などに合わせる</button><button class="chip" id="skyCompBtn">🗺 コンパスに戻す</button></div>
+  <div class="chips" id="bodyColorChips"></div>
   <div class="chips">
-    <label class="chip"><input type="checkbox" id="skyStars"> 星</label><label class="chip"><input type="checkbox" id="skyLines"> 星座線</label>
-    <label class="chip"><input type="checkbox" id="skyConNames"> 星座名</label><label class="chip"><input type="checkbox" id="skyStarNames"> 星の名前</label>
-    <label class="chip"><input type="checkbox" id="skyPlanets"> 惑星</label><label class="chip"><input type="checkbox" id="skyMoon"> 月</label>
-    <label class="chip"><input type="checkbox" id="skySun"> 太陽</label><label class="chip"><input type="checkbox" id="skyGrid"> 方角・地平線</label>
-    <label class="chip"><input type="checkbox" id="skyAlt"> 高度30°・60°の線</label>
+    <button class="chip" id="bodyAddBtn">＋ つける</button>
+    <button class="chip" id="bodyPickBtn">👆 画面の人をタップしてつける</button>
   </div>
-  <div class="prow"><span>月・太陽の大きさ</span><input type="range" id="fxSkyBodyScale" min="1" max="12" step="0.5"><output id="oSkyBodyScale"></output></div>
-  <div class="prow"><span>星の大きさ</span><input type="range" id="fxSkyStarScale" min="0.5" max="2.5" step="0.1"><output id="oSkyStarScale"></output></div>
-  <div class="prow"><span>時刻をずらす</span><input type="range" id="fxSkyHours" min="-24" max="24" step="0.25"><output id="oSkyHours"></output></div>
-  <div class="prow"><span>方位の補正</span><input type="range" id="fxSkyYaw" min="-60" max="60" step="0.5"><output id="oSkyYaw"></output></div>
-  <div class="pnote" id="skyInfo" style="white-space:pre-line"></div>
-  <div class="pnote">方位は電子コンパス（磁気偏角を補正）で決めます。金属や磁石の近くではずれるので、本物の月・太陽・惑星・明るい星が見えている時は「🎯 合わせる」を押してから、その天体の本物の位置をタップすると正確に合います。月・太陽の大きさ「1×」が本当の見かけの大きさです。</div>
-  <h4>🎬 演出の台本</h4>
-  <div class="pnote">決まった流れでエフェクトを自動で順番に出します。録画と同時に流せば、ボタン一つで一本の動画になります。光線の種類・向き・放出点・色は、下の「気のオーラ・エネルギー波」の設定を使います。</div>
-  <div class="chips" id="scriptChips"></div>
-  <div class="chips"><button class="chip" id="scriptBtn">▶ 台本を流す</button></div>
-  <div class="prow"><label><input type="checkbox" id="scriptWithRec"> ビデオ録画を始めると同時に流す</label></div>
-  <div class="prow"><label><input type="checkbox" id="scriptStopRec"> 台本が終わったら録画も止める</label></div>
-  <h4>🔆 気のオーラ・エネルギー波</h4>
+  <div class="prow"><span>大きさ</span><input type="range" id="fxBodySize" min="0.4" max="2.5" step="0.1"><output id="oBodySize"></output></div>
+  <div class="prow"><span>つけているもの</span></div>
+  <div class="chips" id="bodyList"></div>
+  <div class="pnote">人の動きは自動で追います。部位を選んで「＋ つける」だけで、その部位に付いて動きます（タップは部位を画面で指したい時の別の方法です）。左右は本人から見た左右です。3人まで同時に追えます。手が体の後ろに隠れるなど部位が見えないと薄れて消えます。「人物の前後関係：距離で判定」と一緒に使うと、体の後ろ側のエフェクトは体で隠れます。炎の音・照り返しは「炎」の設定と共通です。</div>
+  <h4 data-c="man" data-t="選んだモデルか、カメラに写った人">🔆 気のオーラ・エネルギー波</h4>
   <div class="subh">対象と色</div>
   <div class="prow"><span>対象</span></div>
   <div class="chips" id="kiTargetChips"></div>
@@ -1117,7 +845,103 @@
   <div id="duelList"></div>
   <div class="prow"><label><input type="checkbox" id="gestureFire"> 🙌 手を合わせると発射（対象が「画面の人」の時）</label></div>
   <div class="pnote" id="kiNote">「画面の人」を選ぶと、カメラに映った人の体のまわりにオーラが出て、エネルギー波は手のひら（両手を近づけると両手の間）から撃ちます。「自動」の向きは、モデルなら正面、人なら肩から手の方向です。集中線・揺れ・インパクトフレームは「💢アニメ調」の設定に従います。</div>
-  <h4>🧍 人物の前後関係</h4>
+  <h4 data-c="man" data-t="選んだ柄（グリップ）のモデル">🗡 ライトセイバー</h4>
+  <div class="chips">
+    <button class="chip" id="sbBtn">🗡 刃を出す（選んだモデル）</button>
+    <button class="chip" id="sbFlipBtn">↕ 刃の向きを反対に</button>
+    <button class="chip" id="sbPickBtn">🎯 刃が出る端をタップ</button>
+    <button class="chip" id="sbDualBtn">✌️ 二刀流（指1本ずつで振る）</button>
+  </div>
+  <div class="pnote" id="sbWhich"></div>
+  <div class="chips" id="sbList"></div>
+  <div class="subh">種類と色</div>
+  <div class="prow"><span>種類（選んだモデル）</span></div>
+  <div class="chips" id="sbTypeChips"></div>
+  <div class="prow" id="sbColorLbl"><span>刃の色（選んだモデルの刃）</span></div>
+  <div class="chips" id="sbColorChips"></div>
+  <div class="prow" id="sbFireLbl"><span>炎の色（炎の刃・炎の鞭）</span></div>
+  <div class="chips" id="sbFireChips"></div>
+  <div class="subh">刃の形と位置</div>
+  <div class="prow"><span>刃の傾き（前後）</span><input type="range" id="fxSbA" min="-45" max="45" step="0.5"><output id="oSbA"></output></div>
+  <div class="prow"><span>刃の傾き（左右）</span><input type="range" id="fxSbB" min="-45" max="45" step="0.5"><output id="oSbB"></output></div>
+  <div class="prow"><span>根元・縦</span><input type="range" id="fxSbOff" min="-0.6" max="0.6" step="0.01"><output id="oSbOff"></output></div>
+  <div class="prow"><span>根元・左右</span><input type="range" id="fxSbX" min="-0.3" max="0.3" step="0.005"><output id="oSbX"></output></div>
+  <div class="prow"><span>根元・前後</span><input type="range" id="fxSbY" min="-0.3" max="0.3" step="0.005"><output id="oSbY"></output></div>
+  <div class="prow"><span>刃の長さ（選んだ刃）</span><input type="range" id="fxSbLen" min="1" max="8" step="0.1"><output id="oSbLen"></output></div>
+  <div class="prow"><span>刃の太さ（選んだ刃）</span><input type="range" id="fxSbWidth" min="0.3" max="3" step="0.1"><output id="oSbWidth"></output></div>
+  <div class="subh">音と光</div>
+  <div class="prow"><label><input type="checkbox" id="sbHum"> うなり音・振る音（ブーン／ヴォン）</label></div>
+  <div class="prow"><label><input type="checkbox" id="sbTrail"> 振った時の残像</label></div>
+  <div class="prow"><label><input type="checkbox" id="sbLight"> 刃の光でまわりを照らす</label></div>
+  <div class="subh">当たった所の跡</div>
+  <div class="prow"><label><input type="checkbox" id="sbMark"> 当たった所に跡（炎は燃える・光は切り傷）</label></div>
+  <div class="prow"><label><input type="checkbox" id="sbHitFloor"> 床に当たる</label></div>
+  <div class="prow"><span>床の低さ</span><input type="range" id="fxSbFloorOff" min="0" max="4" step="0.05"><output id="oSbFloorOff"></output></div>
+  <div class="prow"><label><input type="checkbox" id="sbHitModels"> ほかのモデル・画像に当たる</label></div>
+  <div class="prow"><span>跡が消えるまで</span><input type="range" id="fxSbMarkLife" min="5" max="120" step="1"><output id="oSbMarkLife"></output></div>
+  <div class="chips"><button class="chip" id="sbWallBtn">🧱 壁の位置をタップ</button><button class="chip" id="sbWallDel">壁を消す</button><button class="chip" id="sbFloorBtn">🟫 床の高さを取り直す</button><button class="chip" id="sbMarkClr">🧽 跡を全部消す</button></div>
+  <div class="pnote">本物の壁や床の位置はブラウザからは分からないので、当たる面は「床（読み込んだモデルのいちばん下から、柄の長さ×『床の低さ』だけ下）」「タップで置いた見えない壁（柄と同じくらいの奥行きに、こちらを向いた縦の面）」「ほかのモデル・画像」です。光の刃・光の鞭は、当たった所が赤く溶けた細い切り傷になり、火花と「ジジッ」。冷えると黒い溝になります。炎の刃・炎の鞭は、焦げ跡が付き、そこから数秒小さな炎と火の粉が立ちのぼります（最初に「ボッ」、続けてパチパチ）。</div>
+  <div class="pnote">柄のモデルを選んで「刃を出す」を押すと、モデルのいちばん長い向きを柄とみなし、その端から光の刃が「シュイーン」と伸びます（もう一度押すとしまう）。刃はモデルに付いているので、指で動かしたり回したり、ウォークスルーで動かしてもついて来ます。反対の端から出た時は「刃の向きを反対に」か「刃が出る端をタップ」（柄の端の近くをタップすれば当たらなくても選べます）で直し、細かいずれは「刃の傾き」「根元・縦（柄に沿って）／左右／前後」で合わせてください（％は柄の長さに対する割合）。2本以上の時は、モデルをタップして選んでから色や傾きを変えると、その刃だけが変わります（新しい刃は自動で別の色になります）。速く動かすと「ヴォン」と鳴って残像が残り、2本の刃が触れると火花と「バチッ」。色・長さ・太さは出したままでも変えられます。「二刀流」をオンにすると、刃（または柄）の近くに置いた指1本ごとに刃1本を担当し、柄の根元を中心に刃先が指の方を向くので、右手と左手で2本を同時に振って打ち合えます（終わる時は上の帯を押す）。光を強く見せるには「見た目」タブのブルームをオンに。</div>
+  <h4 data-c="man" data-t="カメラに写った人が持つおもちゃ">🗡 グリップを色で追う（カメラに写った人が持つおもちゃ）</h4>
+  <div class="pnote">おもちゃのライトセイバーのグリップに、はっきりした色のビニールテープ（赤・青・緑・黄など）を巻き、その色を登録します。カメラに写ったその色の部分を毎フレーム探し、向きと端から光の刃を伸ばします。2色登録すれば2人で打ち合えます（刃が画面上で交わると火花と「バチッ」）。</div>
+  <div class="subh">1本目</div>
+  <div class="prow"><button class="chip" id="ctReg0">🎨 1本目の色を登録（グリップをタップ）</button><span id="ctSw0" style="display:inline-block;width:26px;height:26px;border-radius:6px;border:1px solid #fff8;margin-left:6px"></span></div>
+  <div class="chips" id="ctCol0"></div>
+  <div class="chips"><button class="chip" id="ctFlip0">↕ 1本目の刃の向きを反対に</button></div>
+  <div class="prow"><span>1本目 根元・縦</span><input type="range" id="ctOffA0" min="-3" max="4" step="0.05" value="0"><output id="oCtOffA0">0</output></div>
+  <div class="prow"><span>1本目 根元・横</span><input type="range" id="ctOffS0" min="-1.5" max="1.5" step="0.05" value="0"><output id="oCtOffS0">0</output></div>
+  <div class="subh">2本目</div>
+  <div class="prow"><button class="chip" id="ctReg1">🎨 2本目の色を登録（グリップをタップ）</button><span id="ctSw1" style="display:inline-block;width:26px;height:26px;border-radius:6px;border:1px solid #fff8;margin-left:6px"></span></div>
+  <div class="chips" id="ctCol1"></div>
+  <div class="chips"><button class="chip" id="ctFlip1">↕ 2本目の刃の向きを反対に</button></div>
+  <div class="prow"><span>2本目 根元・縦</span><input type="range" id="ctOffA1" min="-3" max="4" step="0.05" value="0"><output id="oCtOffA1">0</output></div>
+  <div class="prow"><span>2本目 根元・横</span><input type="range" id="ctOffS1" min="-1.5" max="1.5" step="0.05" value="0"><output id="oCtOffS1">0</output></div>
+  <div class="subh">刃を出す</div>
+  <div class="prow"><span>色の付け方</span></div>
+  <div class="chips" id="ctShapeChips"></div>
+  <div class="chips"><button class="chip" id="ctGo">▶ 色を追いかけて刃を出す</button></div>
+  <div class="subh">細かい設定</div>
+  <div class="prow"><span>刃の長さ（色の部分の何倍）</span><input type="range" id="fxCtLen" min="0.5" max="10" step="0.1"><output id="oCtLen"></output></div>
+  <div class="prow"><span>刃の太さ</span><input type="range" id="fxCtWidth" min="0.3" max="4" step="0.1"><output id="oCtWidth"></output></div>
+  <div class="prow"><span>色の幅（見つけにくい時は広く）</span><input type="range" id="fxCtTol" min="4" max="35" step="1"><output id="oCtTol"></output></div>
+  <div class="prow"><label><input type="checkbox" id="ctDebug"> 見つけた所を白い線で表示（確認用・録画には写らない）</label></div>
+  <div class="prow"><label><input type="checkbox" id="ctShake"> 打ち合った時に画面を揺らす</label></div>
+  <div class="prow"><label><input type="checkbox" id="ctStrict"> 同じ色の服などに反応しにくくする（テープの大きさと、前の場所の近くだけで探す）</label></div>
+  <div class="pnote">「柄に巻いた帯」は、グリップにぐるっと巻いた細いテープ用です（帯の向きと直角に刃が出ます。刃の長さは柄の太さが基準）。「柄に沿って長く」は、テープを柄に縦に長く貼った時や、おもちゃの刃の筒に色がある時用です。刃は、色の部分の「刃が出る側の端」から伸びます。テープを巻いた所と刃を出したい所が違う時は「根元・縦（柄に沿って）／根元・横」でずらせます（×は色の部分の長さの何倍）。最初は画面の上側の端から出るので、手の方から出てしまう時は「向きを反対に」を押してください。おもちゃの刃（光る筒）そのものに色が付いている時は、刃の長さを 1.0 くらいにすると、筒にぴったり重なります。他の物が同じ色で反応する時は「色の幅」をせまく、見失う時は広くしてください。うなり音・残像は上のライトセイバーの設定と同じです。</div>
+  <h4 data-c="man" data-t="選んだモデル">👥 分身の術</h4>
+  <div class="chips"><button class="chip" id="bsBtn">👥 分身の術（選んだモデル）</button></div>
+  <div class="subh">分身の出方</div>
+  <div class="prow"><span>分身の数</span><input type="range" id="fxBsCount" min="1" max="8" step="1"><output id="oBsCount"></output></div>
+  <div class="prow"><span>間隔</span><input type="range" id="fxBsGap" min="0.3" max="2" step="0.05"><output id="oBsGap"></output></div>
+  <div class="prow"><span>薄くなり方</span><input type="range" id="fxBsFade" min="-1" max="1" step="0.05"><output id="oBsFade"></output></div>
+  <div class="prow"><span>動きの遅れ</span><input type="range" id="fxBsDelay" min="0" max="0.4" step="0.01"><output id="oBsDelay"></output></div>
+  <div class="prow"><span>並べ方</span></div><div class="chips" id="bsDirChips"></div>
+  <div class="subh">点滅</div>
+  <div class="prow"><span>出ている秒数</span><input type="range" id="fxBsShow" min="0.2" max="5" step="0.1"><output id="oBsShow"></output></div>
+  <div class="prow"><span>消えている秒数</span><input type="range" id="fxBsHide" min="0" max="5" step="0.1"><output id="oBsHide"></output></div>
+  <div class="prow"><label><input type="checkbox" id="bsPop"> 出るたびに「シュッ」</label></div>
+  <div class="subh">色</div>
+  <div class="prow"><span>色</span></div><div class="chips" id="bsTintChips"></div>
+  <div class="pnote">選んだモデル（3Dモデル・写真・アニメ画像）の横に、だんだん薄くなる分身を並べます。透過画像は切り抜いた形のまま、アニメ画像やモデルのアニメも一緒に動きます。「動きの遅れ」を上げると、分身ほど少し遅れて動く残像のようになります。「🎲 ランダム」は本体のまわりにばらばらに置き（間隔で広さが変わります）、「消えている秒数」を0より大きくすると、分身ごとにずれたタイミングで出る・消えるをくり返し、出るたびに場所が変わります。並べ方が横並びでも点滅は使えます。数・間隔・並べ方は出したままでも変えられます。</div>
+  <h4 data-c="man" data-t="選んだモデル">🍃 木の葉の術</h4>
+  <div class="chips">
+    <button class="chip" id="leafBtn">🍃 木の葉の渦</button>
+    <button class="chip" id="leafJutsuBtn">🍃 木の葉隠れ（消えて現れる）</button>
+  </div>
+  <div class="subh">🍃 木の葉の渦</div>
+  <div class="prow"><span>葉の種類</span></div>
+  <div class="chips" id="leafKindChips"></div>
+  <div class="prow"><span>渦の対象</span></div>
+  <div class="chips" id="leafTargetChips"></div>
+  <div class="prow"><span>葉の量</span><input type="range" id="fxLeafAmt" min="0.3" max="3" step="0.1"><output id="oLeafAmt"></output></div>
+  <div class="prow"><span>渦の速さ</span><input type="range" id="fxLeafPow" min="0.4" max="2.5" step="0.1"><output id="oLeafPow"></output></div>
+  <div class="prow"><span>葉の大きさ</span><input type="range" id="fxLeafSize" min="0.4" max="3" step="0.1"><output id="oLeafSize"></output></div>
+  <div class="subh">🍃 木の葉隠れ</div>
+  <div class="prow"><span>消えている秒数</span><input type="range" id="fxLeafHide" min="0.2" max="6" step="0.1"><output id="oLeafHide"></output></div>
+  <div class="prow"><span>現れる場所</span></div>
+  <div class="chips" id="leafWhereChips"></div>
+  <div class="pnote">「木の葉の渦」は対象のまわりを木の葉が渦を巻いて舞い上がり、上から外へ舞い散ります。「木の葉隠れ」は葉が集まって選んだモデルを包み、ぱっと散ると同時に消えます。「消えている秒数」たつと、ふたたび葉が渦を巻いて集まり、その中から現れます。「現れる場所」を「となりへ瞬身」にすると、左右どちらかの少し離れた所に現れます。</div>
+  <h4 data-c="man" data-t="カメラに写った人と、置いたモデル">🧍 人物の前後関係</h4>
   <div class="chips"><button class="chip" id="occBtn">🧍 人をモデルより手前に表示</button></div>
   <div class="prow"><span>前後の判定</span>
     <select id="occMode">
@@ -1129,7 +953,344 @@
   <div class="prow"><span>境界</span><input type="range" id="fxOccEdge" min="0.02" max="0.3" step="0.01"><output id="oOccEdge"></output></div>
   <div class="pnote" id="occStatus">カメラに映った人を切り抜いて、モデルとの前後関係を表現します。「距離で判定」では、人の骨格の大きさからカメラとの距離を推定し、モデルより手前の人だけがモデルを隠します。「モデルの実寸」には、選択中のモデルが実物なら何mかを入れてください（人との距離の比較に使います）。</div>
 
-  <h4>📸 スタジオ撮影：背景と環境光</h4>
+  <h4 data-c="mdl" data-t="選んだモデル（種類は問いません）">🛤️ ウォークスルー（自分で道を決めて動かす）</h4>
+  <div class="chips">
+    <button class="chip" id="wkSetBtn">✏️ 道を決める（画面をタップ）</button>
+    <button class="chip" id="wkGoBtn">▶ 動かす</button>
+    <button class="chip" id="wkClearBtn">🗑 道を消す</button>
+  </div>
+  <div class="subh">道（自分で打つ）</div>
+  <div class="prow"><span>道を置く所</span></div>
+  <div class="chips" id="wkModeChips"></div>
+  <div class="prow"><span>道の形</span></div>
+  <div class="chips" id="wkShapeChips"></div>
+  <div class="subh">動き方（お手本の道にも効きます）</div>
+  <div class="prow"><span>起点→終点の秒数</span><input type="range" id="fxWkTime" min="1" max="60" step="0.5"><output id="oWkTime"></output></div>
+  <div class="prow"><label><input type="checkbox" id="wkWithRec"> 録画ボタンで録画と同時に動かし、終点に着いたら録画を止める</label></div>
+  <div class="prow"><span>スピード</span><input type="range" id="fxWkSpeed" min="0.1" max="10" step="0.1"><output id="oWkSpeed"></output></div>
+  <div class="prow"><span>速さの変わり方</span></div>
+  <div class="chips" id="wkEaseChips"></div>
+  <div class="prow"><span>終点に着いたら</span></div>
+  <div class="chips" id="wkEndChips"></div>
+  <div class="prow"><label><input type="checkbox" id="wkTurn"> 道が曲がる分だけ向きを変える（置いた向きが基準）</label></div>
+  <div class="prow"><label><input type="checkbox" id="wkAlign"> 「空中」の道では、機首を進む向きに合わせる（飛行機向け。反対に向く時は「飛行機」の飛び方にある「機首の向き」を変える）</label></div>
+  <div class="prow"><label><input type="checkbox" id="wkTilt"> 空中では機首を上下・曲がる時に機体を傾ける</label></div>
+  <div class="pnote">モデルを選んで「道を決める」を押し、画面を 起点 → 経由点（何か所でも）→ 終点 の順にタップして ✔ で決定します（緑＝起点、赤＝終点、黄色の線＝道）。「動かす」を押すとモデルが起点から道に沿って進みます。動いている間と、録画中・写真を撮る瞬間は道の線は写りません（効果パネルを開くと確認できます）。「録画と同時に動かす」をオンにすると、ビデオで録画ボタンを押すだけで、録画開始の少し後に起点から動き出し、終点に着いて飛行機雲が流れ終わる頃に録画が止まります（引き返す・最初からの時は自分で止めてください）。「地面」は床の上、「空中」はモデルの今の高さの面に道を置きます（飛行機は空中がおすすめ）。乗り物の音は、近いほど大きく、画面の左右に合わせて聞こえ、近づくと高く遠ざかると低くなります。人のモデルを歩かせる時は効果音をオフに。「戦車の足回り」をオンにすると、走り出す時にモデルの部品を調べ、車輪（名前や丸い形で判断）が別の部品なら走った距離に合わせて回し、履帯が別の部品で模様の画像があれば速さに合わせて模様を流します（流れる向きが逆なら速さをマイナスに）。部品が1つにまとまったモデルでも、履帯の後ろからの土煙・車体の細かい揺れ・排気の煙で走っている感じを出します。「スピード」は起点→終点の秒数を何倍の速さで進むか（戦闘機・レーシングカーは大きく）。飛行機雲は、動かした時の機首の向き（起点の道の向き）と機体の形から、エンジン（後ろの端）と翼の端の位置を自動で決めて引きます。ずれていたら「エンジンの位置・間隔」「翼の端の位置」で合わせてください（次に動かした時から反映）。コントレイルは機体の少し後ろから現れ、だんだん太く広がって消えます。ベイパートレイルは「曲がる時だけ」にすると、カーブで機体が傾いた時に濃く出ます（空中・機体を傾けるがオンの時）。向きは、モデルを置いた向き（回して決めた向き）がそのまま起点での向きになり、道が曲がった分だけ同じように曲がります。機首を起点→次の点の方へ向けて置いておくと、道に沿って飛びます。オフにすると向きは一切変えず、置いた向きのまま移動します。</div>
+  <h4 data-c="mdl" data-t="選択中のモデル">🎬 登場・退場（選択中のモデル）</h4>
+  <div class="chips" id="entrChips"></div>
+  <div class="chips">
+    <button class="chip" id="entrInBtn">▶ 登場させる</button>
+    <button class="chip" id="entrOutBtn">◀ 退場させる</button>
+  </div>
+  <div class="prow"><span>時間</span><input type="range" id="fxEntrTime" min="0.6" max="4" step="0.1"><output id="oEntrTime"></output></div>
+  <div class="prow"><label><input type="checkbox" id="entrAuto"> モデルを追加した時に登場させる</label></div>
+  <div class="pnote">退場させたモデルは非表示になります（もう一度「登場させる」か、下の👁で表示）。効果音は「効果音を鳴らす」がオンの時に鳴ります。</div>
+  <h4 data-c="mdl" data-t="置いたモデルと、記録した効果">🎬 演出の台本</h4>
+  <div class="pnote">決まった流れでエフェクトを自動で順番に出します。録画と同時に流せば、ボタン一つで一本の動画になります。光線の種類・向き・放出点・色は、下の「気のオーラ・エネルギー波」の設定を使います。</div>
+  <div class="chips" id="scriptChips"></div>
+  <div class="chips"><button class="chip" id="scriptBtn">▶ 台本を流す</button></div>
+  <div class="prow"><label><input type="checkbox" id="scriptWithRec"> ビデオ録画を始めると同時に流す</label></div>
+  <div class="prow"><label><input type="checkbox" id="scriptStopRec"> 台本が終わったら録画も止める</label></div>
+  <h4 data-c="atk" data-t="タップしたモデル・画像">🚀 ミサイル攻撃</h4>
+  <div class="chips">
+    <button class="chip" id="msBtn">🚀 ミサイルで狙う（タップで標的）</button>
+    <button class="chip" id="msRestoreBtn">💫 壊した物を元に戻す</button>
+  </div>
+  <div class="chips"><button class="chip" id="podBtn">🎯 照準ポッド</button></div>
+  <div class="prow"><label><input type="checkbox" id="msPodRec"> 照準を録画・写真にも写す</label></div>
+  <div class="prow"><span>当たった後</span></div>
+  <div class="chips" id="msBreakChips"></div>
+  <div class="prow"><span>ミサイルの数</span><input type="range" id="fxMsCount" min="1" max="12" step="1"><output id="oMsCount"></output></div>
+  <div class="prow"><span>ミサイルの速さ</span><input type="range" id="fxMsSpeed" min="0.4" max="2.5" step="0.1"><output id="oMsSpeed"></output></div>
+  <div class="prow"><label><input type="checkbox" id="msMulti"> 続けて狙う（何個でもタップできる）</label></div>
+  <div class="pnote">「ミサイルで狙う」を押してから、壊したいモデルや画像をタップすると、ロックオンして、自分の肩のあたりからミサイルを撃ち出します。最後の1発が当たると、その物は大爆発とともにこなごなに砕けて消えます（爆発の見た目は「アニメ調／実写調」の切り替えに従います）。消えた物は「壊した物を元に戻す」か、いつもの表示ボタンで戻せます。「照準ポッド」をオンにすると、画面に照準が重なり、左にコントロールパネルが出ます。壊したい物を画面の中央（十字）に入れて LOCK → ロックオンが終わると FIRE が赤く光るので押して発射。SAFE にすると撃てなくなります。</div>
+  <h4 data-c="atk" data-t="タップした所">💢 アニメ調／🔥 実写調</h4>
+  <div class="subh">爆発の表現</div>
+  <div class="prow"><span style="width:auto">爆発の表現（タップ・光線・連射弾の 💥 すべて）</span></div>
+  <div class="chips" id="boomLookChips"></div>
+  <div class="subh">出す</div>
+  <div class="chips">
+    <button class="chip" id="animeBtn">💥 アニメ爆発（タップした所に）</button>
+    <button class="chip" id="animeImpactBtn">⚡ インパクトだけ</button>
+    <button class="chip" id="animeLinesBtn">💨 集中線を出しっぱなし</button>
+  </div>
+  <div class="subh">色と擬音</div>
+  <div class="prow"><span>色</span></div>
+  <div class="chips" id="animePalChips"></div>
+  <div class="prow"><span>擬音</span></div>
+  <div class="chips" id="animeTextChips"></div>
+  <div class="prow"><span>大きさ</span><input type="range" id="fxAnimeSize" min="0.4" max="2.5" step="0.1"><output id="oAnimeSize"></output></div>
+  <div class="subh">演出</div>
+  <div class="prow"><label><input type="checkbox" id="animeOno"> 擬音文字</label></div>
+  <div class="prow"><label><input type="checkbox" id="animeImpact"> インパクトフレーム（一瞬の白黒反転）</label></div>
+  <div class="prow"><label><input type="checkbox" id="animeShake"> 画面の揺れ</label></div>
+  <div class="prow"><label><input type="checkbox" id="animeLines"> 集中線</label></div>
+  <div class="prow"><span>集中線の色</span></div>
+  <div class="chips" id="animeLinesColorChips"></div>
+  <div class="pnote">「アニメ爆発」を押してから画面をタップ。モデルに当てるとそこで、何もない所なら床で爆発します。インパクトフレームは画面が一瞬ちらつくので、光に敏感な方はオフにしてください。どれも写真・動画に写ります。</div>
+  <h4 data-c="atk" data-t="タップした所・選んだモデル">💥 爆発（1回だけ）</h4>
+  <div class="chips">
+    <button class="chip" id="boomBtn">💥 爆発</button>
+    <button class="chip" id="boomDelayBtn">⏱ 3秒後に爆発</button>
+  </div>
+  <div class="prow"><span>大きさ</span><input type="range" id="fxBoomSize" min="0.4" max="3" step="0.1"><output id="oBoomSize"></output></div>
+
+  <h4 data-c="atk" data-t="画面全体・タップした所">⚡ 稲妻</h4>
+  <div class="chips">
+    <button class="chip" id="boltBtn">⚡ 落雷</button>
+    <button class="chip" id="boltDelayBtn">⏱ 3秒後に落雷</button>
+    <button class="chip" id="stormBtn">🌩 雷（ランダム）</button>
+    <button class="chip" id="rainstormBtn">⛈ 雷雨セット（雨＋雷）</button>
+  </div>
+  <div class="prow"><span>雷の頻度</span><input type="range" id="fxStormFreq" min="0.2" max="3" step="0.1"><output id="oStormFreq"></output></div>
+  <div class="pnote">ボタンは動作中に黄色、待ち・カウントダウン中はオレンジで点滅します。もう一度押すと停止・取消です。</div>
+  <div class="prow"><span>落ちる場所</span>
+    <select id="boltTarget">
+      <option value="head">モデルの頭上</option>
+      <option value="feet">モデルの足元</option>
+      <option value="tap">画面をタップした場所</option>
+    </select>
+  </div>
+  <div class="prow"><span>長さ</span><input type="range" id="fxBoltLen" min="0.15" max="1" step="0.05"><output id="oBoltLen"></output></div>
+  <div class="prow"><span>傾き</span><input type="range" id="fxBoltTilt" min="-45" max="45" step="1"><output id="oBoltTilt"></output></div>
+  <div class="prow"><label><input type="checkbox" id="boltTiltRand"> 傾きは毎回ランダム</label></div>
+  <div class="prow"><span>光る時間</span><input type="range" id="fxBoltTime" min="0.5" max="3" step="0.1"><output id="oBoltTime"></output></div>
+  <div class="prow"><span>明るさ</span><input type="range" id="fxBoltPow" min="0.3" max="2" step="0.1"><output id="oBoltPow"></output></div>
+  <h4 data-c="atk" data-t="選んだ画像">🔥 画像を燃やす</h4>
+  <div class="chips">
+    <button class="chip" id="burnBtn">🔥 画像に火をつける（タップ）</button>
+    <button class="chip" id="burnRestoreBtn">💫 燃やした画像を元に戻す</button>
+  </div>
+  <div class="prow"><span>燃え始め</span></div>
+  <div class="chips" id="burnFromChips"></div>
+  <div class="prow"><span>燃え尽きるまで</span><input type="range" id="fxBurnTime" min="2" max="20" step="0.5"><output id="oBurnTime"></output></div>
+  <div class="prow"><span>炎の量</span><input type="range" id="fxBurnFlame" min="0.3" max="2.5" step="0.1"><output id="oBurnFlame"></output></div>
+  <div class="pnote">JPEG・PNG・APNG・WebP・GIF の画像に使えます。「画像に火をつける」を押してから画像をタップすると、そこから火がつき、赤く光る縁がゆらぎながら広がって、焦げて灰になって消えます。燃える縁には炎と火の粉、煙が上がります。透過画像は切り抜いた形のとおりに燃え、影も一緒に消えます。消えた画像は「元に戻す」で戻せます。</div>
+  <h4 data-c="nat" data-t="スタジオの空と空気。モデルにも光が当たります">❄️ ダイヤモンドダスト・サンピラー・ムーンピラー</h4>
+  <div class="prow"><label><input type="checkbox" id="iceOn"> ダイヤモンドダスト・光の柱を出す</label></div>
+  <div class="prow"><span>場面（押すと全部そろいます）</span></div>
+  <div class="chips" id="iceScChips"></div>
+  <div class="pnote" id="iceScInfo" style="margin-top:0"></div>
+  <div id="iceBox" hidden>
+    <div class="subh">☀️ 太陽・月の光</div>
+    <div class="chips" id="iceSrcChips"></div>
+    <div class="prow"><span>光源の高さ</span><input type="range" id="iceEl" min="-3" max="30" step="0.1"><output id="oIceEl"></output></div>
+    <div class="pnote" id="iceInfo" style="margin-top:0"></div>
+    <div class="prow"><span>光源の方角（画面で見て）</span><input type="range" id="iceRel" min="-180" max="180" step="0.5"><output id="oIceRel"></output></div>
+    <div class="chips"><button class="chip" id="iceFront">🎯 今のカメラの正面に柱を立てる</button></div>
+    <div class="prow" id="iceAgeRow"><span>月齢（満ち欠け）</span><input type="range" id="iceAge" min="0" max="29.5" step="0.1"><output id="oIceAge"></output></div>
+    <div class="prow"><span>太陽・月の見かけの大きさ</span><input type="range" id="iceMag" min="0.5" max="5" step="0.1"><output id="oIceMag"></output></div>
+    <div class="prow"><label><input type="checkbox" id="iceLit"> モデルにも太陽・月の光を当てる</label></div>
+    <div class="prow"><span>モデルに当たる光の強さ</span><input type="range" id="iceLitK" min="0" max="3" step="0.05"><output id="oIceLitK"></output></div>
+    <div class="subh">🕯 光の柱</div>
+    <div class="prow"><span>柱の明るさ</span><input type="range" id="icePil" min="0" max="3" step="0.05"><output id="oIcePil"></output></div>
+    <div class="prow"><span>結晶の傾き（柱の長さ）</span><input type="range" id="iceTilt" min="0.8" max="9" step="0.1"><output id="oIceTilt"></output></div>
+    <div class="prow"><span>柱の太さ</span><input type="range" id="iceW" min="0.4" max="4" step="0.05"><output id="oIceW"></output></div>
+    <div class="prow"><span>かさ・幻日の強さ</span><input type="range" id="iceHalo" min="0" max="1.5" step="0.05"><output id="oIceHalo"></output></div>
+    <div class="subh">✨ ダイヤモンドダスト</div>
+    <div class="prow"><span>氷の粒の量</span><input type="range" id="iceDust" min="0" max="1" step="0.02"><output id="oIceDust"></output></div>
+    <div class="prow"><span>氷の粒の大きさ</span><input type="range" id="iceSize" min="0.4" max="3" step="0.05"><output id="oIceSize"></output></div>
+    <div class="prow"><span>きらめきの速さ</span><input type="range" id="iceTwk" min="0.1" max="3" step="0.05"><output id="oIceTwk"></output></div>
+    <div class="prow"><span>漂う速さ</span><input type="range" id="iceSpd" min="0" max="4" step="0.05"><output id="oIceSpd"></output></div>
+    <div class="prow"><span>きらめきの虹色</span><input type="range" id="iceHue" min="0" max="1" step="0.05"><output id="oIceHue"></output></div>
+    <div class="subh">🏔 まわりの景色</div>
+    <div class="chips" id="iceLandChips"></div>
+    <div class="prow"><span>上空の色</span><input type="color" id="iceC1"><span>地平線の色</span><input type="color" id="iceC2"></div>
+    <div class="pnote">「今の背景のまま」は、読み込んだ写真・動画などの上に、太陽・月と柱と氷の粒だけを重ねます。写真の地平線が画面の真ん中の高さと違う時は、カメラの高さで合わせます。撮影用の道は、この欄の下の「撮影用の道（光の柱）」にあります。</div>
+  </div>
+  <div class="subh">🎬 撮影用の道（光の柱）</div>
+  <div class="pnote" style="margin-top:0">モデルを選び、撮り方の道を置きます。柱は、見せ場でモデルの後ろに来るように自動で立ちます。</div>
+  <div class="chips" id="wkPreChips_pl"></div>
+  <div class="chips"><button class="chip" id="wkPreSet_pl">📍 この道を置く</button><button class="chip" id="wkPreGo_pl">▶ 置いて動かす</button></div>
+  <div class="pnote" id="wkPreInfo_pl" style="margin-top:0"></div>
+  <div class="prow"><span>撮り方（カメラ）</span></div>
+  <div class="chips" id="wkViewChips_pl"></div>
+  <div class="pnote" id="wkViewInfo_pl" style="margin-top:0"></div>
+  <div id="vkBox_pl" hidden>
+    <div class="prow"><span>来る向き（画面で見て）</span></div>
+    <div class="chips" id="vkFromChips_pl"></div>
+  </div>
+  <div class="prow"><span>機首・正面の向き</span></div>
+  <div class="chips" id="wkNoseChips_pl"></div>
+  <div class="prow"><span>道の大きさ</span><input type="range" id="fxWkPreSize_pl" min="0.4" max="5" step="0.1"><output id="oWkPreSize_pl"></output></div>
+  <div class="chips"><button class="chip" data-goto="fxWkTime">⏱ 秒数・速さ・くり返しを変える</button></div>
+  <h4 data-c="nat" data-t="空間・置いたモデルのまわり">💧 水</h4>
+  <div class="chips">
+    <button class="chip" id="bubbleBtn">🫧 シャボン玉</button>
+    <button class="chip" id="splashBtn">💦 水しぶき（タップした所に）</button>
+    <button class="chip" id="uwBtn">🌊 水中モード</button>
+  </div>
+  <div class="chips">
+    <button class="chip" id="lensBtn">💦 レンズの水滴</button>
+    <button class="chip" id="tornadoBtn">🌀 水の竜巻</button>
+    <button class="chip" id="puddleBtn">🪞 水たまりの映り込み</button>
+    <button class="chip" id="wballBtn">🫧 水の玉（タップした所に）</button>
+    <button class="chip" id="wballClearBtn">水の玉をすべて消す</button>
+  </div>
+  <div class="subh">🌀 水の竜巻</div>
+  <div class="prow"><span>竜巻の対象</span></div>
+  <div class="chips" id="wtTargetChips"></div>
+  <div class="prow"><span>竜巻の強さ</span><input type="range" id="fxTornadoPow" min="0.4" max="2" step="0.1"><output id="oTornadoPow"></output></div>
+  <div class="subh">💦 レンズの水滴</div>
+  <div class="prow"><span>水滴の量</span><input type="range" id="fxLensAmt" min="0.3" max="3" step="0.1"><output id="oLensAmt"></output></div>
+  <div class="subh">🪞 水たまり</div>
+  <div class="prow"><span>水たまりの大きさ</span><input type="range" id="fxPuddleSize" min="0.5" max="3" step="0.1"><output id="oPuddleSize"></output></div>
+  <div class="prow"><label><input type="checkbox" id="rainRipples"> 雨の時は床に波紋を出す</label></div>
+  <div class="subh">🫧 水の玉</div>
+  <div class="prow"><span>水の玉の大きさ</span><input type="range" id="fxWballSize" min="0.3" max="3" step="0.1"><output id="oWballSize"></output></div>
+  <div class="subh">🫧 シャボン玉</div>
+  <div class="prow"><span>シャボン玉の量</span><input type="range" id="fxBubbleRate" min="0.3" max="5" step="0.1"><output id="oBubbleRate"></output></div>
+  <div class="prow"><span>シャボン玉の大きさ</span><input type="range" id="fxBubbleSize" min="0.4" max="3" step="0.1"><output id="oBubbleSize"></output></div>
+  <div class="subh">💦 水しぶき</div>
+  <div class="prow"><span>しぶきの大きさ</span><input type="range" id="fxSplashSize" min="0.4" max="3" step="0.1"><output id="oSplashSize"></output></div>
+  <div class="subh">🌊 水中モード</div>
+  <div class="prow"><span>水中の強さ</span><input type="range" id="fxUwAmt" min="0.3" max="2" step="0.1"><output id="oUwAmt"></output></div>
+  <div class="pnote">シャボン玉はタップするとパチンと割れます。水しぶきは「水しぶき」を押してから画面をタップ（床ならしぶきと波紋、モデルならその場所でしぶき）。水中モードは背景がゆらゆら揺れ、モデルに水底の光の網目が映ります。</div>
+  <h4 data-c="nat" data-t="空間・置いたモデルのまわり">🔥 炎</h4>
+  <div class="chips">
+    <button class="chip" id="fireBtn">🔥 タップで炎を置く</button>
+    <button class="chip" id="fireUndoBtn">最後の炎を消す</button>
+    <button class="chip" id="fireClearBtn">炎をすべて消す</button>
+  </div>
+  <div class="prow"><span>大きさ</span><input type="range" id="fxFireSize" min="0.3" max="3" step="0.1"><output id="oFireSize"></output></div>
+  <div class="prow"><span>勢い</span><input type="range" id="fxFirePow" min="0.3" max="2" step="0.1"><output id="oFirePow"></output></div>
+  <div class="prow"><label><input type="checkbox" id="sfxFire"> 炎の音（パチパチ・ゴーッ）</label></div>
+  <div class="pnote">「タップで炎を置く」を押してから画面をタップ。何もない所は床に、モデルに当てるとその部分が燃えて、腕や頭が動いても炎がついていきます。大きさ・勢いは次に置く炎から変わります。</div>
+  <h4 data-c="nat" data-t="空間・置いたモデルのまわり">❄️ パーティクル</h4>
+  <div class="chips" id="ptChips"></div>
+  <div class="prow"><span>量</span><input type="range" id="fxPtAmt" min="0.2" max="3" step="0.1"><output id="oPtAmt"></output></div>
+  <div class="prow"><span>雨の強さ</span><input type="range" id="fxRainAmt" min="0.3" max="3" step="0.1"><output id="oRainAmt"></output></div>
+  <div class="prow"><span>雨の風</span><input type="range" id="fxRainWind" min="-1" max="1" step="0.05"><output id="oRainWind"></output></div>
+  <div class="prow"><button class="chip" id="vfxLoadBtn">📂 自作パーティクル読込（three.quarks JSON）</button><input type="file" id="vfxFile" hidden></div>
+  <div class="chips">
+    <button class="chip" id="vfxClearBtn">自作パーティクルを消す</button>
+    <button class="chip" id="ptAllOffBtn">すべてのパーティクルを消す</button>
+  </div>
+
+  <h4 data-c="nat" data-t="背景（画面全体）">🌌 星空・月・太陽（本当の方角）</h4>
+  <div class="pnote">今いる場所（GPS）と時刻から、星・星座・惑星・月・太陽を本当の方角と高さに重ねます。写真・録画にも写ります。背面カメラで使います。</div>
+  <div class="prow"><label><input type="checkbox" id="skyNight"> 🌃 昼でも夜空にする（カメラ映像を暗く）</label></div>
+  <div class="prow"><span>暗さ</span><input type="range" id="fxSkyNightAmt" min="0.3" max="1" step="0.01"><output id="oSkyNightAmt"></output></div>
+  <div class="chips"><button class="chip" id="skyBtn">🌌 星空を重ねる</button><button class="chip" id="skyCalBtn">🎯 本物の月・太陽などに合わせる</button><button class="chip" id="skyCompBtn">🗺 コンパスに戻す</button></div>
+  <div class="chips">
+    <label class="chip"><input type="checkbox" id="skyStars"> 星</label><label class="chip"><input type="checkbox" id="skyLines"> 星座線</label>
+    <label class="chip"><input type="checkbox" id="skyConNames"> 星座名</label><label class="chip"><input type="checkbox" id="skyStarNames"> 星の名前</label>
+    <label class="chip"><input type="checkbox" id="skyPlanets"> 惑星</label><label class="chip"><input type="checkbox" id="skyMoon"> 月</label>
+    <label class="chip"><input type="checkbox" id="skySun"> 太陽</label><label class="chip"><input type="checkbox" id="skyGrid"> 方角・地平線</label>
+    <label class="chip"><input type="checkbox" id="skyAlt"> 高度30°・60°の線</label>
+  </div>
+  <div class="prow"><span>月・太陽の大きさ</span><input type="range" id="fxSkyBodyScale" min="1" max="12" step="0.5"><output id="oSkyBodyScale"></output></div>
+  <div class="prow"><span>星の大きさ</span><input type="range" id="fxSkyStarScale" min="0.5" max="2.5" step="0.1"><output id="oSkyStarScale"></output></div>
+  <div class="prow"><span>時刻をずらす</span><input type="range" id="fxSkyHours" min="-24" max="24" step="0.25"><output id="oSkyHours"></output></div>
+  <div class="prow"><span>方位の補正</span><input type="range" id="fxSkyYaw" min="-60" max="60" step="0.5"><output id="oSkyYaw"></output></div>
+  <div class="pnote" id="skyInfo" style="white-space:pre-line"></div>
+  <div class="pnote">方位は電子コンパス（磁気偏角を補正）で決めます。金属や磁石の近くではずれるので、本物の月・太陽・惑星・明るい星が見えている時は「🎯 合わせる」を押してから、その天体の本物の位置をタップすると正確に合います。月・太陽の大きさ「1×」が本当の見かけの大きさです。</div>
+  <h4 data-c="nat" data-t="背景（画面全体）">🌌 スタートレイル（星の軌跡）</h4>
+  <div class="chips">
+    <button class="chip" id="trailBtn">🌌 スタートレイル</button>
+    <button class="chip" id="trailResetBtn">↺ 最初から</button>
+  </div>
+  <div class="subh">軌跡</div>
+  <div class="prow"><span>速さ</span><input type="range" id="fxTrailSpeed" min="1" max="30" step="0.5"><output id="oTrailSpeed"></output></div>
+  <div class="prow"><span>筋の長さ</span><input type="range" id="fxTrailLen" min="10" max="360" step="5"><output id="oTrailLen"></output></div>
+  <div class="prow"><span>星の数</span><input type="range" id="fxTrailN" min="200" max="2500" step="100"><output id="oTrailN"></output></div>
+  <div class="prow"><span>明るさ</span><input type="range" id="fxTrailBright" min="0.3" max="2.5" step="0.1"><output id="oTrailBright"></output></div>
+  <div class="prow"><span>線の太さ</span><input type="range" id="fxTrailWidth" min="0.5" max="3" step="0.1"><output id="oTrailWidth"></output></div>
+  <div class="subh">天の極</div>
+  <div class="prow"><span>極の高さ</span><input type="range" id="fxTrailAlt" min="0" max="90" step="1"><output id="oTrailAlt"></output></div>
+  <div class="prow"><span>極の向き</span><input type="range" id="fxTrailAz" min="-90" max="90" step="1"><output id="oTrailAz"></output></div>
+  <div class="prow"><label><input type="checkbox" id="trailReal"> 本物の天の北極に合わせる</label></div>
+  <div class="prow"><label><input type="checkbox" id="trailHorizon"> 地平線より下の星は描かない</label></div>
+  <div class="pnote" id="trailNote"></div>
+  <h4 data-c="nat" data-t="背景（画面全体）">🪐 宇宙空間（背景）</h4>
+  <div class="chips"><button class="chip" id="spcBtn">🪐 宇宙空間を背景にする</button></div>
+  <div class="subh">星</div>
+  <div class="prow"><label><input type="checkbox" id="spcReal"> ⭐ 本物の星の配置（今の時刻・方角の星座・月・惑星・天の川）</label></div>
+  <div class="prow"><span>星の明るさ</span><input type="range" id="fxSpcStars" min="0.3" max="2" step="0.05"><output id="oSpcStars"></output></div>
+  <div class="prow"><label><input type="checkbox" id="spcMW"> 天の川</label></div>
+  <div class="prow"><label><input type="checkbox" id="spcSun"> 恒星（太陽）</label></div>
+  <div class="prow"><label><input type="checkbox" id="spcTwinkle"> 星のまたたき</label></div>
+  <div class="subh">星雲</div>
+  <div class="chips" id="spcNebChips"></div>
+  <div class="prow"><span>星雲の濃さ</span><input type="range" id="fxSpcNebAmt" min="0" max="2" step="0.05"><output id="oSpcNebAmt"></output></div>
+  <div class="subh">動き</div>
+  <div class="prow"><label><input type="checkbox" id="spcFollow"> スマホの動きに合わせて背景を動かす（🧭固定をオン）</label></div>
+  <div class="prow"><span>航行の速さ</span><input type="range" id="fxSpcDust" min="0" max="3" step="0.05"><output id="oSpcDust"></output></div>
+  <div class="prow"><label><input type="checkbox" id="spcDrift"> 背景をゆっくり回す</label></div>
+  <div class="subh">🚀 ワープ（超光速航行）</div>
+  <div class="chips"><button class="chip" id="wpBtn">🚀 ワープする</button></div>
+  <div class="prow"><span>星の色</span></div>
+  <div class="chips" id="wpColorChips"></div>
+  <div class="prow"><span>ためる時間</span><input type="range" id="fxWpCharge" min="0" max="6" step="0.1"><output id="oWpCharge"></output></div>
+  <div class="prow"><span>ワープの長さ</span><input type="range" id="fxWpDur" min="0" max="30" step="0.5"><output id="oWpDur"></output></div>
+  <div class="prow"><span>ワープの速さ</span><input type="range" id="fxWpSpeed" min="0.3" max="3" step="0.05"><output id="oWpSpeed"></output></div>
+  <div class="prow"><span>行き先の位置（左右）</span><input type="range" id="fxWpCx" min="-0.4" max="0.4" step="0.01"><output id="oWpCx"></output></div>
+  <div class="prow"><span>行き先の位置（上下）</span><input type="range" id="fxWpCy" min="-0.4" max="0.4" step="0.01"><output id="oWpCy"></output></div>
+  <div class="prow"><label><input type="checkbox" id="wpTunnel"> 光のトンネル（ワープ中）</label></div>
+  <div class="prow"><label><input type="checkbox" id="wpFlash"> 突入・脱出の閃光</label></div>
+  <div class="prow"><label><input type="checkbox" id="wpShake"> 突入・脱出で画面を揺らす</label></div>
+  <div class="prow"><label><input type="checkbox" id="wpSnd"> ワープの音</label></div>
+  <div class="prow"><span>抜ける時の音</span></div>
+  <div class="chips" id="wpExitChips"></div>
+  <div class="pnote">「🚀 ワープする」で、星が少しずつ前方へ引き伸ばされ（ためる時間）、閃光とともに光の筋になって飛び込み、青く渦巻く光のトンネルの中を進みます。「ワープの長さ」が過ぎるか、もう一度ボタンを押すと、閃光とともに通常の宇宙に戻ります（長さ0は止めるまで続く）。行き先の位置で、星が流れ出す中心をずらせます。モデルはそのまま手前に写るので、宇宙戦艦などを置くと一緒にワープしているように見えます。宇宙空間の背景がオフの時は自動でオンになります。</div>
+  <div class="pnote">カメラ映像の代わりに宇宙を背景にします（昼間でも暗い宇宙になります）。「本物の星の配置」がオンだと、下の「🌌 星空・月・太陽」も自動でオンになり、今いる場所・時刻の本当の星・星座・月・惑星・太陽と天の川が、スマホを向けた方角に見えます（星座線・名前・方角の線などの表示は🌌の設定で切り替え。時刻をずらすこともできます）。星雲・天の川・恒星は自動で描きます（画像は不要）。「スマホの動きに合わせて」がオンだと🧭固定も自動でオンになり、スマホを向けた方向の宇宙が見えます（モデルもその場に留まります）。「航行の速さ」を上げると、宇宙の塵が光の筋になって前から後ろへ流れ、進んでいるように見えます。宇宙戦艦などのモデルを置いて、光束粒子砲などのエフェクトと組み合わせてください。録画・写真にもそのまま写ります。</div>
+  <h4 data-c="nat" data-t="背景（画面全体）">🏖 砂浜と海</h4>
+  <div class="chips"><button class="chip" id="bcBtn">🏖 砂浜と海を出す</button><button class="chip" id="tsBtn">🌊 津波を起こす</button></div>
+  <div class="subh">海と空</div>
+  <div class="prow"><label><input type="checkbox" id="bcSky"> 空も描く（オフだと水平線より上はカメラ映像）</label></div>
+  <div class="chips" id="bcTimeChips"></div>
+  <div class="prow"><span>波の高さ</span><input type="range" id="fxBcWave" min="0" max="3" step="0.05"><output id="oBcWave"></output></div>
+  <div class="prow"><span>波の速さ</span><input type="range" id="fxBcSpeed" min="0.3" max="2" step="0.05"><output id="oBcSpeed"></output></div>
+  <div class="prow"><label><input type="checkbox" id="bcSnd"> 波の音</label></div>
+  <div class="subh">水平線と景色</div>
+  <div class="prow"><span>水平線の上下</span><input type="range" id="fxBcPitch" min="-25" max="25" step="0.5"><output id="oBcPitch"></output></div>
+  <div class="prow"><span>水平線の傾き</span><input type="range" id="fxBcRoll" min="-20" max="20" step="0.5"><output id="oBcRoll"></output></div>
+  <div class="prow"><span>海の向き</span><input type="range" id="fxBcYaw" min="-180" max="180" step="1"><output id="oBcYaw"></output></div>
+  <div class="prow"><span>目の高さ</span><input type="range" id="fxBcEye" min="0.2" max="5" step="0.05"><output id="oBcEye"></output></div>
+  <div class="prow"><span>波打ち際まで</span><input type="range" id="fxBcShore" min="1" max="30" step="0.5"><output id="oBcShore"></output></div>
+  <div class="prow"><span>砂浜の傾き</span><input type="range" id="fxBcSlope" min="0.01" max="0.2" step="0.005"><output id="oBcSlope"></output></div>
+  <div class="subh">🌊 津波</div>
+  <div class="prow"><span>津波の高さ</span><input type="range" id="fxTsH" min="0.2" max="5" step="0.1"><output id="oTsH"></output></div>
+  <div class="prow"><span>津波の速さ</span><input type="range" id="fxTsV" min="4" max="40" step="1"><output id="oTsV"></output></div>
+  <div class="prow"><span>津波の幅</span><input type="range" id="fxTsW" min="2" max="30" step="0.5"><output id="oTsW"></output></div>
+  <div class="prow"><label><input type="checkbox" id="tsShake"> 津波が来たら画面を揺らす</label></div>
+  <div class="pnote">カメラのまわりに、手前の砂浜と水平線まで続く海を描きます（画像は不要）。波は沖から寄せて、波打ち際で泡を立てながら砂浜を上り下りします。「水平線の上下・傾き」で画面の中の水平線の位置と角度、「海の向き」で海がある方向を変えられます（出した時のカメラの正面が海）。🧭固定がオンなら、スマホを動かすと海も景色として動きます。「津波を起こす」と、沖から一つの大きな波が近づき（ゴゴゴ…）、岸で泡立って砂浜を駆け上がり（ドォーッ）、ゆっくり引いていきます。駆け上がった砂浜はしばらく濡れたままです。モデルが砂に埋もれる時は「目の高さ」を下げてください。</div>
+  <h4 data-c="nat" data-t="背景（画面全体）">🐠 サンゴ礁の海中</h4>
+  <div class="chips"><button class="chip" id="rfBtn">🐠 サンゴ礁の海に入る</button></div>
+  <div class="subh">水と景色</div>
+  <div class="chips" id="rfWaterChips"></div>
+  <div class="prow"><span>透明度（見通し）</span><input type="range" id="fxRfVis" min="5" max="80" step="1"><output id="oRfVis"></output></div>
+  <div class="prow"><span>海底までの高さ</span><input type="range" id="fxRfDepth" min="0.3" max="6" step="0.05"><output id="oRfDepth"></output></div>
+  <div class="prow"><span>サンゴの量</span><input type="range" id="fxRfCoral" min="0" max="2.5" step="0.1"><output id="oRfCoral"></output></div>
+  <div class="prow"><span>サンゴの大きさ</span><input type="range" id="fxRfCoralSize" min="0.4" max="3" step="0.05"><output id="oRfCoralSize"></output></div>
+  <div class="prow"><span>向き</span><input type="range" id="fxRfYaw" min="-180" max="180" step="1"><output id="oRfYaw"></output></div>
+  <div class="prow"><label><input type="checkbox" id="rfRays"> 上から差す光の筋</label></div>
+  <div class="prow"><label><input type="checkbox" id="rfSnow"> 浮遊物・泡</label></div>
+  <div class="prow"><label><input type="checkbox" id="rfSnd"> 海の中の音</label></div>
+  <div class="subh">☀️ 海面を見上げる</div>
+  <div class="chips"><button class="chip" id="rfUpBtn">☀️ 海底から海面を見上げる</button></div>
+  <div class="prow"><span>見上げる角度</span><input type="range" id="fxRfPitch" min="0" max="90" step="1"><output id="oRfPitch"></output></div>
+  <div class="prow"><span>太陽の高さ</span><input type="range" id="fxRfSunEl" min="15" max="90" step="1"><output id="oRfSunEl"></output></div>
+  <div class="prow"><span>太陽の方向</span><input type="range" id="fxRfSunAz" min="-180" max="180" step="1"><output id="oRfSunAz"></output></div>
+  <div class="prow"><span>水面のキラキラ</span><input type="range" id="fxRfGlit" min="0" max="3" step="0.05"><output id="oRfGlit"></output></div>
+  <div class="prow"><span>水面までの深さ</span><input type="range" id="fxRfSurfH" min="1" max="15" step="0.1"><output id="oRfSurfH"></output></div>
+  <div class="pnote">水面が波打ち、太陽がゆらめいて輝き、細かい波がキラキラ光ります。真上の明るい丸（スネルの窓）の外側は、水の中が鏡のように映ります。スマホを上に向けて見上げるか、「見上げる角度」で海の景色ごと傾けて、正面に水面を持ってこられます（90°で真上）。水面が浅いほど波とキラキラが大きく、深いほど水の色に溶けます。</div>
+  <div class="subh">🐟 熱帯魚</div>
+  <div class="prow"><label><input type="checkbox" id="rfFish"> 熱帯魚を泳がせる</label></div>
+  <div class="chips" id="rfSpChips"></div>
+  <div class="prow"><span>魚の数</span><input type="range" id="fxRfFishN" min="5" max="150" step="1"><output id="oRfFishN"></output></div>
+  <div class="prow"><span>魚の大きさ</span><input type="range" id="fxRfFishSize" min="0.4" max="4" step="0.05"><output id="oRfFishSize"></output></div>
+  <div class="prow"><span>泳ぐ速さ</span><input type="range" id="fxRfFishSpd" min="0.2" max="2.5" step="0.05"><output id="oRfFishSpd"></output></div>
+  <div class="subh">📷 実写の素材</div>
+  <div class="chips"><button class="chip" id="rfTexRock">🪨 岩に写真を貼る</button><button class="chip" id="rfTexCoral">🪸 サンゴに写真を貼る</button><button class="chip" id="rfTexSand">🏝 砂地に写真を貼る</button><button class="chip" id="rfTexClr">写真をはがす</button></div>
+  <div class="prow"><span>写真の細かさ</span><input type="range" id="fxRfTexScale" min="0.3" max="6" step="0.05"><output id="oRfTexScale"></output></div>
+  <div class="prow"><span>サンゴの色付け</span><input type="range" id="fxRfTint" min="0" max="1" step="0.05"><output id="oRfTint"></output></div>
+  <div class="chips"><button class="chip" id="rfModelBtn">🪸 実写の3Dモデルを並べる（.glb／.fbx）</button><button class="chip" id="rfModelClr">並べたモデルを消す</button></div>
+  <div class="prow"><span>並べる数（1種類あたり）</span><input type="range" id="fxRfModelN" min="1" max="40" step="1"><output id="oRfModelN"></output></div>
+  <div class="prow"><span>モデルの大きさ</span><input type="range" id="fxRfModelSize" min="0.2" max="5" step="0.05"><output id="oRfModelSize"></output></div>
+  <input type="file" id="rfTexFile" accept="image/*" hidden><input type="file" id="rfModelFile" hidden multiple>
+  <div class="pnote">カメラのまわりを、透明度の高い南の海の中にします（画像は不要）。上には明るい水面のゆらめきと光の筋、砂地とサンゴにはゆらめく網目の光。サンゴは枝サンゴ・脳サンゴ・テーブルサンゴ・筒サンゴ・イソギンチャク（ゆらゆら揺れる）・岩をいろいろな色で並べ、出した時のカメラの正面にも塊を置きます。熱帯魚（クマノミ・ナンヨウハギ・チョウチョウウオ・スズメダイ・ツノダシ）は種類ごとに群れで泳ぎ、尾をくねらせ、ぶつからず、海底やカメラに近づきすぎません。種類のボタンで出す魚を選べます。遠くは水の色に溶け、置いたモデルも同じように遠くほど青くかすみます。【実写】岩・サンゴ・砂地にはそれぞれ写真を貼れます（継ぎ目のない「シームレス」の写真が向いています。どの向きからも伸びないよう3方向から投影して貼ります）。「サンゴの色付け」を上げると写真にサンゴの色を混ぜて色とりどりに、0なら写真の色のまま。写真から作ったサンゴや岩の3Dモデル（.glb／.fbx）は「実写の3Dモデルを並べる」で、正面の手前に大きめに数個、まわりに散らして並べます（何種類でも追加できます）。写真・モデルは保存されないので、次に開いた時はもう一度読み込んでください。🧭固定がオンなら、スマホを動かして海の中を見回せます。</div>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：背景と環境光</h4>
   <div class="chips"><button class="chip" id="stBtn">📸 スタジオ撮影にする</button></div>
   <div class="subh">プリセット（押すだけで一式を設定）</div>
   <div class="chips" id="stPresetChips"></div>
@@ -1198,7 +1359,7 @@
   <div class="prow" id="stEnvYawRow"><span>映り込みの向き</span><input type="range" id="fxStEnvYaw" min="-180" max="180" step="1"><output id="oStEnvYaw"></output></div>
   <div class="pnote">映り込みの元＝金属やつやのある物に映る周りの景色と、そこから来るやわらかい光。<b>標準の部屋</b>は今までどおりの白い照明パネルのある部屋で、向き・色は3灯とつながっていません（向きは「映り込みの向き」で回せます）。<b>ライトに合わせる</b>は、キー・フィル・リムと同じ向き・色・強さの光の面だけが映る暗い部屋です。ライトを動かすと映り込みも一緒に動き、キーをピンクにすれば映り込みもピンクになります（このとき「環境光」は部屋の明るさだけを決めます）。</div>
   <div class="pnote">背景は単色・グラデーション・ホリゾント（床と奥の壁が継ぎ目なくつながる撮影スタジオ風）・360°写真（.hdr か、横長の全天球写真 .jpg）・カメラ映像から。360°写真は映り込み（環境光）にも使えるので、金属やガラスが本物らしくなります。</div>
-  <h4>📸 スタジオ撮影：写真から3D背景</h4>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：写真から3D背景</h4>
   <div class="chips"><button class="chip" id="p3PhotoBtn">🖼 写真</button><button class="chip" id="p3DepthBtn">🌗 深度マップ</button><button class="chip" id="p3NormBtn">🔷 法線マップ（任意）</button><button class="chip" id="p3ClrBtn">🗑 全部消す</button><button class="chip" id="p3ResetBtn">🔘 設定を最初に戻す</button></div>
   <div class="chips"><button class="chip" id="p3PsdBtn">📂 PSDからまとめて読み込む</button></div>
   <input type="file" id="p3PsdFile" accept=".psd,image/vnd.adobe.photoshop,application/x-photoshop,application/octet-stream" hidden>
@@ -1247,7 +1408,7 @@
   <div class="prow"><label><input type="checkbox" id="p3NFlip"> 法線マップの上下（緑）を反転</label></div>
   <div class="pnote">写真の元の明るさ＝写真に写っている光のまま。新しいライトの効き＝スタジオのライト（向き・色）で照らす強さ。元の明るさを下げて新しいライトを上げるほど、光の向きを変えた見た目になります。モデルの影は写真の床や壁に落ち、手前の物の後ろにモデルが隠れます。正面から大きく回り込むと、写真に写っていない所が欠けて見えます（境目の切り離しを0にすると伸ばしてうめます）。</div>
 
-  <h4>📸 スタジオ撮影：空間シーン風（傾けると立体的に動く）</h4>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：空間シーン風（傾けると立体的に動く）</h4>
   <div class="chips" id="psModeChips"></div>
   <div class="prow"><span>動きの大きさ</span><input type="range" id="fxPsAmt" min="1" max="12" step="0.5"><output id="oPsAmt"></output></div>
   <div class="prow"><span>ゆれの速さ（1周の秒数）</span><input type="range" id="fxPsSec" min="2" max="16" step="0.5"><output id="oPsSec"></output></div>
@@ -1259,7 +1420,7 @@
   <div class="chips"><button class="chip" id="psCenterBtn">📱 今の傾きを正面にする</button></div>
   <div class="pnote" id="psNote">iPhoneの「空間シーン」のように、カメラを今の位置から少しだけ左右・上下に回り込ませて、手前のモデルや物が浮き上がって見えるようにします。📱 傾けて動かす＝iPhoneを傾けた分だけ動く（持ち方を変えると少しずつ正面が合い直ります）。🔁 自動でゆらす＝ゆっくり円を描くように動き続けます。🎯 浮かせる物を選ぶ＝押してから画面の物（写真の3Dの旅客機・スキャンの中の物・モデルの顔など）をタップすると、そこを中心に回り込むので、その物が画面の同じ所に止まり、奥の景色だけがずれて浮き上がって見えます（ピントもそこに合います）。選ばない時は、モデルの中心が回り込みの中心です。録画する時だけ端を切る＝回り込むと画面の端に写真の外やすき間が見えることがあるので、録画中と「🌀 空間シーン風」の動画の書き出しの時だけ、少しズームして端を切り落とします（本家の空間シーンも同じように少し拡大しています）。画面の点線の枠の中が、録画に残る範囲です。動きを小さく（5°前後まで）しておくと、写真から3D背景でも写っていない所がほとんど見えず、きれいに見えます。動画の書き出しで「🌀 空間シーン風」を選ぶと、この動きをくり返しつながる動画にできます（SNSのループ動画に）。</div>
 
-  <h4>📸 スタジオ撮影：3Dスキャン背景</h4>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：3Dスキャン背景</h4>
   <div class="chips"><button class="chip" id="sc3LoadBtn">📂 3Dスキャンを読み込む（.glb）</button><button class="chip" id="sc3ClrBtn">🗑 消す</button><button class="chip" id="sc3ResetBtn">🔘 設定を最初に戻す</button></div>
   <input type="file" id="sc3File" accept=".glb,.gltf,model/gltf-binary,application/octet-stream" hidden>
   <div class="pnote" id="sc3Status">Scaniverse・Polycam・KIRI Engine などのスキャンアプリで作った3Dスキャン（GLB形式で書き出したもの）を、背景として読み込みます。</div>
@@ -1281,7 +1442,7 @@
   <div class="chips"><button class="chip" id="sc3SaveDel">🗑 保存した3Dスキャンを消去</button></div>
   <div class="pnote">スキャンは、色々な角度から撮って作った立体なので、カメラを大きく回り込んでも隙間が出ません（スキャンした範囲の中なら）。読み込むと、スキャンの床（いちばん広い水平な面）を自動で見つけ、モデルの足元にそろえて置きます。大きさの基準「人の背に合わせる」は、選んでいるモデルを身長1.6mの人として、スキャン（実寸）の大きさを合わせます。人形やフィギュアを小さく置きたい時は「大きさ」で調整してください。モデルは「✋ モデルを動かす」でスキャンの床に沿って動きます。元の明るさ＝スキャンの色のまま、新しいライトの効き＝スタジオのライトで照らす強さ。モデルの影はスキャンの上に重ねて描きます。写真から3D背景と一緒に出すこともできますが、ふつうはどちらか一方だけにしてください。スキャンアプリでは、書き出し形式に「GLB」（または glTF バイナリ）を選んでください。</div>
 
-  <h4>📸 スタジオ撮影：背景になじませる</h4>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：背景になじませる</h4>
   <div class="pnote" style="margin-top:0">背景に写真を読み込んだ時に、CGのモデルを写真になじませます（実写の合成と同じ手順）。</div>
   <div class="chips"><button class="chip" id="matchAuto">🪄 自動でなじませる（写真から読み取る）</button><button class="chip" id="matchUndo">↺ 元に戻す</button></div>
   <div class="pnote" id="matchInfo"></div>
@@ -1295,7 +1456,7 @@
   <div class="subh">遠近を合わせる（カメラ合わせ）</div>
   <div class="chips"><button class="chip" id="horizBtn">📐 地平線を合わせる</button><button class="chip" id="focalBtn">📷 写真の焦点距離にする</button></div>
   <div class="pnote">「🪄 自動でなじませる」は、写真の明るい所の色→キーライトの色と強さ、空の色→リムの色、全体の色→フィル、暗い所の色→影の色と濃さを決め、写真を映り込みにも使い、なじませる処理をオンにします（どれも後からつまみで変えられ、「元に戻す」で全部戻せます）。<b>色合わせ</b>＝モデルの黒の明るさ・色かぶり・鮮やかさを写真に寄せる。<b>ライトラップ</b>＝輪郭のすぐ外の背景の光を、ふちににじませる（逆光で効く）。<b>粒子</b>＝写真のざらつきと同じくらいの粒をモデルに乗せる。<b>ぼかし</b>＝写真が少し甘い時に、モデルも同じくらいに。<b>かすみ</b>＝遠くに置くほど空の色でかすむ。これらはモデルだけにかかり、背景・床の影にはかかりません。<b>📐 地平線を合わせる</b>＝出てくる黄色い線を写真の地平線に重ねると、カメラの見下ろす角度がそれに合います（床の奥が写真の地平線に消えていく）。<b>📷 写真の焦点距離にする</b>＝写真の撮影情報に35mm判の焦点距離があれば、カメラをそれに合わせます。</div>
-  <h4>📸 スタジオ撮影：ライトと影</h4>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：ライトと影</h4>
   <div class="subh">キーライト（主光源・影を落とす）</div>
   <div class="prow"><span>キーの強さ</span><input type="range" id="fxStKey" min="0" max="6" step="0.05"><output id="oStKey"></output></div>
   <div class="prow"><span>キーの方位</span><input type="range" id="fxStKeyAz" min="-180" max="180" step="1"><output id="oStKeyAz"></output></div>
@@ -1329,40 +1490,7 @@
   <div class="prow"><span>光の方を見ると明るく光る（前に散る強さ）</span><input type="range" id="fxStFogG" min="0" max="0.9" step="0.05"><output id="oStFogG"></output></div>
   <div class="prow"><span>霧の色</span><input type="color" id="stFogC"></div>
   <div class="pnote">空気中に細かい粒（霧・ほこり・煙）があると、キーライトの光が粒に当たって散り、光の通り道が見えます。モデルが光をさえぎった所は暗い筋になり、光の筋（天使のはしご）が見えます。キーライトを後ろや横に回して、カメラが光の方を向くようにすると、筋がよく見えます。濃いほど遠くがかすみます。「前に散る強さ」は、本物の霧のように、光の方を見た時ほど明るく光らせる強さです（光の計算では、全方向に同じように散ります）。画面・静止画・動画・光の計算（🟡）に入ります。光の計算では、霧の中を光が何度も散る様子まで計算するので、計算の回数を多め（パソコンで1024回以上）にしてください。</div>
-  <h4>📸 スタジオ撮影：ダイヤモンドダスト・サンピラー・ムーンピラー</h4>
-  <div class="prow"><label><input type="checkbox" id="iceOn"> ダイヤモンドダスト・光の柱を出す</label></div>
-  <div class="prow"><span>場面（押すと全部そろいます）</span></div>
-  <div class="chips" id="iceScChips"></div>
-  <div class="pnote" id="iceScInfo" style="margin-top:0"></div>
-  <div id="iceBox" hidden>
-    <div class="subh">☀️ 太陽・月の光</div>
-    <div class="chips" id="iceSrcChips"></div>
-    <div class="prow"><span>光源の高さ</span><input type="range" id="iceEl" min="-3" max="30" step="0.1"><output id="oIceEl"></output></div>
-    <div class="pnote" id="iceInfo" style="margin-top:0"></div>
-    <div class="prow"><span>光源の方角（画面で見て）</span><input type="range" id="iceRel" min="-180" max="180" step="0.5"><output id="oIceRel"></output></div>
-    <div class="chips"><button class="chip" id="iceFront">🎯 今のカメラの正面に柱を立てる</button></div>
-    <div class="prow" id="iceAgeRow"><span>月齢（満ち欠け）</span><input type="range" id="iceAge" min="0" max="29.5" step="0.1"><output id="oIceAge"></output></div>
-    <div class="prow"><span>太陽・月の見かけの大きさ</span><input type="range" id="iceMag" min="0.5" max="5" step="0.1"><output id="oIceMag"></output></div>
-    <div class="prow"><label><input type="checkbox" id="iceLit"> モデルにも太陽・月の光を当てる</label></div>
-    <div class="prow"><span>モデルに当たる光の強さ</span><input type="range" id="iceLitK" min="0" max="3" step="0.05"><output id="oIceLitK"></output></div>
-    <div class="subh">🕯 光の柱</div>
-    <div class="prow"><span>柱の明るさ</span><input type="range" id="icePil" min="0" max="3" step="0.05"><output id="oIcePil"></output></div>
-    <div class="prow"><span>結晶の傾き（柱の長さ）</span><input type="range" id="iceTilt" min="0.8" max="9" step="0.1"><output id="oIceTilt"></output></div>
-    <div class="prow"><span>柱の太さ</span><input type="range" id="iceW" min="0.4" max="4" step="0.05"><output id="oIceW"></output></div>
-    <div class="prow"><span>かさ・幻日の強さ</span><input type="range" id="iceHalo" min="0" max="1.5" step="0.05"><output id="oIceHalo"></output></div>
-    <div class="subh">✨ ダイヤモンドダスト</div>
-    <div class="prow"><span>氷の粒の量</span><input type="range" id="iceDust" min="0" max="1" step="0.02"><output id="oIceDust"></output></div>
-    <div class="prow"><span>氷の粒の大きさ</span><input type="range" id="iceSize" min="0.4" max="3" step="0.05"><output id="oIceSize"></output></div>
-    <div class="prow"><span>きらめきの速さ</span><input type="range" id="iceTwk" min="0.1" max="3" step="0.05"><output id="oIceTwk"></output></div>
-    <div class="prow"><span>漂う速さ</span><input type="range" id="iceSpd" min="0" max="4" step="0.05"><output id="oIceSpd"></output></div>
-    <div class="prow"><span>きらめきの虹色</span><input type="range" id="iceHue" min="0" max="1" step="0.05"><output id="oIceHue"></output></div>
-    <div class="subh">🏔 まわりの景色</div>
-    <div class="chips" id="iceLandChips"></div>
-    <div class="prow"><span>上空の色</span><input type="color" id="iceC1"><span>地平線の色</span><input type="color" id="iceC2"></div>
-    <div class="pnote">「今の背景のまま」は、読み込んだ写真・動画などの上に、太陽・月と柱と氷の粒だけを重ねます。写真の地平線が画面の真ん中の高さと違う時は、カメラの高さで合わせます。撮影用の道は、ウォークスルーのお手本の道の「光の柱」にあります。</div>
-    <div class="chips"><button class="chip" id="icePath">🎬 撮影用の道を選ぶ</button></div>
-  </div>
-  <h4>📸 スタジオ撮影：カメラとボケ</h4>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：カメラとボケ</h4>
   <div class="subh">カメラの位置</div>
   <div class="prow"><span>方位</span><input type="range" id="fxStAz" min="-180" max="180" step="1"><output id="oStAz"></output></div>
   <div class="prow"><span>回り込みの高さ</span><input type="range" id="fxStEl" min="-85" max="85" step="1"><output id="oStEl"></output></div>
@@ -1394,7 +1522,7 @@
   <div class="chips"><button class="chip" id="stFocusReset">ピントをモデルの中心に戻す</button></div>
   <div class="pnote" id="stFocusInfo" style="margin-top:0">ピント: モデルの中心</div>
   <div class="pnote">カメラはモデルのまわりを回り、方位・回り込みの高さ（−にするとモデルより下から見上げる）・距離・焦点距離（35mm判換算）で決めます。さらに「見上げ・見下ろし（チルト）」「左右の向き（パン）」でカメラの首を振り、「上下の位置」でカメラと見る点をいっしょに上げ下げできます。画面を1本指でドラッグすると回り、2本指で寄る・離れる。被写界深度をオンにして画面の見たい所をタップすると、そこにピントが合い（黄色い輪が出ます）、そこから手前・奥へ離れるほどぼけていきます。ぼけ方は「F値」で決まり、小さいほど（F1.4など）大きくぼけてピントの合う範囲が狭く、大きいほど（F11など）全体がくっきりします。カメラを回してもピントはタップした所のまま。プレビュー・静止画・動画・光の計算（パストレーシング）のすべてに効きます。</div>
-  <h4>📸 スタジオ撮影：追尾カメラとカメラワーク</h4>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：追尾カメラとカメラワーク</h4>
   <div class="pnote" style="margin-top:0">モデルに的（焦点枠）を付け、カメラがそこを追い続けます。道の途中ごとにアングルとズームを記録すると、間をなめらかにつないで撮影します。🔴 動画にもそのまま入ります。</div>
   <div class="prow"><label><input type="checkbox" id="cwOn"> 🎯 追尾カメラを使う</label></div>
   <div class="subh">的（追いかける所）</div>
@@ -1420,7 +1548,7 @@
   <div class="prow"><span>記録した構図（押すと、そこへ移動）</span></div>
   <div class="chips" id="cwList"></div>
   <div class="pnote">自分で作る時：①パネルを閉じ、画面のバーの時間のつまみで機体を進める ②視点をドラッグ、ズームのつまみで構図を決める ③「◆＋ 構図」を押す。これを何か所かでくり返し、▶ で確かめます。記録した所で「〰 つなぐ／✂ 切替」を押すと、なめらかにつなぐか、パッと切り替えるかを選べます。</div>
-  <h4>📸 スタジオ撮影：画質とスタイル</h4>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：画質とスタイル</h4>
   <div class="subh">📋 どの書き出しに入るか（一覧）</div>
   <table class="scopeT">
     <tr><th></th><th>画面</th><th>🖼 静止画</th><th>🎥 動画</th><th>✨ 光の計算</th></tr>
@@ -1526,7 +1654,7 @@
   <div class="chips"><button class="chip" id="stStillBtn3">⚪ 静止画と一緒に書き出す（白の丸と同じ）</button></div>
   <div class="pnote">静止画の書き出しの時に、同じ構図の深度マップ・マスクを別の画像で一緒に保存します。編集アプリで後からボケ・霧をかけたり、モデルだけ色を変えたりできます。奥行きレイヤー＝絵を奥行きで2〜5枚の透明PNG（layer1が一番手前）に分けます。全部を順に重ねると元の絵に戻るので、編集アプリで層ごとにぼかす・ずらす（立体的に動かす）・色を変えるなどができます。分け方の「自動（境目で分ける）」は、奥行きのはっきりした切れ目（人物と背景の間など）を探して分けます。「等間隔（逆深度）」は、近い所ほど細かく、遠い所ほど大まかに分けます（人の目の奥行きの感じ方に近い分け方）。写真から3D背景・3Dスキャン背景・何もない背景（いちばん奥の層に入ります）も含めて分けます。</div>
 
-  <h4>📸 スタジオ撮影：静止画の書き出し</h4>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：静止画の書き出し</h4>
   <div class="subh">大きさ・背景</div>
   <div class="prow"><label><input type="checkbox" id="stSizeCommon"> 静止画と動画で同じ大きさにする（共通の書き出しの大きさ）</label></div>
   <div class="chips" id="stStillChips"></div>
@@ -1554,7 +1682,7 @@
   <div class="pnote">光の計算が終わった後に、画面と同じ見た目のエフェクトを重ねます（モデルの陰になる所は隠れます）。エフェクトは、計算を始めた瞬間の形で止まります。火・爆発・雷・ビームなど周りを照らすエフェクトと噴射炎は、モデルや床への照り返しも計算します。</div>
   <div class="pnote">iPhone・iPadは、1回の計算に時間がかかりすぎると、安全のためにGPUが計算を途中で打ち切ります。そうなるとモデルの所だけ真っ黒になります（形が細かいモデルほど起きやすい）。画面を細かいマスに分けて少しずつ計算すると防げます。「自動」はモデルの面の数と書き出しの大きさから決めます。それでも黒い時は「細かく」「とても細かく」にしてください（時間は少し長くなります）。</div>
   <div class="pnote">光が物に当たって何度も反射する様子を1から計算し、照り返し（間接光）・本物の映り込み・やわらかい影のある、写真のような静止画にします。回数が多いほどザラザラが減ってきれいになり、時間もかかります（途中で「やめる」と、そこまでの画像を書き出し）。計算するのはモデル・床・ライト・背景（360°写真・単色など）だけで、エフェクト・表現スタイル・写真から3D背景・フィルム調などは入りません（上の一覧を参照）。初回は部品の読み込みに通信が必要です。</div>
-  <h4>📸 スタジオ撮影：動画の音</h4>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：動画の音</h4>
   <div class="subh">記録した動きの音</div>
   <div class="prow"><label><input type="checkbox" id="stTakeAudio"> 動きの記録中に鳴った音を入れる</label></div>
   <div class="prow"><span>記録した動きの音量</span><input type="range" id="fxStTakeVol" min="0" max="2" step="0.05"><output id="oStTakeVol"></output></div>
@@ -1567,7 +1695,7 @@
   <div class="prow"><label><input type="checkbox" id="stMusicFade"> 最後をフェードアウト</label></div>
   <div class="prow"><label><input type="checkbox" id="stMusicLoop"> 曲が短い時はくり返す</label></div>
   <div class="pnote">記録した動きで書き出す時は、記録している間に鳴った効果音・エンジン音・BGMを録音しておき、映像と同じ時刻に重ねます。どの書き出し方でも、選んだ音楽（mp3・m4a・wav など）を最初から重ねられます。音はどの端末でも動画に入ります。ブラウザに音の圧縮機能がない時（iOS 26 より前など）は、アプリの中で圧縮します（初回だけ部品を読み込むので通信が必要です。読み込めない時は、音を「🎵 音声ファイルを保存」から .wav で別に保存できます）。</div>
-  <h4>📸 スタジオ撮影：動画の書き出し</h4>
+  <h4 data-c="look" data-t="スタジオ撮影の画面と書き出し">📸 スタジオ撮影：動画の書き出し</h4>
   <div class="subh">書き出し方</div>
   <div class="chips" id="stModeChips"></div>
   <div class="chips"><button class="chip" id="takeRecBtn">⏺ 動きを記録する</button></div>
@@ -1598,7 +1726,7 @@
   <div class="chips"><button class="chip" id="stVidBtn">🔴 動画を書き出す</button><button class="chip" id="stWavBtn" hidden>🎵 音声ファイルを保存</button></div>
   <div class="pnote" id="stAudInfo" hidden></div>
   <div class="pnote">時間を止めて1コマずつ描くので、重いモデルや効果でもカクつきません（書き出しには時間がかかります）。「🔄 ターンテーブル」はカメラがモデルのまわりを回る動画。「▶ アニメーションのみ（カメラ固定）」は、モデルに入っているアニメーションだけを、1回分の長さ×回数でつなぎ目なく書き出します（アニメーションの入ったモデルがない時は、カメラを固定して「長さ」の秒数だけ書き出します）。書き出しを始める時に、どの書き出し方で書き出すかが画面に出ます。「🛤 ウォークスルーを最初から」は、決めた道をモデルが最初から最後まで進む様子を、カメラが追いながら書き出します。「🎬 記録した動きを再現」は、あなたの操作を記録して、同じタイミングで流して動画にします。まず「⏺ 動きを記録する」を押し、ふだん通りに効果のボタン（撃つ・発射など）やウォークスルーの再生、スライダー、画面のタップやドラッグ（モデルを動かす・回す）を操作して「■ 止める」。記録するのは「操作」と「記録を始めた時の状態（位置・設定・アニメーションが何秒目か）」と音です。モデルに入っているアニメーション（リグの動き）そのものは記録せず、書き出しの時もその場で動かします。書き出す時は、記録を始めた時の状態に戻し、アニメーションも同じ秒から動かしながら、同じ操作を同じ時刻に流して描くので、「腕を振り上げた瞬間に発射」のようなタイミングもそのまま再現されます（記録はスタジオ撮影の状態で行います）。</div>
-  <h4>🎨 モデルの材質を調べて直す（選択中のモデル）</h4>
+  <h4 data-c="look" data-t="選択中のモデル">🎨 モデルの材質を調べて直す（選択中のモデル）</h4>
   <div class="pnote" style="margin-top:0">Blenderの材質（Principled BSDF）と同じ項目を、材質ごとに調べて上書きできます。ライトを変えても白く光ったままの時などに。</div>
   <div class="prow"><span>材質</span><select id="miSel" style="flex:1;min-width:0"></select><button class="chip" id="miReload" style="margin-left:6px">↻</button></div>
   <div class="pnote" id="miInfo" style="white-space:pre-line;margin-top:2px"></div>
@@ -1614,103 +1742,28 @@
     <div class="chips"><button class="chip" id="miTame">🧹 てかりを抑える（Mixamo向け）</button><button class="chip" id="miReset">↺ この材質を元に戻す</button><button class="chip" id="miResetAll">↺ すべての材質を元に戻す</button></div>
   </div>
   <div class="pnote">「すべての材質」を選ぶと、つまみはモデルの全部の材質に効きます。シーン・クリアコート・スペキュラーは、元が普通の材質（Standard）の時は、自動で上位の材質（Physical）に置き換えてから効かせます。FBXなどの古い材質（Phong）は、粗さ→つや、スペキュラー→てかりの色として効きます。上書きはアプリを開いている間だけで、モデルのファイルは変わりません。表現スタイルや「材質（まとめて変える）」がオンの時は、そちらが優先されます。</div>
-  <h4>🌟 ブルーム（モデルとパーティクルだけ光らせる）</h4>
+  <h4 data-c="look" data-t="画面全体">🌟 ブルーム（モデルとパーティクルだけ光らせる）</h4>
   <div class="prow"><label><input type="checkbox" id="fxBloom"> オン</label><span id="fxState" style="margin-left:auto;color:#9aa6b8"></span></div>
   <div class="prow"><span>強さ</span><input type="range" id="fxBloomInt" min="0" max="4" step="0.05"><output id="oBloomInt"></output></div>
   <div class="prow"><span>光る明るさ</span><input type="range" id="fxBloomTh" min="0" max="1" step="0.01"><output id="oBloomTh"></output></div>
 
-  <h4>🎞️ 色調</h4>
+  <h4 data-c="look" data-t="画面全体">🎞️ 色調</h4>
   <div class="chips" id="gradeChips"></div>
   <div class="prow"><span>効き具合</span><input type="range" id="fxGradeAmt" min="0" max="1" step="0.05"><output id="oGradeAmt"></output></div>
   <div class="prow"><button class="chip" id="lutLoadBtn">📂 LUT読込（.cube）</button><input type="file" id="lutFile" hidden></div>
 
-  <h4>📽️ 質感</h4>
+  <h4 data-c="look" data-t="画面全体">📽️ 質感</h4>
   <div class="prow"><label><input type="checkbox" id="fxGrain"> 粒子感</label><input type="range" id="fxGrainAmt" min="0" max="0.6" step="0.01"><output id="oGrainAmt"></output></div>
   <div class="prow"><label><input type="checkbox" id="fxVig"> ビネット</label><input type="range" id="fxVigAmt" min="0" max="1" step="0.01"><output id="oVigAmt"></output></div>
 
-  <h4>❄️ パーティクル</h4>
-  <div class="chips" id="ptChips"></div>
-  <div class="prow"><span>量</span><input type="range" id="fxPtAmt" min="0.2" max="3" step="0.1"><output id="oPtAmt"></output></div>
-  <div class="prow"><span>雨の強さ</span><input type="range" id="fxRainAmt" min="0.3" max="3" step="0.1"><output id="oRainAmt"></output></div>
-  <div class="prow"><span>雨の風</span><input type="range" id="fxRainWind" min="-1" max="1" step="0.05"><output id="oRainWind"></output></div>
-  <div class="prow"><button class="chip" id="vfxLoadBtn">📂 自作パーティクル読込（three.quarks JSON）</button><input type="file" id="vfxFile" hidden></div>
-  <div class="chips">
-    <button class="chip" id="vfxClearBtn">自作パーティクルを消す</button>
-    <button class="chip" id="ptAllOffBtn">すべてのパーティクルを消す</button>
-  </div>
-
-  <h4>🎬 登場・退場（選択中のモデル）</h4>
-  <div class="chips" id="entrChips"></div>
-  <div class="chips">
-    <button class="chip" id="entrInBtn">▶ 登場させる</button>
-    <button class="chip" id="entrOutBtn">◀ 退場させる</button>
-  </div>
-  <div class="prow"><span>時間</span><input type="range" id="fxEntrTime" min="0.6" max="4" step="0.1"><output id="oEntrTime"></output></div>
-  <div class="prow"><label><input type="checkbox" id="entrAuto"> モデルを追加した時に登場させる</label></div>
-  <div class="pnote">退場させたモデルは非表示になります（もう一度「登場させる」か、下の👁で表示）。効果音は「効果音を鳴らす」がオンの時に鳴ります。</div>
-  <h4>💥 爆発（1回だけ）</h4>
-  <div class="chips">
-    <button class="chip" id="boomBtn">💥 爆発</button>
-    <button class="chip" id="boomDelayBtn">⏱ 3秒後に爆発</button>
-  </div>
-  <div class="prow"><span>大きさ</span><input type="range" id="fxBoomSize" min="0.4" max="3" step="0.1"><output id="oBoomSize"></output></div>
-
-  <h4>🔥 炎</h4>
-  <div class="chips">
-    <button class="chip" id="fireBtn">🔥 タップで炎を置く</button>
-    <button class="chip" id="fireUndoBtn">最後の炎を消す</button>
-    <button class="chip" id="fireClearBtn">炎をすべて消す</button>
-  </div>
-  <div class="prow"><span>大きさ</span><input type="range" id="fxFireSize" min="0.3" max="3" step="0.1"><output id="oFireSize"></output></div>
-  <div class="prow"><span>勢い</span><input type="range" id="fxFirePow" min="0.3" max="2" step="0.1"><output id="oFirePow"></output></div>
-  <div class="prow"><label><input type="checkbox" id="sfxFire"> 炎の音（パチパチ・ゴーッ）</label></div>
-  <div class="pnote">「タップで炎を置く」を押してから画面をタップ。何もない所は床に、モデルに当てるとその部分が燃えて、腕や頭が動いても炎がついていきます。大きさ・勢いは次に置く炎から変わります。</div>
-  <h4>🌌 スタートレイル（星の軌跡）</h4>
-  <div class="chips">
-    <button class="chip" id="trailBtn">🌌 スタートレイル</button>
-    <button class="chip" id="trailResetBtn">↺ 最初から</button>
-  </div>
-  <div class="subh">軌跡</div>
-  <div class="prow"><span>速さ</span><input type="range" id="fxTrailSpeed" min="1" max="30" step="0.5"><output id="oTrailSpeed"></output></div>
-  <div class="prow"><span>筋の長さ</span><input type="range" id="fxTrailLen" min="10" max="360" step="5"><output id="oTrailLen"></output></div>
-  <div class="prow"><span>星の数</span><input type="range" id="fxTrailN" min="200" max="2500" step="100"><output id="oTrailN"></output></div>
-  <div class="prow"><span>明るさ</span><input type="range" id="fxTrailBright" min="0.3" max="2.5" step="0.1"><output id="oTrailBright"></output></div>
-  <div class="prow"><span>線の太さ</span><input type="range" id="fxTrailWidth" min="0.5" max="3" step="0.1"><output id="oTrailWidth"></output></div>
-  <div class="subh">天の極</div>
-  <div class="prow"><span>極の高さ</span><input type="range" id="fxTrailAlt" min="0" max="90" step="1"><output id="oTrailAlt"></output></div>
-  <div class="prow"><span>極の向き</span><input type="range" id="fxTrailAz" min="-90" max="90" step="1"><output id="oTrailAz"></output></div>
-  <div class="prow"><label><input type="checkbox" id="trailReal"> 本物の天の北極に合わせる</label></div>
-  <div class="prow"><label><input type="checkbox" id="trailHorizon"> 地平線より下の星は描かない</label></div>
-  <div class="pnote" id="trailNote"></div>
-  <h4>⚡ 稲妻</h4>
-  <div class="chips">
-    <button class="chip" id="boltBtn">⚡ 落雷</button>
-    <button class="chip" id="boltDelayBtn">⏱ 3秒後に落雷</button>
-    <button class="chip" id="stormBtn">🌩 雷（ランダム）</button>
-    <button class="chip" id="rainstormBtn">⛈ 雷雨セット（雨＋雷）</button>
-  </div>
-  <div class="prow"><span>雷の頻度</span><input type="range" id="fxStormFreq" min="0.2" max="3" step="0.1"><output id="oStormFreq"></output></div>
-  <div class="pnote">ボタンは動作中に黄色、待ち・カウントダウン中はオレンジで点滅します。もう一度押すと停止・取消です。</div>
-  <div class="prow"><span>落ちる場所</span>
-    <select id="boltTarget">
-      <option value="head">モデルの頭上</option>
-      <option value="feet">モデルの足元</option>
-      <option value="tap">画面をタップした場所</option>
-    </select>
-  </div>
-  <div class="prow"><span>長さ</span><input type="range" id="fxBoltLen" min="0.15" max="1" step="0.05"><output id="oBoltLen"></output></div>
-  <div class="prow"><span>傾き</span><input type="range" id="fxBoltTilt" min="-45" max="45" step="1"><output id="oBoltTilt"></output></div>
-  <div class="prow"><label><input type="checkbox" id="boltTiltRand"> 傾きは毎回ランダム</label></div>
-  <div class="prow"><span>光る時間</span><input type="range" id="fxBoltTime" min="0.5" max="3" step="0.1"><output id="oBoltTime"></output></div>
-  <div class="prow"><span>明るさ</span><input type="range" id="fxBoltPow" min="0.3" max="2" step="0.1"><output id="oBoltPow"></output></div>
-  <h4>🔊 効果音（雷・爆発）</h4>
+  <h4 data-c="snd" data-t="アプリ全体">🔊 効果音（雷・爆発）</h4>
   <div class="prow"><label><input type="checkbox" id="sfxOn"> 効果音を鳴らす</label><button class="chip" id="sfxTestBtn" style="margin-left:auto">試し聞き</button></div>
   <div class="prow"><span>音量</span><input type="range" id="fxSfxVol" min="0" max="1" step="0.05"><output id="oSfxVol"></output></div>
   <div class="prow"><label><input type="checkbox" id="sfxRain"> 雨音（雨がオンの時）</label></div>
   <div class="prow"><label><input type="checkbox" id="sfxSparkle"> キラキラ音（キラキラがオンの時）</label></div>
   <div class="chips"><button class="chip" id="windBtn">🌬 風の音</button></div>
   <div class="prow"><span>風の強さ</span><input type="range" id="fxWindAmt" min="0.1" max="1" step="0.05"><output id="oWindAmt"></output></div>
-  <h4>🎵 BGM</h4>
+  <h4 data-c="snd" data-t="アプリ全体">🎵 BGM</h4>
   <div class="chips">
     <button class="chip" id="bgmLoadBtn">📂 曲を追加（複数可）</button><input type="file" id="bgmFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.aif,.aiff,.aifc,.caf,.alac,.m4b,.mp4,.ogg,.opus" multiple hidden>
     <button class="chip" id="bgmPrevBtn">⏮</button>
@@ -1726,7 +1779,7 @@
   <div class="pnote">「ファイル」アプリにある音楽ファイル（mp3・m4a・aac・wav・FLAC・AIFF・ALAC など）を選べます。追加した曲は本体に保存され、アプリを開き直しても残ります（最後に選んだ曲も覚えています）。曲名をタップで切り替え、✕でリストから外します。BGMは録画に入ります。</div>
   <div class="pnote">効果音は録画にも入ります（マイクがオンなら声と混ぜて記録）。遠くの雷ほど光ってから音が届くまで遅れます（音速 約340m/s）。マナーモードでは鳴らない機種があります。</div>
 
-  <h4>🎥 録画の画質（ビットレート）</h4>
+  <h4 data-c="snd" data-t="アプリ全体">🎥 録画の画質（ビットレート）</h4>
   <div class="prow"><span>録画の方式</span></div>
   <div class="chips" id="recModeChips"></div>
   <div class="prow" id="rowRecStore"><span style="width:auto">高画質・4Kの保存のしかた</span></div>
@@ -1734,7 +1787,7 @@
   <div class="prow"><span>ビットレート</span></div>
   <div class="chips" id="recQChips"></div>
   <div class="pnote" id="recQNote"></div>
-  <h4>🛠 表示がおかしい時</h4>
+  <h4 data-c="snd" data-t="アプリ全体">🛠 表示がおかしい時</h4>
   <div class="prow"><label><input type="checkbox" id="fxCompat"> 互換モード（iPhone向けの軽い描画方式）</label></div>
   <div class="prow"><button class="chip" id="diagBtn">🩺 診断情報を表示</button></div>
   <div class="pnote">プリセット（雪・桜など）はボタンをもう一度押すとオフ。爆発は選択中のモデルの位置で起き、落雷は選択中のモデルの頭上に落ちます（モデルが無ければ画面中央）。「雷（ランダム）」は背景のあちこちに雷が落ち続けます。雨と組み合わせると雷雨になります。キラキラ・自作パーティクルは選択中のモデルに付きます（モデルが無い時は画面中央）。エフェクトはiPhoneの処理が重くなるので、録画がカクつく時は数を減らしてください。設定は端末に保存されます。</div>
@@ -1899,7 +1952,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-25 b</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-25 c</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -19774,7 +19827,7 @@ function cwScrub(u) {   // 道の途中へ動かして、その時の構図を�
 }
 function cwKeyAt(u) { return cw.keys.findIndex(k => Math.abs(k.u - u) < 0.012); }
 function cwAddKey() {
-  if (!cw.on) return; if (!cwPath()) { toast('先に「術・動き」のウォークスルーで道を置いてください', 2200); return; }
+  if (!cw.on) return; if (!cwPath()) { toast('先に「飛行機」「ロケット」のお手本の道か、「モデル共通」のウォークスルーで道を置いてください', 2200); return; }
   const wasRun = walk.run, u = THREE.MathUtils.clamp(cw.hold ?? walk.u, 0, 1), c = cw.cur || { az: fx.stAz, el: fx.stEl, d: fx.stDist, mm: fx.stFocal }, i = cwKeyAt(u), old = i >= 0 ? cw.keys[i] : null;
   const k = { u, az: cwWrap(c.az), el: c.el, d: c.d, mm: c.mm, base: fx.cwBase, cut: old ? old.cut : false };
   if (old) cw.keys[i] = k; else { cw.keys.push(k); cw.keys.sort((a, b) => a.u - b.u); }
@@ -19793,7 +19846,7 @@ const CW_PRE = {
   cuts: { name: '🎬 3カット（切り替え）', why: '観客席 → 正面の望遠 → 後ろの広角、と場面を切り替えます。', keys: [{ u: 0, at: 0.17, a: 78, el: -10, d: 3, mm: 100, base: 'pan' }, { u: 0.36, a: 18, el: 4, d: 4.2, mm: 170, cut: true, base: 'body' }, { u: 0.7, a: 152, el: 8, d: 1.3, mm: 35, cut: true, base: 'body' }] },
 };
 function cwPreset(id) {
-  const C = CW_PRE[id]; if (!cw.on) cwOnOff(true); if (!cw.on) return; if (!cwPath()) { toast('先に「術・動き」のウォークスルーで道を置いてください', 2400); return; }
+  const C = CW_PRE[id]; if (!cw.on) cwOnOff(true); if (!cw.on) return; if (!cwPath()) { toast('先に「飛行機」「ロケット」のお手本の道か、「モデル共通」のウォークスルーで道を置いてください', 2400); return; }
   if (cw.keys.length && !cw.fromPre && !confirm('記録した構図を消して、お手本に置き換えますか？')) return;
   const sd = fx.wkPreSide === 'l' ? -1 : 1, ft = cwFit(); fx.cwAuto = !!C.auto; if (C.auto) fx.cwFill = 0.75; fx.cwBase = C.base || 'world';
   cw.keys = C.keys.map(k => ({ u: k.u, az: cwWrap(cwHeading(k.at ?? k.u) + sd * k.a), el: k.el, d: k.d * ft, mm: k.mm, base: k.base || C.base || 'world', cut: !!k.cut }));
@@ -19859,7 +19912,7 @@ function cwInit() {
   bar.innerHTML = '<div class="r"><button id="cwPlay">▶</button><div class="tl"><div id="cwTicks"></div><input type="range" id="cwTime" min="0" max="1" step="0.001" value="0"></div><span id="cwPct">0%</span><button id="cwSm" hidden>💨</button><button id="cwAdd">◆＋ 構図</button><button id="cwHideB" title="隠す">✕</button></div>'
     + '<div class="r"><span>広角</span><input type="range" id="cwZoom" min="' + Math.log(8) + '" max="' + Math.log(400) + '" step="0.005"><span>望遠</span><span id="cwMm">50mm</span></div><div class="r"><button id="cwPickB" title="的を付け直す">🎯 的</button><button id="cwBaseB" title="追い方">🚶</button><span style="flex:1"></span><button id="cwCut" hidden>〰</button><button id="cwDel" hidden>🗑 消す</button></div>';
   document.body.appendChild(bar); floatMove(bar, 'cwBar', bar.firstChild, true); floatMove($('wkCtl'), 'wkCtl', null, true); floatMove($('wkBar'), 'wkBar');
-  $('cwPlay').addEventListener('click', () => { if (!cwPath()) { toast('先に「術・動き」のウォークスルーで道を置いてください', 2200); return; } if (walk.run) wkStop(); else if (walk.paused) wkResume(); else wkGo(true); });
+  $('cwPlay').addEventListener('click', () => { if (!cwPath()) { toast('先に「飛行機」「ロケット」のお手本の道か、「モデル共通」のウォークスルーで道を置いてください', 2200); return; } if (walk.run) wkStop(); else if (walk.paused) wkResume(); else wkGo(true); });
   $('cwTime').addEventListener('input', e => cwScrub(+e.target.value)); $('cwAdd').addEventListener('click', () => { cw.fromPre = false; cwAddKey(); }); $('cwHideB').addEventListener('click', () => { cw.barHide = true; toast('操作バーを隠しました（「⋯ その他」の「再生パネルを出す」でまた出せます）', 1800); });
   const z = $('cwZoom'); z.addEventListener('pointerdown', () => { cw.zDrag = true; cwRelease(); }); for (const ev of ['pointerup', 'pointercancel', 'change']) z.addEventListener(ev, () => { cw.zDrag = false; });
   z.addEventListener('input', () => { cwRelease(); if (fx.cwAuto) { fx.cwAuto = false; refreshFXPanel(); toast('自動ズームを切りました', 1000); } fx.stFocal = Math.exp(+z.value); });
@@ -22043,13 +22096,17 @@ function syncPanelCtl() {
 ['fxPanel', 'lightPanel', 'posePanel', 'mocapPanel', 'scenePanel', 'videoPanel'].forEach(id => makeResizable($(id)));
 // ---------- 効果パネルのタブ ----------
 // 見出し（h4）ごとに区切って、種類別のタブで切り替える。最後に開いたタブを覚える
-const FX_TABS = [
-  { id: 'all', name: '⭐ すべて', keys: [] },
-  { id: 'atk', name: '⚔️ 技・攻撃', keys: ['🔆', '🗡', '🚀', '🛡', '💠', '💥', '⚡', '🔥 画像を燃やす', '💢'] },
-  { id: 'nin', name: '🥷 術・動き', keys: ['🍃', '👥', '🔥 アフター', '🛤️', '🎬 登場', '🎬 演出', '🧍'] },
-  { id: 'nat', name: '🌦 自然・空', keys: ['💧', '🔥 炎', '❄️', '🌌', '🪐', '🏖', '🐠'] },
-  { id: 'look', name: '🎬 レンダリング', keys: ['📸', '🎨', '🌟', '🎞️', '📽️'] },
-  { id: 'snd', name: '🔊 音・設定', keys: ['🔊', '🎵', '🎥', '🛠'] },
+const FX_TABS = [   // 何に効くか（対象）で分ける。c=色
+  { id: 'all', name: '⭐ すべて', c: '#ffcc33' },
+  { id: 'rk', name: '🚀 ロケット', c: '#ff9a4d' },
+  { id: 'air', name: '✈️ 飛行機', c: '#6cc4ff' },
+  { id: 'veh', name: '🛡 戦車・戦艦', c: '#b9c46a' },
+  { id: 'man', name: '🧍 人物・キャラ', c: '#ff9ec4' },
+  { id: 'mdl', name: '📦 モデル共通', c: '#d6b48a' },
+  { id: 'atk', name: '💥 攻撃・爆発', c: '#ff7d6b' },
+  { id: 'nat', name: '🌦 自然・空', c: '#6fd9a6' },
+  { id: 'look', name: '🎬 レンダリング', c: '#b9a2ff' },
+  { id: 'snd', name: '🔊 音・設定', c: '#b8c2d0' },
 ];
 function setupFxTabs() {
   const P = $('fxPanel'), grip = P.querySelector('.grip');
@@ -22060,17 +22117,29 @@ function setupFxTabs() {
     if (el === grip || el.classList.contains('grip2')) continue;
     if (el.tagName === 'H4') {
       cur = document.createElement('div'); cur.className = 'fxSec';
-      const t = el.textContent.trim();
-      const tab = FX_TABS.find(T => T.keys.some(k => t.startsWith(k)));
-      cur.dataset.tab = tab ? tab.id : 'snd';
+      const T = FX_TABS.find(t => t.id === el.dataset.c) || FX_TABS[FX_TABS.length - 1]; cur.dataset.tab = T.id; cur.style.setProperty('--cc', T.c);
+      if (!P.querySelector(`.fxCat[data-tab="${T.id}"]`)) { const d = document.createElement('div'); d.className = 'fxCat'; d.dataset.tab = T.id; d.style.setProperty('--cc', T.c); d.textContent = T.name; P.insertBefore(d, el); }   // 「すべて」の時に出る、対象ごとの仕切り
       P.insertBefore(cur, el); secs.push(cur);
     }
-    if (cur) cur.appendChild(el);
+    if (cur) { cur.appendChild(el); if (el.tagName === 'H4' && el.dataset.t) { const d = document.createElement('div'); d.className = 'fxTgt'; d.innerHTML = '<b>効く相手</b>'; d.appendChild(document.createTextNode(el.dataset.t)); cur.appendChild(d); } }
   }
+  // 小項目（.subh）ごとに箱へ入れる。いちばん外側の箱は、見出しを押して開け閉めできる
+  const subs = [];
+  const boxUp = (root, inSub) => {
+    let b = null; for (const el of [...root.children]) { if (el.classList.contains('subh')) { b = document.createElement('div'); b.className = 'fxSub' + (inSub ? ' in' : ''); root.insertBefore(b, el); if (!inSub) subs.push(b); } if (b) b.appendChild(el); }
+    for (const el of root.querySelectorAll(':scope > div, :scope > .fxSub > div')) if (!el.classList.contains('fxSub') && [...el.children].some(c => c.classList.contains('subh'))) boxUp(el, inSub || !!el.closest('.fxSub'));
+  };
+  for (const sct of secs) boxUp(sct, false);
   // 見出しをタップで開く・閉じる（閉じた状態を覚えておく。初めはすべて閉じて、効果の名前だけを並べる）
   let closed = {};
   try { closed = JSON.parse(localStorage.getItem('arcam_fxopen2') || '{}'); } catch (e) {}
   const saveClosed = () => { try { localStorage.setItem('arcam_fxopen2', JSON.stringify(closed)); } catch (e) {} };
+  const subKey = b => b.closest('.fxSec').querySelector('h4').textContent.trim() + '›' + b.querySelector('.subh').textContent.trim();
+  const setSub = (b, open) => { b.classList.toggle('closed', !open); closed[b._k] = !open; };
+  for (const b of subs) {   // 初めは閉じて小項目の名前だけを並べる。大項目に直接の操作がない時は、最初の小項目を開いておく
+    b._k = subKey(b); const sct = b.closest('.fxSec'), direct = [...sct.children].some(c => c.matches('.prow,.chips')), first = subs.find(x => x.closest('.fxSec') === sct) === b;
+    b.classList.toggle('closed', closed[b._k] != null ? closed[b._k] : !(first && !direct)); const h = b.querySelector('.subh'); h.addEventListener('click', e => { e.stopPropagation(); setSub(b, b.classList.contains('closed')); saveClosed(); refit(); });
+  }
   const refit = () => { if (P._restore) { P._restore(); syncPanels(); } };
   for (const sct of secs) {
     const h = sct.querySelector('h4'), key = h.textContent.trim();
@@ -22088,9 +22157,10 @@ function setupFxTabs() {
     const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
     const open = b.dataset.o === '1';
     for (const sct of secs) if (!sct.hidden) { sct.classList.toggle('closed', !open); closed[sct.querySelector('h4').textContent.trim()] = !open; }
+    for (const b of subs) if (!b.closest('.fxSec').hidden) setSub(b, open);
     saveClosed(); refit();
   });
-  if (secs[0]) P.insertBefore(oa, secs[0]);
+  if (secs[0]) P.insertBefore(oa, P.querySelector('.fxCat') || secs[0]);
   const bar = document.createElement('div'); bar.className = 'fxTabs';
   for (const T of FX_TABS) {
     const b = document.createElement('button'); b.textContent = T.name; b.dataset.tab = T.id;
@@ -22100,21 +22170,22 @@ function setupFxTabs() {
   // 検索から: その項目のある見出しを開いて、そこまで動かし、しばらく黄色い枠で示す
   P._goto = el => {
     const sct = el.closest('.fxSec'); if (!sct) return; fxOpen = true; panelOpen = sceneOpen = videoOpen = false;
-    if (sct.hidden) show(sct.dataset.tab, false); sct.classList.remove('closed'); closed[sct.querySelector('h4').textContent.trim()] = false; saveClosed(); syncPanels(); if (P._restore) P._restore(); syncPanels();
+    if (sct.hidden) show(sct.dataset.tab, false); sct.classList.remove('closed'); closed[sct.querySelector('h4').textContent.trim()] = false; { const b = subs.find(x => x.contains(el)); if (b) setSub(b, true); } saveClosed(); syncPanels(); if (P._restore) P._restore(); syncPanels();
     const b = bar.querySelector('.on'); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); findShow(P, el);
   };
   bar.addEventListener('pointerdown', e => e.stopPropagation());   // つまみのドラッグにしない（横にスクロールできる）
   grip.appendChild(bar);
   const show = (id, user) => {
-    for (const sct of secs) sct.hidden = id !== 'all' && sct.dataset.tab !== id;
+    for (const sct of secs) sct.hidden = id !== 'all' && sct.dataset.tab !== id; for (const d of P.querySelectorAll('.fxCat')) d.hidden = id !== 'all';
     for (const b of bar.children) b.classList.toggle('on', b.dataset.tab === id);
     try { localStorage.setItem('arcam_fxtab', id); } catch (e) {}
     if (user) { if (P._restore) { P._restore(); syncPanels(); }   // 中身の量が変わるので、覚えている大きさに合わせ直す
       P.scrollTop = 0; const b = bar.querySelector(`[data-tab="${id}"]`); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
   };
-  let first = 'atk';
-  try { first = localStorage.getItem('arcam_fxtab') || 'atk'; } catch (e) {}
-  if (!FX_TABS.some(T => T.id === first)) first = 'atk';
+  { const g = () => P.style.setProperty('--gh', Math.max(0, grip.offsetHeight + (parseFloat(getComputedStyle(grip).top) || 0)) + 'px'); try { new ResizeObserver(g).observe(grip); } catch (e) {} g(); }   // 大項目の見出しを、タブのすぐ下に留める
+  let first = 'all';
+  try { first = localStorage.getItem('arcam_fxtab') || 'all'; } catch (e) {}
+  if (!FX_TABS.some(T => T.id === first)) first = 'all';
   show(first, false);
 }
 setupFxTabs();
@@ -22127,7 +22198,7 @@ const findText = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
 function findShow(P, el) {
   const r = P.getBoundingClientRect(); if (r.height < 160 && P._place) P._place(r.top, window.innerHeight * 0.5);   // 小さく畳んである時は広げる
   let t = el, hid = false; while (t && t !== P && !t.offsetParent) { hid = true; const v = t.previousElementSibling; t = v && v.offsetParent ? v : t.parentElement; } if (!t || t === P) return;
-  setTimeout(() => { const a = t.getBoundingClientRect(), b = P.getBoundingClientRect(), g = P.querySelector('.grip'), gh = g ? g.getBoundingClientRect().height : 0; P.scrollTop += a.top - b.top - gh - 14; t.classList.remove('out'); t.classList.add('findHit'); setTimeout(() => t.classList.add('out'), 2200); setTimeout(() => t.classList.remove('findHit', 'out'), 3000); }, 60);
+  setTimeout(() => { const a = t.getBoundingClientRect(), b = P.getBoundingClientRect(), g = P.querySelector('.grip'), sc = t.closest('.fxSec'), hh = sc && t.tagName !== 'H4' ? sc.querySelector('h4').getBoundingClientRect().height : 0, gh = (g ? g.getBoundingClientRect().height : 0) + hh; P.scrollTop += a.top - b.top - gh - 14; t.classList.remove('out'); t.classList.add('findHit'); setTimeout(() => t.classList.add('out'), 2200); setTimeout(() => t.classList.remove('findHit', 'out'), 3000); }, 60);
   if (hid) toast('この項目は、条件がそろうと出ます（別の種類を選ぶ、写真や動画を読み込むなど）', 2800);
 }
 function findBuild() {
@@ -22136,7 +22207,7 @@ function findBuild() {
   const scan = (root, base, go) => {
     let sub = '', h = '';
     for (const el of root.querySelectorAll('h4,.subh,.prow,.chips button,.pnote')) {
-      if (el.closest('.grip,.grip2,.fxOpenAll') || el.id === 'appVer') continue; const G = () => go(el);
+      if (el.closest('.grip,.grip2,.fxOpenAll')) continue; const G = () => go(el);
       if (el.tagName === 'H4') { h = findText(el); sub = ''; add(el, h, base, 4, G); continue; }
       const path = [base, h, sub].filter(Boolean).join(' › ');
       if (el.classList.contains('subh')) { sub = findText(el); add(el, sub, [base, h].filter(Boolean).join(' › '), 3, G); }
@@ -22444,7 +22515,6 @@ function initFXPanel() {
     for (const k of ['iceC1', 'iceC2']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; saveFX(); }); }
     $('iceRel').addEventListener('input', e => { fx.iceAz = cwWrap(iceLookAz() + +e.target.value - ice.da); $('oIceRel').textContent = Math.abs(e.target.value) < 0.5 ? '正面' : (e.target.value > 0 ? '左 ' : '右 ') + Math.abs(e.target.value).toFixed(0) + '°'; saveFX(); });
     $('iceFront').addEventListener('click', () => { iceFront(); toast('今のカメラの正面に柱を立てました', 1500); });
-    $('icePath').addEventListener('click', () => { $('fxPanel')._goto($('wkPreChips')); toast('お手本の道の「光の柱」から選んでください', 2400); });
     fxRefreshers.push(iceUI); iceUI();
   }
   {
@@ -23191,8 +23261,8 @@ function initFXPanel() {
       $('vkWhenChips').addEventListener('click', () => setTimeout(() => { if (fx.vkWhen === 'time' && fx.vkT0 < 0) { key(); done(); } vkTimeUI(); }, 0));
       for (const [id, f] of [['vkT0', v => sec(Math.max(0, v))], ['vkTD', sec], ['vkIn', v => +v < 0.02 ? 'すぐ' : sec(v)], ['vkOut', v => +v < 0.02 ? 'すぐ' : sec(v)]]) bind(id, id, f, upd);
       $('vkTKey').addEventListener('click', () => { if (!walk.curve) return toast('先にお手本の道をセットしてください', 2000); key(); done(); toast(`真横を通る ${vkKeyT().toFixed(1)}秒が真ん中になるようにしました`, 1800); });
-      $('vkTNow').addEventListener('click', () => { if (!walk.curve || !(walk.run || walk.paused)) return toast('道を再生して、出したい所で止めてから押してください', 2400); fx.vkT0 = r2(walk.u * wkDur()); done(); toast(`${fx.vkT0.toFixed(1)}秒から出るようにしました`, 1600); }); } chipRow2('vkFromChips', { l: '➡️ 左から右へ', r: '⬅️ 右から左へ' }, 'vkFrom');
-    $('vkFromChips').addEventListener('click', () => setTimeout(() => { const FL = walk.flight; if (FL && FL.id === 'vcone' && (FL.ck || !studio.on)) wkViewApply(vkView); else if (FL && FL.id === 'plcross' && FL.ck) wkViewApply(plView); }, 0));
+      $('vkTNow').addEventListener('click', () => { if (!walk.curve || !(walk.run || walk.paused)) return toast('道を再生して、出したい所で止めてから押してください', 2400); fx.vkT0 = r2(walk.u * wkDur()); done(); toast(`${fx.vkT0.toFixed(1)}秒から出るようにしました`, 1600); }); } for (const x of ['', '_pl']) chipRow2('vkFromChips' + x, { l: '➡️ 左から右へ', r: '⬅️ 右から左へ' }, 'vkFrom');
+    for (const x of ['', '_pl']) $('vkFromChips' + x).addEventListener('click', () => setTimeout(() => { const FL = walk.flight; if (FL && FL.id === 'vcone' && (FL.ck || !studio.on)) wkViewApply(vkView); else if (FL && FL.id === 'plcross' && FL.ck) wkViewApply(plView); }, 0));
     const pc = v => Math.round(v * 100) + '%', no = () => {}, sg = (a, b) => v => Math.abs(v) < 0.001 ? '標準' : (v > 0 ? a : b) + Math.abs(v * 100).toFixed(1).replace('.0', '') + '%'; bind('vkSize', 'vkSize', pc, no); bind('vkLen', 'vkLen', pc, no); bind('vkDens', 'vkDens', pc, no); bind('vkEdge', 'vkEdge', v => +v < 0.03 ? 'くっきり' : pc(v), no); bind('vkBowl', 'vkBowl', v => Math.abs(v) < 0.03 ? '円すい' : +v > 0 ? 'おわん ' + pc(v) : 'ラッパ ' + pc(-v), no); bind('vkFl', 'vkFl', v => +v < 0.03 ? 'なし' : pc(v), no); bind('vkPos', 'vkPos', sg('後ろへ ', '前へ '), no); bind('vkY', 'vkY', sg('上へ ', '下へ '), no); vkUI();
   }
   chipRow2('vpKindChips', { wing: '☁️ 翼の背に張り付く雲', tip: '➰ 翼端の細い筋', both: '両方' }, 'vpKind');
@@ -23247,30 +23317,35 @@ function initFXPanel() {
   }
   // お手本の道
   {
-    const box = $('wkPreChips'), gs = [...new Set(Object.values(WK_PRE).map(p => p.g))];
+    // 道の一覧は、対象ごとの欄（飛行機・ロケット・光の柱）に分けて出す。欄ごとに、最後に選んだ道を覚える
+    const HOST = { air: '', rk: '_rk', pl: '_pl' }, hostOf = k => { const g = (WK_PRE[k] || WK_PRE.flyby).g; return g === 'ロケット打ち上げ' ? 'rk' : g === '光の柱' ? 'pl' : 'air'; }, cur = h => hostOf(fx.wkPre) === h && WK_PRE[fx.wkPre] ? fx.wkPre : (WK_PRE[(fx.wkPreH || {})[h]] ? fx.wkPreH[h] : { air: 'flyby', rk: 'lnf9', pl: 'plstay' }[h]);
+    const use = k => { const p = WK_PRE[k]; fx.wkPre = k; fx.wkPreH = Object.assign({}, fx.wkPreH, { [hostOf(k)]: k }); if (p.pil && !fx.iceOn) iceSet(true, fx.iceScene); if (k === 'vcone' && !fx.vkOn) { fx.vkOn = true; refreshFXPanel(); } if (p.g === 'ブルーインパルス' && !fx.smOn) { fx.smOn = true; smUI(); } saveFX(); };
+    const ready = h => { const k = cur(h); if (fx.wkPre !== k || (WK_PRE[k].pil && !fx.iceOn)) { use(k); ui(); } return k; };
     const ui = () => {
-      box.innerHTML = '';
-      for (const g of gs) { const h = document.createElement('div'); h.style.cssText = 'flex-basis:100%;font-size:12px;opacity:.7'; h.textContent = g; box.appendChild(h);
-        for (const [k, p] of Object.entries(WK_PRE)) if (p.g === g) { const b = document.createElement('button'); b.className = 'chip' + (fx.wkPre === k ? ' on' : ''); b.textContent = p.name; b.addEventListener('click', () => { fx.wkPre = k; if (p.pil && !fx.iceOn) iceSet(true, fx.iceScene); if (k === 'vcone' && !fx.vkOn) { fx.vkOn = true; refreshFXPanel(); } if (p.g === 'ブルーインパルス' && !fx.smOn) { fx.smOn = true; smUI(); } saveFX(); if (walk.flight) wkPreApply(true); ui(); }); box.appendChild(b); } }
-      $('ckBox').hidden = fx.wkPre !== 'cork'; $('lnBox').hidden = !(WK_PRE[fx.wkPre] || {}).launch; $('vkBox').hidden = fx.wkPre !== 'vcone' && fx.wkPre !== 'plcross'; $('ckFit').checked = fx.ckFit; { const FL = walk.flight, d = FL && FL.id === 'cork' && FL.duo; $('ckWho').textContent = d && models.includes(d.m) && models.includes(FL.m) ? `5番機（真ん中を背面で直進）：${FL.m.name}　／　6番機（まわりを回る）：${d.m.name}` : '選んでいるモデルが5番機、もう1機が6番機になります。'; }
-      const P = WK_PRE[fx.wkPre] || WK_PRE.flyby; $('wkPreInfo').textContent = P.info;
-      const nb = $('wkNoseChips'), nm = wkTarget(); nb.innerHTML = '';
-      for (const [k, t] of [['auto', '自動'], ['+z', '＋Z'], ['-z', '－Z'], ['+x', '＋X'], ['-x', '－X']]) { const b = document.createElement('button'); b.className = 'chip' + (nm && (nm.ab ? nm.ab.dir : 'auto') === k ? ' on' : ''); b.textContent = t;
-        b.addEventListener('click', () => { const m = wkTarget(); if (!m) { toast('モデルを読み込んでください', 1500); return; } if (!m.ab) m.ab = Object.assign({}, AB_DEF); m.ab.dir = k; if (m.abGroup) abBuild(m); if (walk.flight && walk.flight.m === m) wkPreApply(true); if (typeof abUI === 'function') abUI(); ui(); }); nb.appendChild(b); }
-      const vb = $('wkViewChips'); vb.innerHTML = '';
-      P.views.forEach((id, i) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = (i ? '' : '⭐ ') + WK_VIEW[id].name; b.addEventListener('click', () => { wkViewApply(id); $('wkViewInfo').textContent = WK_VIEW[id].why; }); vb.appendChild(b); });
-      const b = document.createElement('button'); b.className = 'chip'; b.textContent = '↺ カメラを戻す'; b.addEventListener('click', wkViewUndo); vb.appendChild(b);
-      $('wkViewInfo').textContent = '⭐ がいちばんのおすすめ：' + WK_VIEW[P.views[0]].why;
+      for (const [h, x] of Object.entries(HOST)) {
+        const box = $('wkPreChips' + x), sel = cur(h), P = WK_PRE[sel], gs = [...new Set(Object.values(WK_PRE).map(p => p.g))].filter(g => hostOf(Object.keys(WK_PRE).find(k => WK_PRE[k].g === g)) === h); box.innerHTML = '';
+        for (const g of gs) { if (gs.length > 1) { const d = document.createElement('div'); d.style.cssText = 'flex-basis:100%;font-size:12px;opacity:.7'; d.textContent = g; box.appendChild(d); }
+          for (const [k, p] of Object.entries(WK_PRE)) if (p.g === g) { const b = document.createElement('button'); b.className = 'chip' + (sel === k ? ' on' : ''); b.textContent = p.name; b.addEventListener('click', () => { use(k); if (walk.flight) wkPreApply(true); ui(); }); box.appendChild(b); } }
+        $('wkPreInfo' + x).textContent = P.info;
+        const vb = $('wkViewChips' + x), vi = $('wkViewInfo' + x); vb.innerHTML = '';
+        P.views.forEach((id, i) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = (i ? '' : '⭐ ') + WK_VIEW[id].name; b.addEventListener('click', () => { const k = ready(h); if (walk.flight && walk.flight.id !== k) wkPreApply(true); wkViewApply(id); vi.textContent = WK_VIEW[id].why; }); vb.appendChild(b); });
+        const b = document.createElement('button'); b.className = 'chip'; b.textContent = '↺ カメラを戻す'; b.addEventListener('click', wkViewUndo); vb.appendChild(b);
+        vi.textContent = '⭐ がいちばんのおすすめ：' + WK_VIEW[P.views[0]].why;
+      }
+      $('ckBox').hidden = cur('air') !== 'cork'; $('vkBox').hidden = cur('air') !== 'vcone'; $('vkBox_pl').hidden = cur('pl') !== 'plcross'; $('ckFit').checked = fx.ckFit; { const FL = walk.flight, d = FL && FL.id === 'cork' && FL.duo; $('ckWho').textContent = d && models.includes(d.m) && models.includes(FL.m) ? `5番機（真ん中を背面で直進）：${FL.m.name}　／　6番機（まわりを回る）：${d.m.name}` : '選んでいるモデルが5番機、もう1機が6番機になります。'; }
+      const nm = wkTarget();
+      for (const x of ['', '_pl']) { const nb = $('wkNoseChips' + x); nb.innerHTML = '';
+        for (const [k, t] of [['auto', '自動'], ['+z', '＋Z'], ['-z', '－Z'], ['+x', '＋X'], ['-x', '－X']]) { const b = document.createElement('button'); b.className = 'chip' + (nm && (nm.ab ? nm.ab.dir : 'auto') === k ? ' on' : ''); b.textContent = t;
+          b.addEventListener('click', () => { const m = wkTarget(); if (!m) { toast('モデルを読み込んでください', 1500); return; } if (!m.ab) m.ab = Object.assign({}, AB_DEF); m.ab.dir = k; if (m.abGroup) abBuild(m); if (walk.flight && walk.flight.m === m) wkPreApply(true); if (typeof abUI === 'function') abUI(); ui(); }); nb.appendChild(b); } }
     };
     ui(); fxRefreshers.push(ui);
-    chipRow2('wkPreSideChips', { r: '➡️ 右', l: '⬅️ 左' }, 'wkPreSide');
-    $('wkPreSideChips').addEventListener('click', () => setTimeout(() => { if (walk.flight) wkPreApply(true); }, 0));
+    for (const x of ['', '_rk']) { chipRow2('wkPreSideChips' + x, { r: '➡️ 右', l: '⬅️ 左' }, 'wkPreSide'); $('wkPreSideChips' + x).addEventListener('click', () => setTimeout(() => { if (walk.flight) wkPreApply(true); refreshFXPanel(); }, 0)); }
     let tm = 0; const re = () => { if (!walk.flight) return; clearTimeout(tm); tm = setTimeout(() => { if (walk.flight) wkPreApply(true); }, 120); };
-    bind('fxWkPreSize', 'wkPreSize', v => (+v).toFixed(1) + '×', re); bind('fxWkPreYaw', 'wkPreYaw', v => (+v > 0 ? '右へ ' : +v < 0 ? '左へ ' : '') + Math.abs(v) + '°', re);
+    for (const x of ['', '_pl']) bind('fxWkPreSize' + x, 'wkPreSize', v => (+v).toFixed(1) + '×', re); bind('fxWkPreYaw', 'wkPreYaw', v => (+v > 0 ? '右へ ' : +v < 0 ? '左へ ' : '') + Math.abs(v) + '°', re);
     $('wkAutoAB').checked = fx.wkAutoAB; fxRefreshers.push(() => { $('wkAutoAB').checked = fx.wkAutoAB; }); $('wkAutoAB').addEventListener('change', e => { fx.wkAutoAB = e.target.checked; saveFX(); if (!fx.wkAutoAB) for (const m of models) m.abOv = null; });
     const ckAuto = () => { const FL = walk.flight; if (FL && (WK_PRE[FL.id].g === 'ブルーインパルス' || WK_PRE[FL.id].cam0) && studio.on && !FL.ck && !cw.on) wkViewApply(WK_PRE[FL.id].views[0]); };   // ブルーインパルスの課目は、おすすめのカメラを初めから付ける
-    $('wkPreSet').addEventListener('click', () => { if (wkPreApply()) ckAuto(); });
-    $('wkPreGo').addEventListener('click', () => { if (fx.sfx) ensureAudio(); if (wkPreApply(true)) { ckAuto(); wkGo(true); } });
+    for (const [h, x] of Object.entries(HOST)) { $('wkPreSet' + x).addEventListener('click', () => { ready(h); if (wkPreApply()) ckAuto(); }); $('wkPreGo' + x).addEventListener('click', () => { if (fx.sfx) ensureAudio(); ready(h); if (wkPreApply(true)) { ckAuto(); wkGo(true); } }); }
+    for (const b of document.querySelectorAll('#fxPanel [data-goto]')) b.addEventListener('click', () => $('fxPanel')._goto($(b.dataset.goto)));
   }
   $('wkAlign').checked = fx.wkAlign !== false; $('wkAlign').addEventListener('change', e => { fx.wkAlign = e.target.checked; saveFX(); });
   $('wkSetBtn').addEventListener('click', () => { if (fx.sfx) ensureAudio(); setWkPlacing(!walk.placing, true); });
