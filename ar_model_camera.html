@@ -1187,6 +1187,50 @@
     <button class="chip" id="ptAllOffBtn">すべてのパーティクルを消す</button>
   </div>
 
+  <h4 data-c="nat" data-t="スタジオの夜空。モデル・雪原・湖にも光が映ります">🌌 オーロラ</h4>
+  <div class="prow"><label><input type="checkbox" id="auOn"> オーロラを出す</label></div>
+  <div class="prow"><span>種類（押すと全部そろいます）</span></div>
+  <div class="chips" id="auScChips"></div>
+  <div class="pnote" id="auScInfo" style="margin-top:0"></div>
+  <div id="auBox" hidden>
+    <div class="chips"><button class="chip" id="auCam">📷 オーロラを広く入れる構図</button><button class="chip" id="auFront">🎯 今のカメラの正面に出す</button></div>
+    <div class="subh">🖼 背景</div>
+    <div class="chips" id="auLandChips"></div>
+    <div class="chips"><button class="chip" id="auBgLoad">📁 背景の写真・動画を読み込む</button></div>
+    <div id="auKeepBox" hidden>
+    <div class="prow"><span>背景を夜の暗さにする</span><input type="range" id="auDark" min="0" max="0.95" step="0.01"><output id="oAuDark"></output></div>
+    <div class="prow"><span>出し始める高さ（山の稜線に合わせる）</span><input type="range" id="auHz" min="-10" max="40" step="0.5"><output id="oAuHz"></output></div>
+    <div class="pnote" style="margin-top:0">写真の山や建物の形は見分けられないので、「出し始める高さ」を稜線に合わせます。暗い夜の写真・動画が向いています。</div>
+    </div>
+    <div class="subh">✨ 形と動き</div>
+    <div class="prow"><span>明るさ</span><input type="range" id="auInt" min="0" max="3" step="0.05"><output id="oAuInt"></output></div>
+    <div class="prow"><span>動く速さ</span><input type="range" id="auSpd" min="0" max="8" step="0.1"><output id="oAuSpd"></output></div>
+    <div class="prow"><span>向き（画面で見て）</span><input type="range" id="auRel" min="-180" max="180" step="0.5"><output id="oAuRel"></output></div>
+    <div class="prow"><span>幕の数</span><input type="range" id="auN" min="1" max="5" step="1"><output id="oAuN"></output></div>
+    <div class="prow"><span>幕までの遠さ（遠いほど低く見える）</span><input type="range" id="auDist" min="-2" max="8" step="0.05"><output id="oAuDist"></output></div>
+    <div class="prow"><span>幕の間隔</span><input type="range" id="auGap" min="0.3" max="3" step="0.05"><output id="oAuGap"></output></div>
+    <div class="prow"><span>幕の厚み</span><input type="range" id="auW" min="0.02" max="0.8" step="0.01"><output id="oAuW"></output></div>
+    <div class="prow"><span>ひだ・うねり</span><input type="range" id="auFold" min="0" max="2.2" step="0.05"><output id="oAuFold"></output></div>
+    <div class="prow"><span>縦の光の筋</span><input type="range" id="auRay" min="0" max="1" step="0.02"><output id="oAuRay"></output></div>
+    <div class="prow"><span>光の丈</span><input type="range" id="auTall" min="0.4" max="2.5" step="0.05"><output id="oAuTall"></output></div>
+    <div class="prow"><span>筋の集まる高さ（コロナ）</span><input type="range" id="auB" min="20" max="90" step="1"><output id="oAuB"></output></div>
+    <div class="subh">🎨 色</div>
+    <div class="prow"><span>緑（高さ100〜150km）</span><input type="range" id="auG" min="0" max="2" step="0.05"><output id="oAuG"></output></div>
+    <div class="prow"><span>赤（200km以上）</span><input type="range" id="auR" min="0" max="3" step="0.05"><output id="oAuR"></output></div>
+    <div class="prow"><span>すその桃色（100km以下）</span><input type="range" id="auE" min="0" max="2" step="0.05"><output id="oAuE"></output></div>
+    <div class="prow"><span>青紫</span><input type="range" id="auP" min="0" max="3" step="0.05"><output id="oAuP"></output></div>
+    <div class="prow"><span>色を変える</span><input type="color" id="auC1"><input type="color" id="auC2"><input type="color" id="auC3"><input type="color" id="auC4"></div>
+    <div class="prow"><span>夜空の色（上・地平線）</span><input type="color" id="auS1"><input type="color" id="auS2"></div>
+    <div class="subh">⭐ 星とライト</div>
+    <div class="prow"><label><input type="checkbox" id="auStars"> 本物の星を出す</label></div>
+    <div class="prow"><label><input type="checkbox" id="auLines"> 星座の線を重ねる</label></div>
+    <div class="prow"><span>星空の場所</span></div><div class="chips" id="auSiteChips"></div>
+    <div class="prow"><span>星空の時刻</span><input type="range" id="auHour" min="19" max="29" step="0.25"><output id="oAuHour"></output></div>
+    <div class="prow"><label><input type="checkbox" id="auLit"> モデルにもオーロラの光を当てる</label></div>
+    <div class="prow"><span>モデルに当たる光の強さ</span><input type="range" id="auLitK" min="0" max="4" step="0.05"><output id="oAuLitK"></output></div>
+    <div class="prow"><span>画面での描き方</span></div><div class="chips" id="auQChips"></div>
+    <div class="pnote" style="margin-top:0">書き出しは、いつもいちばん細かく描きます。画面がカクつく時は「標準」にします。</div>
+  </div>
   <h4 data-c="nat" data-t="背景（画面全体）">🌌 星空・月・太陽（本当の方角）</h4>
   <div class="pnote">今いる場所（GPS）と時刻から、星・星座・惑星・月・太陽を本当の方角と高さに重ねます。写真・録画にも写ります。背面カメラで使います。</div>
   <div class="prow"><label><input type="checkbox" id="skyNight"> 🌃 昼でも夜空にする（カメラ映像を暗く）</label></div>
@@ -1975,7 +2019,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-25 h</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-25 i</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -5019,7 +5063,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, stSS: 1.5, lnSite: 'ksc', lnSeas: 'now', lnHour: 21, lnStar: 1, lnCloud: 1, lnMilky: 1, lnLines: false, lnCnt: 'heavy', lnVo: 'male', lnVoR: true, lnVoV: 1, lnCount: 10, lnFly: 26, lnSpd: 1, lnFire: 1, lnSmoke: 1, lnShake: 1, lnStand: 'auto', lnTod: 'day', lnLand: 'cape', lnPad: true, lnTxt: 'both', lnSnd: true, lnVol: 1, lnSav: null, iceOn: false, iceBody: true, iceCG: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
+  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, stSS: 1.5, lnSite: 'ksc', lnSeas: 'now', lnHour: 21, lnStar: 1, lnCloud: 1, lnMilky: 1, lnLines: false, lnCnt: 'heavy', lnVo: 'male', lnVoR: true, lnVoV: 1, lnCount: 10, lnFly: 26, lnSpd: 1, lnFire: 1, lnSmoke: 1, lnShake: 1, lnStand: 'auto', lnTod: 'day', lnLand: 'cape', lnPad: true, lnTxt: 'both', lnSnd: true, lnVol: 1, lnSav: null, auOn: false, auScene: 'curtain', auAz: 180, auLand: 'lake', auCG: false, auLit: true, auLitK: 1, auStars: true, auLines: false, auSite: 'yk', auHour: 23, auDark: 0, auHz: 3, auQ: 'std', auSav: null, auInt: 1, auSpd: 1, auN: 2, auW: 0.05, auGap: 1.3, auDist: 1.5, auFold: 0.85, auRay: 0.65, auTall: 1.1, auG: 1, auR: 0.4, auE: 0.3, auP: 0.18, auB: 77, auPuls: 0, auPick: 0, auC1: '#3dff86', auC2: '#ff3048', auC3: '#ff4fa8', auC4: '#6a4bff', auS1: '#03060f', auS2: '#0c1a26', iceOn: false, iceBody: true, iceCG: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -6206,6 +6250,7 @@ function boxOf(m, box) {
     for (const [u, v] of [[u0, v0], [u1, v0], [u0, v1], [u1, v1]]) box.expandByPoint(_bxp.set((u - 0.5) * a, v - 0.5, 0).applyMatrix4(M.matrixWorld));
     return box;
   }
+  m.holder.updateWorldMatrix(true, false);   // 動かした直後でも、今の場所で測る（道を消した後に、カメラが道の先に取り残されるのを防ぐ）
   return box.setFromObject(m.holder);
 }
 // 透過画像の表面の点（不透明なマスからだけ選ぶ）
@@ -9411,7 +9456,7 @@ function stuLayersDraw2D(g, W, H, list) {
 async function stuPTComposite(W, H, plate, backL, frontL, F, ptSrc) {
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
   const pt = mk(); pt.getContext('2d').drawImage(ptSrc || canvas, 0, 0, W, H);   // 光の計算の結果（モデル＋背景の色）
-  const iceSh = F && fx.iceOn && fx.iceLand !== 'keep' && fx.stFloor, needMask = plate || backL.length || iceSh;   // iceSh=光の柱の雪原: 景色を後から重ねるので、影もその上に重ね直す
+  const iceSh = F && (fx.iceOn && fx.iceLand !== 'keep' || fx.auOn && !lnFL() && fx.auLand !== 'keep') && fx.stFloor, needMask = plate || backL.length || iceSh;   // iceSh=光の柱の雪原: 景色を後から重ねるので、影もその上に重ね直す
   let maskA = null;
   if (needMask) {   // モデルの形（画面と同じ書き出しのカメラで描く）
     const mb = await stuAuxPass('mask', W, H); const bm = await createImageBitmap(mb); const mc = mk(), mg = mc.getContext('2d', { willReadFrequently: true }); mg.drawImage(bm, 0, 0, W, H); bm.close && bm.close();
@@ -11742,7 +11787,7 @@ function updateStudio(dt) {
   // ライト: 方位はカメラから見た向き（ターンテーブルで回してもライトはカメラと一緒＝被写体が回るのと同じ）
   const camAz = az; studio.camAz = az;
   const place = (Lt, a, e, k) => { const A = camAz + a * D2, E = e * D2; Lt.position.set(T.x + Math.sin(A) * Math.cos(E) * R * k, T.y + Math.sin(E) * R * k, T.z + Math.cos(A) * Math.cos(E) * R * k); Lt.target.position.copy(T); Lt.target.updateMatrixWorld(); };
-  ice.floor = floorY; iceLight(camAz); lnLight(camAz);
+  ice.floor = floorY; iceLight(camAz); auLight(camAz); lnLight(camAz);
   sun.intensity = fx.stKey; sun.color.set(fx.stKeyC); sun.castShadow = fx.stFloor;
   place(sun, fx.stKeyAz, fx.stKeyEl, 6);
   sun.shadow.radius = 1 + fx.stSoft * 14; sun.shadow.blurSamples = 24; sun.shadow.bias = -0.0002;
@@ -20405,8 +20450,8 @@ function iceKeep(on) {   // 前のライトを覚える・戻す
 // 背景に写真・動画・カメラ映像を使っているか。使っている時は、CGの景色で隠さずに重ねる
 function bgIsPhoto() { return fx.stBg === 'camera' || fx.stBg === 'hdri' && !!studio.hdr; }
 function bgOverlay(say) {   // 背景を読み込んだ・選んだ時
-  if (!bgIsPhoto()) { if (fx.iceOn && fx.iceLand === 'keep') { fx.iceLand = ICE_SC[fx.iceScene || 'morning'].v.iceLand; saveFX(); refreshFXPanel(); } return; }
-  fx.iceCG = false; let n = ''; if (fx.iceOn && fx.iceLand !== 'keep') { fx.iceLand = 'keep'; n = '氷の粒と光の柱'; } if (lnFL() && fx.lnLand !== 'keep') { fx.lnLand = 'keep'; n = '打ち上げの炎と煙'; }
+  if (!bgIsPhoto()) { if (fx.auOn && fx.auLand === 'keep') { fx.auLand = 'lake'; saveFX(); refreshFXPanel(); } if (fx.iceOn && fx.iceLand === 'keep') { fx.iceLand = ICE_SC[fx.iceScene || 'morning'].v.iceLand; saveFX(); refreshFXPanel(); } return; }
+  fx.iceCG = fx.auCG = false; let n = ''; if (fx.auOn && fx.auLand !== 'keep') { fx.auLand = 'keep'; n = 'オーロラ'; } if (fx.iceOn && fx.iceLand !== 'keep') { fx.iceLand = 'keep'; n = '氷の粒と光の柱'; } if (lnFL() && fx.lnLand !== 'keep') { fx.lnLand = 'keep'; n = '打ち上げの炎と煙'; }
   if (n) { saveFX(); refreshFXPanel(); if (say) setTimeout(() => toast(`読み込んだ背景に、${n}を重ねます`, 2600), 2700); }
 }
 function iceSet(on, scene) {
@@ -20512,7 +20557,7 @@ function updateIce() {
   if (!ice.sky) iceInit(); const S = iceDir(), col = iceColor(), pw = icePow(), t = (performance.now() / 1000) % 1000, FL = walk.flight, P = FL && WK_PRE[FL.id], air = FL && !(P && (P.stay || P.ground)), u = ice.sky.material.uniforms, v = ice.dust.material.uniforms;
   const size = FL ? Math.max(FL.L, FL.R) : 2 * (studio.R || 1), gy = (air ? FL.kp.y - 5 * size : ice.floor) - 0.001 * size; if (!(walk.run || walk.paused) || !FL || !FL.ck || FL.ck[0] !== 'p') { if (!FL || !FL.ck || FL.ck[0] !== 'p') ice.da = 0; }
   u.uT.value = v.uT.value = t; u.uS.value.copy(S); v.uS.value.copy(S); u.uCol.value.copy(col); v.uCol.value.copy(col); u.uC1.value.set(fx.iceC1); u.uC2.value.set(fx.iceC2); u.uE.value = fx.iceEl; u.uPw.value = fx.iceSrc === 'moon' ? pw * 0.75 : pw * 1.25; v.uPw.value = (fx.iceSrc === 'moon' ? 0.65 : 1) * (0.5 + 0.5 * pw); u.uMoon.value = v.uMoon.value = fx.iceSrc === 'moon' ? 1 : 0; u.uPh.value = icePhase() * Math.PI / 180; u.uMag.value = fx.iceMag; u.uPil.value = fx.icePil; u.uTi.value = v.uTi.value = fx.iceTilt; u.uW.value = fx.iceW; u.uDu.value = v.uDu.value = fx.iceDust; u.uHa.value = v.uHa.value = fx.iceHalo;
-  u.uBody.value = fx.iceBody ? 1 : 0; u.uLand.value = { keep: 0, snow: 1, trees: 2, sky: 3 }[fx.iceLand] ?? 1; v.uSz.value = fx.iceSize; v.uSp.value = fx.iceSpd; v.uTw.value = fx.iceTwk; v.uHu.value = fx.iceHue;
+  u.uBody.value = fx.iceBody ? 1 : 0; u.uLand.value = fx.auOn ? 0 : { keep: 0, snow: 1, trees: 2, sky: 3 }[fx.iceLand] ?? 1;   /* オーロラと一緒の時は、柱と氷の粒だけを重ねる */ v.uSz.value = fx.iceSize; v.uSp.value = fx.iceSpd; v.uTw.value = fx.iceTwk; v.uHu.value = fx.iceHue;
   if ((ice.uiN = (ice.uiN || 0) + 1) % 20 === 0) { const a = $('iceRel'); if (a && a.offsetParent) iceUI(); }
   ice.gy = gy; ice.size = size; ice.sky.visible = true; ice.dust.visible = fx.iceDust > 0.005;
   ice.sky.onBeforeRender = (r, sc, cam) => { const e = cam.matrixWorld.elements; u.uCam.value.set(e[12] / size, Math.max(0.12, (e[13] - gy) / size), e[14] / size); };
@@ -20520,6 +20565,133 @@ function updateIce() {
     if (!cam.isPerspectiveCamera) return; const e = cam.matrixWorld.elements, T = studio.target, D = Math.max(1e-3, Math.hypot(e[12] - T.x, e[13] - T.y, e[14] - T.z)), tE = Math.tan((studio.exporting ? cam.fov : studio.fovE || cam.fov) * Math.PI / 360), w = 2 * D * tE * Math.max(1, cam.aspect) * 1.5; v.uTE.value = tE;
     if (!ice.S || w / ice.S > 1.5 || w / ice.S < 0.62) ice.S = w; v.uB.value = ice.S; v.uB2.value = ice.S * 0.45; v.uC.value.copy(T); v.uC2.value.set(e[12] - e[8] * D * 0.33, e[13] - e[9] * D * 0.33, e[14] - e[10] * D * 0.33);
   };
+}
+
+// ---------- 🌌 オーロラ ----------
+// 高さ約90〜400kmで光る幕を、視線に沿って足し合わせて描く。幕は磁力線に沿って立つので、真下から見ると1点から放射状に広がる（コロナ）。
+// 色は高さで決まる: すその桃色（窒素・100km以下）、緑（酸素557.7nm・100〜150km）、赤（酸素630nm・200km以上）、青紫（窒素イオン）。長さの単位は100km
+const AU_DEF = { auInt: 1, auSpd: 1, auN: 2, auW: 0.05, auGap: 1.1, auDist: 1.6, auFold: 0.7, auRay: 0.55, auTall: 1, auG: 1, auR: 0.35, auE: 0.15, auP: 0.15, auB: 77, auPuls: 0, auPick: 0, auC1: '#3dff86', auC2: '#ff3048', auC3: '#ff4fa8', auC4: '#6a4bff', auS1: '#03060f', auS2: '#0c1a26' };
+const AU_SC = {
+  arc: { name: '静かな緑の弧', v: { auN: 1, auW: 0.09, auDist: 2.6, auFold: 0.30, auRay: 0.22, auTall: 0.9, auR: 0.15, auE: 0, auP: 0.05, auSpd: 0.6 }, why: '夜のはじめによく見られる形です。北の空に、幅のある緑の弧がゆっくり動きます。' },
+  curtain: { name: '光のカーテン', v: { auN: 2, auW: 0.05, auDist: 1.9, auGap: 1.3, auFold: 0.85, auRay: 0.65, auTall: 1.1, auR: 0.40, auE: 0.30, auP: 0.18 }, why: 'ひだのあるカーテン。上へ伸びる光の筋と、すその淡い桃色が出ます。写真でいちばん見なれた姿です。' },
+  break: { name: '大爆発（ブレイクアップ）', v: { auN: 4, auW: 0.045, auDist: 1.0, auGap: 0.75, auFold: 1.5, auRay: 0.8, auTall: 1.25, auInt: 1.35, auR: 0.45, auE: 1.1, auP: 0.45, auSpd: 2.4 }, why: '真夜中ごろに、空いっぱいへ一気に広がる場面。すその桃色が強く、渦を巻いて速く動きます。' },
+  corona: { name: 'コロナ（頭上から降る光）', v: { auN: 5, auW: 0.15, auDist: -1.0, auGap: 0.62, auFold: 1.0, auRay: 1, auTall: 1.6, auInt: 1.1, auR: 0.7, auE: 0.4, auP: 0.45, auB: 27, auSpd: 1.3 }, why: 'オーロラの真下から見上げた姿。1点から光の筋が放射状に広がります。本来は真上に近い所に見えますが、モデルと一緒に写せるように低くしてあります（「筋の集まる高さ」で変えられます）。' },
+  red: { name: '赤いオーロラ（低緯度）', v: { auN: 2, auW: 0.55, auDist: 6.2, auGap: 1.6, auFold: 0.5, auRay: 0.55, auTall: 1.5, auInt: 0.62, auG: 0.05, auR: 1.6, auE: 0, auP: 0.15, auSpd: 0.5, auC2: '#ff2630', auS2: '#120d18' }, why: '大きな磁気嵐の時に、北海道などの北の低い空に見える形です。遠くのオーロラの、高い所の赤い光だけが見えます。' },
+  violet: { name: '青紫のオーロラ（薄明）', v: { auN: 3, auW: 0.08, auDist: 1.1, auGap: 1.1, auFold: 0.9, auRay: 0.8, auTall: 2.0, auG: 0.45, auR: 0.25, auE: 0.3, auP: 1.7, auS1: '#0a1230', auS2: '#31466e' }, why: '春や秋の薄明の頃、高い所の窒素イオンに太陽の光が当たって、青紫に光る場面です。' },
+  pulse: { name: '脈動オーロラ', v: { auN: 1, auW: 0.3, auDist: 1.0, auFold: 0.6, auRay: 0, auTall: 0.55, auInt: 1.1, auR: 0, auE: 0.1, auP: 0.1, auPuls: 1 }, why: '明け方に多い形。雲のような斑点が、数秒ごとにそれぞれ点いたり消えたりします。' },
+  steve: { name: 'STEVE（細い紫の帯）', v: { auN: 1, auW: 0.08, auDist: 3.0, auFold: 0.12, auRay: 0.1, auTall: 1.2, auInt: 1.15, auG: 0, auR: 0, auE: 0, auP: 0, auPick: 1, auSpd: 0.7 }, why: '普通のオーロラより低い緯度の空に出る、細い紫の帯と緑の柵。正式にはオーロラと別の現象とされています。' },
+  dream: { name: '虹色（空想）', v: { auN: 4, auW: 0.06, auDist: 0.7, auGap: 0.9, auFold: 1.2, auRay: 0.7, auTall: 1.7, auInt: 1.25, auG: 0.9, auR: 1.1, auE: 1.0, auP: 1.3, auC1: '#28ffd0', auC2: '#ff9a2e', auC3: '#ff3fd0', auC4: '#3f7bff' }, why: '実際にはない配色です。下の4つの色を変えると、好きな色のオーロラになります。' },
+};
+const AU_SITE = { yk: ['イエローナイフ', 62.45, -114.37, -7], fai: ['フェアバンクス', 64.84, -147.72, -9], tro: ['トロムソ', 69.65, 18.96, 1], rik: ['北海道・陸別', 43.47, 143.77, 9] };
+const aur = { sky: null, land: null, rt: null, t0: null };
+const AU_FN = `float h2(vec2 p){ p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+      float fb(vec2 p){ return n2(p) * 0.5 + n2(p * 2.1 + 7.3) * 0.25 + n2(p * 4.3 + 3.1) * 0.13 + n2(p * 8.7 + 1.7) * 0.07 + n2(p * 17.9 + 5.2) * 0.05; }`;
+const AU_VS = `attribute vec2 corner; varying vec3 vD; varying vec2 vU; void main(){ vU = corner * 0.5 + 0.5; if (projectionMatrix[3][3] > 0.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vD = vec3(0.0); return; }
+      vec3 v = vec3((corner.x + projectionMatrix[2][0]) / projectionMatrix[0][0], (corner.y + projectionMatrix[2][1]) / projectionMatrix[1][1], -1.0); vD = transpose(mat3(viewMatrix)) * v; gl_Position = vec4(corner, 1.0, 1.0); }`;
+function auInit() {
+  const F = v => ({ value: v }), C = () => ({ value: new THREE.Color() }), V = () => ({ value: new THREE.Vector3() }), geo = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('corner', new THREE.BufferAttribute(new Float32Array([-1, -1, 3, -1, -1, 3]), 2)); return g; };
+  const add = (mat, ro) => { const M = new THREE.Mesh(geo(), mat); M.userData.stAdd = true; M.frustumCulled = false; M.renderOrder = ro; M.raycast = () => {}; M.castShadow = M.receiveShadow = false; M.visible = false; scene.add(M); return M; };
+  // 1) オーロラだけを、少し小さい絵に描く（重い計算なので）。地平線の下には、上下を返した同じ空が入る＝湖の映り込みに使う
+  aur.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, defines: { NS: 44 }, uniforms: { uT: F(0), uRt: V(), uFw: V(), uN: F(2), uW: F(0.05), uGap: F(1), uDist: F(1.5), uFold: F(1), uRay: F(0.5), uTall: F(1), uK: { value: new THREE.Vector4() }, uB: { value: new THREE.Vector2() }, uPuls: F(0), uPick: F(0), uC1: C(), uC2: C(), uC3: C(), uC4: C() },
+    vertexShader: AU_VS, fragmentShader: `varying vec3 vD; varying vec2 vU; uniform float uT, uN, uW, uGap, uDist, uFold, uRay, uTall, uPuls, uPick; uniform vec3 uRt, uFw, uC1, uC2, uC3, uC4; uniform vec4 uK; uniform vec2 uB; ${AU_FN}
+      // 地図の上の幕の濃さ。x=濃さ y=筋（0〜1）
+      vec2 foot(vec2 p, float ds){   // ds=1歩で地図の上を進む幅。幕がそれより薄い時は、縞にならないように広げて薄める
+        if (uPuls > 0.5) { vec2 q = p + (vec2(n2(p * 1.3 + uT * 0.02), n2(p * 1.3 + 9.0)) - 0.5) * 1.2; float a = n2(q * 1.5 + vec2(uT * 0.03, 0.0)) * 0.65 + n2(q * 3.4 + 4.0) * 0.35, id = n2(q * 0.9 + 31.0); float on = smoothstep(-0.25, 0.55, sin(uT * (0.55 + 0.6 * id) + id * 40.0)); return vec2(smoothstep(0.46, 0.62, a) * (0.10 + 0.90 * on) * 0.42, 0.5); }
+        vec2 q = p; q.y += uFold * 1.5 * (n2(vec2(p.x * 0.30 + uT * 0.012, uT * 0.02)) - 0.5);
+        vec2 w = vec2(n2(q * 0.75 + vec2(uT * 0.035, 3.0)), n2(q * 0.75 + vec2(17.0, -uT * 0.028))) - 0.5; q += w * uFold * 1.7;
+        w = vec2(n2(q * 2.3 + vec2(-uT * 0.07, 8.0)), n2(q * 2.3 + vec2(5.0, uT * 0.06))) - 0.5; q += w * uFold * 0.55;
+        w = vec2(n2(q * 6.5 + vec2(uT * 0.16, 2.0)), n2(q * 6.5 + vec2(11.0, uT * 0.13))) - 0.5; q += w * uFold * 0.12;
+        float s = 0.0, rr = 0.0; for (int i = 0; i < 5; i++) { float k = float(i); if (k >= uN) break; float d = q.y - uDist - k * uGap - 0.3 * (n2(vec2(q.x * 0.4, k * 9.0)) - 0.5), wd = uW * (0.7 + 0.8 * n2(vec2(q.x * 0.8 - uT * 0.05, k * 5.0 + 2.0)));
+          float w1 = sqrt(wd * wd * 0.2025 + ds * ds), w2 = sqrt(wd * wd * 2.25 + ds * ds), e = (d < 0.0 ? exp(d / w1) : exp(-d / w2)) * (wd * 1.95) / (w1 + w2), ac = smoothstep(0.12, 0.62, n2(vec2(q.x * 0.55 - uT * 0.045 * (1.0 + 0.3 * k), k * 7.0 + uT * 0.03))); e *= mix(1.0, ac, min(1.0, uFold * 1.2)) * (1.0 - 0.10 * k); s += e; }
+        float r = n2(vec2(q.x * 11.0 + uT * 0.22, uT * 0.10)), r2 = n2(vec2(q.x * 31.0 - uT * 0.35, uT * 0.2 + 7.0)); r = r * 0.65 + r2 * 0.35; r = smoothstep(0.22, 0.80, r); return vec2(s * mix(1.0, 0.12 + 2.1 * r * r, uRay), mix(0.5, r, uRay)); }
+      void main(){
+        vec3 d0 = normalize(vD); float sh = max(0.0015, abs(d0.y)); vec3 d = vec3(dot(d0, uRt), sh, dot(d0, uFw)); const float RE = 63.7; float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), top = uPick > 0.5 ? 2.9 : 1.6 + 2.2 * uTall; vec3 c = vec3(0.0);
+        for (int i = 0; i < NS; i++) {
+          float u = (float(i) + jit) / float(NS), z = 0.88 + (top - 0.88) * pow(u, 1.6), dz = (top - 0.88) * 1.6 * pow(u, 0.6) / float(NS), b = 2.0 * RE * z + z * z, sq = sqrt(RE * RE * sh * sh + b), t = b / (RE * sh + sq), dt = min(9.0, (RE + z) / sq) * dz;
+          vec2 p = d.xz * t - uB * (z - 1.05); if (dot(p, p) > 250.0) continue;
+          vec2 f = foot(p, length(d.xz * dt - uB * dz) * 0.62); if (f.x < 0.002) continue; float ta = uTall * (0.55 + 0.95 * f.y);
+          if (uPick > 0.5) { float band = f.x * smoothstep(1.25, 1.6, z) * exp(-pow((z - 1.85) / 0.17, 2.0)); c += vec3(0.62, 0.30, 0.95) * band * dt * 0.85; float pk = smoothstep(0.45, 0.9, n2(vec2(p.x * 17.0 + uT * 0.25, uT * 0.12))) * smoothstep(0.35, 0.6, n2(vec2(p.x * 0.7 - uT * 0.06, 4.0))), dd = abs(p.y - uDist + 0.10) / 0.05; c += uC1 * pk * exp(-dd) * smoothstep(0.96, 1.02, z) * (1.0 - smoothstep(1.15, 1.45, z)) * dt * 3.4; continue; }
+          float g = smoothstep(0.98, 1.08, z) * exp(-max(0.0, z - 1.08) / (0.26 * ta)), r = smoothstep(1.35, 2.2, z) * exp(-max(0.0, z - 2.2) / (0.75 * ta)) * 0.40, e = exp(-pow((z - 0.965) / 0.040, 2.0)) * 2.2, v = smoothstep(1.02, 1.9, z) * exp(-max(0.0, z - 1.7) / (0.70 * ta)) * 0.42;
+          c += f.x * dt * (uC1 * g * uK.x + uC2 * r * uK.y + uC3 * e * uK.z * smoothstep(0.15, 0.6, f.y) + uC4 * v * uK.w);
+        }
+        c *= exp(-0.055 / (sh + 0.035)); gl_FragColor = vec4(c, 1.0);
+      }` });
+  aur.sc = new THREE.Scene(); { const q = new THREE.Mesh(geo(), aur.mat); q.frustumCulled = false; aur.sc.add(q); }
+  aur.rt = new THREE.WebGLRenderTarget(64, 64, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false });
+  const pm = { transparent: true, depthWrite: false, depthTest: true, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
+  const U = aur.U = { uTx: { value: aur.rt.texture }, uPxl: { value: new THREE.Vector2(1, 1) }, uI: F(1), uLand: F(1), uDark: F(0), uHz: F(0), uS1: C(), uS2: C(), uAm: C(), uCam: V(), uT: F(0), uRt: aur.mat.uniforms.uRt, uFw: aur.mat.uniforms.uFw };
+  const TAP = `vec3 au(vec2 u){ vec3 c = vec3(0.0); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) c += texture2D(uTx, u + vec2(float(x), float(y)) * uPxl).rgb * (x == 0 ? 1.1 : 0.95) * (y == 0 ? 1.1 : 0.95); c /= 9.0; c *= uI; float m = max(c.r, max(c.g, c.b)); return mix(c, vec3(m), 0.35 * smoothstep(0.8, 3.0, m)) / (1.0 + 0.45 * m); }   // 明るい所は白っぽく、つぶれないように抑える`;
+  aur.sky = add(new THREE.ShaderMaterial(Object.assign({}, pm, { uniforms: U, vertexShader: AU_VS, fragmentShader: `varying vec3 vD; varying vec2 vU; uniform sampler2D uTx; uniform vec2 uPxl; uniform float uI, uLand, uDark, uHz, uT; uniform vec3 uS1, uS2, uAm, uCam; ${TAP}
+      void main(){ vec3 d = normalize(vD); float h = degrees(asin(clamp(d.y, -1.0, 1.0))), m = smoothstep(uHz - 0.2, uHz + (uLand < 0.5 ? 3.5 : 0.4), h); vec3 a = h > uHz - 0.3 ? au(vU) * m : vec3(0.0);
+        if (uLand < 0.5) { gl_FragColor = vec4(a + uS1 * uDark * 0.6, uDark); }
+        else { vec3 s = mix(uS2, uS1, 1.0 - exp(-max(0.0, h) / 12.0)) + uAm * 0.016 * exp(-max(0.0, h) / 8.0); gl_FragColor = vec4(s + a, 1.0); }
+        #include <colorspace_fragment>
+      }` })), -950);
+  // 2) 星の手前に来る景色（山・森・雪原・湖）
+  aur.land = add(new THREE.ShaderMaterial(Object.assign({}, pm, { uniforms: U, vertexShader: AU_VS, fragmentShader: `varying vec3 vD; varying vec2 vU; uniform sampler2D uTx; uniform vec2 uPxl; uniform float uI, uLand, uDark, uHz, uT; uniform vec3 uS1, uS2, uAm, uCam, uRt, uFw; ${AU_FN} ${TAP}
+      float mt(vec2 c){ return 0.5 + 15.0 * pow(fb(c * 3.4 + 5.0), 2.3) + 1.1 * (1.0 - abs(2.0 * n2(c * 19.0 + 3.0) - 1.0)) * fb(c * 9.0); }
+      float tree(float az, float h, float aa, float hs){ float k = 0.0; for (int i = 0; i < 3; i++) { float fi = float(i), x = az * 57.3 * 2.6 * (1.0 - fi * 0.24) + fi * 7.7, id = floor(x), ht = (0.55 + 1.15 * h2(vec2(id, fi + 2.0))) * hs * (1.0 + 0.45 * fi), fx = abs(fract(x) - 0.5) * 2.0; k = max(k, 1.0 - smoothstep(-aa * 2.0, aa * 2.0, h - ht * (1.0 - fx * 1.05) * (0.84 + 0.16 * sin(h * 34.0 / hs + fi)))); } return max(k, 1.0 - smoothstep(0.22 * hs, 0.30 * hs, h)); }
+      void main(){
+        vec3 d = normalize(vD); float h = degrees(asin(clamp(d.y, -1.0, 1.0))), az = atan(dot(d, uRt), dot(d, uFw)), px = max(1e-4, fwidth(h)), aa = px * 0.8; vec2 c = vec2(sin(az), cos(az)); if (h > 16.0) discard; vec3 col = vec3(0.0), base = mix(uS2, uS1, 0.5); float a = 0.0, lake = step(2.5, uLand), ah = abs(h), r1 = mt(c);
+        float rk = fb(vec2(az * 26.0 + ah * 0.5, ah * 0.9)), sc0 = smoothstep(0.42, 0.62, rk + 0.05 * (ah - 1.5)); vec3 mc = mix(base * 0.35 + uAm * 0.008, base * 0.75 + uAm * 0.050, sc0), tc = base * 0.10 + uAm * 0.006;
+        if (h > 0.0 || lake > 0.5) {
+          float hh = ah; if (h < 0.0) { float dep = max(0.02, -h); hh += (n2(vec2(az * 90.0, 60.0 / dep + uT * 0.5)) - 0.5) * min(0.5, dep * 0.10); }
+          float m = 1.0 - smoothstep(r1 - aa, r1 + aa, hh), k = uLand > 1.5 ? tree(az, hh, aa, lake > 0.5 ? 0.55 : 1.0) : 0.0; col = mix(mc, tc, k); a = max(m, k);
+          if (h < 0.0) {   // 湖: 上の空と山をさかさに映す
+            float dep = -h; vec2 g = uCam.xz + d.xz / max(0.0015, -d.y) * uCam.y; float rp = (n2(g * vec2(1.6, 5.0) + vec2(0.0, uT * 0.35)) - 0.5) * exp(-fwidth(g.y) * 0.6); vec3 w = vec3(0.0); for (int i = -2; i <= 2; i++) w += au(vU + vec2(rp * 0.006, (float(i) * 0.5 + rp * 1.4) * (0.004 + 0.0016 * min(9.0, dep)))); w *= 0.2;
+            vec3 sk = mix(uS2, uS1, 1.0 - exp(-dep / 12.0)) + w; col = mix(sk, col, a) * mix(0.80, 0.50, smoothstep(2.0, 30.0, dep)) + base * 0.03; a = 1.0; }
+        } else {   // 雪原: オーロラの色に染まる
+          float dep = max(0.02, -h) / 57.3; vec2 g = uCam.xz + d.xz / max(0.0015, -d.y) * uCam.y; float dt = exp(-fwidth(g.x + g.y) * 0.8), sn = mix(0.5, fb(g * 0.35), dt), n3 = mix(0.5, fb(g * 2.6), exp(-fwidth(g.x + g.y) * 3.0)); vec3 sw = (base * 1.0 + uAm * 0.060) * (0.45 + 0.85 * smoothstep(0.25, 0.70, sn)) * (0.88 + 0.24 * n3); col = mix(sw, base * 0.7 + uAm * 0.036, exp(-dep * 40.0)); a = 1.0; }
+        if (a < 0.003) discard; gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+        gl_FragColor *= a;
+      }` })), -930);
+  aur.sky.onBeforeRender = (r, sn, cam) => {
+    if (!cam.isPerspectiveCamera) return; const t = r.getRenderTarget(), H = t ? t.height : r.domElement.height, W = t ? t.width : r.domElement.width, ex = studio.exporting || capturing, mx = ex ? 820 : fx.auQ === 'hi' ? 520 : 330, k = Math.min(1, mx / Math.min(W, H)), w = Math.max(16, Math.round(W * k)), h = Math.max(16, Math.round(H * k)), ns = ex ? 84 : fx.auQ === 'hi' ? 60 : 40;
+    if (aur.rt.width !== w || aur.rt.height !== h) { aur.rt.setSize(w, h); } if (aur.mat.defines.NS !== ns) { aur.mat.defines.NS = ns; aur.mat.needsUpdate = true; } U.uPxl.value.set(1 / w, 1 / h);
+    const e = cam.matrixWorld.elements; U.uCam.value.set(e[12] / aur.size, Math.max(0.10, (e[13] - aur.gy) / aur.size), e[14] / aur.size);
+    const ac = r.autoClear, sa = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false; try { r.setRenderTarget(aur.rt); r.render(aur.sc, cam); } finally { r.setRenderTarget(t); r.autoClear = ac; r.shadowMap.autoUpdate = sa; }
+  };
+}
+const auTmp = new THREE.Color();
+function auColor(o) {   // モデルや雪を照らす、オーロラ全体の色
+  o.setRGB(0, 0, 0); if (fx.auPick) return o.set('#b98aff'); for (const [k, c, w] of [['auG', 'auC1', 1], ['auR', 'auC2', 0.5], ['auE', 'auC3', 0.22], ['auP', 'auC4', 0.4]]) { auTmp.set(fx[c]); o.r += auTmp.r * fx[k] * w; o.g += auTmp.g * fx[k] * w; o.b += auTmp.b * fx[k] * w; } const m = Math.max(o.r, o.g, o.b, 1e-3); return o.multiplyScalar(1 / m);
+}
+function auBeat() { const t = aur.t || 0; return fx.auPuls ? 0.7 + 0.3 * Math.sin(t * 0.8) : 0.86 + 0.09 * Math.sin(t * 0.37) + 0.05 * Math.sin(t * 0.93 + 1); }
+function auLight(camAz) {
+  if (!fx.auOn || !fx.auLit || lnFL() || (fx.iceOn && fx.iceLit)) return; const c = auColor(new THREE.Color()), L = Math.min(1.6, fx.auInt) * fx.auLitK * auBeat(), hx = '#' + c.clone().lerp(new THREE.Color(1, 1, 1), 0.12).getHexString();
+  fx.stKeyAz = cwWrap(fx.auAz - camAz * 180 / Math.PI); fx.stKeyEl = 42; fx.stKey = 1.15 * L; fx.stKeyC = hx; fx.stRim = 0.75 * L; fx.stRimC = hx; fx.stFill = 0.30; fx.stFillC = '#' + c.clone().lerp(new THREE.Color(0x5f7fc0), 0.55).getHexString(); fx.stEnv = 0.16;
+}
+function auKeep(on) { if (on) { if (!fx.auSav) { fx.auSav = {}; for (const k of ICE_SAVK) fx.auSav[k] = fx[k]; } } else if (fx.auSav) { Object.assign(fx, fx.auSav); fx.auSav = null; } }
+function auSet(on, scene) {
+  if (scene) { fx.auScene = scene; Object.assign(fx, AU_DEF, AU_SC[scene].v); }
+  if (on && !studio.on) setStudio(true); if (on && !fx.auOn && fx.iceOn && fx.iceLand !== 'keep') iceSet(false);
+  fx.auOn = on; if (on && bgIsPhoto() && !fx.auCG) fx.auLand = 'keep'; else if (on && fx.auLand === 'keep' && !bgIsPhoto()) fx.auLand = 'lake';
+  auKeep(on && fx.auLit); saveFX(); refreshFXPanel(); updateFxButtons(true); if (typeof stuSyncSliders === 'function') stuSyncSliders();
+}
+function auFront() { fx.auAz = Math.round(iceLookAz() * 10) / 10; saveFX(); auUI(); }
+function auUI() {
+  const b = $('auBox'); if (!b) return; b.hidden = !fx.auOn; $('auOn').checked = fx.auOn; for (const k of ['auLit', 'auStars', 'auLines']) $(k).checked = fx[k]; document.querySelectorAll('#auScChips .chip').forEach(x => x.classList.toggle('on', fx.auOn && x.dataset.k === fx.auScene)); $('auScInfo').textContent = (AU_SC[fx.auScene] || AU_SC.curtain).why; $('auKeepBox').hidden = fx.auLand !== 'keep';
+  const a = $('auRel'); if (document.activeElement !== a) { const v = cwWrap(fx.auAz - iceLookAz()); a.value = v; $('oAuRel').textContent = Math.abs(v) < 0.5 ? '正面' : (v > 0 ? '左 ' : '右 ') + Math.abs(v).toFixed(0) + '°'; }
+}
+function updateAurora() {
+  const on = fx.auOn && studio.on; if (!on) { if (aur.sky && aur.on) { aur.sky.visible = aur.land.visible = false; if (ln.st && !lnFL()) ln.st.visible = ln.sl.visible = false; aur.on = false; } return; }
+  if (!aur.sky) auInit(); aur.on = true; const now = performance.now() / 1000; if (aur.last == null || Math.abs(now - aur.last) > 1.5) aur.last = now; aur.t = (aur.t ?? 40) + Math.max(0, now - aur.last) * fx.auSpd; aur.last = now;   // 速さを変えても形が飛ばないように、進んだ分だけ足す
+  const FL = lnFL(), W = FL && FL.ln, u = aur.mat.uniforms, U = aur.U, D = Math.PI / 180, az = W ? Math.atan2(-W.F.x, -W.F.z) : fx.auAz * D, f = u.uFw.value.set(Math.sin(az), 0, Math.cos(az)), R = u.uRt.value.set(-f.z, 0, f.x), over = W ? fx.lnLand !== 'keep' ? 2 : 0 : 0;
+  u.uT.value = aur.t; u.uN.value = fx.auN; u.uW.value = fx.auW; u.uGap.value = fx.auGap; u.uDist.value = fx.auDist; u.uFold.value = fx.auFold; u.uRay.value = fx.auRay; u.uTall.value = fx.auTall; u.uK.value.set(fx.auG, fx.auR, fx.auE, fx.auP); u.uB.value.set(0, 1 / Math.tan(Math.min(89.9, fx.auB) * D)); u.uPuls.value = fx.auPuls; u.uPick.value = fx.auPick;
+  for (const i of [1, 2, 3, 4]) u['uC' + i].value.set(fx['auC' + i]);
+  const keep = fx.auLand === 'keep' || !!W, thin = 0.05 / Math.max(0.03, fx.auW) * 0.35 + 0.65; U.uI.value = 3.1 * fx.auInt * Math.pow(thin, 0.7) * (0.93 + 0.07 * Math.sin(aur.t * 0.6)); U.uT.value = aur.t; U.uLand.value = keep ? 0 : { snow: 1, trees: 2, lake: 3, sky: 4 }[fx.auLand] ?? 3; U.uDark.value = W ? 0 : fx.auLand === 'keep' ? fx.auDark : 0; U.uHz.value = W ? 1 : fx.auLand === 'keep' ? fx.auHz : -0.3; U.uS1.value.set(fx.auS1); U.uS2.value.set(fx.auS2); auColor(U.uAm.value).multiplyScalar(fx.auInt * auBeat());
+  const F2 = walk.flight, P = F2 && WK_PRE[F2.id], air = F2 && !(P && (P.stay || P.ground)); aur.size = F2 ? Math.max(F2.L, F2.R) : 2 * (studio.R || 1); aur.gy = (air ? F2.kp.y - 5 * aur.size : ice.floor) - 0.001 * aur.size;
+  aur.sky.renderOrder = W ? -890 : -950; aur.sky.visible = true; aur.land.visible = !keep && fx.auLand !== 'sky';
+  if (W) return;   // 打ち上げの星は、打ち上げの側で描く
+  const st = fx.auStars && fx.auLand !== 'keep'; if (st && !ln.st) lnStarInit((M, ro) => { M.userData.stAdd = true; M.frustumCulled = false; M.renderOrder = ro; M.raycast = () => {}; M.castShadow = M.receiveShadow = false; M.visible = false; scene.add(M); });
+  if (!ln.st) return; ln.st.visible = st; ln.sl.visible = st && fx.auLines; if (!st) return; ln.st.renderOrder = -940; ln.sl.renderOrder = -939;
+  const S = ln.st.material.uniforms, key = ['au', fx.auSite, fx.auHour, new Date().getDate(), fx.auAz].join(); if (key !== ln.stK) {   // オーロラの正面＝北
+    ln.stK = key; const A = AU_SITE[fx.auSite] || AU_SITE.yk, n = new Date(), jd = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5 + 2440587.5 + (fx.auHour - A[3]) / 24; S.uM.value.setFromMatrix4(_lnM4.makeBasis(R.clone(), f.clone(), new THREE.Vector3(0, 1, 0)).multiply(lnEquMat(jd, A[1], A[2])));
+    lnPlanets(jd).forEach((p, i) => ln.put(ln.nS + i, p.v.x, p.v.y, p.v.z, p.m, p.bv)); ln.st.geometry.attributes.position.needsUpdate = ln.st.geometry.attributes.aC.needsUpdate = true; }
+  S.uCl.value = 0; S.uAlt.value = 0.15; S.uBr.value = 0.9; S.uT.value = now % 1000; ln.st.onBeforeRender = (r, sn, cam) => { const t = r.getRenderTarget(), H = t ? t.height : r.domElement.height; S.uPx.value = Math.max(0.85, H / 1080); S.uBr.value = 0.9 * lnStarK(H, cam); }; ln.st.geometry.setDrawRange(0, camera.projectionMatrix.elements[5] > 5 ? ln.nA : ln.nS + 5);
+  if ((aur.uiN = (aur.uiN || 0) + 1) % 20 === 0) { const a = $('auRel'); if (a && a.offsetParent) auUI(); }
 }
 
 // ---------- 🚀 ロケット打ち上げ ----------
@@ -20665,7 +20837,7 @@ function lnInit() {
         #include <colorspace_fragment>
       }` }), 3000);
   ln.light = new THREE.PointLight(0xff8a3a, 0, 0, 2); scene.add(ln.light); lnPadMake();
-  lnStarInit((M, ro) => { M.userData.stAdd = true; M.frustumCulled = false; M.renderOrder = ro; M.raycast = () => {}; M.castShadow = M.receiveShadow = false; M.visible = false; scene.add(M); });
+  if (!ln.st) lnStarInit((M, ro) => { M.userData.stAdd = true; M.frustumCulled = false; M.renderOrder = ro; M.raycast = () => {}; M.castShadow = M.receiveShadow = false; M.visible = false; scene.add(M); });
 }
 // 発射台と塔（どのロケットにも合うように、全長を1とした寸法で作る）
 // ---- 本物の星空: 実在の恒星（7.5等まで・J2000）を、発射場の緯度・経度と日時から計算した方角に置く ----
@@ -20678,8 +20850,8 @@ function lnJD() {   // 発射場の地方標準時 → ユリウス日。時刻�
   return Date.UTC(n.getFullYear(), S[0], S[1]) / 864e5 + 2440587.5 + (fx.lnHour - z) / 24;
 }
 // J2000の赤道座標 → 発射場の［東・北・上］。歳差（IAU1976）を入れる
-function lnEquMat(jd) {
-  const D = Math.PI / 180, T = (jd - 2451545) / 36525, as = D / 3600, ze = (2306.2181 * T + 0.30188 * T * T) * as, zz = (2306.2181 * T + 1.09468 * T * T) * as, th = (2004.3109 * T - 0.42665 * T * T) * as, [, la, lo] = LN_SITE[fx.lnSite] || LN_SITE.ksc;
+function lnEquMat(jd, la = (LN_SITE[fx.lnSite] || LN_SITE.ksc)[1], lo = (LN_SITE[fx.lnSite] || LN_SITE.ksc)[2]) {
+  const D = Math.PI / 180, T = (jd - 2451545) / 36525, as = D / 3600, ze = (2306.2181 * T + 0.30188 * T * T) * as, zz = (2306.2181 * T + 1.09468 * T * T) * as, th = (2004.3109 * T - 0.42665 * T * T) * as;
   const Rz = a => new THREE.Matrix4().makeRotationZ(a), prec = Rz(zz).multiply(new THREE.Matrix4().makeRotationY(th).transpose()).multiply(Rz(ze));   // Rz(-z)·Ry(θ)·Rz(-ζ) を、回す向きを逆にして書いたもの
   const lst = (280.46061837 + 360.98564736629 * (jd - 2451545) + lo) * D, c = Math.cos(lst), s = Math.sin(lst), sf = Math.sin(la * D), cf = Math.cos(la * D);
   return new THREE.Matrix4().set(-s, c, 0, 0, -sf * c, -sf * s, cf, 0, cf * c, cf * s, sf, 0, 0, 0, 0, 1).multiply(prec);
@@ -20733,6 +20905,8 @@ function lnStarInit(add) {
       }` })); add(ln.sl, -898);
 }
 const _lnM3 = new THREE.Matrix3(), _lnM4 = new THREE.Matrix4();
+// 小さい画面では、星が詰まって粉のように見えるので、細かい星から順に暗くする（1080pの書き出しでは変わらない）
+function lnStarK(H, cam) { return Math.pow(Math.min(1, H * cam.projectionMatrix.elements[5] / 1500), 1.6); }
 function lnStars(W, u, now, vis) {
   const on = vis && fx.lnTod === 'night' && fx.lnLand !== 'keep', S = ln.st.material.uniforms; ln.st.visible = on; ln.sl.visible = on && fx.lnLines; u.uMW.value = on ? fx.lnMilky * fx.lnStar : 0; if (!on) return;
   const key = [fx.lnSite, fx.lnSeas, fx.lnHour, new Date().getDate(), W.R.x.toFixed(5), W.R.z.toFixed(5)].join(); if (key !== ln.stK) {
@@ -20740,7 +20914,8 @@ function lnStars(W, u, now, vis) {
     lnPlanets(jd).forEach((p, i) => ln.put(ln.nS + i, p.v.x, p.v.y, p.v.z, p.m, p.bv)); ln.st.geometry.attributes.position.needsUpdate = ln.st.geometry.attributes.aC.needsUpdate = true;
   }
   S.uCl.value = u.uClo.value; S.uAlt.value = u.uAlt.value; S.uBr.value = fx.lnStar * fx.lnStar * (1 + 0.8 * u.uAlt.value); S.uT.value = now;
-  ln.st.onBeforeRender = (r, sn, cam) => { const t = r.getRenderTarget(); S.uPx.value = Math.max(0.85, (t ? t.height : r.domElement.height) / 1080); S.uCam.value.copy(u.uCam.value); };
+  const br0 = S.uBr.value; ln.st.onBeforeRender = (r, sn, cam) => { const t = r.getRenderTarget(), H = t ? t.height : r.domElement.height; S.uPx.value = Math.max(0.85, H / 1080); S.uBr.value = br0 * lnStarK(H, cam); S.uCam.value.copy(u.uCam.value); };
+  ln.st.renderOrder = -899; ln.sl.renderOrder = -898;
   const zm = camera.projectionMatrix.elements[5]; ln.st.geometry.setDrawRange(0, zm > 5 ? ln.nA : ln.nS + 5); u.uMW.value *= THREE.MathUtils.clamp(3.2 / zm, 0.05, 1);   // 望遠では天の川の面のかすみは写らず、1つ1つの星に分かれる
 }
 function lnPadMake() {
@@ -22064,7 +22239,7 @@ function updateFXInner(dt) {
   updateWater(Math.min(dt, 0.1));
   updateWater2(Math.min(dt, 0.1));
   updateWalk(Math.min(dt, 0.1));
-  updateWkTrails(dt); updateSmoke(dt); updateCone(dt); updateVapor(dt); updateIce(); updateLaunch();
+  updateWkTrails(dt); updateSmoke(dt); updateCone(dt); updateVapor(dt); updateIce(); updateLaunch(); updateAurora();
   updateKi(Math.min(dt, 0.1));
   updateAnime(Math.min(dt, 0.1));
   applyViewOffset(Math.min(dt, 0.1));
@@ -22684,6 +22859,18 @@ function initFXPanel() {
     $('iceRel').addEventListener('input', e => { fx.iceAz = cwWrap(iceLookAz() + +e.target.value - ice.da); $('oIceRel').textContent = Math.abs(e.target.value) < 0.5 ? '正面' : (e.target.value > 0 ? '左 ' : '右 ') + Math.abs(e.target.value).toFixed(0) + '°'; saveFX(); });
     $('iceFront').addEventListener('click', () => { iceFront(); toast('今のカメラの正面に柱を立てました', 1500); });
     fxRefreshers.push(iceUI); iceUI();
+  }
+  {   // 🌌 オーロラ
+    const box = $('auScChips'), pct = v => Math.round(v * 100) + '%', x1 = v => (+v).toFixed(1) + '×', no = () => {}; for (const [k, P] of Object.entries(AU_SC)) { const b = document.createElement('button'); b.className = 'chip'; b.dataset.k = k; b.textContent = P.name; b.addEventListener('click', () => { const f = !fx.auOn; auSet(true, k); if (f) auFront(); }); box.appendChild(b); }
+    $('auOn').addEventListener('change', e => { const f = e.target.checked; auSet(f, null); if (f) auFront(); });
+    chipRow2('auLandChips', { lake: '湖に映る', snow: '雪原と山', trees: '針葉樹の森', sky: '空だけ', keep: '🖼 読み込んだ写真・動画' }, 'auLand'); $('auLandChips').addEventListener('click', () => setTimeout(() => { fx.auCG = fx.auLand !== 'keep' && bgIsPhoto(); saveFX(); auUI(); if (fx.auLand === 'keep' && !bgIsPhoto()) toast('背景の写真・動画がまだありません。下の「📁 背景の写真・動画を読み込む」から選んでください', 3200); }, 0));
+    chipRow2('auSiteChips', Object.fromEntries(Object.entries(AU_SITE).map(([k, v]) => [k, v[0]])), 'auSite'); chipRow2('auQChips', { std: '標準', hi: '細かい（重い）' }, 'auQ'); $('auBgLoad').addEventListener('click', () => $('stHdrBtn').click()); $('auFront').addEventListener('click', () => { auFront(); toast('今のカメラの正面に出しました', 1500); });
+    $('auCam').addEventListener('click', () => { fx.stFocal = 20; fx.stEl = 3; fx.stDist = 0.7; fx.stTilt = 9; fx.stPan = 0; fx.stLift = 0; fx.stKeepSize = false; saveFX(); refreshFXPanel(); stuSyncSliders(); setTimeout(auFront, 300); toast('広角で見上げる構図にしました', 1600); });
+    for (const [id, f] of [['auDark', pct], ['auHz', v => (+v).toFixed(1) + '°'], ['auInt', pct], ['auSpd', x1], ['auN', v => v + '枚'], ['auDist', v => Math.round(v * 100) + 'km'], ['auGap', v => Math.round(v * 100) + 'km'], ['auW', v => Math.round(v * 100) + 'km'], ['auFold', pct], ['auRay', pct], ['auTall', pct], ['auB', v => v + '°'], ['auG', pct], ['auR', pct], ['auE', pct], ['auP', pct], ['auLitK', pct], ['auHour', v => { const h = Math.floor(v), m = Math.round((v - h) * 60); return (h >= 24 ? '翌' + (h - 24) : h) + ':' + String(m).padStart(2, '0'); }]]) bind(id, id, f, no);
+    for (const k of ['auC1', 'auC2', 'auC3', 'auC4', 'auS1', 'auS2']) { $(k).value = fx[k]; fxRefreshers.push(() => { $(k).value = fx[k]; }); $(k).addEventListener('input', e => { fx[k] = e.target.value; saveFX(); }); }
+    for (const k of ['auStars', 'auLines']) $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); }); $('auLit').addEventListener('change', e => { fx.auLit = e.target.checked; auKeep(fx.auOn && fx.auLit); saveFX(); refreshFXPanel(); });
+    $('auRel').addEventListener('input', e => { fx.auAz = cwWrap(iceLookAz() + +e.target.value); $('oAuRel').textContent = Math.abs(e.target.value) < 0.5 ? '正面' : (e.target.value > 0 ? '左 ' : '右 ') + Math.abs(e.target.value).toFixed(0) + '°'; saveFX(); });
+    fxRefreshers.push(auUI); auUI();
   }
   {
     const pct = v => Math.round(v * 100) + '%', no = () => {}, sec = v => v + '秒', re = () => lnReapply();
