@@ -108,6 +108,8 @@
   .row button{height:44px;padding:0 20px;border-radius:22px;border:none;font-size:15px}
   #saveBtn{background:#2f7cf6;color:#fff}
   #closeBtn{background:#444;color:#fff}
+  #modal .row:not(#upRow){flex-wrap:nowrap;gap:8px}
+  #modal .row:not(#upRow) button{white-space:nowrap;padding-left:clamp(8px,3vw,22px);padding-right:clamp(8px,3vw,22px);font-size:clamp(13px,3.9vw,17px)}
   #start .startNote{font-size:12px;opacity:.72;margin-top:-4px}
   #start .startLead{max-width:340px;text-align:left;word-break:auto-phrase}
   #editBtn{background:#7a4cf0;color:#fff}
@@ -151,6 +153,9 @@
   #lightPanel[hidden]{display:none}
   .clearP{text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.8)}
   .clearP .grip{background:rgba(15,18,24,.88)}
+  /* 明るい色の上の濃い文字には影を付けない（にじんで見えるため） */
+  #fxPanel .fxSec:not(.closed) > h4,.clearP .chip.on,.clearP .fxTabs .on,.clearP button.on{text-shadow:none}
+  #fxPanel .fxSec > h4,#fxPanel .fxCat{text-shadow:none;-webkit-font-smoothing:antialiased;letter-spacing:.02em}
   .pctl{display:flex;gap:6px;margin-top:5px}
   .pctl button{height:24px;padding:0 9px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:11px}
   .pctl button.on{background:rgba(106,162,255,.45);border-color:#6aa2ff}
@@ -269,7 +274,7 @@
   #fxPanel .fxSec > h4{color:var(--cc,#ffcc33);font-size:14px;justify-content:flex-start;text-align:left}
   #fxPanel .fxSec > h4::after{margin-left:auto;padding-left:8px}
   #fxPanel .fxSec:not(.closed){border-color:var(--cc,#ffcc33);background:rgba(255,255,255,.03);padding-bottom:10px}
-  #fxPanel .fxSec:not(.closed) > h4{position:sticky;top:var(--gh,0px);z-index:2;margin:-2px -10px 6px -9px;padding:9px 10px;background:var(--cc,#ffcc33);color:#11151d;font-size:15px;font-weight:700;border-radius:7px 10px 0 0}
+  #fxPanel .fxSec:not(.closed) > h4{position:sticky;top:var(--gh,0px);z-index:2;margin:-2px -10px 6px -9px;padding:9px 10px;background:var(--cc,#ffcc33);color:#11151d;font-size:15.5px;font-weight:600;border-radius:7px 10px 0 0}
   #fxPanel .fxSec:not(.closed) > h4::after{color:#11151d}
   #fxPanel .fxTgt{font-size:11.5px;color:#dbe4f0;margin:0 0 6px}
   #fxPanel .fxTgt b{display:inline-block;margin-right:7px;padding:1px 7px;border-radius:7px;font-weight:600;color:var(--cc);border:1px solid var(--cc)}
@@ -1952,7 +1957,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-25 c</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-25 d</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -1973,7 +1978,7 @@
       <button id="editBtn">✂️ 仕上げ</button>
       <button id="pcSaveBtn" hidden>💾 パソコンに保存</button>
       <button id="saveBtn">保存・共有</button>
-      <button id="closeBtn">閉じる</button>
+      <button id="closeBtn">↩ 作業に戻る</button>
     </div>
     <div class="row" id="upRow" hidden><span>AIで拡大</span><button id="upBtn2">🔍 2倍</button><button id="upBtn4">🔍 4倍</button><span id="upKindLbl"></span></div>
     <div id="upMsg" hidden style="flex:none;max-width:94%;font-size:12px;line-height:1.5;color:#ffb4a8;background:#2a1412;border-radius:8px;padding:6px 10px;white-space:pre-wrap;word-break:break-all;user-select:text;-webkit-user-select:text"></div>
@@ -13174,6 +13179,7 @@ async function stuExportVideo() {
   const MODE_NAME = { anim: ab ? `▶ アニメーションのみ（${(+fx.stAnimLoops || 1)}回・カメラ固定）` : `▶ カメラを固定して${fx.stSec}秒（アニメーションの入ったモデルがないため）`, turn: '🔄 ターンテーブル（カメラが回る）', walk: '🛤 ウォークスルー', take: '🎬 記録した動きを再現', ps: '🌀 空間シーン風' };
   toast(`${MODE_NAME[mode] || mode} で書き出します`, 2500);
   if (take.rec) takeStop();
+  workSnap(true);
   const [W, H] = stuVidSize(), fps = +fx.stFps || 30;
   const N = Math.max(2, Math.round((mode === 'walk' ? wkDur() + 1.5 : mode === 'take' ? take.dur / 1000 + 0.5 : mode === 'anim' && ab ? ab.dur * (+fx.stAnimLoops || 1) : fx.stSec) * fps));
   // くり返し: 1コマの時間を「アニメの長さ×回数÷コマ数」にぴったり合わせる（最後のコマの次が最初のコマになる）
@@ -13293,7 +13299,7 @@ async function stuExportVideo() {
     if (stuClock !== null) stuTimeEnd(); studio.turn = turn0; psc.exp = null; stuRestoreSize(); procShow('');
     if (sfxMaster && mute !== null) sfxMaster.gain.value = mute;
     toast('動画を書き出せませんでした: ' + (e.message || e), 4000);
-  } finally { sndCap.on = false; sndCap.ev = []; if (animFroze) studio.frame = null; stuVidExportEnd(); studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true);  updateFxButtons(true); }
+  } finally { sndCap.on = false; sndCap.ev = []; if (animFroze) studio.frame = null; stuVidExportEnd(); studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true);  updateFxButtons(true); if ($('modal').hidden) workBack(); }   // やめた時・失敗した時は、すぐ元の作業画面へ
 }
 
 // ================= 🌌 星空・月・太陽を本当の方角に重ねる =================
@@ -24227,6 +24233,7 @@ async function prepRecAudio() {
 let lastRec = null;   // 直前の録画の様子（失敗した時の原因調べ用）
 function startRec(opts = {}) {
   if (recFinishing) return toast('前の動画を仕上げ中です…', 1500);
+  if (!opts.tries) workSnap(false);
   if (!opts.std && fx.recMode && fx.recMode !== 'std') return startHQRec(opts);
   if (!window.MediaRecorder) return toast('この端末は録画に対応していません');
   const fps = opts.fps || 30;
@@ -24999,6 +25006,23 @@ function stamp() {
 function clearResults() { const um = document.getElementById('upMsg'); if (um) um.hidden = true; resultURLs.forEach(u => URL.revokeObjectURL(u)); resultURLs = []; resultFiles = []; $('resGrid').innerHTML = ''; }
 
 let fixTok = 0;
+// ---- 録画・書き出しの前の作業画面を覚えておき、結果の画面を閉じた時に戻す ----
+// 道を進んだモデル（終点に行ったまま）・開いていたパネルとその位置・画面の構図を戻す。all=true は、時間を止めて描く書き出し（全部のモデルの場所も戻す）
+let workS = null;
+function workSnap(all) {
+  const pose = m => ({ m, p: m.pivot.position.clone(), q: m.pivot.quaternion.clone(), s: m.pivot.scale.clone(), v: m.pivot.visible }), W = walk.m && models.includes(walk.m) && walk.curve;
+  workS = { pan: [panelOpen, fxOpen, sceneOpen, videoOpen], top: ['lightPanel', 'fxPanel', 'scenePanel', 'videoPanel'].map(id => $(id).scrollTop), sel, frame: studio.frame, walk: W ? { m: walk.m, c: walk.curve, u: walk.u, paused: walk.paused, run: walk.run } : null, pose: (all ? models : W ? [walk.m, ...(walk.flight && walk.flight.duo && models.includes(walk.flight.duo.m) ? [walk.flight.duo.m] : [])] : []).map(pose), studio: studio.on };
+}
+function workBack() {
+  const S = workS; workS = null; if (!S) return;
+  try {
+    const w = S.walk; if (w && walk.m === w.m && walk.curve === w.c && models.includes(w.m)) { if (walk.run) wkStop(); if (w.run || !(w.paused && w.u > 0.001 && w.u < 0.999)) { wkRewind(); if (typeof smClear === 'function') smClear(); } else { walk.dir = 1; walk.u = w.u; walk.paused = true; wkPlace(wkEase(w.u), 1); } S.pose = S.pose.filter(o => o.m !== w.m && !(walk.flight && walk.flight.duo && walk.flight.duo.m === o.m)); w.m.pivot.visible = true; }
+    for (const o of S.pose) if (models.includes(o.m)) { o.m.pivot.position.copy(o.p); o.m.pivot.quaternion.copy(o.q); o.m.pivot.scale.copy(o.s); o.m.pivot.visible = o.v; }
+    if (S.studio === studio.on) studio.frame = S.frame;
+    if (S.sel && models.includes(S.sel) && sel !== S.sel) selectModel(S.sel);
+  } catch (e) { console.warn('workBack', e); }
+  [panelOpen, fxOpen, sceneOpen, videoOpen] = S.pan; syncPanels(); ['lightPanel', 'fxPanel', 'scenePanel', 'videoPanel'].forEach((id, i) => { if (S.pan[i]) $(id).scrollTop = S.top[i]; }); updateFxButtons(true);
+}
 // 確認の画面: 音ありで再生する。自動で音を出せない端末では、止めておいて ▶ で音ありで再生できるようにする
 function resPlay(v) { v.muted = false; v.volume = 1; v.play().catch(() => {}); }
 function showResult(blob, type) {
@@ -25117,6 +25141,7 @@ $('closeBtn').addEventListener('click', () => {
   const v = $('resVideo');
   v.pause(); v.removeAttribute('src'); v.load();   // 結果動画を解放
   clearResults();
+  workBack();
   resumeCamera();
 });
 
