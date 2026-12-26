@@ -2076,7 +2076,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-26 g</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-26 h</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -2404,7 +2404,7 @@ function clampPanels() {
     const P = $(id);
     if (!P || P.hidden || !P._place || !P.style.top || (P._touch && performance.now() - P._touch < 1200)) continue;   // 指で触っている間は置き直さない
     const r = P.getBoundingClientRect(), { minTop, maxBottom } = panelBounds();
-    if (r.top < minTop - 1 || r.bottom > maxBottom + 1 || (P._natural && r.height > P._natural() + 1)) { P._place(r.top, r.height); syncPanels(); }
+    if (r.top < minTop - 1 || r.bottom > maxBottom + 1 || (!P._free() && r.height > P._natural() + 1)) { P._place(r.top, r.height); syncPanels(); }
   }
 }
 setInterval(clampPanels, 800);
@@ -22872,7 +22872,7 @@ function makeResizable(panel) {
   const key = 'arcam_pbox2_' + panel.id;
   const grip = document.createElement('div');
   grip.className = 'grip';
-  grip.innerHTML = '<span>つまみを上下にドラッグで移動・大きさ変更、タップで縮小</span>' +
+  grip.innerHTML = '<span>つまみを上下にドラッグで大きさ変更、タップで縮小</span>' +
     '<div class="pctl"><button data-a="alpha">◐ 濃さ</button></div>';
   const body = document.createElement('div'), inner = document.createElement('div'); body.className = 'pbd'; inner.className = 'pin'; while (panel.firstChild) inner.appendChild(panel.firstChild); body.appendChild(inner); panel.append(grip, body); panel.classList.add('pbx'); panel._in = inner;
   Object.defineProperty(panel, 'scrollTop', { configurable: true, get: () => body.scrollTop, set: v => { body.scrollTop = v; } });   // これまでどおり panel.scrollTop で中身の位置を読み書きできる
@@ -22887,7 +22887,7 @@ function makeResizable(panel) {
   });
   const grip2 = document.createElement('div');
   grip2.className = 'grip2';
-  grip2.innerHTML = '<span>ここを上下にドラッグで移動・大きさ変更、タップで縮小</span>';
+  grip2.innerHTML = '<span>ここを上下にドラッグで大きさ変更、タップで縮小</span>';
   panel.appendChild(grip2);
   const MIN = 70;
   // 上の端と高さを決めて置く（画面からはみ出さないように）
@@ -22899,17 +22899,17 @@ function makeResizable(panel) {
     return Math.ceil(e.offsetTop + e.offsetHeight + (parseFloat(getComputedStyle(e).marginBottom) || 0) + 6 + grip.offsetHeight + grip2.offsetHeight + panel.offsetHeight - panel.clientHeight);
   };
   panel._natural = natural;
+  let saved = null, collapsed = false, free = false; panel._free = () => free;
   const place = (top, h) => {
     const { minTop, maxBottom } = panelBounds();
-    h = Math.max(MIN, Math.min(h, maxBottom - minTop, natural()));
+    h = Math.max(MIN, Math.min(h, maxBottom - minTop, free ? 1e9 : natural()));   // free=自分でつまみを動かした後。中身の量に関係なく、決めた大きさを保つ
     top = Math.max(minTop, Math.min(top, maxBottom - h));
     panel.style.top = Math.round(top) + 'px'; panel.style.bottom = 'auto'; panel.style.height = Math.round(h) + 'px';
   };
   panel._place = place;
-  let saved = null, collapsed = false;
-  try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+  try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {} free = !!(saved && saved.f);
   panel._restore = roomy => {   // roomy: 開いた時・見出しを開け閉めした時。中身が見えるだけの高さ（画面の半分まで）は必ず確保する
-    if (saved && saved.t != null) { if (roomy) collapsed = false; place(saved.t * window.innerHeight, Math.max(saved.h, roomy ? 0.5 : 0.3) * window.innerHeight); return; }
+    if (saved && saved.t != null) { if (roomy) collapsed = false; place(saved.t * window.innerHeight, free ? Math.max(saved.h * window.innerHeight, minH()) : Math.max(saved.h, roomy ? 0.5 : 0.3) * window.innerHeight); return; }
     // 初めて開く時（光と影・効果）: 上のボタン列のすぐ下から、下のカメラ操作（ズーム・レンズ）のすぐ上まで
     if (panel.id === 'lightPanel' || panel.id === 'fxPanel') {
       const { minTop, maxBottom } = panelBounds();
@@ -22920,13 +22920,12 @@ function makeResizable(panel) {
   };
   const save = () => {
     const r = panel.getBoundingClientRect();
-    const h0 = (collapsed || r.height >= natural() - 3) && saved && saved.h ? Math.max(saved.h, r.height / window.innerHeight) : r.height / window.innerHeight;   // 中身が少なくて縮んでいるだけの時は、前に決めた高さを忘れない
-    saved = { t: r.top / window.innerHeight, h: h0 };
+    saved = { t: r.top / window.innerHeight, h: collapsed ? (lastBig || window.innerHeight * 0.5) / window.innerHeight : r.height / window.innerHeight, f: free ? 1 : 0 };   // 畳んだ高さは覚えない
     try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {}
   };
   let start = null, lastBig = null; collapsed = false;
-  // 中身が全部見えている時・小さく畳んでいる時は、どちらのつまみでも、上下どちらへもパネルごと動かす（つぶれて操作できなくなるのを防ぐ）
-  const isWhole = h => collapsed || h < 110 || h >= natural() - 3, minH = () => Math.min(natural(), grip.offsetHeight + grip2.offsetHeight + 50);
+  // 小さく畳んでいる時は、パネルごと動かす
+  const isWhole = h => collapsed || h < 110, minH = () => grip.offsetHeight + grip2.offsetHeight + 50;
   const slide = (top, h) => { const { minTop, maxBottom } = panelBounds(); place(Math.max(minTop, Math.min(top, maxBottom - h)), h); };
   const onDown = (which, el, e) => {
     el.setPointerCapture(e.pointerId);
@@ -22940,10 +22939,10 @@ function makeResizable(panel) {
     if (!start) return;
     const dy = e.clientY - start.y;
     if (Math.abs(dy) > 4) start.moved = true;
-    if (!start.moved) return;
+    if (!start.moved) return; if (!start.whole) free = true;
     if (start.whole) slide(start.top + dy, start.h);
-    else {   // 大きさを変える。中身を全部出し切った後・これ以上縮まない後は、パネルごと動く
-      const { minTop, maxBottom } = panelBounds(), full = Math.min(natural(), maxBottom - minTop), lo = Math.min(minH(), full), sg = start.which === 'top' ? -1 : 1, want = start.h + sg * dy, h = Math.max(lo, Math.min(want, full)), over = sg * (want - h);
+    else {   // 大きさを自由に変える。これ以上縮まない後は、パネルごと動く
+      const { minTop, maxBottom } = panelBounds(), full = start.which === 'top' ? Math.max(MIN, start.top + start.h - minTop) : Math.max(MIN, maxBottom - start.top), lo = Math.min(minH(), full), sg = start.which === 'top' ? -1 : 1, want = start.h + sg * dy, h = Math.max(lo, Math.min(want, full)), over = sg * (want - h);
       slide((start.which === 'top' ? start.top + start.h - h : start.top) + over, h);
     }
     syncPanels();
