@@ -2068,7 +2068,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-26 e</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-26 f</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -22873,7 +22873,7 @@ function makeResizable(panel) {
   // 高さを auto に切り替えて測ると、iPhone では指で動かしている最中のスクロールが打ち切られる。並んでいる中身の下の端から計算する
   const natural = () => {
     let e = grip2.previousElementSibling; while (e && !e.offsetHeight) e = e.previousElementSibling; if (!e) return 1e9;
-    return e.offsetTop + e.offsetHeight + Math.max(parseFloat(getComputedStyle(e).marginBottom) || 0, 6) + grip2.offsetHeight + (panel.offsetHeight - panel.clientHeight) / 2;
+    return e.offsetTop + e.offsetHeight + Math.max(parseFloat(getComputedStyle(e).marginBottom) || 0, 6) + grip2.offsetHeight + (panel.offsetHeight - panel.clientHeight) / 2 + 1;
   };
   panel._natural = natural;
   const place = (top, h) => {
@@ -22886,7 +22886,7 @@ function makeResizable(panel) {
   let saved = null, collapsed = false;
   try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
   panel._restore = roomy => {   // roomy: 開いた時・見出しを開け閉めした時。中身が見えるだけの高さ（画面の半分まで）は必ず確保する
-    if (saved && saved.t != null) { if (roomy) collapsed = false; place(saved.t * window.innerHeight, Math.max(saved.h, roomy ? 0.5 : 0) * window.innerHeight); return; }
+    if (saved && saved.t != null) { if (roomy) collapsed = false; place(saved.t * window.innerHeight, Math.max(saved.h, roomy ? 0.5 : 0.3) * window.innerHeight); return; }
     // 初めて開く時（光と影・効果）: 上のボタン列のすぐ下から、下のカメラ操作（ズーム・レンズ）のすぐ上まで
     if (panel.id === 'lightPanel' || panel.id === 'fxPanel') {
       const { minTop, maxBottom } = panelBounds();
@@ -22897,15 +22897,18 @@ function makeResizable(panel) {
   };
   const save = () => {
     const r = panel.getBoundingClientRect();
-    const h0 = r.height >= natural() - 3 && saved && saved.h ? Math.max(saved.h, r.height / window.innerHeight) : r.height / window.innerHeight;   // 中身が少なくて縮んでいるだけの時は、前に決めた高さを忘れない
+    const h0 = (collapsed || r.height >= natural() - 3) && saved && saved.h ? Math.max(saved.h, r.height / window.innerHeight) : r.height / window.innerHeight;   // 中身が少なくて縮んでいるだけの時は、前に決めた高さを忘れない
     saved = { t: r.top / window.innerHeight, h: h0 };
     try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {}
   };
   let start = null, lastBig = null; collapsed = false;
+  // 中身が全部見えている時・小さく畳んでいる時は、どちらのつまみでも、上下どちらへもパネルごと動かす（つぶれて操作できなくなるのを防ぐ）
+  const isWhole = h => collapsed || h < 110 || h >= natural() - 3, minH = () => Math.min(natural(), grip.offsetHeight + grip2.offsetHeight + 50);
+  const slide = (top, h) => { const { minTop, maxBottom } = panelBounds(); place(Math.max(minTop, Math.min(top, maxBottom - h)), h); };
   const onDown = (which, el, e) => {
     el.setPointerCapture(e.pointerId);
     const r = panel.getBoundingClientRect();
-    start = { which, y: e.clientY, top: r.top, h: r.height, moved: false };
+    start = { which, y: e.clientY, top: r.top, h: r.height, moved: false, whole: isWhole(r.height) };
     e.preventDefault();
   };
   grip.addEventListener('pointerdown', e => onDown('top', grip, e));
@@ -22915,16 +22918,10 @@ function makeResizable(panel) {
     const dy = e.clientY - start.y;
     if (Math.abs(dy) > 4) start.moved = true;
     if (!start.moved) return;
-    const { minTop, maxBottom } = panelBounds(), full = Math.min(natural(), maxBottom - minTop);
-    if (start.which === 'top') {
-      const bottom = start.top + start.h;
-      if (dy > 0 && start.h >= natural() - 3) {   // 中身が全部見えている時に下へ: パネルごと下へ動く。画面の下に着いたら縮む
-        const top = Math.min(start.top + dy, maxBottom - MIN); place(top, Math.min(start.h, maxBottom - top));
-      } else {   // 上の端だけを動かす。中身を全部出し切ったら、パネルごと上へ動く
-        const top = Math.max(minTop, Math.min(start.top + dy, bottom - MIN)); place(top, Math.min(bottom - top, full));
-      }
-    } else {   // 下の端だけを動かす。中身を全部出し切ったら（または元から出ていたら）、パネルごと下へ動く
-      const want = start.h + dy, h = Math.max(MIN, Math.min(want, full)); place(start.top + Math.max(0, want - full), h);
+    if (start.whole) slide(start.top + dy, start.h);
+    else {   // 大きさを変える。中身を全部出し切った後・これ以上縮まない後は、パネルごと動く
+      const { minTop, maxBottom } = panelBounds(), full = Math.min(natural(), maxBottom - minTop), lo = Math.min(minH(), full), sg = start.which === 'top' ? -1 : 1, want = start.h + sg * dy, h = Math.max(lo, Math.min(want, full)), over = sg * (want - h);
+      slide((start.which === 'top' ? start.top + start.h - h : start.top) + over, h);
     }
     syncPanels();
   };
@@ -22937,7 +22934,7 @@ function makeResizable(panel) {
       // タップ: 小さく畳む ⇄ 元の大きさ（上の端の位置はそのまま）
       if (!collapsed) { lastBig = r.height; place(r.top, MIN); collapsed = true; }
       else { place(r.top, lastBig || window.innerHeight * 0.38); collapsed = false; }
-    } else collapsed = r.height < MIN + 40;
+    } else if (!start.whole) collapsed = false;
     start = null;
     save(); syncPanels();
   };
@@ -22945,16 +22942,16 @@ function makeResizable(panel) {
   // 予備: iPhone が途中で pointer の通知を止めた時は、touch の通知で続ける
   for (const [which, el] of [['top', grip], ['bottom', grip2]]) {
     let t0 = null;
-    el.addEventListener('touchstart', e => { if (e.target.closest('button')) { t0 = null; return; } const r = panel.getBoundingClientRect(); t0 = { which, y: e.touches[0].clientY, top: r.top, h: r.height, moved: false }; }, { passive: true });
+    el.addEventListener('touchstart', e => { if (e.target.closest('button')) { t0 = null; return; } const r = panel.getBoundingClientRect(); t0 = { which, y: e.touches[0].clientY, top: r.top, h: r.height, moved: false, whole: isWhole(r.height) }; }, { passive: true });
     el.addEventListener('touchmove', e => { if (!t0) return; if (e.cancelable) e.preventDefault(); if (Math.abs(e.touches[0].clientY - t0.y) < 5 && !t0.moved) return; t0.moved = true; if (!start) start = Object.assign({}, t0); onMove({ clientY: e.touches[0].clientY }); }, { passive: false });
     for (const ev of ['touchend', 'touchcancel']) el.addEventListener(ev, () => { if (t0 && t0.moved && start) end(); t0 = null; });
   }
   // 予備: 指を動かしても中身が動き出さない時は、自分でスクロールさせる
   { let q = null, raf = 0;
-    panel.addEventListener('touchstart', e => { cancelAnimationFrame(raf); panel._touch = performance.now(); const c = e.target; q = e.touches.length === 1 && !c.closest('input,select,textarea,.grip,.grip2,.fxTabs') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, s0: panel.scrollTop, n: 0, on: false, nat: false, v: 0, t: performance.now(), ly: e.touches[0].clientY } : null; }, { passive: true });
-    panel.addEventListener('touchmove', e => { panel._touch = performance.now(); if (!q) return; const y = e.touches[0].clientY, dy = q.y - y, dx = Math.abs(e.touches[0].clientX - q.x); q.n++; if (!q.on) { if (Math.abs(panel.scrollTop - q.s0) > 0.5) q.nat = true; if (q.nat || q.n < 5 || Math.abs(dy) < 36 || dx > Math.abs(dy)) return; q.on = true; q.y = y; q.s0 = panel.scrollTop; q.ly = y; return; }
+    panel.addEventListener('touchstart', e => { cancelAnimationFrame(raf); panel._touch = performance.now(); const c = e.target; q = e.touches.length === 1 && !c.closest('input,select,textarea,.grip,.grip2,.fxTabs') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, s0: panel.scrollTop, top: panel.getBoundingClientRect().top, h: panel.offsetHeight, fit: panel.scrollHeight <= panel.clientHeight + 2, n: 0, on: false, nat: false, v: 0, t: performance.now(), ly: e.touches[0].clientY } : null; }, { passive: true });
+    panel.addEventListener('touchmove', e => { panel._touch = performance.now(); if (!q) return; const y = e.touches[0].clientY, dy = q.y - y, dx = Math.abs(e.touches[0].clientX - q.x); q.n++; if (q.fit) { if (!q.on && (Math.abs(dy) < 10 || dx > Math.abs(dy))) return; q.on = true; slide(q.top - dy, q.h); syncPanels(); return; } if (!q.on) { if (Math.abs(panel.scrollTop - q.s0) > 0.5) q.nat = true; if (q.nat || q.n < 5 || Math.abs(dy) < 36 || dx > Math.abs(dy)) return; q.on = true; q.y = y; q.s0 = panel.scrollTop; q.ly = y; return; }
       const now = performance.now(); q.v = 0.6 * q.v + 0.4 * (q.ly - y) / Math.max(1, now - q.t); q.t = now; q.ly = y; panel.scrollTop = q.s0 + q.y - y; }, { passive: true });
-    const up = () => { panel._touch = performance.now(); if (q && q.on) { let v = q.v * 16; const go = () => { if (Math.abs(v) < 0.3) return; panel.scrollTop += v; v *= 0.95; panel._touch = performance.now(); raf = requestAnimationFrame(go); }; go(); } q = null; };
+    const up = () => { panel._touch = performance.now(); if (q && q.fit) { if (q.on) save(); q = null; return; } if (q && q.on) { let v = q.v * 16; const go = () => { if (Math.abs(v) < 0.3) return; panel.scrollTop += v; v *= 0.95; panel._touch = performance.now(); raf = requestAnimationFrame(go); }; go(); } q = null; };
     panel.addEventListener('touchend', up); panel.addEventListener('touchcancel', up); panel.addEventListener('scroll', () => { panel._touch = performance.now(); }, { passive: true }); }
 }
 // パネルの濃さ（全部のパネル共通）
@@ -23066,7 +23063,7 @@ function setupFxTabs() {
     for (const sct of secs) sct.hidden = id !== 'all' && sct.dataset.tab !== id; for (const d of P.querySelectorAll('.fxCat')) d.hidden = id !== 'all';
     for (const b of bar.children) b.classList.toggle('on', b.dataset.tab === id);
     try { localStorage.setItem('arcam_fxtab', id); } catch (e) {}
-    if (user) { if (P._restore) { P._restore(); syncPanels(); }   // 中身の量が変わるので、覚えている大きさに合わせ直す
+    if (user) { if (P._restore) { P._restore(true); syncPanels(); }   // 中身の量が変わるので、覚えている大きさに合わせ直す
       P.scrollTop = 0; const b = bar.querySelector(`[data-tab="${id}"]`); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
   };
   { const g = () => P.style.setProperty('--gh', Math.max(0, grip.offsetHeight + (parseFloat(getComputedStyle(grip).top) || 0)) + 'px'); try { new ResizeObserver(g).observe(grip); } catch (e) {} g(); }   // 大項目の見出しを、タブのすぐ下に留める
