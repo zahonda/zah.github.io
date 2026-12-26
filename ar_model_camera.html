@@ -241,7 +241,14 @@
     touch-action:none;cursor:ns-resize;z-index:2;background:rgba(15,18,24,.94);border-radius:0 0 14px 14px}
   .grip2::after{content:'';width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.55);order:2}
   .grip2 span{font-size:10px;color:#9aa6b8;line-height:1}
-  .grip + h4{border-top:none !important;margin-top:0 !important;padding-top:0 !important}
+  /* つまみは動かない枠、中身だけがスクロールする枠。中身の枠は、中身が短くても必ず1pxはスクロールできるようにする（iPhoneは、できる・できないが切り替わると指に反応しなくなることがある） */
+  .pbx{display:flex !important;flex-direction:column;overflow:hidden !important;padding:0 !important}
+  .pbx[hidden]{display:none !important}
+  .pbx > .grip,.pbx > .grip2{position:relative;top:auto;bottom:auto;margin:0;flex:none}
+  .pbd{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:scroll;overscroll-behavior:contain;padding:0 14px;scrollbar-width:none} .pbd::-webkit-scrollbar{display:none}
+  .pin{position:relative;box-sizing:border-box;min-height:calc(100% + 1px);padding:4px 0 6px}
+  .pin > h4:first-child{border-top:none !important;margin-top:0 !important;padding-top:0 !important}
+  #touchLog{position:fixed;left:6px;right:70px;bottom:calc(env(safe-area-inset-bottom) + 6px);z-index:99;pointer-events:none;background:rgba(0,0,0,.82);color:#9f9;font:10px/1.35 ui-monospace,monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;word-break:break-all}
   #lightPanel h4{margin:8px 0 2px;font-size:13px;color:#ffcc33;border-top:1px solid rgba(255,255,255,.15);padding-top:6px}
   #fxPanel h4{margin:8px 0 2px;font-size:13px;color:#ffcc33;border-top:1px solid rgba(255,255,255,.15);padding-top:6px}
   #fxPanel h4:first-child{border-top:none;margin-top:0;padding-top:0}
@@ -1904,6 +1911,7 @@
   <div class="chips" id="recQChips"></div>
   <div class="pnote" id="recQNote"></div>
   <h4 data-c="snd" data-t="アプリ全体">🛠 表示がおかしい時</h4>
+  <div class="chips"><button class="chip" id="touchLogBtn">指の操作の記録を画面に出す・消す</button></div>
   <div class="prow"><label><input type="checkbox" id="fxCompat"> 互換モード（iPhone向けの軽い描画方式）</label></div>
   <div class="prow"><button class="chip" id="diagBtn">🩺 診断情報を表示</button></div>
   <div class="pnote">プリセット（雪・桜など）はボタンをもう一度押すとオフ。爆発は選択中のモデルの位置で起き、落雷は選択中のモデルの頭上に落ちます（モデルが無ければ画面中央）。「雷（ランダム）」は背景のあちこちに雷が落ち続けます。雨と組み合わせると雷雨になります。キラキラ・自作パーティクルは選択中のモデルに付きます（モデルが無い時は画面中央）。エフェクトはiPhoneの処理が重くなるので、録画がカクつく時は数を減らしてください。設定は端末に保存されます。</div>
@@ -2068,7 +2076,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-26 f</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-26 g</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -22560,8 +22568,8 @@ function stuDragWrapPlace() {
   }
   w.style.left = 'calc(env(safe-area-inset-left) + 10px)';
   const mr = $('moreRow'); let below = 0;
-  for (const el of [mr, $('fxPanel')]) if (el && !el.hidden) { const r = el.getBoundingClientRect(); if (r.height && r.top < window.innerHeight * 0.4) below = Math.max(below, r.bottom + 8); }
-  w.style.top = below ? below + 'px' : 'calc(env(safe-area-inset-top) + 74px)';
+  for (const el of [mr, ...['fxPanel', 'lightPanel', 'scenePanel', 'videoPanel'].map($)]) if (el && !el.hidden) { const r = el.getBoundingClientRect(); if (r.height && r.top < window.innerHeight * 0.4) below = Math.max(below, r.bottom + 8); }
+  w.style.top = below ? Math.min(window.innerHeight - 48, below) + 'px' : 'calc(env(safe-area-inset-top) + 74px)';
 }
 // ボタンの並びの下の端（カメラ情報などを、その下に置くため）
 function stuDragWrapBottom() {
@@ -22846,13 +22854,28 @@ function panelBounds() {
   const maxBottom = sideShutter ? H - 8 : Math.min(H - 8, bb.top - 6);
   return { minTop, maxBottom };
 }
+// 指の操作の記録（調べもの用）: どの操作が、画面のどの部品に届いたかを、画面の下に出す
+const touchLog = { el: null, L: [] };
+const touchName = e => e && e.nodeType === 1 ? (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : '')) : '?';
+function touchLogAdd(t, el, e) {
+  if (!touchLog.el) return; const p = e && (e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0] || e), x = p && p.clientX, y = p && p.clientY, at = x != null ? document.elementFromPoint(x, y) : null, last = touchLog.L[touchLog.L.length - 1], k = t + ' ' + touchName(el) + (at && at !== el ? ' ／実際は' + touchName(at) : '');
+  if (last && last.k === k) { last.n++; last.y = y; } else { touchLog.L.push({ k, n: 1, x, y0: y, y }); if (touchLog.L.length > 11) touchLog.L.shift(); }
+  const P = $('fxPanel'), r = P.getBoundingClientRect(), b = P.querySelector('.pbd'); touchLog.el.textContent = `版 ${$('appVer').textContent} 画面 ${innerWidth}×${innerHeight} ずれ ${Math.round(visualViewport ? visualViewport.offsetTop : 0)}/${Math.round(scrollY)}\n枠 ${Math.round(r.top)}〜${Math.round(r.bottom)} 中身 ${b.scrollHeight}/${b.clientHeight} 位置 ${Math.round(b.scrollTop)}\n` + touchLog.L.map(q => q.k + (q.x != null ? ` (${Math.round(q.x)},${Math.round(q.y0)}${q.n > 1 ? '→' + Math.round(q.y) + ' ×' + q.n : ''})` : '')).join('\n');
+}
+function touchLogToggle() {
+  if (touchLog.el) { touchLog.el.remove(); touchLog.el = null; return false; }
+  touchLog.el = document.createElement('div'); touchLog.el.id = 'touchLog'; touchLog.L = []; document.body.appendChild(touchLog.el);
+  if (!touchLog.on) { touchLog.on = true; for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointerdown', 'pointercancel', 'click']) window.addEventListener(t, e => touchLogAdd(t, e.target, e), { capture: true, passive: true }); window.addEventListener('error', e => { if (touchLog.el) { touchLog.L.push({ k: 'エラー ' + e.message, n: 1 }); } }); }
+  touchLogAdd('記録を始めました', document.body); return true;
+}
 function makeResizable(panel) {
   const key = 'arcam_pbox2_' + panel.id;
   const grip = document.createElement('div');
   grip.className = 'grip';
   grip.innerHTML = '<span>つまみを上下にドラッグで移動・大きさ変更、タップで縮小</span>' +
     '<div class="pctl"><button data-a="alpha">◐ 濃さ</button></div>';
-  panel.insertBefore(grip, panel.firstChild);
+  const body = document.createElement('div'), inner = document.createElement('div'); body.className = 'pbd'; inner.className = 'pin'; while (panel.firstChild) inner.appendChild(panel.firstChild); body.appendChild(inner); panel.append(grip, body); panel.classList.add('pbx'); panel._in = inner;
+  Object.defineProperty(panel, 'scrollTop', { configurable: true, get: () => body.scrollTop, set: v => { body.scrollTop = v; } });   // これまでどおり panel.scrollTop で中身の位置を読み書きできる
   grip.querySelectorAll('.pctl button').forEach(b => {
     b.addEventListener('pointerdown', e => e.stopPropagation());
     b.addEventListener('click', e => {
@@ -22872,8 +22895,8 @@ function makeResizable(panel) {
   // （高さを一瞬 auto にして測るとスクロール位置が先頭に戻ってしまうので、位置を覚えて戻す）
   // 高さを auto に切り替えて測ると、iPhone では指で動かしている最中のスクロールが打ち切られる。並んでいる中身の下の端から計算する
   const natural = () => {
-    let e = grip2.previousElementSibling; while (e && !e.offsetHeight) e = e.previousElementSibling; if (!e) return 1e9;
-    return e.offsetTop + e.offsetHeight + Math.max(parseFloat(getComputedStyle(e).marginBottom) || 0, 6) + grip2.offsetHeight + (panel.offsetHeight - panel.clientHeight) / 2 + 1;
+    let e = inner.lastElementChild; while (e && !e.offsetHeight) e = e.previousElementSibling; if (!e) return 1e9;
+    return Math.ceil(e.offsetTop + e.offsetHeight + (parseFloat(getComputedStyle(e).marginBottom) || 0) + 6 + grip.offsetHeight + grip2.offsetHeight + panel.offsetHeight - panel.clientHeight);
   };
   panel._natural = natural;
   const place = (top, h) => {
@@ -22946,13 +22969,18 @@ function makeResizable(panel) {
     el.addEventListener('touchmove', e => { if (!t0) return; if (e.cancelable) e.preventDefault(); if (Math.abs(e.touches[0].clientY - t0.y) < 5 && !t0.moved) return; t0.moved = true; if (!start) start = Object.assign({}, t0); onMove({ clientY: e.touches[0].clientY }); }, { passive: false });
     for (const ev of ['touchend', 'touchcancel']) el.addEventListener(ev, () => { if (t0 && t0.moved && start) end(); t0 = null; });
   }
+  // 予備: 軽く押したのに click が届かない時は、代わりに押す（遅れて届いた分は1回にまとめる）
+  { let d = null, fake = null;
+    panel.addEventListener('touchstart', e => { d = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now(), el: e.target } : null; }, { passive: true });
+    panel.addEventListener('click', e => { if (fake && e.isTrusted && performance.now() - fake.t < 900 && fake.el === e.target) { e.preventDefault(); e.stopImmediatePropagation(); fake = null; return; } d = null; }, true);
+    panel.addEventListener('touchend', e => { const c = e.changedTouches[0], q = d; if (!q || performance.now() - q.t > 500 || Math.hypot(c.clientX - q.x, c.clientY - q.y) > 9 || q.el.closest('input,select,textarea,label') || !q.el.closest('button,h4,.subh')) return; setTimeout(() => { if (d !== q || !q.el.isConnected) return; fake = { t: performance.now(), el: q.el }; d = null; touchLogAdd('（代わりに押した）', q.el); q.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); }, 420); }, { passive: true }); }
   // 予備: 指を動かしても中身が動き出さない時は、自分でスクロールさせる
   { let q = null, raf = 0;
-    panel.addEventListener('touchstart', e => { cancelAnimationFrame(raf); panel._touch = performance.now(); const c = e.target; q = e.touches.length === 1 && !c.closest('input,select,textarea,.grip,.grip2,.fxTabs') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, s0: panel.scrollTop, top: panel.getBoundingClientRect().top, h: panel.offsetHeight, fit: panel.scrollHeight <= panel.clientHeight + 2, n: 0, on: false, nat: false, v: 0, t: performance.now(), ly: e.touches[0].clientY } : null; }, { passive: true });
+    panel.addEventListener('touchstart', e => { cancelAnimationFrame(raf); panel._touch = performance.now(); const c = e.target; q = e.touches.length === 1 && !c.closest('input,select,textarea,.grip,.grip2,.fxTabs') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, s0: panel.scrollTop, top: panel.getBoundingClientRect().top, h: panel.offsetHeight, fit: body.scrollHeight <= body.clientHeight + 2, n: 0, on: false, nat: false, v: 0, t: performance.now(), ly: e.touches[0].clientY } : null; }, { passive: true });
     panel.addEventListener('touchmove', e => { panel._touch = performance.now(); if (!q) return; const y = e.touches[0].clientY, dy = q.y - y, dx = Math.abs(e.touches[0].clientX - q.x); q.n++; if (q.fit) { if (!q.on && (Math.abs(dy) < 10 || dx > Math.abs(dy))) return; q.on = true; slide(q.top - dy, q.h); syncPanels(); return; } if (!q.on) { if (Math.abs(panel.scrollTop - q.s0) > 0.5) q.nat = true; if (q.nat || q.n < 5 || Math.abs(dy) < 36 || dx > Math.abs(dy)) return; q.on = true; q.y = y; q.s0 = panel.scrollTop; q.ly = y; return; }
       const now = performance.now(); q.v = 0.6 * q.v + 0.4 * (q.ly - y) / Math.max(1, now - q.t); q.t = now; q.ly = y; panel.scrollTop = q.s0 + q.y - y; }, { passive: true });
     const up = () => { panel._touch = performance.now(); if (q && q.fit) { if (q.on) save(); q = null; return; } if (q && q.on) { let v = q.v * 16; const go = () => { if (Math.abs(v) < 0.3) return; panel.scrollTop += v; v *= 0.95; panel._touch = performance.now(); raf = requestAnimationFrame(go); }; go(); } q = null; };
-    panel.addEventListener('touchend', up); panel.addEventListener('touchcancel', up); panel.addEventListener('scroll', () => { panel._touch = performance.now(); }, { passive: true }); }
+    panel.addEventListener('touchend', up); panel.addEventListener('touchcancel', up); body.addEventListener('scroll', () => { panel._touch = performance.now(); }, { passive: true }); }
 }
 // パネルの濃さ（全部のパネル共通）
 const PANEL_ALPHAS = [{ a: 0.6, name: 'ふつう' }, { a: 0.4, name: 'うすい' }, { a: 0.22, name: 'かなりうすい' }, { a: 0.08, name: 'ほぼ透明' }, { a: 0.8, name: '濃い' }];
@@ -22997,13 +23025,13 @@ function setupFxTabs() {
   // 見出しごとに中身をまとめる
   const secs = [];
   let cur = null;
-  for (const el of [...P.children]) {
+  const IN = P._in; for (const el of [...IN.children]) {
     if (el === grip || el.classList.contains('grip2')) continue;
     if (el.tagName === 'H4') {
       cur = document.createElement('div'); cur.className = 'fxSec';
       const T = FX_TABS.find(t => t.id === el.dataset.c) || FX_TABS[FX_TABS.length - 1]; cur.dataset.tab = T.id; cur.style.setProperty('--cc', T.c);
-      if (!P.querySelector(`.fxCat[data-tab="${T.id}"]`)) { const d = document.createElement('div'); d.className = 'fxCat'; d.dataset.tab = T.id; d.style.setProperty('--cc', T.c); d.textContent = T.name; P.insertBefore(d, el); }   // 「すべて」の時に出る、対象ごとの仕切り
-      P.insertBefore(cur, el); secs.push(cur);
+      if (!P.querySelector(`.fxCat[data-tab="${T.id}"]`)) { const d = document.createElement('div'); d.className = 'fxCat'; d.dataset.tab = T.id; d.style.setProperty('--cc', T.c); d.textContent = T.name; IN.insertBefore(d, el); }   // 「すべて」の時に出る、対象ごとの仕切り
+      IN.insertBefore(cur, el); secs.push(cur);
     }
     if (cur) { cur.appendChild(el); if (el.tagName === 'H4' && el.dataset.t) { const d = document.createElement('div'); d.className = 'fxTgt'; d.innerHTML = '<b>効く相手</b>'; d.appendChild(document.createTextNode(el.dataset.t)); cur.appendChild(d); } }
   }
@@ -23044,7 +23072,7 @@ function setupFxTabs() {
     for (const b of subs) if (!b.closest('.fxSec').hidden) setSub(b, open);
     saveClosed(); refit();
   });
-  if (secs[0]) P.insertBefore(oa, P.querySelector('.fxCat') || secs[0]);
+  if (secs[0]) P._in.insertBefore(oa, P._in.querySelector('.fxCat') || secs[0]);
   const bar = document.createElement('div'); bar.className = 'fxTabs';
   for (const T of FX_TABS) {
     const b = document.createElement('button'); b.textContent = T.name; b.dataset.tab = T.id;
@@ -23063,16 +23091,17 @@ function setupFxTabs() {
     for (const sct of secs) sct.hidden = id !== 'all' && sct.dataset.tab !== id; for (const d of P.querySelectorAll('.fxCat')) d.hidden = id !== 'all';
     for (const b of bar.children) b.classList.toggle('on', b.dataset.tab === id);
     try { localStorage.setItem('arcam_fxtab', id); } catch (e) {}
-    if (user) { if (P._restore) { P._restore(true); syncPanels(); }   // 中身の量が変わるので、覚えている大きさに合わせ直す
+    if (user) { const vis = secs.filter(q => !q.hidden); if (vis.length === 1 && vis[0].classList.contains('closed')) { vis[0].classList.remove('closed'); closed[vis[0].querySelector('h4').textContent.trim()] = false; saveClosed(); }   // 見出しが1つだけの項目（ロケットなど）は、選んだらすぐ開く
+      if (P._restore) { P._restore(true); syncPanels(); }   // 中身の量が変わるので、覚えている大きさに合わせ直す
       P.scrollTop = 0; const b = bar.querySelector(`[data-tab="${id}"]`); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
   };
-  { const g = () => P.style.setProperty('--gh', Math.max(0, grip.offsetHeight + (parseFloat(getComputedStyle(grip).top) || 0)) + 'px'); try { new ResizeObserver(g).observe(grip); } catch (e) {} g(); }   // 大項目の見出しを、タブのすぐ下に留める
+  { const g = () => P.style.setProperty('--gh', '0px'); try { new ResizeObserver(g).observe(grip); } catch (e) {} g(); }   // 大項目の見出しを、タブのすぐ下に留める
   let first = 'all';
   try { first = localStorage.getItem('arcam_fxtab') || 'all'; } catch (e) {}
   if (!FX_TABS.some(T => T.id === first)) first = 'all';
   show(first, false);
 }
-setupFxTabs();
+setupFxTabs(); $('touchLogBtn').addEventListener('click', () => { const on = touchLogToggle(); $('touchLogBtn').classList.toggle('on', on); toast(on ? '画面の下に記録を出しました。動かない所を触って、画面を写してください' : '記録を消しました', 2600); });
 // ---------- 🔍 機能をさがす ----------
 // 画面にある見出し・項目名・ボタンの名前・説明から探し、押すとその場所を開く。機能が増えても、一覧を手で直す必要はない
 const FIND_SYN = [['ゴールド', '金'], ['きん', '金'], ['ぎん', '銀'], ['けむり', '煙 スモーク'], ['煙', 'スモーク'], ['ほのお', '炎'], ['せんとうき', '戦闘機'], ['ひこうき', '飛行機'], ['おと', '音'], ['どうが', '動画'], ['しゃしん', '写真'], ['はいけい', '背景'], ['かげ', '影'], ['ひかり', '光'], ['ざいしつ', '材質'], ['しつかん', '質感'], ['ろくが', '録画'], ['ほぞん', '保存'], ['あめ', '雨'], ['ゆき', '雪'], ['かみなり', '雷'], ['ばくはつ', '爆発'], ['みち', '道'], ['バーナー', '噴射炎'], ['マテリアル', '材質'], ['レイトレ', '光の計算'], ['パストレ', '光の計算'], ['ズーム', '焦点距離'], ['望遠', '焦点距離'], ['シャッター', '書き出しボタン'], ['視点', '視点パネル']];
