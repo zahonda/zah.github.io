@@ -288,6 +288,20 @@
   #fxPanel .fxSub{margin:7px 0 0 2px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.05);padding:0 9px 8px}
   #fxPanel .fxSub > .subh{margin:0 -9px 4px;padding:8px 9px;border-left:none;border-bottom:1px solid rgba(255,255,255,.12);color:#fff;font-size:12.5px;display:flex;align-items:center;cursor:pointer;-webkit-user-select:none;user-select:none}
   #fxPanel .fxSub > .subh::before{content:'▾';flex:none;width:16px;color:var(--cc);transition:transform .15s}
+  #fxPanel .fxSub > .subh[data-a]::after{content:attr(data-a);margin-left:auto;padding-left:8px;font-size:11px;font-weight:400;color:var(--cc);text-align:right;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52%}
+  #fxPanel .fxSub.na > .subh{color:#8d97a6}
+  #fxPanel .fxSub.na > .subh::after{color:#8d97a6}
+  #fxPanel .fxSec.na.closed > h4{opacity:.55}
+  #fxPanel .rkBack{display:none}
+  #fxPanel .fxSec:not(.closed) > h4 .rkBack{display:block;margin-left:auto;flex:none;padding:5px 10px;border-radius:12px;border:1px solid rgba(17,21,29,.55);background:rgba(17,21,29,.88);color:#fff;font-size:12px;font-weight:600}
+  .rkBack::before{content:attr(data-t)}
+  #fxPanel .fxSec:not(.closed) > h4:has(.rkBack)::after{margin-left:0}
+  #rkPick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+  #rkPick button{display:block;text-align:left;padding:8px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;font-size:13px;line-height:1.35;min-height:44px;overflow-wrap:anywhere}
+  #rkPick button small{display:block;font-size:11px;color:#b9c4d4;margin-top:2px}
+  #rkPick button.on{background:var(--cc,#ff9a4d);color:#11151d;border-color:transparent}
+  #rkPick button.on small{color:#2a2f38}
+  #rkPick .lb{grid-column:1/-1;font-size:12px;color:#cfd8e6;margin-top:2px}
   #fxPanel .fxSub.closed{padding-bottom:0}
   #fxPanel .fxSub.closed > .subh{margin-bottom:0;border-bottom:none}
   #fxPanel .fxSub.closed > .subh::before{transform:rotate(-90deg)}
@@ -589,16 +603,23 @@
 <canvas id="mpOverlay"></canvas>
 
 <div id="fxPanel" class="mpanel" hidden>
-  <h4 data-c="rk" data-t="選んだロケットのモデル">🚀 ロケット打ち上げ</h4>
-  <div class="pnote" style="margin-top:0">①ロケットのモデルを選ぶ（ない時は見本を出す）→ ②打ち上げ方を選ぶ → ③「この道を置く」→ ④撮り方を選んで動かします。</div>
-  <div class="chips"><button class="chip" id="lnSample">🚀 見本のロケットを出す</button></div>
+  <h4 data-c="rk" data-t="選んだロケットのモデル。上から順に進めます">🚀 ロケット打ち上げ</h4>
+  <div class="subh" id="rkS1" data-a="まだ選んでいません">1 ロケットを選ぶ</div>
+  <div id="rkPick"></div>
+  <div class="chips"><button class="chip" id="rkLoad">📂 自分のモデルを読み込む</button></div>
+  <div class="pnote">選ぶと、次の手順へ進みます。見本を選び直すと、前の見本と入れ替わります。</div>
+  <div class="subh" id="rkS2" data-a="">2 打ち上げ方を選ぶ</div>
   <div class="chips" id="wkPreChips_rk"></div>
-  <div class="chips"><button class="chip" id="wkPreSet_rk">📍 この道を置く</button><button class="chip" id="wkPreGo_rk">▶ 置いて動かす</button></div>
+  <div class="subh" id="rkS3" data-a="まだ置いていません">3 置いて動かす</div>
   <div class="pnote" id="wkPreInfo_rk" style="margin-top:0"></div>
-  <div class="subh">🎥 撮り方（カメラ）</div>
+  <div class="pnote" id="rkWarn" hidden></div>
+  <div class="chips"><button class="chip" id="wkPreSet_rk">📍 この道を置く</button><button class="chip" id="wkPreGo_rk">▶ 置いて動かす</button></div>
+  <div class="prow"><span>この打ち上げ方で使う設定へ飛ぶ</span></div><div class="chips" id="rkJump"></div>
+  <div class="subh" id="rkS4" data-a="画面の見え方">4 撮り方（カメラ）</div>
   <div class="chips" id="wkViewChips_rk"></div>
   <div class="pnote" id="wkViewInfo_rk" style="margin-top:0"></div>
-  <div class="subh">🎛 撮り方の微調整（撮り方ごとに覚えます）</div>
+  <div class="prow"><span>カメラの揺れ</span><input type="range" id="lnShake" min="0" max="3" step="0.05"><output id="oLnShake"></output></div>
+  <div class="subh" id="rkCam" data-a="画面の見え方">撮り方の微調整（撮り方ごとに覚えます）</div>
   <div id="lnCamBox">
     <div class="pnote" style="margin-top:0">画面でも直せます。「👁 視点を回す」にして、1本指＝角度、2本指の開閉＝ズーム、2本指で動かす＝構図をずらす。</div>
     <div class="prow"><span>回り込む（左右の角度）</span><input type="range" id="lvAz" min="-180" max="180" step="0.5"><output id="oLvAz"></output></div>
@@ -611,82 +632,96 @@
     <div class="prow"><span>首を振る（上下）</span><input type="range" id="lvTilt" min="-60" max="60" step="0.2"><output id="oLvTilt"></output></div>
     <div class="chips"><button class="chip" id="lvReset">↺ この撮り方の微調整を消す</button><button class="chip" id="lvBack">↩ 撮り方を選ぶ前のカメラに戻す</button></div>
   </div>
-  <div class="prow"><span>カメラの揺れ</span><input type="range" id="lnShake" min="0" max="3" step="0.05"><output id="oLnShake"></output></div>
-  <div class="chips"><button class="chip" id="shSampleBtn">🛢 見本のスターシップ風ロケットを出す</button></div>
-  <div class="subh">🗼 帰還・キャッチ</div>
-  <div class="pnote" style="margin-top:0">上の「打ち上げ方」で「帰還・アームで受け止める」を選んだ時の設定です。モデルを置いた場所が、受け止められる所になります。</div>
-  <div class="chips"><button class="chip" id="ctSampleBtn">🛢 見本のブースターを出す</button><button class="chip" id="ctShow">👁 受け止めた所を表示（位置合わせ用）</button></div>
+  <h4 data-c="rk" data-t="ロケットの機体と、噴射炎・煙">🔥 設定：動きと炎<button class="rkBack" type="button" aria-label="手順へ戻る" data-t="↑ 手順へ"></button></h4>
+  <div class="subh" id="rkTime" data-a="機体の動き" data-u="f9 sat sh sm">⏱ 時間と昇り方</div>
+  <div class="prow"><span>カウントダウンの長さ</span><input type="range" id="lnCount" min="4" max="20" step="1"><output id="oLnCount"></output></div>
+  <div class="prow"><span>離床してからの長さ（「分離→宇宙へ」では使いません）</span><input type="range" id="lnFly" min="8" max="40" step="1"><output id="oLnFly"></output></div>
+  <div class="prow"><span>昇る速さ</span><input type="range" id="lnSpd" min="0.5" max="2.5" step="0.05"><output id="oLnSpd"></output></div>
+  <div class="pnote">打ち上げは、いつも実際の秒数で進みます（「動き方」のスピード・秒数・終点の設定は効きません）。録画は、ロケットが飛んでいる途中で終わります。</div>
+  <div class="subh" id="rkDir" data-a="機体の動き">↗️ 傾く向き</div>
+  <div class="prow"><span>傾いていく向き</span></div>
+  <div class="chips" id="wkPreSideChips_rk"></div>
+  <div class="subh" id="rkFire" data-a="炎・煙">🔥 噴射炎と煙</div>
+  <div class="prow"><span>噴射炎の大きさ</span><input type="range" id="lnFire" min="0.4" max="2.5" step="0.05"><output id="oLnFire"></output></div>
+  <div class="prow"><span>煙の量</span><input type="range" id="lnSmoke" min="0" max="2" step="0.05"><output id="oLnSmoke"></output></div>
+  <div class="prow"><label><input type="checkbox" id="lnMeth"> スターシップの炎を実物に合わせる（着陸は青紫・打ち上げは桃紫）</label></div>
+  <div class="prow"><span>着陸時のエンジンの首振りと機体の揺れ</span><input type="range" id="lnGim" min="0" max="2.5" step="0.05"><output id="oLnGim"></output></div>
+  <div class="subh" id="rkStand" data-a="機体の向き・高さ">🧍 ロケットの立て方</div>
+  <div class="prow"><span>ロケットの立て方</span></div><div class="chips" id="lnStandChips"></div>
+  <div class="pnote">寝かせて作られたモデルも、自動で立てます。機首が下になった時は「上下を逆に」を選びます。</div>
+  <div class="pnote">道を置いた後にロケットを動かすと、そこが発射位置になります（発射台も付いてきます）。「✋ モデルを動かす」の「↕ 上下（Y）」で上げ下げすると、地面はそのままで機体の高さだけ変わるので、台や地面に手で着地させられます。「📍 この道を置く」を押すと、自動で台に載せ直します。</div>
+  <h4 data-c="rk" data-t="帰ってくるブースター・宇宙船と、受け止めるアーム">🗼 設定：分離・帰還・受け止め<button class="rkBack" type="button" aria-label="手順へ戻る" data-t="↑ 手順へ"></button></h4>
+  <div class="subh" id="rkSep" data-a="分かれる機体" data-u="sm">✂️ 上段と下段の分離</div>
+  <div class="prow"><span>高空・分離の場面の長さ（打ち上げ→分離、の時）</span><input type="range" id="lnSepT" min="0.6" max="2" step="0.05"><output id="oLnSepT"></output></div>
+  <div class="prow"><span>上段と下段の境目（自分のモデルの時。下からの割合）</span><input type="range" id="lnSplit" min="0.2" max="0.85" step="0.005"><output id="oLnSplit"></output></div>
+  <div class="subh" id="rkEnt" data-a="宇宙船の底面・場面の長さ" data-u="ce">🔥 大気圏突入</div>
+  <div class="prow"><span>突入の場面の長さ（突入から受け止めまで、の時）</span><input type="range" id="lnEnt" min="0.5" max="2" step="0.05"><output id="oLnEnt"></output></div>
+  <div class="prow"><span>突入で赤く焼ける底面の強さ</span><input type="range" id="lnHeat" min="0" max="2" step="0.05"><output id="oLnHeat"></output></div>
+  <div class="subh" id="rkCt" data-a="ブースター" data-u="ct sm">🛢 ブースターの帰還</div>
+  <div class="pnote" style="margin-top:0">モデルを置いた場所が、受け止められる所になります。</div>
   <div class="prow"><span>受け止める高さ</span><input type="range" id="lnCH" min="0.25" max="1.15" step="0.01"><output id="oLnCH"></output></div>
-  <div class="prow"><span>点火までの落下</span><input type="range" id="lnCLead" min="2" max="15" step="1"><output id="oLnCLead"></output></div>
+  <div class="prow"><span>点火までの落下（「分離→宇宙へ」では使いません）</span><input type="range" id="lnCLead" min="2" max="15" step="1"><output id="oLnCLead"></output></div>
+  <div class="subh" id="rkCs" data-a="宇宙船" data-u="cs ce">🛸 宇宙船（上段）の帰還</div>
+  <div class="prow"><span>受け止める高さ</span><input type="range" id="lnSH" min="0.3" max="2" step="0.01"><output id="oLnSH"></output></div>
+  <div class="prow"><span>点火までの腹ばい降下</span><input type="range" id="lnSLead" min="2" max="60" step="1"><output id="oLnSLead"></output></div>
+  <div class="prow"><span>機体を回す（黒い耐熱面を塔の反対へ）</span><input type="range" id="lnSYaw" min="-180" max="180" step="1"><output id="oLnSYaw"></output></div>
+  <div class="subh" id="rkCat" data-a="アーム・受け止める音" data-u="ct sm cs ce">🗼 受け止めた後と音（共通）</div>
+  <div class="chips"><button class="chip" id="ctShow">👁 受け止めた所を表示（位置合わせ用）</button></div>
   <div class="prow"><span>受け止めた後の長さ</span><input type="range" id="lnCHold" min="2" max="20" step="1"><output id="oLnCHold"></output></div>
   <div class="prow"><label><input type="checkbox" id="lnLower"> 受け止めた後、アームを滑らせて降ろす（ブースターは発射台、宇宙船は運搬台へ）</label></div>
   <div class="prow"><span>降ろすのにかける時間</span><input type="range" id="lnLowT" min="4" max="20" step="1"><output id="oLnLowT"></output></div>
   <div class="prow"><span>受け止める時の音（ブースター・宇宙船 共通）</span></div><div class="chips" id="lnCatchChips"></div>
   <div class="prow"><span>受け止める音の大きさ</span><input type="range" id="lnCatchVol" min="0" max="2" step="0.05"><output id="oLnCatchVol"></output></div>
   <div class="chips"><button class="chip" id="ctSndTest">▶ 受け止める音を聞く</button></div>
-  <div class="subh">🗼 宇宙船（上段）の帰還</div>
-  <div class="pnote" style="margin-top:0">上の「打ち上げ方」で「宇宙船（上段）の帰還・受け止め」か「宇宙船の大気圏突入から受け止めまで」を選んだ時の設定です。「受け止めた所を表示」と「受け止めた後の長さ」は、上の帰還・キャッチと共通です。</div>
-  <div class="chips"><button class="chip" id="csSampleBtn">🛢 見本の宇宙船を出す</button></div>
-  <div class="prow"><span>受け止める高さ</span><input type="range" id="lnSH" min="0.3" max="2" step="0.01"><output id="oLnSH"></output></div>
-  <div class="prow"><span>点火までの腹ばい降下</span><input type="range" id="lnSLead" min="2" max="60" step="1"><output id="oLnSLead"></output></div>
-  <div class="prow"><span>高空・分離の場面の長さ（打ち上げ→分離、の時）</span><input type="range" id="lnSepT" min="0.6" max="2" step="0.05"><output id="oLnSepT"></output></div>
-  <div class="prow"><span>上段と下段の境目（自分のモデルの時。下からの割合）</span><input type="range" id="lnSplit" min="0.2" max="0.85" step="0.005"><output id="oLnSplit"></output></div>
-  <div class="prow"><span>突入の場面の長さ（突入から受け止めまで、の時）</span><input type="range" id="lnEnt" min="0.5" max="2" step="0.05"><output id="oLnEnt"></output></div>
-  <div class="prow"><span>突入で赤く焼ける底面の強さ</span><input type="range" id="lnHeat" min="0" max="2" step="0.05"><output id="oLnHeat"></output></div>
-  <div class="prow"><span>機体を回す（黒い耐熱面を塔の反対へ）</span><input type="range" id="lnSYaw" min="-180" max="180" step="1"><output id="oLnSYaw"></output></div>
-  <div class="subh">⏱ 時間と昇り方</div>
-  <div class="prow"><span>カウントダウンの長さ</span><input type="range" id="lnCount" min="4" max="20" step="1"><output id="oLnCount"></output></div>
-  <div class="prow"><span>離床してからの長さ</span><input type="range" id="lnFly" min="8" max="40" step="1"><output id="oLnFly"></output></div>
-  <div class="pnote">道を置いた後にロケットを動かすと、そこが発射位置になります（発射台も付いてきます）。「✋ モデルを動かす」の「↕ 上下（Y）」で上げ下げすると、地面はそのままで機体の高さだけ変わるので、台や地面に手で着地させられます。「📍 この道を置く」を押すと、自動で台に載せ直します。</div>
-  <div class="pnote">打ち上げは、いつも実際の秒数で進みます（「動き方」のスピード・秒数・終点の設定は効きません）。録画は、ロケットが飛んでいる途中で終わります。</div>
-  <div class="prow"><span>昇る速さ</span><input type="range" id="lnSpd" min="0.5" max="2.5" step="0.05"><output id="oLnSpd"></output></div>
-  <div class="prow"><span>傾いていく向き</span></div>
-  <div class="chips" id="wkPreSideChips_rk"></div>
-  <div class="subh">🔥 噴射炎と煙</div>
-  <div class="prow"><label><input type="checkbox" id="lnMeth"> スターシップの炎を実物に合わせる（着陸は青紫・打ち上げは桃紫）</label></div>
-  <div class="prow"><span>着陸時のエンジンの首振りと機体の揺れ</span><input type="range" id="lnGim" min="0" max="2.5" step="0.05"><output id="oLnGim"></output></div>
-  <div class="prow"><span>噴射炎の大きさ</span><input type="range" id="lnFire" min="0.4" max="2.5" step="0.05"><output id="oLnFire"></output></div>
-  <div class="prow"><span>煙の量</span><input type="range" id="lnSmoke" min="0" max="2" step="0.05"><output id="oLnSmoke"></output></div>
-  <div class="subh">🏝 発射場と時間帯</div>
-  <div class="prow"><span>時間帯</span></div><div class="chips" id="lnTodChips"></div>
-  <div class="prow"><label><input type="checkbox" id="lnHQ"> 高精細（影・立体の雲・外板の質感。重い時は切ってください）</label></div>
-  <div class="prow"><span>影の濃さ</span><input type="range" id="lnShK" min="0" max="1" step="0.05"><output id="oLnShK"></output></div>
-  <div class="prow"><span>影のぼかし</span><input type="range" id="lnShB" min="0.1" max="4" step="0.1"><output id="oLnShB"></output></div>
-  <div class="prow"><span>塔・機体どうしの影</span><input type="range" id="lnSelfK" min="0" max="1" step="0.05"><output id="oLnSelfK"></output></div>
-  <div class="prow"><span>すき間・接地の暗さ</span><input type="range" id="lnAoK" min="0" max="1" step="0.05"><output id="oLnAoK"></output></div>
-  <div class="prow"><span>入道雲の量</span><input type="range" id="lnCuA" min="0" max="2" step="0.05"><output id="oLnCuA"></output></div>
-  <div class="prow"><label><input type="checkbox" id="lnPhoto"> 地面を本物の航空写真にする（通信あり・1か所 約3〜5MB）</label></div>
-  <div class="pnote" style="margin-top:0">地面の写真：<span id="lnPhotoInfo"></span><br>写真：アメリカは USGS The National Map、種子島は <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル）</a>。高空は NASA Earth Observatory、海岸線は Natural Earth。種子島の写真を使う間は、出典の文字が画面と動画の右下に入ります。</div>
-  <div class="prow"><label><input type="checkbox" id="lnTags"> 建物・タンクの名札を出す（動画にも入ります）</label></div>
-  <div class="prow"><label><input type="checkbox" id="lnLights"> 夜・朝焼けに、塔・発射台・建物の灯りをつける</label></div>
-  <div class="prow"><span>灯りの明るさ</span><input type="range" id="lnLitV" min="0.2" max="2" step="0.05"><output id="oLnLitV"></output></div>
+  <h4 data-c="rk" data-t="発射台・塔・地面・空。機体には効きません">🏝 設定：発射場と景色<button class="rkBack" type="button" aria-label="手順へ戻る" data-t="↑ 手順へ"></button></h4>
+  <div class="subh" id="rkSite" data-a="景色全体・光">🏝 場所と時間帯</div>
   <div class="prow"><span>発射場の場所（景色・発射台・夜の星空）</span></div><div class="chips" id="lnSiteChips"></div>
   <div class="pnote" id="lnSiteInfo" style="margin-top:0"></div>
+  <div class="prow"><span>時間帯</span></div><div class="chips" id="lnTodChips"></div>
   <div class="prow"><span>背景</span></div><div class="chips" id="lnLandChips"></div>
-  <div class="prow"><span>雲の濃さ</span><input type="range" id="lnCloud" min="0" max="2" step="0.05"><output id="oLnCloud"></output></div>
-  <div class="prow"><span>星空の季節（夜）</span></div><div class="chips" id="lnSeasChips"></div>
-  <div class="prow"><span>星空の時刻（夜）</span><input type="range" id="lnHour" min="19" max="29" step="0.25"><output id="oLnHour"></output></div>
-  <div class="prow"><span>星の明るさ</span><input type="range" id="lnStar" min="0" max="2.5" step="0.05"><output id="oLnStar"></output></div>
-  <div class="prow"><span>天の川の明るさ</span><input type="range" id="lnMilky" min="0" max="3" step="0.05"><output id="oLnMilky"></output></div>
-  <div class="prow"><label><input type="checkbox" id="lnLines"> 星座の線を重ねる</label></div>
-  <div class="pnote">時間帯が「夜」の時、本物の星（7.5等までの約2万6千個）と惑星を、その場所・日時の方角に描きます。ロケットは東の海へ飛びます。</div>
+  <div class="subh" id="rkPad" data-a="発射台・塔・アーム">🗼 発射台と塔</div>
   <div class="prow"><label><input type="checkbox" id="lnPad"> 発射台と塔を出す</label></div>
   <div class="prow"><span>発射台の種類</span></div><div class="chips" id="lnPadChips"></div>
   <div class="pnote" id="lnPadInfo" style="margin-top:0"></div>
   <div class="prow"><span>スターシップの塔の形</span></div><div class="chips" id="lnTwrChips"></div>
   <div class="prow"><span>塔のアームの色</span></div><div class="chips" id="lnArmChips"></div>
   <div class="prow"><label><input type="checkbox" id="lnSlide"> アームを塔に沿って上下に滑らせる（打ち上げ・帰還）</label></div>
-  <div class="subh">🔢 カウントの文字と音</div>
+  <div class="subh" id="rkGnd" data-a="地面・空の雲">🌍 地面と雲</div>
+  <div class="prow"><label><input type="checkbox" id="lnPhoto"> 地面を本物の航空写真にする（通信あり・1か所 約3〜5MB）</label></div>
+  <div class="pnote" style="margin-top:0">地面の写真：<span id="lnPhotoInfo"></span><br>写真：アメリカは USGS The National Map、種子島は <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル）</a>。高空は NASA Earth Observatory、海岸線は Natural Earth。種子島の写真を使う間は、出典の文字が画面と動画の右下に入ります。</div>
+  <div class="prow"><span>雲の濃さ</span><input type="range" id="lnCloud" min="0" max="2" step="0.05"><output id="oLnCloud"></output></div>
+  <div class="subh" id="rkLit" data-a="建物・塔・発射台">💡 灯りと名札</div>
+  <div class="prow"><label><input type="checkbox" id="lnLights"> 夜・朝焼けに、塔・発射台・建物の灯りをつける</label></div>
+  <div class="prow"><span>灯りの明るさ</span><input type="range" id="lnLitV" min="0.2" max="2" step="0.05"><output id="oLnLitV"></output></div>
+  <div class="prow"><label><input type="checkbox" id="lnTags"> 建物・タンクの名札を出す（動画にも入ります）</label></div>
+  <div class="subh" id="rkNight" data-a="空（時間帯が夜の時）">🌌 夜の星空</div>
+  <div class="prow"><span>星空の季節（夜）</span></div><div class="chips" id="lnSeasChips"></div>
+  <div class="prow"><span>星空の時刻（夜）</span><input type="range" id="lnHour" min="19" max="29" step="0.25"><output id="oLnHour"></output></div>
+  <div class="prow"><span>星の明るさ</span><input type="range" id="lnStar" min="0" max="2.5" step="0.05"><output id="oLnStar"></output></div>
+  <div class="prow"><span>天の川の明るさ</span><input type="range" id="lnMilky" min="0" max="3" step="0.05"><output id="oLnMilky"></output></div>
+  <div class="prow"><label><input type="checkbox" id="lnLines"> 星座の線を重ねる</label></div>
+  <div class="pnote">時間帯が「夜」の時、本物の星（7.5等までの約2万6千個）と惑星を、その場所・日時の方角に描きます。ロケットは東の海へ飛びます。</div>
+  <h4 data-c="rk" data-t="塔・機体・地面の影と、立体の雲">✨ 設定：高精細（影と質感）<button class="rkBack" type="button" aria-label="手順へ戻る" data-t="↑ 手順へ"></button></h4>
+  <div class="prow"><label><input type="checkbox" id="lnHQ"> 高精細（影・立体の雲・外板の質感。重い時は切ってください）</label></div>
+  <div class="subh" id="rkShG" data-a="地面">地面に落ちる影</div>
+  <div class="prow"><span>影の濃さ</span><input type="range" id="lnShK" min="0" max="1" step="0.05"><output id="oLnShK"></output></div>
+  <div class="prow"><span>影のぼかし</span><input type="range" id="lnShB" min="0.1" max="4" step="0.1"><output id="oLnShB"></output></div>
+  <div class="subh" id="rkShO" data-a="塔・設備・機体">塔・機体の影とすき間</div>
+  <div class="prow"><span>塔・機体どうしの影</span><input type="range" id="lnSelfK" min="0" max="1" step="0.05"><output id="oLnSelfK"></output></div>
+  <div class="prow"><span>すき間・接地の暗さ</span><input type="range" id="lnAoK" min="0" max="1" step="0.05"><output id="oLnAoK"></output></div>
+  <div class="subh" id="rkCu" data-a="空">入道雲</div>
+  <div class="prow"><span>入道雲の量</span><input type="range" id="lnCuA" min="0" max="2" step="0.05"><output id="oLnCuA"></output></div>
+  <h4 data-c="rk" data-t="画面の文字と、秒読み・轟音（動画にも入ります）">🔢 設定：カウントと音<button class="rkBack" type="button" aria-label="手順へ戻る" data-t="↑ 手順へ"></button></h4>
+  <div class="subh" id="rkTxt" data-a="画面の文字">🔢 カウントの文字</div>
   <div class="prow"><span>カウントの文字</span></div><div class="chips" id="lnTxtChips"></div>
-  <div class="prow"><label><input type="checkbox" id="lnSnd"> 秒読みと轟音を鳴らす（動画にも入ります）</label></div>
+  <div class="subh" id="rkVo" data-a="秒読み" data-u="f9 sat sh sm">🗣 秒読みの声と音</div>
   <div class="prow"><span>秒読みの声</span></div><div class="chips" id="lnVoChips"></div>
   <div class="prow"><span>声の音量</span><input type="range" id="lnVoV" min="0" max="2" step="0.05"><output id="oLnVoV"></output></div>
   <div class="prow"><label><input type="checkbox" id="lnVoR"> 無線・拡声器のような声にする</label></div>
   <div class="prow"><span>秒読みの音</span></div><div class="chips" id="lnCntChips"></div>
+  <div class="subh" id="rkSnd" data-a="轟音・秒読み全体">🔊 打ち上げの音</div>
+  <div class="prow"><label><input type="checkbox" id="lnSnd"> 秒読みと轟音を鳴らす（動画にも入ります）</label></div>
   <div class="prow"><span>打ち上げの音量</span><input type="range" id="lnVol" min="0.1" max="1.5" step="0.05"><output id="oLnVol"></output></div>
-  <div class="subh">🧍 ロケットの立て方</div>
-  <div class="prow"><span>ロケットの立て方</span></div><div class="chips" id="lnStandChips"></div>
-  <div class="pnote">寝かせて作られたモデルも、自動で立てます。機首が下になった時は「上下を逆に」を選びます。</div>
   <h4 data-c="air" data-t="選んだ飛行機のモデル">🛩️ 飛び方（お手本の道とカメラ）</h4>
   <div class="pnote" style="margin-top:0">モデルを選び、飛び方を選んで「この道を置く」を押すと、本物の飛び方に近い道が今の場所に置かれます。機首の上げ下げ・機体の傾き・背面・速さの変化も道に入っています。</div>
   <div class="chips" id="wkPreChips"></div>
@@ -2107,7 +2142,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-27 d</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-27 e</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -23752,7 +23787,7 @@ function setupFxTabs() {
   const setSub = (b, open) => { b.classList.toggle('closed', !open); closed[b._k] = !open; };
   for (const b of subs) {   // 初めは閉じて小項目の名前だけを並べる。大項目に直接の操作がない時は、最初の小項目を開いておく
     b._k = subKey(b); const sct = b.closest('.fxSec'), direct = [...sct.children].some(c => c.matches('.prow,.chips')), first = subs.find(x => x.closest('.fxSec') === sct) === b;
-    b.classList.toggle('closed', closed[b._k] != null ? closed[b._k] : !(first && !direct)); const h = b.querySelector('.subh'); h.addEventListener('click', e => { e.stopPropagation(); setSub(b, b.classList.contains('closed')); saveClosed(); refit(); });
+    b.classList.toggle('closed', closed[b._k] != null ? closed[b._k] : !(first && !direct && !b.querySelector('.subh[data-u]'))); const h = b.querySelector('.subh'); h.addEventListener('click', e => { e.stopPropagation(); setSub(b, b.classList.contains('closed')); saveClosed(); refit(); });
   }
   const refit = () => { if (P._restore) { P._restore(true); syncPanels(); } };
   for (const sct of secs) {
@@ -23787,13 +23822,14 @@ function setupFxTabs() {
     if (sct.hidden) show(sct.dataset.tab, false); sct.classList.remove('closed'); closed[sct.querySelector('h4').textContent.trim()] = false; { const b = subs.find(x => x.contains(el)); if (b) setSub(b, true); } saveClosed(); syncPanels(); if (P._restore) P._restore(); syncPanels();
     const b = bar.querySelector('.on'); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); findShow(P, el);
   };
+  P._sub = (el, open) => { const b = subs.find(x => x.contains(el)); if (b) { setSub(b, open); saveClosed(); } };
   bar.addEventListener('pointerdown', e => e.stopPropagation());   // つまみのドラッグにしない（横にスクロールできる）
   grip.appendChild(bar);
   const show = (id, user) => {
     for (const sct of secs) sct.hidden = id !== 'all' && sct.dataset.tab !== id; for (const d of P.querySelectorAll('.fxCat')) d.hidden = id !== 'all';
     for (const b of bar.children) b.classList.toggle('on', b.dataset.tab === id);
     try { localStorage.setItem('arcam_fxtab', id); } catch (e) {}
-    if (user) { const vis = secs.filter(q => !q.hidden); if (vis.length === 1 && vis[0].classList.contains('closed')) { vis[0].classList.remove('closed'); closed[vis[0].querySelector('h4').textContent.trim()] = false; saveClosed(); }   // 見出しが1つだけの項目（ロケットなど）は、選んだらすぐ開く
+    if (user) { const vis = secs.filter(q => !q.hidden); if ((vis.length === 1 || id === 'rk' && vis.every(q => q.classList.contains('closed'))) && vis[0].classList.contains('closed')) { vis[0].classList.remove('closed'); closed[vis[0].querySelector('h4').textContent.trim()] = false; saveClosed(); }   // 見出しが1つだけの項目（ロケットなど）は、選んだらすぐ開く
       if (P._restore) { P._restore(true); syncPanels(); }   // 中身の量が変わるので、覚えている大きさに合わせ直す
       P.scrollTop = 0; const b = bar.querySelector(`[data-tab="${id}"]`); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
   };
@@ -24150,9 +24186,6 @@ function initFXPanel() {
   }
   {
     const pct = v => Math.round(v * 100) + '%', no = () => {}, sec = v => v + '秒', re = () => lnReapply();
-    $('ctSampleBtn').addEventListener('click', () => { ctSample(); toast('見本のブースターを出しました。「📍 この道を置く」で塔とアームが出ます', 2600); });
-    $('shSampleBtn').addEventListener('click', () => { shSample(); toast('見本のロケットを出しました。「📍 この道を置く」で発射台が出ます', 2600); });
-    $('csSampleBtn').addEventListener('click', () => { csSample(); toast('見本の宇宙船を出しました。「📍 この道を置く」で塔とアームが出ます', 2600); });
     $('ctShow').addEventListener('click', () => { const F = lnFL(), CB = F && (F.lnB || F.ln); if (!F || !CB.K.ct) return toast('先に、帰還の道を置いてください', 2200); if (walk.run) wkStop(); walk.u = ((CB.t0 || 0) + CB.count + 1.5) / F.T; walk.paused = true; wkPlace(walk.u, 1); updateFxButtons(true); });
     chipRow2('lnCatchChips', { real: '実際に近い（重い着座ときしみ）', film: '映画風（金属の響きを強く）' }, 'lnCatchSnd'); $('ctSndTest').addEventListener('click', () => { if (!fx.sfx) { toast('効果音がオフになっています', 1800); return; } ctCatchSound(); });
     for (const [id, f, cb] of [['lnSelfK', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnAoK', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnShK', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnShB', v => '×' + (+v).toFixed(1), null], ['lnCuA', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnCatchVol', v => Math.round(v * 100) + '%', null], ['lnSH', v => Math.round(v * 100) + '%', () => { if (lnFL() && lnFL().ln.K.cs) lnFL().ln.man = null; re(); }], ['lnSLead', sec, re], ['lnEnt', v => Math.round(32 * v) + '秒', re], ['lnSYaw', v => Math.round(v) + '°', re], ['lnCH', v => Math.round(v * 100) + '%', () => { if (lnFL() && lnFL().ln.K.ct) lnFL().ln.man = null; re(); }], ['lnCLead', sec, re], ['lnLowT', sec, re], ['lnCHold', sec, re], ['lnCount', sec, re], ['lnFly', sec, re], ['lnSpd', pct, re], ['lnFire', pct, no], ['lnGim', pct, re], ['lnSepT', v => Math.round(42 * v) + '秒', re], ['lnSplit', pct, () => { for (const m of models) if (m.sep && (m.sep.gen || m.sep.none)) { seShow(m, 0); if (m.sep.gen) for (const g of [m.sep.up, m.sep.lo]) if (g.parent) g.parent.remove(g); m.sep = null; } }], ['lnLitV', pct, no], ['lnHeat', v => +v < 0.03 ? 'なし' : pct(v), no], ['lnSmoke', pct, no], ['lnShake', v => +v < 0.03 ? 'なし' : pct(v), no], ['lnVol', pct, no], ['lnStar', pct, no], ['lnVoV', pct, no], ['lnCloud', v => +v < 0.03 ? 'なし（快晴）' : pct(v), no], ['lnMilky', pct, no], ['lnHour', v => { const h = Math.floor(v), m = Math.round((v - h) * 60); return (h >= 24 ? '翌' + (h - 24) : h) + ':' + String(m).padStart(2, '0'); }, no]]) bind(id, id, f, cb);
@@ -24164,7 +24197,6 @@ function initFXPanel() {
     { const pi = () => { const F = lnFL(), K = F ? F.ln.K : LN_T[(WK_PRE[fx.wkPre] || {}).launch], k = K ? lnPadKind(K) : fx.lnPadK; $('lnPadInfo').textContent = ({ ring: '輪の形の台を6本の脚で支えます。隣に、上下に滑るアームの付いた塔が立ちます。', box: '四角い台の真ん中に丸い穴があり、下の溝で炎を2方向へ分けます。隣に、上下に滑るアームの付いた塔が立ちます。', gen: '赤い鉄塔と、骨組みだけの台です。', tane: '灰色の移動発射台と、紅白の避雷鉄塔2本です。' }[k] || '') + (K && K.ct && (fx.lnPadK === 'gen' || fx.lnPadK === 'tane') ? '（帰還の時は、スターシップの台になります）' : ''); }; chipRow2('lnPadChips', LN_PADK, 'lnPadK'); fxRefreshers.push(pi); pi(); $('lnPadChips').addEventListener('click', () => setTimeout(() => { pi(); const F = lnFL(); if (F && !F.ln.K.ct) F.ln.man = null; re(); }, 0)); }
     chipRow2('lnTwrChips', { mz: '角塔と太い梁（標準）', old: '前からの細い塔' }, 'lnTwr'); chipRow2('lnArmChips', { y: '黄色', k: '黒（実物に近い）' }, 'lnArmC');
     for (const k of ['lnPad', 'lnSnd', 'lnLines', 'lnVoR', 'lnSlide', 'lnLower', 'lnMeth', 'lnTags', 'lnLights', 'lnPhoto', 'lnHQ']) { $(k).checked = fx[k]; fxRefreshers.push(() => { $(k).checked = fx[k]; }); $(k).addEventListener('change', e => { fx[k] = e.target.checked; saveFX(); if (k === 'lnPhoto') { EP.site = ''; epInfo(); } if (k === 'lnPad') { if (lnFL()) walk.flight.ln.man = null; re(); } if (k === 'lnLower' || k === 'lnMeth') re(); }); }
-    $('lnSample').addEventListener('click', () => { lnSample(); toast('見本のロケットを出しました。「📍 この道を置く」で発射台に載ります', 2400); });
   }
   chipRow2('stFlowChips', { off: '流さない', link: '🏃 カメラに合わせて流す', once: '↔️ 端から端まで1回' }, 'stFlow'); $('stFlowChips').addEventListener('click', () => setTimeout(() => updateFxButtons(true), 0)); bind('stFlowSpd', 'stFlowSpd', v => Math.round(v * 100) + '%', () => {}); bind('stFlowBlur', 'stFlowBlur', v => +v < 0.03 ? 'なし' : Math.round(v * 100) + '%', () => {});
   bind('fxStPlateZoom', 'stPlateZoom', v => (+v).toFixed(2) + '倍', () => {}); bind('fxStPlateX', 'stPlateX', v => (+v).toFixed(2), () => {}); bind('fxStPlateY', 'stPlateY', v => (+v).toFixed(2), () => {});
@@ -24965,10 +24997,53 @@ function initFXPanel() {
     const HOST = { air: '', rk: '_rk', pl: '_pl' }, hostOf = k => { const g = (WK_PRE[k] || WK_PRE.flyby).g; return g === 'ロケット打ち上げ' ? 'rk' : g === '光の柱' ? 'pl' : 'air'; }, cur = h => hostOf(fx.wkPre) === h && WK_PRE[fx.wkPre] ? fx.wkPre : (WK_PRE[(fx.wkPreH || {})[h]] ? fx.wkPreH[h] : { air: 'flyby', rk: 'lnf9', pl: 'plstay' }[h]);
     const use = k => { const p = WK_PRE[k]; fx.wkPre = k; fx.wkPreH = Object.assign({}, fx.wkPreH, { [hostOf(k)]: k }); if (p.pil && !fx.iceOn) iceSet(true, fx.iceScene); if (k === 'vcone' && !fx.vkOn) { fx.vkOn = true; refreshFXPanel(); } if (p.g === 'ブルーインパルス' && !fx.smOn) { fx.smOn = true; smUI(); } saveFX(); };
     const ready = h => { const k = cur(h); if (fx.wkPre !== k || (WK_PRE[k].pil && !fx.iceOn)) { use(k); ui(); } return k; };
+    // ---- ロケット: 1 機体 → 2 打ち上げ方 → 3 置く → 4 撮り方。選ぶと次の手順を開いて、そこへ動かす ----
+    const RK_S = {
+      f9: { n: '見本のロケット', i: '🚀', t: '1本の機体。普通の打ち上げ', f: lnSample, k: ['lnf9', 'lnsat'] },
+      sh: { n: '見本のスターシップ風ロケット', i: '🛢', t: '2段重ね 約123m。分離も', f: shSample, k: ['lnstar', 'lnmis'] },
+      ct: { n: '見本のブースター', i: '🛢', t: '下の段だけ。塔へ帰還', f: ctSample, k: ['lncatch'] },
+      cs: { n: '見本の宇宙船', i: '🛸', t: '上の段だけ。突入・帰還', f: csSample, k: ['lnship', 'lnentry'] } };
+    const RK_J = [['rkTime', '⏱ 時間と昇り方'], ['rkFire', '🔥 噴射炎と煙'], ['rkSep', '✂️ 分離'], ['rkEnt', '🔥 大気圏突入'], ['rkCt', '🛢 ブースターの帰還'], ['rkCs', '🛸 宇宙船の帰還'], ['rkCat', '🗼 受け止めた後と音'], ['rkSite', '🏝 場所と時間帯'], ['rkPad', '🗼 発射台と塔'], ['rkShG', '✨ 影の調整'], ['rkTxt', '🔢 カウントの文字'], ['rkSnd', '🔊 音']];
+    const rkKind = m => m ? Object.keys(RK_S).find(k => RK_S[k].n === m.name) || 'own' : '', rkCode = () => WK_PRE[cur('rk')].launch, rkFits = id => { const u = $(id).dataset.u; return !u || u.split(' ').includes(rkCode()); };
+    const rkGo = (id, done) => { const P = $('fxPanel'); if (/^rkS\d$/.test(id)) for (const q of ['rkS1', 'rkS2', 'rkS3', 'rkS4']) if (q !== id) P._sub($(q), false); if (done) P._sub($(done), false); P._goto($(id)); };
+    const rkPicked = m => {   // 機体が決まった: 合わない打ち上げ方なら、合う方に替えて次へ
+      const k = rkKind(m), S = RK_S[k]; if (S && !S.k.includes(cur('rk'))) use(S.k[0]); else if (hostOf(fx.wkPre) !== 'rk') use(cur('rk'));
+      if (walk.flight && walk.flight.m !== m) wkClear(); ui(); rkGo('rkS2', 'rkS1');
+    };
+    const rkPick = k => {
+      const S = RK_S[k]; let m = models.find(x => x.name === S.n);
+      if (!m) { for (const o of models.filter(x => RK_S[rkKind(x)])) { if (walk.m === o || walk.flight && walk.flight.m === o) wkClear(); removeModel(o); } S.f(); m = models.find(x => x.name === S.n); }
+      if (!m) return; m.pivot.visible = true; selectModel(m); rkPicked(m);
+    };
+    let rkSig = '', rkWait = null;
+    const rkUI = () => {
+      const m = wkTarget(), k = rkKind(m), P = WK_PRE[cur('rk')], box = $('rkPick'); box.innerHTML = '';
+      const lb = t => { const d = document.createElement('div'); d.className = 'lb'; d.textContent = t; box.appendChild(d); }, bt = (t, sub, on, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = on ? 'on' : ''; b.textContent = t; if (sub) { const q = document.createElement('small'); q.textContent = sub; b.appendChild(q); } b.addEventListener('click', f); box.appendChild(b); };
+      lb('見本から選ぶ'); for (const [id, S] of Object.entries(RK_S)) bt(S.i + ' ' + S.n.replace('見本の', ''), S.t, k === id, () => rkPick(id));
+      const own = models.filter(x => rkKind(x) === 'own'); if (own.length) { lb('読み込んだモデルから選ぶ'); for (const o of own) bt(o.name, '', o === m, () => { selectModel(o); rkPicked(o); }); }
+      $('rkS1').dataset.a = m ? m.name : 'まだ選んでいません'; $('rkS2').dataset.a = P.name.replace(/^\S+\s/, '');
+      const F = walk.flight, on = F && F.ln; $('rkS3').dataset.a = on ? '置いてあります' : 'まだ置いていません';
+      const S = RK_S[k], bad = S && !S.k.includes(cur('rk')); $('rkWarn').hidden = !!m && !bad; $('rkWarn').textContent = !m ? '先に「1 ロケットを選ぶ」で機体を選んでください。' : bad ? `「${m.name}」は、この打ち上げ方と形が合いません。動かすことはできます。` : '';
+      const j = $('rkJump'); j.innerHTML = ''; for (const [id, t] of RK_J) if (rkFits(id)) { const b = document.createElement('button'); b.className = 'chip'; b.textContent = t; b.addEventListener('click', () => rkGo(id)); j.appendChild(b); }
+      for (const q of $('fxPanel').querySelectorAll('.subh[data-u]')) { if (!q.dataset.a0) q.dataset.a0 = q.dataset.a; const f = rkFits(q.id); q.dataset.a = f ? q.dataset.a0 : '今の打ち上げ方では使いません'; const b = q.closest('.fxSub'); if (b) b.classList.toggle('na', !f); }
+      for (const sc of $('fxPanel').querySelectorAll('.fxSec[data-tab="rk"]')) { const q = [...sc.querySelectorAll('.fxSub')]; sc.classList.toggle('na', q.length > 0 && q.every(b => b.classList.contains('na'))); }
+    };
+    const rkModes = (box, sel) => {
+      const m = wkTarget(), S = RK_S[rkKind(m)], all = Object.keys(WK_PRE).filter(k => hostOf(k) === 'rk'), lb = t => { const d = document.createElement('div'); d.style.cssText = 'flex-basis:100%;font-size:12px;color:#cfd8e6;margin-top:3px'; d.textContent = t; box.appendChild(d); };
+      const put = ks => { for (const k of ks) { const b = document.createElement('button'); b.className = 'chip' + (sel === k ? ' on' : ''); b.textContent = WK_PRE[k].name; b.addEventListener('click', () => { use(k); if (walk.flight && walk.flight.ln) wkPreApply(true); ui(); rkGo('rkS3', 'rkS2'); }); box.appendChild(b); } };
+      if (S) { lb('この機体に合う打ち上げ方'); put(S.k); lb('ほかの打ち上げ方（この機体とは形が合いません）'); put(all.filter(k => !S.k.includes(k))); }
+      else { const up = ['lnf9', 'lnstar', 'lnsat', 'lnmis']; lb('打ち上げる'); put(up); lb('帰ってくる・受け止める'); put(all.filter(k => !up.includes(k))); }
+    };
+    for (const b of document.querySelectorAll('.rkBack')) b.addEventListener('click', e => { e.stopPropagation(); rkGo('rkS3'); });
+    $('rkLoad').addEventListener('click', () => { rkWait = { n: new Set(models), t: performance.now() }; $('fileModel').click(); });
+    setInterval(() => {   // 機体の追加・削除・選び直し・道の有無を見て、表示を合わせる
+      if (studio.exporting) return; const m = wkTarget(), s = models.map(x => x.name).join('|') + '#' + (m ? models.indexOf(m) : -1) + '#' + !!(walk.flight && walk.flight.ln) + '#' + fx.wkPre; if (s === rkSig) return; rkSig = s;
+      if (rkWait) { const q = models.find(x => !rkWait.n.has(x) && rkKind(x) === 'own'), old = performance.now() - rkWait.t > 180000; if (q || old) rkWait = null; if (q && !old) { selectModel(q); rkPicked(q); return; } } ui();
+    }, 500);
     const ui = () => {
-      for (const [h, x] of Object.entries(HOST)) {
+      rkUI(); for (const [h, x] of Object.entries(HOST)) {
         const box = $('wkPreChips' + x), sel = cur(h), P = WK_PRE[sel], gs = [...new Set(Object.values(WK_PRE).map(p => p.g))].filter(g => hostOf(Object.keys(WK_PRE).find(k => WK_PRE[k].g === g)) === h); box.innerHTML = '';
-        for (const g of gs) { if (gs.length > 1) { const d = document.createElement('div'); d.style.cssText = 'flex-basis:100%;font-size:12px;opacity:.7'; d.textContent = g; box.appendChild(d); }
+        if (h === 'rk') rkModes(box, sel); else for (const g of gs) { if (gs.length > 1) { const d = document.createElement('div'); d.style.cssText = 'flex-basis:100%;font-size:12px;opacity:.7'; d.textContent = g; box.appendChild(d); }
           for (const [k, p] of Object.entries(WK_PRE)) if (p.g === g) { const b = document.createElement('button'); b.className = 'chip' + (sel === k ? ' on' : ''); b.textContent = p.name; b.addEventListener('click', () => { use(k); if (walk.flight) wkPreApply(true); ui(); }); box.appendChild(b); } }
         $('wkPreInfo' + x).textContent = P.info;
         const vb = $('wkViewChips' + x), vi = $('wkViewInfo' + x); vb.innerHTML = '';
