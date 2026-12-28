@@ -421,6 +421,7 @@
   #wkBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:8;display:flex;align-items:center;gap:6px;
     background:rgba(20,90,60,.92);color:#fff;border-radius:18px;padding:5px 6px 5px 12px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)}
   #wkBar[hidden],#drBar[hidden]{display:none}
+  #npBar[hidden]{display:none} #npBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 74px);z-index:8;display:flex;align-items:center;gap:6px;background:rgba(18,22,28,.95);color:#fff;border-radius:18px;padding:7px 10px;font-size:12px;white-space:nowrap} #npBar button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;border-radius:13px;padding:8px 10px;font-size:13px;font-weight:700}
   #drBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 74px);z-index:8;display:flex;align-items:center;gap:8px;background:rgba(18,22,28,.95);color:#fff;border-radius:18px;padding:7px 10px;width:min(340px,calc(100vw - 40px))}
   #drBar button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;border-radius:13px;padding:7px 11px;font-size:13px;font-weight:700;white-space:nowrap}
   #drBar input{flex:1;min-width:0}
@@ -813,11 +814,24 @@
   <div class="prow"><span>窓の明るさ</span><input type="range" id="nlB" min="0.1" max="3" step="0.05"><output id="oNlB"></output></div>
   <div class="prow"><span>色（黄←→白）</span><input type="range" id="nlC" min="0" max="1" step="0.05"><output id="oNlC"></output></div>
   <div class="prow"><span>街明かり</span><input type="range" id="nlG" min="0" max="3" step="0.05"><output id="oNlG"></output></div>
+  <div class="prow"><span>窓の出し方</span></div><div class="chips" id="nlStyChips"></div>
+  <div class="prow"><label><input type="checkbox" id="nlSgA"> 鮮やかな色の看板は、窓を出さずに画面として光らせる</label></div>
+  <div class="prow"><span>看板・画面の明るさ</span><input type="range" id="nlSg" min="0" max="3" step="0.05"><output id="oNlSg"></output></div>
+  <div class="chips"><button class="chip" id="npBtn">👆 壁をタップして、大型画面・窓なしを指定</button><button class="chip" id="npClr" hidden>↺ 指定をすべて戻す</button></div>
+  <div class="pnote" id="npNum"></div>
   <div class="prow"><label><input type="checkbox" id="nlLate"> 夜がふけると、点いている窓を減らす</label></div>
   <div class="prow"><label><input type="checkbox" id="nlRed"> 高いビルの屋上に、赤い点滅灯を付ける</label></div>
   <div class="prow"><span>付ける建物の高さ</span><input type="range" id="nlRh" min="20" max="200" step="5"><output id="oNlRh"></output></div>
   <div class="prow"><span>赤い灯の大きさ</span><input type="range" id="nlRs" min="0.3" max="3" step="0.1"><output id="oNlRs"></output></div>
-  <div class="pnote">窓の位置は、階の高さに合わせて並べた推定です（PLATEAUのデータに窓の位置はほとんど無いため）。壁の写真の窓とは合いません。「光の計算」（黄色のボタン）には、灯りは入りません。</div>
+  <div class="pnote">「写真に合わせる」は、壁の写真の明暗を使って、ガラスの奥が明るいように光らせます。点いている場所は、階の高さに合わせた推定です。白や黒の看板は自動では見分けられないので、壁をタップして指定してください。「光の計算」（黄色のボタン）には、灯りは入りません。</div>
+  <div class="subh">8. Blender用に書き出す</div>
+  <div class="pnote" style="margin-top:0">街・地面・太陽の向き・カメラ（ドローンの道）を、Blenderで開けるファイルにします。今の時刻と、「6. 空から飛ぶ」の道が入ります。</div>
+  <div class="prow"><span>1秒のコマ数</span></div><div class="chips" id="blFpsChips"></div>
+  <div class="prow"><label><input type="checkbox" id="blFar"> まわりの地面も入れる（半径の8倍まで）</label></div>
+  <div class="chips"><button class="chip" id="blGo">📦 Blender用のファイルを作る</button></div>
+  <div class="pnote" id="blInfo"></div>
+  <div class="chips"><button class="chip" id="blS0" hidden></button><button class="chip" id="blS1" hidden></button></div>
+  <div class="pnote">2つを同じフォルダに保存し、Blender（4.2以降）の「Scripting」画面で blender_setup.py を開いて実行すると、読み込みから設定まで終わります。「時間を進める」を入れている時は、太陽の動きも入ります。</div>
   <h4 data-c="air" data-t="選んだ飛行機のモデル">🛩️ 飛び方（お手本の道とカメラ）</h4>
   <div class="pnote" style="margin-top:0">モデルを選び、飛び方を選んで「この道を置く」を押すと、本物の飛び方に近い道が今の場所に置かれます。機首の上げ下げ・機体の傾き・背面・速さの変化も道に入っています。</div>
   <div class="chips" id="wkPreChips"></div>
@@ -2207,6 +2221,7 @@
   <button id="podUnlock">UNLK</button>
   <button id="podOff">OFF</button>
 </div>
+<div id="npBar" hidden><span>壁をタップ</span><button data-np="1">画面</button><button data-np="2">窓なし</button><button data-np="0">戻す</button><button id="npEnd">✔ 終わり</button></div>
 <div id="drBar" hidden><button id="drPp" aria-label="一時停止"></button><input type="range" id="drSeek" min="0" max="1000" step="1" value="0" aria-label="飛んでいる所"><button id="drEnd">■ やめる</button></div>
 <div id="wkBar" hidden><span>🛤️ 起点 → 経由点 → 終点 をタップ</span><button id="wkUndo">↶ 戻す</button><button id="wkDone">✔ 決定</button><button id="wkCancel">✕</button></div>
 <div id="wkCtl" hidden><button id="wkCtlStart">⏮ 最初へ</button><button id="wkCtlPlay">▶ 再生</button><button id="wkCtlSm" hidden>💨 出す</button><button id="wkCtlFire">💥 撃つ</button><button id="wkCtlPc">💠</button><button id="wkCtlHide">✕</button></div>
@@ -2240,7 +2255,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-28 f</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-29 b</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -2710,12 +2725,12 @@ async function plLoad() {
 function plPlace(o, S, root, meshes, gt) {
     const { lat, lon, r } = o; for (const q of meshes) root.add(q); if (o.gnd !== 'none') { const th = Math.max(1, r * 0.02), R = r * 1.08, gm = new THREE.MeshStandardMaterial({ map: gt, roughness: 0.95, metalness: 0 }), sd = new THREE.MeshStandardMaterial({ color: 0x5b5f66, roughness: 0.8 }), g = S.sq ? new THREE.BoxGeometry(R * 2, th, R * 2) : new THREE.CylinderGeometry(R, R, th, 128, 1); const uv = g.attributes.uv, P = g.attributes.position, nm = g.attributes.normal; for (let i = 0; i < uv.count; i++) if (nm.getY(i) > 0.9) uv.setXY(i, P.getX(i) / (2 * R) + 0.5, 0.5 - P.getZ(i) / (2 * R)); const q = new THREE.Mesh(g, S.sq ? [sd, sd, gm, sd, sd, sd] : [sd, gm, sd]); q.position.y = -th / 2 - 0.05; q.name = 'plGround'; root.add(q); }
     for (const m of [...models]) if (m.city) { if (m.city.keep) continue; removeModel(m); }
-    pendingSrc = null; addModel(root, [], `街（${o.name || lat.toFixed(4) + ', ' + lon.toFixed(4)}）`); const m = models[models.length - 1]; m.city = { spec: o, full: S.full, gt, lat, lon, r, meshes, root, nb: S.nb, tri: S.tri, l3: S.l3, txU: S.txU, txF: S.txF, white: new THREE.MeshStandardMaterial({ color: 0xc4c2bd, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), hcol: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.BackSide }) }; nlPrep(m.city); plMats(m); if (!studio.on) { if (models.length === 1) { camera.updateMatrixWorld(); m.home.copy(camera.localToWorld(new THREE.Vector3(0, 0, BASE_Z))); m.pivot.position.copy(m.home); } m.pivot.rotateX(0.65); } PL.key = '';
+    pendingSrc = null; addModel(root, [], `街（${o.name || lat.toFixed(4) + ', ' + lon.toFixed(4)}）`); const m = models[models.length - 1]; m.city = { spec: o, full: S.full, gt, lat, lon, r, meshes, root, nb: S.nb, tri: S.tri, l3: S.l3, txU: S.txU, txF: S.txF, white: new THREE.MeshStandardMaterial({ color: 0xc4c2bd, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), hcol: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.BackSide }) }; nlPrep(m.city); plMats(m); if (!studio.on) { if (models.length === 1) { camera.updateMatrixWorld(); m.home.copy(camera.localToWorld(new THREE.Vector3(0, 0, BASE_Z))); m.pivot.position.copy(m.home); } m.pivot.rotateX(0.65); if (m.homeQ) m.homeQ.copy(m.pivot.quaternion); } PL.key = '';
     saveFX(); fx.stEl = Math.max(fx.stEl, 28); refreshFXPanel(); DRN.t = 0; DRN.mz = 1; DRN.mc = [0, 0]; fx.drOff = null; if (DR_REC[fx.drPre]) { const v = DR_REC[fx.drPre](r); fx.drTgt = null; fx.drH = v.drH; fx.drV = Math.min(600, Math.max(10, Math.round(v.drV / 5) * 5)); } refreshFXPanel(); setTimeout(() => toast('街を置きました。時刻のスライダーで影が動きます', 3000), 300); loadAstro().catch(() => {});
 }
 const plSum = (o, S, t = '') => `${o.name ? o.name + '　' : ''}建物 ${S.nb.toLocaleString()} 棟・${Math.round(S.tri / 1000).toLocaleString()} 千面${S.l3 ? `・窓の形まであるLOD3 ${S.l3} 棟` : ''}${S.txF ? `・写真の細かさは元の約${Math.min(100, Math.max(1, Math.round(S.txU / S.txF * 100)))}%` : ''}${S.full ? '（多すぎるので途中まで。広さを小さくするか「箱の形」にしてください）' : ''}${t}`;
 // ---- 街を端末に残す・開く・消す（IndexedDB）。一覧用の meta と、中身の data に分ける ----
-const PLK = { busy: false }, PL_LODN = { lod2: '写真つき', lod2n: '写真なし', lod1: '箱の形' }, plMB = n => { n /= 1048576; return (n < 10 ? n.toFixed(1) : Math.round(n)) + 'MB'; };
+const PLK = { busy: false }, PL_LODN = { lod2: '写真つき', lod2n: '写真なし', lod1: '箱の形' }, plMB = n => { if (n < 104858) return Math.max(1, Math.round(n / 1024)) + 'KB'; n /= 1048576; return (n < 10 ? n.toFixed(1) : Math.round(n)) + 'MB'; };
 function plDb() { return new Promise((ok, ng) => { if (!window.indexedDB) return ng(new Error('この環境では保存できません')); const r = indexedDB.open('arcam_city', 1); r.onupgradeneeded = () => { r.result.createObjectStore('meta'); r.result.createObjectStore('data'); }; r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error); }); }
 async function plDo(mode, f) { const d = await plDb(); try { return await new Promise((ok, ng) => { const t = d.transaction(['meta', 'data'], mode), q = f(t.objectStore('meta'), t.objectStore('data')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => ng(t.error || new Error('保存できませんでした')); }); } finally { d.close(); } }
 const plZip = async (b, un) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(un ? new DecompressionStream('gzip') : new CompressionStream('gzip'))).arrayBuffer());
@@ -2891,26 +2906,39 @@ function drSetup() {
 // ==== 街の夜の灯り ====
 // 窓: 壁の面を階の高さと窓の幅で区切り、マスごとの乱数で「点いている窓」を決めて光らせる（窓の本当の位置の情報は無いため、位置は推定）。
 // 建物の番号と高さは、色と法線の4つ目の値に入れておく（plB・plH）。赤い灯は、高い建物の屋上の角に置く
-const NL = { t: 0, n: { value: new THREE.Vector4(0, 0.5, 1, 0.5) }, g: { value: 0 }, C: null, key: '', q: null, u: { uT: { value: 0 }, uH: { value: 720 }, uK: { value: 0 }, uS: { value: 1 } } };
+const NL = { t: 0, n: { value: new THREE.Vector4(0, 0.5, 1, 0.5) }, g: { value: 0 }, s: { value: new THREE.Vector3(1, 1, 1) }, C: null, key: '', q: null, u: { uT: { value: 0 }, uH: { value: 720 }, uK: { value: 0 }, uS: { value: 1 } } };
 const NL_H = [[0, 0.34], [1, 0.24], [2, 0.17], [3, 0.14], [4, 0.14], [5, 0.2], [6, 0.38], [7, 0.45], [16, 0.7], [18, 1], [21, 1], [22, 0.82], [23, 0.55], [24, 0.34]];
 function nlMat(m) {
   if (!m || m.userData.nl) return; m.userData.nl = true; m.customProgramCacheKey = () => 'plnl'; m.onBeforeCompile = sh => {
-    sh.uniforms.uNl = NL.n; sh.uniforms.uNlG = NL.g; sh.vertexShader = 'attribute float plB; attribute float plH; varying vec3 vPlP, vPlN; varying vec2 vPlI;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPlP = position; vPlN = normal; vPlI = vec2( plB, plH );');
-    sh.fragmentShader = `uniform vec4 uNl; uniform float uNlG; varying vec3 vPlP, vPlN; varying vec2 vPlI;
+    sh.uniforms.uNl = NL.n; sh.uniforms.uNlG = NL.g; sh.uniforms.uNlS = NL.s; sh.uniforms.uNpN = NP.n; sh.uniforms.uNpA = NP.a; sh.uniforms.uNpB = NP.b; sh.vertexShader = 'attribute float plB; attribute float plH; varying vec3 vPlP, vPlN; varying vec2 vPlI;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPlP = position; vPlN = normal; vPlI = vec2( plB, plH );');
+    sh.fragmentShader = `uniform vec4 uNl; uniform float uNlG; uniform vec3 uNlS; uniform int uNpN; uniform vec4 uNpA[ 24 ]; uniform vec4 uNpB[ 24 ]; varying vec3 vPlP, vPlN; varying vec2 vPlI;
       float nlH( vec3 p ) { p = fract( p * vec3( .1031, .1030, .0973 ) ); p += dot( p, p.yzx + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }
       ` + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       {
         vec2 nA = vPlN.xz / max( length( vPlN.xz ), 1e-4 ); float nU = dot( vPlP.xz, vec2( -nA.y, nA.x ) ), nI = floor( vPlI.x * 255.0 + 0.5 ), nT = floor( vPlI.y * 2.0 + 0.5 ), nK = step( 0.5, nT );
         if ( nI > 254.5 ) nI = mod( floor( dot( vPlP.xz, nA ) / 18.0 ) * 7.0 + 90.0, 250.0 );
         float nB = nlH( vec3( nI, 3.0, 7.0 ) ), nO = nK > 0.5 ? smoothstep( 22.0, 48.0, nT ) : 0.4, nF = mix( 2.9, 3.9, nO ); vec2 nG = vec2( nU / mix( 3.3, 2.3, nO ) + nB * 9.0, vPlP.y / nF ), nW = max( fwidth( nG ), vec2( 1e-4 ) );
+        // 壁の写真: 今の点の明るさと、まわりの平均
+        vec3 pC = sqrt( max( diffuseColor.rgb, 0.0 ) ), pA = pC, pW = pC; float pK = 0.0, pL = dot( pC, vec3( 0.3, 0.59, 0.11 ) ), pM = pL;
+        #ifdef USE_MAP
+          vec2 tS = vec2( textureSize( map, 0 ) ), tX = dFdx( vMapUv ) * tS, tY = dFdy( vMapUv ) * tS; vec3 mX = dFdx( vPlP ), mY = dFdy( vPlP ); float mT = sqrt( ( dot( mX, mX ) + dot( mY, mY ) ) / max( dot( tX, tX ) + dot( tY, tY ), 1e-8 ) );   // 写真の1画素が何mか
+          pA = sqrt( textureLod( map, vMapUv, clamp( log2( 1.3 / mT ), 1.0, 5.0 ) ).rgb ); pW = sqrt( textureLod( map, vMapUv, clamp( log2( 5.0 / mT ), 1.0, 6.5 ) ).rgb ); pM = dot( pA, vec3( 0.3, 0.59, 0.11 ) ); pK = 1.0;
+        #endif
         if ( uNl.x > 0.002 ) {
-          if ( abs( vPlN.y ) < 0.35 ) {
-            vec2 nC = floor( nG ), nf = nG - nC, lo = mix( vec2( 0.27, 0.3 ), vec2( 0.09, 0.3 ), nO ), hi = mix( vec2( 0.73, 0.76 ), vec2( 0.91, 0.82 ), nO ), bx = clamp( ( nf - lo ) / nW + 0.5, 0.0, 1.0 ) * clamp( ( hi - nf ) / nW + 0.5, 0.0, 1.0 );
+          float nP = 0.0; if ( abs( vPlN.y ) < 0.4 ) for ( int i = 0; i < 24; i ++ ) { if ( i >= uNpN ) break; vec4 a = uNpA[ i ], b = uNpB[ i ]; if ( dot( nA, a.xy ) > 0.97 && abs( dot( vPlP.xz, a.xy ) - a.z ) < 0.45 ) { float u = dot( vPlP.xz, vec2( -a.y, a.x ) ); if ( u > b.x - 0.1 && u < b.y + 0.1 && vPlP.y > b.z - 0.1 && vPlP.y < b.w + 0.1 ) nP = a.w; } }
+          float sM = max( pW.r, max( pW.g, pW.b ) ), sS = ( sM - min( pW.r, min( pW.g, pW.b ) ) ) / ( sM + 0.05 ), sg = nP > 0.5 ? step( nP, 1.5 ) : pK * uNlS.y * smoothstep( 0.36, 0.48, sS ) * smoothstep( 0.52, 0.66, sM );   // 鮮やかで明るい面＝看板
+          if ( abs( vPlN.y ) < 0.4 ) totalEmissiveRadiance += sg * uNl.x * uNlS.x * ( pK > 0.5 ? diffuseColor.rgb * 1.5 : vec3( 0.55, 0.72, 1.0 ) * 0.8 );
+          if ( abs( vPlN.y ) < 0.35 && nP < 0.5 ) {
+            vec2 nC = floor( nG ), nf = nG - nC, lo = mix( vec2( 0.27, 0.3 ), vec2( 0.09, 0.3 ), nO ), hi = mix( vec2( 0.73, 0.76 ), vec2( 0.91, 0.82 ), nO ), nZ = max( nW, vec2( 0.10, 0.08 ) ), bx = clamp( ( nf - lo ) / nZ + 0.5, 0.0, 1.0 ) * clamp( ( hi - nf ) / nZ + 0.5, 0.0, 1.0 );
             float nS = floor( nA.x * 3.0 + 5.0 ) + floor( nA.y * 3.0 + 5.0 ) * 11.0, r = nlH( vec3( nC.x + 200.0, nC.y * 1.7 + nI, nS ) ), fl = nlH( vec3( nC.y, nI, 41.0 ) ), r2 = nlH( vec3( nC.y + 9.0, nC.x + 310.0, nI + nS ) );
             float fr = clamp( uNl.y * mix( 0.45, 1.4, nB ) * ( nC.y < 0.5 ? 1.5 : 1.0 ), 0.0, 1.0 ), on = max( 1.0 - smoothstep( fr - 0.015, fr + 0.015, r ), nO * step( fl, fr * 0.4 ) * step( r, 0.86 ) ) * step( 0.004, uNl.y );
             float top = nK > 0.5 ? step( ( nC.y + 0.95 ) * nF, nT + 0.6 ) : 1.0, fX = smoothstep( 0.45, 1.3, nW.x ), fY = smoothstep( 0.45, 1.3, nW.y );
             float c = clamp( nB * 0.55 + r2 * 0.35 + nO * 0.35 + ( uNl.w - 0.5 ) * 1.5, 0.0, 1.0 ); vec3 col = c < 0.5 ? mix( vec3( 1.0, 0.50, 0.17 ), vec3( 1.0, 0.76, 0.46 ), c * 2.0 ) : mix( vec3( 1.0, 0.76, 0.46 ), vec3( 0.80, 0.90, 1.0 ), c * 2.0 - 1.0 );
-            totalEmissiveRadiance += col * uNl.x * uNl.z * top * mix( mix( on * bx.x * bx.y * ( 0.35 + 0.65 * r2 ), fr * ( hi.x - lo.x ) * bx.y * ( 0.3 + 0.8 * fl ), fX ), fr * ( hi.x - lo.x ) * ( hi.y - lo.y ) * 0.68, fY );
+            // 写真に合わせる: ガラス張りの暗い壁は、写真の明暗をそのまま中から照らす。明るい壁は、まわりより暗い所（窓ガラス）を光らせる
+            vec2 wd = smoothstep( vec2( 0.0 ), vec2( 0.16, 0.22 ), nf ) * smoothstep( vec2( 0.0 ), vec2( 0.16, 0.16 ), 1.0 - nf ); float rc = bx.x * bx.y * ( 0.55 + 0.45 * nf.y ), wc = wd.x * wd.y * ( 0.45 + 0.55 * nf.y ), kp = pK * uNlS.z, rt = pL / max( pM, 0.04 );
+            float dk = wc * clamp( rt * rt, 0.12, 1.7 ), lt = smoothstep( 0.02, 0.14, pM - pL ) * mix( wc, 1.0, 0.35 ) + 0.16 * rc, sh = mix( rc, mix( dk, lt, smoothstep( 0.34, 0.5, pM ) ), kp ), dm = mix( 1.0, 0.25 + r2 * r2, kp );
+            float vA = mix( 0.22, 1.0, smoothstep( 0.05, 0.55, abs( dot( normal, normalize( vViewPosition ) ) ) ) );   // 真上に近い所から見た窓は、光が見えにくい
+            totalEmissiveRadiance += ( 1.0 - sg ) * vA * dm * col * uNl.x * uNl.z * top * mix( mix( on * sh * mix( 0.35 + 0.65 * r2, 1.0, kp ), fr * ( hi.x - lo.x ) * bx.y * ( 0.3 + 0.8 * fl ), fX ), fr * ( hi.x - lo.x ) * ( hi.y - lo.y ) * 0.68, fY );
           }
           totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.72, 0.42 ) * uNl.x * uNlG * ( 0.12 + 0.88 * exp( -max( vPlP.y, 0.0 ) / 16.0 ) );
         }
@@ -2918,6 +2946,25 @@ function nlMat(m) {
 }
 function nlPrep(C) {   // 街を置いた時: 番号と高さを材質へ渡す
   for (const q of C.meshes) { const g = q.geometry, a = g.attributes; if (!a.plB) { g.setAttribute('plB', new THREE.InterleavedBufferAttribute(a.color.data, 1, 3, true)); g.setAttribute('plH', new THREE.InterleavedBufferAttribute(a.normal.data, 1, 3, false)); } nlMat(q.userData.real); } nlMat(C.white); nlMat(C.hcol); const G = C.root.getObjectByName('plGround'); if (G) for (const m of [].concat(G.material)) if (m.map) nlMat(m);
+}
+// ---- 壁を指定する: 大型画面として光らせる・窓を消す（街の座標で、壁の向き・位置・範囲を覚える）----
+const NP_MAX = 24, NP = { n: { value: 0 }, a: { value: [...Array(NP_MAX)].map(() => new THREE.Vector4()) }, b: { value: [...Array(NP_MAX)].map(() => new THREE.Vector4()) }, C: null, on: false, type: 1, dn: null }, npKey = C => C.lat.toFixed(4) + '_' + C.lon.toFixed(4), npList = C => ((fx.nlPn || (fx.nlPn = {}))[npKey(C)] || (fx.nlPn[npKey(C)] = []));
+function npSync(C) { const L = C ? npList(C).slice(-NP_MAX) : []; NP.C = C; NP.n.value = L.length; L.forEach((p, i) => { NP.a.value[i].set(p[0], p[1], p[2], p[3]); NP.b.value[i].set(p[4], p[5], p[6], p[7]); }); const e = $('npNum'); if (e) e.textContent = L.length ? `指定した壁：${L.length} か所` : ''; const c = $('npClr'); if (c) c.hidden = !L.length; }
+function npWall(q, f) {   // 触った三角形と同じ平面で、つながっている壁の範囲
+  const P = q.geometry.attributes.position.array, V = [], tri = t => [0, 3, 6].map(k => [P[t * 9 + k], P[t * 9 + k + 1], P[t * 9 + k + 2]]), nm = T => { const u = T[1].map((v, i) => v - T[0][i]), w = T[2].map((v, i) => v - T[0][i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n) || 1; return n.map(v => v / l); }, T0 = tri(f), n0 = nm(T0); if (Math.abs(n0[1]) > 0.4) return null; const h = Math.hypot(n0[0], n0[2]), nx = n0[0] / h, nz = n0[2] / h, U = p => p[0] * -nz + p[2] * nx, d = (T0[0][0] + T0[1][0] + T0[2][0]) / 3 * nx + (T0[0][2] + T0[1][2] + T0[2][2]) / 3 * nz, bx = T => [Math.min(...T.map(U)), Math.max(...T.map(U)), Math.min(...T.map(p => p[1])), Math.max(...T.map(p => p[1]))];
+  for (let t = 0; t * 9 + 8 < P.length; t++) { const c = P[t * 9] * nx + P[t * 9 + 2] * nz; if (Math.abs(c - d) > 1.2) continue; const T = tri(t), n = nm(T); if (n[0] * nx + n[2] * nz < 0.98 || T.some(p => Math.abs(p[0] * nx + p[2] * nz - d) > 0.35)) continue; V.push(bx(T)); }
+  let b = bx(T0), ch = true; const G = 0.15; while (ch) { ch = false; for (let i = V.length - 1; i >= 0; i--) { const v = V[i]; if (v[0] <= b[1] + G && v[1] >= b[0] - G && v[2] <= b[3] + G && v[3] >= b[2] - G) { b = [Math.min(b[0], v[0]), Math.max(b[1], v[1]), Math.min(b[2], v[2]), Math.max(b[3], v[3])]; V.splice(i, 1); ch = true; } } } return [nx, nz, d, 0, b[0], b[1], b[2], b[3]].map(v => +v.toFixed(3));
+}
+function npTap(x, y) {
+  const m = plM(); if (!m) return; const C = m.city; raycaster.setFromCamera(new THREE.Vector2(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1), camera); C.root.updateMatrixWorld(true); const h = raycaster.intersectObjects(C.meshes, false)[0], w = h && npWall(h.object, h.faceIndex); if (!w) { toast('建物の壁をタップしてください（屋根や地面は選べません）', 1800); return; }
+  const L = npList(C), p = C.root.worldToLocal(h.point.clone()), u = p.x * -w[1] + p.z * w[0], i = L.findIndex(q => q[0] * w[0] + q[1] * w[1] > 0.98 && Math.abs(q[2] - w[2]) < 0.4 && u > q[4] - 0.2 && u < q[5] + 0.2 && p.y > q[6] - 0.2 && p.y < q[7] + 0.2); if (i >= 0) L.splice(i, 1);
+  if (NP.type) { w[3] = NP.type; if (L.length >= NP_MAX) L.shift(); L.push(w); } saveFX(); npSync(C); toast(NP.type === 1 ? '大型画面として光らせます' : NP.type === 2 ? 'この壁の窓明かりを消しました' : '元に戻しました', 1300);
+}
+function npMode(on) { if (on && !plM()) { toast('先に、街を読み込むか、保存した街を開いてください', 2200); return; } NP.on = on; const b = $('npBar'); b.hidden = !on; if (on) { fxOpen = panelOpen = sceneOpen = false; syncPanels(); npUi(); if (NL.n.value.x < 0.05) toast('今は明るいため、光り方は暗くなってから見えます', 2600); } }
+function npUi() { for (const b of document.querySelectorAll('#npBar [data-np]')) b.style.background = +b.dataset.np === NP.type ? 'rgba(60,140,255,.9)' : ''; }
+function npSetup() {
+  $('npBtn').addEventListener('click', () => npMode(true)); $('npEnd').addEventListener('click', () => npMode(false)); for (const b of document.querySelectorAll('#npBar [data-np]')) b.addEventListener('click', () => { NP.type = +b.dataset.np; npUi(); }); $('npClr').addEventListener('click', () => { const m = plM(); if (!m || !confirm('指定した壁を、すべて元に戻しますか？')) return; fx.nlPn[npKey(m.city)] = []; saveFX(); npSync(m.city); });
+  window.addEventListener('pointerdown', e => { NP.dn = NP.on && !NP.dn && !(e.target.closest && e.target.closest('button,input,a,label,.panel,#npBar')) ? { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId } : null; }, true); window.addEventListener('pointerup', e => { const d = NP.dn; NP.dn = null; if (!NP.on || !d || d.id !== e.pointerId || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9 || e.timeStamp - d.t > 600) return; npTap(e.clientX, e.clientY); }, true);
 }
 function nlSpots(C) {   // 赤い灯を置く所: 高さ表で、まわりより高いひとまとまりごとに、屋上の角をさがす
   const g = drGrid(C), n = g.n, H = g.H, th = fx.nlRh, seen = new Uint8Array(n * n), L = []; for (let i = 0; i < H.length; i++) if (H[i] >= th) L.push(i); L.sort((a, b) => H[b] - H[a]); const o = [], X = k => (k % n + 0.5) * g.c - g.R, Z = k => ((k / n | 0) + 0.5) * g.c - g.R;
@@ -2933,9 +2980,222 @@ function nlRedOff() { const q = NL.q; NL.q = null; NL.C = null; NL.num = 0; if (
 function nlTick(dt) {
   const m = plM(); if (!m) { if (NL.q || NL.C) nlRedOff(); return; } NL.t += Math.min(0.2, dt || 0); let k = 0; if (fx.nlMode === 'on') k = 1; else if (fx.nlMode === 'auto') { const x = Math.min(1, Math.max(0, (3 - plSun().el) / 7)); k = x * x * (3 - 2 * x); }
   let f = fx.nlF; if (fx.nlLate) { const h = fx.plMin / 60; let i = 0; while (i < NL_H.length - 2 && h > NL_H[i + 1][0]) i++; const a = NL_H[i], b = NL_H[i + 1]; f *= a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (h - a[0]) / (b[0] - a[0]))); }
-  NL.n.value.set(k, f, 0.95 * fx.nlB, fx.nlC); NL.g.value = 0.10 * fx.nlG; if (k > 0.001) nlRed(m.city); NL.u.uT.value = NL.t % 1000; NL.u.uK.value = Math.min(1, k * 1.5); NL.u.uS.value = fx.nlRs; if (NL.q) NL.q.visible = k > 0.001;
+  NL.n.value.set(k, f, 0.95 * fx.nlB, fx.nlC); NL.g.value = 0.10 * fx.nlG; NL.s.value.set(fx.nlSg, fx.nlSgA ? 1 : 0, fx.nlSty === 'photo' ? 1 : 0); if (NP.C !== m.city) npSync(m.city); if (k > 0.001) nlRed(m.city); NL.u.uT.value = NL.t % 1000; NL.u.uK.value = Math.min(1, k * 1.5); NL.u.uS.value = fx.nlRs; if (NL.q) NL.q.visible = k > 0.001;
 }
 function nlUi() { const o = $('nlInfo'); if (!o) return; const m = plM(); o.textContent = !m ? '先に、街を読み込むか、保存した街を開いてください。' : fx.nlMode === 'off' ? '灯りは消えています。' : fx.nlMode === 'auto' && NL.n.value.x < 0.01 ? `今は ${plHM(fx.plMin)} で明るいため、消えています。日が沈むころから点きます。` : ''; }
+
+// ==== Blender用の書き出し: 街・地面・太陽・カメラ（ドローンの道）を1つの .glb に、空と夜の窓などの設定を .py に ====
+const BLX = { busy: false, files: [] };
+function drPose(t, q) {   // 飛んでいる時刻 t の、カメラの場所（_dA）と向き（街の座標。見回しは入れない）
+  const m = plM(), P = drPath(), s = drS(P, t), v = drV(), a = Math.min(P.L / 5, Math.max(14, v * 1.1)), hd = k => { drAt(P, k - a * 0.35, _dB); drAt(P, k + a, _dC); return Math.atan2(_dC.x - _dB.x, -(_dC.z - _dB.z)); }, wr = x => Math.atan2(Math.sin(x), Math.cos(x)); drAt(P, s, _dA); let h = hd(s), pit, roll; const kap = wr(hd(s + a * 0.4) - hd(s - a * 0.4)) / (a * 0.8), w = Math.min(1, Math.min(s, P.L - s) / a + (P.closed ? 1 : 0)); roll = Math.max(-0.5, Math.min(0.5, Math.atan(v * v * kap / 9.8) * 0.6)) * fx.drBank * Math.max(0, w);
+  if (fx.drLook === 'tgt') { const c = fx.drTgt || [0, 0], ty = Math.min(60, Math.max(6, drHm(drGrid(m.city), c[0], c[1], 15) * 0.45)), dx = c[0] - _dA.x, dz = c[1] - _dA.z, d = Math.hypot(dx, dz), h0 = h; if (d > 1) h = Math.atan2(dx, -dz); roll *= Math.max(0, Math.cos(h - h0)); pit = Math.atan2(ty - _dA.y, Math.max(d, 1)); } else if (fx.drLook === 'down') { pit = -89 * drRad; roll = 0; } else { drAt(P, s + a, _dC); pit = fx.drTilt * drRad + Math.atan2(_dC.y - _dA.y, a) * 0.35; }
+  return q.setFromEuler(_dE.set(Math.max(-1.56, Math.min(1.5, pit)), -h, -roll, 'YXZ'));
+}
+const blSunQ = d => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), d.clone().negate());   // 光は -Z の向きへ進む決まり
+async function blMake() {
+  const m = plM(); if (!m) { toast('先に、街を読み込むか、保存した街を開いてください', 2200); return; } if (BLX.busy) return; BLX.busy = true; blUi(); const C = m.city, say = s => { $('blInfo').textContent = s; }; say('書き出しの準備をしています…');
+  try {
+    const J = { asset: { version: '2.0', generator: 'AR Effect Camera', copyright: '出典：国土交通省 PLATEAU' + (/photo|map/.test(C.spec.gnd) ? '・国土地理院' : '') }, extensionsUsed: ['KHR_lights_punctual'], scene: 0, scenes: [{ name: 'City', nodes: [] }], nodes: [], meshes: [], accessors: [], bufferViews: [], materials: [], buffers: [{ byteLength: 0 }], cameras: [], animations: [], extensions: { KHR_lights_punctual: { lights: [] } } }, bin = []; let off = 0;
+    const view = (b, tg) => { const p = (4 - off % 4) % 4; if (p) { bin.push(new Uint8Array(p)); off += p; } const n = b.byteLength; bin.push(b); J.bufferViews.push({ buffer: 0, byteOffset: off, byteLength: n, ...(tg ? { target: tg } : {}) }); off += n; return J.bufferViews.length - 1; }, acc = (a, type, mm, tg) => { const k = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[type], o = { bufferView: view(a, tg), componentType: 5126, count: a.length / k, type }; if (mm) { const lo = Array(k).fill(1e30), hi = Array(k).fill(-1e30); for (let i = 0; i < a.length; i++) { const v = a[i], j = i % k; if (v < lo[j]) lo[j] = v; if (v > hi[j]) hi[j] = v; } o.min = lo; o.max = hi; } J.accessors.push(o); return J.accessors.length - 1; };
+    const tex = async (im, q) => { J.images = J.images || []; J.textures = J.textures || []; J.samplers = J.samplers || [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }]; J.images.push({ bufferView: view(new Uint8Array(await plJpg(im, q))), mimeType: 'image/jpeg' }); J.textures.push({ source: J.images.length - 1, sampler: 0 }); return J.textures.length - 1; }, lin = c => [c.r, c.g, c.b, 1], node = n => { J.nodes.push(n); return J.nodes.length - 1; }, mats = new Map(), kids = [];
+    const mat = async (R, name) => { if (mats.has(R)) return mats.get(R); const pb = { metallicFactor: 0, roughnessFactor: R.roughness ?? 0.85 }; if (R.map) pb.baseColorTexture = { index: await tex(R.map.image, 0.92) }; else pb.baseColorFactor = lin(R.color); J.materials.push({ name: name + '_' + J.materials.length, doubleSided: true, pbrMetallicRoughness: pb }); mats.set(R, J.materials.length - 1); return J.materials.length - 1; };
+    let k = 0; for (const q of C.meshes) { const a = q.geometry.attributes, R = fx.plLook === 'white' ? C.white : q.userData.real || C.white, at = { POSITION: acc(a.position.array, 'VEC3', true, 34962) }; if (a.uv && R.map) at.TEXCOORD_0 = acc(a.uv.array, 'VEC2', false, 34962); J.meshes.push({ name: 'Bldg_' + k, primitives: [{ attributes: at, material: await mat(R, 'Bldg') }] }); kids.push(node({ name: 'Bldg_' + k, mesh: J.meshes.length - 1 })); if (++k % 6 === 0) { say(`書き出しています… 建物 ${k} / ${C.meshes.length}`); await sleep(0); } }
+    const gnd = async (r, y, im, name) => { const n = 96, P = [], U = [], sq = C.spec.sq && name === 'Ground'; const put = (x, z) => { P.push(x, y, z); U.push(x / (2 * r) + 0.5, z / (2 * r) + 0.5); }; if (sq) for (const [x, z] of [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]) put(x * r, z * r); else for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, b = (i + 1) / n * 2 * Math.PI; put(0, 0); put(Math.sin(a) * r, Math.cos(a) * r); put(Math.sin(b) * r, Math.cos(b) * r); } J.materials.push({ name, doubleSided: true, pbrMetallicRoughness: { metallicFactor: 0, roughnessFactor: 0.95, ...(im ? { baseColorTexture: { index: await tex(im, 0.92) } } : { baseColorFactor: [0.5, 0.49, 0.46, 1] }) } }); J.meshes.push({ name, primitives: [{ attributes: { POSITION: acc(new Float32Array(P), 'VEC3', true, 34962), TEXCOORD_0: acc(new Float32Array(U), 'VEC2', false, 34962) }, material: J.materials.length - 1 }] }); kids.push(node({ name, mesh: J.meshes.length - 1 })); };
+    if (C.spec.gnd !== 'none') { say('地面を書き出しています…'); await gnd(C.r * 1.08, -0.05, C.gt && C.gt.image, 'Ground'); if (fx.blFar && /photo|map/.test(C.spec.gnd)) { const o = await plGround(C.lat, C.lon, C.r * 8, C.spec.gnd, plPhone() ? 2048 : 4096, PL.job, true); if (o.ok) await gnd(C.r * 8, -0.7, o.t.image, 'GroundFar'); o.t.dispose(); } }
+    // 太陽（月）: 街の座標での向き。「時間を進める」を入れている時は、動きも付ける
+    const now = fx.plMin, sd = mi => { fx.plMin = mi; const s = plSun(), mn = s.mo && s.mo.el > 0 && s.el < -4; return { s, mn, d: mn ? plVec(s.mo.az, s.mo.el) : plVec(s.az, s.el) }; }, S0 = sd(now), P = drPath(), dur = P ? drDur() : 0, night = S0.s.el < -4, L = night ? { c: [0.62, 0.74, 1], w: S0.mn ? 0.06 : 0.005 } : { c: S0.s.el < 8 ? [1, 0.55, 0.28] : S0.s.el < 20 ? [1, 0.78, 0.55] : [1, 0.94, 0.86], w: Math.max(0.4, 4 * Math.min(1, 0.25 + Math.max(0, S0.s.el) / 25)) };
+    J.extensions.KHR_lights_punctual.lights.push({ type: 'directional', name: 'Sun', color: L.c, intensity: L.w * 683 }); const sn = node({ name: 'Sun', rotation: blSunQ(S0.d).toArray(), extensions: { KHR_lights_punctual: { light: 0 } } }); kids.push(sn); const ch = [], sm = [], anim = (nd, path, T, V, type) => { sm.push({ input: acc(T, 'SCALAR', true), output: acc(V, type), interpolation: 'LINEAR' }); ch.push({ sampler: sm.length - 1, target: { node: nd, path } }); };
+    const tl = fx.plPlay && dur > 0; let n1 = 0; if (tl) { n1 = Math.max(2, Math.ceil(dur * 4)); const T = new Float32Array(n1 + 1), V = new Float32Array((n1 + 1) * 4), lq = new THREE.Quaternion(); for (let i = 0; i <= n1; i++) { T[i] = dur * i / n1; const q = blSunQ(sd(Math.min(1439, now + fx.plSpd * T[i])).d); if (i && q.dot(lq) < 0) q.set(-q.x, -q.y, -q.z, -q.w); lq.copy(q); q.toArray(V, i * 4); } anim(sn, 'rotation', T, V, 'VEC4'); } fx.plMin = now; PL.key = '';
+    // カメラ: 今の視点と、ドローンの道
+    const cam = (name, mm, tr, q) => { J.cameras.push({ name, type: 'perspective', perspective: { yfov: 2 * Math.atan(12 / mm), aspectRatio: 16 / 9, znear: 0.5, zfar: C.r * 40 } }); const i = node({ name, camera: J.cameras.length - 1, translation: tr, rotation: q }); kids.push(i); return i; }; C.root.updateWorldMatrix(true, false); { const iv = C.root.matrixWorld.clone().invert(), q = C.root.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(camera.quaternion), p = camera.position.clone().applyMatrix4(iv); cam('View', 12 / Math.tan(camera.fov * drRad / 2), p.toArray(), q.toArray()); }
+    const fps = +fx.blFps || 30; let N = 0; if (P) { N = Math.max(2, Math.round(dur * fps)); const T = new Float32Array(N + 1), A = new Float32Array((N + 1) * 3), Q = new Float32Array((N + 1) * 4), q = new THREE.Quaternion(), l = new THREE.Quaternion(); for (let i = 0; i <= N; i++) { T[i] = i / fps; drPose(Math.min(dur * 0.99999, T[i]), q); if (i && q.dot(l) < 0) q.set(-q.x, -q.y, -q.z, -q.w); l.copy(q); _dA.toArray(A, i * 3); q.toArray(Q, i * 4); } const c = cam('Drone', fx.drMm, [...A.slice(0, 3)], [...Q.slice(0, 4)]); anim(c, 'translation', T, A, 'VEC3'); anim(c, 'rotation', T, Q, 'VEC4'); }
+    // 赤い点滅灯の場所（小さな玉）
+    const red = fx.nlRed && fx.nlMode !== 'off' ? nlSpots(C) : []; if (red.length) { const V = []; for (const p of red) { const a = 1.1, o = [[a, 0, 0], [0, 0, a], [-a, 0, 0], [0, 0, -a]]; for (let i = 0; i < 4; i++) { const u = o[i], v = o[(i + 1) % 4]; V.push(p[0] + u[0], p[1], p[2] + u[2], p[0], p[1] + a, p[2], p[0] + v[0], p[1], p[2] + v[2], p[0] + v[0], p[1], p[2] + v[2], p[0], p[1] - a, p[2], p[0] + u[0], p[1], p[2] + u[2]); } } J.materials.push({ name: 'RedLight', emissiveFactor: [1, 0.03, 0.02], pbrMetallicRoughness: { baseColorFactor: [0.2, 0, 0, 1], metallicFactor: 0 } }); J.meshes.push({ name: 'RedLights', primitives: [{ attributes: { POSITION: acc(new Float32Array(V), 'VEC3', true, 34962) }, material: J.materials.length - 1 }] }); kids.push(node({ name: 'RedLights', mesh: J.meshes.length - 1 })); }
+    J.scenes[0].nodes = [node({ name: 'PLATEAU_City', children: kids })]; if (ch.length) J.animations.push({ name: 'Flight', channels: ch, samplers: sm }); else delete J.animations; { const p = (4 - off % 4) % 4; if (p) { bin.push(new Uint8Array(p)); off += p; } } J.buffers[0].byteLength = off; let js = new TextEncoder().encode(JSON.stringify(J)); { const p = (4 - js.length % 4) % 4; if (p) { const a = new Uint8Array(js.length + p).fill(32); a.set(js); js = a; } }
+    const hd = new DataView(new ArrayBuffer(20)), h2 = new DataView(new ArrayBuffer(8)); hd.setUint32(0, 0x46546c67, true); hd.setUint32(4, 2, true); hd.setUint32(8, 28 + js.length + off, true); hd.setUint32(12, js.length, true); hd.setUint32(16, 0x4e4f534a, true); h2.setUint32(0, off, true); h2.setUint32(4, 0x004e4942, true); const cfg = { sun_az: +(night && S0.mn ? S0.s.mo.az : S0.s.az).toFixed(2), sun_el: +S0.s.el.toFixed(2), night, fps, anim: tl, frames: P ? N : 1, drone: !!P, windows: night && fx.nlMode !== 'off' || fx.nlMode === 'on' ? +NL.n.value.y.toFixed(2) || fx.nlF : 0, window_power: +(0.8 * fx.nlB).toFixed(2), warm: fx.nlC, radius: C.r, credit: J.asset.copyright, time: `${plDate().getUTCMonth() + 1}/${plDate().getUTCDate()} ${plHM(now)}` };
+    BLX.files = [new File([hd.buffer, js, h2.buffer, ...bin], 'plateau_city.glb', { type: 'model/gltf-binary' }), new File([blPy(cfg)], 'blender_setup.py', { type: 'text/x-python' })]; say(`できました：建物 ${C.nb.toLocaleString()} 棟・${P ? `ドローンの道 ${dur.toFixed(0)}秒（${N}コマ）` : '道なし（今の視点のカメラだけ）'}・${cfg.time}${tl ? '（太陽も動きます）' : ''}。下の2つを同じフォルダに保存してください。`);
+  } catch (e) { console.error(e); say('⚠️ 書き出せませんでした：' + ((e && e.message) || '')); } finally { BLX.busy = false; blUi(); }
+}
+async function blSave(i) { const f = BLX.files[i]; if (!f) return; if (!isPC && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); }
+function blUi() { const b = $('blGo'); if (!b) return; b.disabled = BLX.busy; b.innerHTML = icoTxt(BLX.busy ? '⏳ お待ちください' : '📦 Blender用のファイルを作る'); for (const [i, id] of [[0, 'blS0'], [1, 'blS1']]) { const f = BLX.files[i], e = $(id); e.hidden = !f || BLX.busy; if (f) e.innerHTML = icoTxt(`💾 ${f.name}（${plMB(f.size)}）`); } }
+const blPy = c => `# -*- coding: utf-8 -*-
+# 街（plateau_city.glb）を Blender で読み込み、空・太陽・カメラ・夜の窓を設定します（Blender 4.2 以降）
+# 使い方: Blender の「Scripting」画面でこのファイルを開き、実行（▶）を押します。
+#         .glb は、このファイルと同じフォルダに置いてください（先に自分で読み込んでいてもかまいません）。
+import bpy, math, os, json
+
+S = json.loads(r'''${JSON.stringify(c)}''')
+ENGINE = 'CYCLES'      # 'CYCLES'＝高画質 / 'EEVEE'＝速い
+SAMPLES = 128
+SIZE = (1920, 1080)
+GLB = 'plateau_city.glb'
+
+def find_glb():
+    here = []
+    try: here.append(os.path.dirname(os.path.abspath(__file__)))
+    except NameError: pass
+    for t in bpy.data.texts:
+        if t.filepath: here.append(os.path.dirname(bpy.path.abspath(t.filepath)))
+    if bpy.data.filepath: here.append(os.path.dirname(bpy.data.filepath))
+    here += [os.getcwd(), os.path.join(os.path.expanduser('~'), 'Downloads')]
+    for d in here:
+        p = os.path.join(d, GLB)
+        if os.path.isfile(p): return p
+    return None
+
+sc = bpy.context.scene
+sc.render.fps = S['fps']                       # コマ数を合わせてから読み込む
+if not bpy.data.objects.get('PLATEAU_City'):
+    p = find_glb()
+    if not p: raise RuntimeError(GLB + ' が見つかりません。このファイルと同じフォルダに置いてください。')
+    for n in ('Cube', 'Light', 'Camera'):      # 最初から置いてある物を片付ける
+        o = bpy.data.objects.get(n)
+        if o: bpy.data.objects.remove(o, do_unlink=True)
+    bpy.ops.import_scene.gltf(filepath=p)
+
+cam = bpy.data.objects.get('Drone') or bpy.data.objects.get('View')
+sc.camera = cam
+for n in ('Drone', 'View'):
+    o = bpy.data.objects.get(n)
+    if o and o.type == 'CAMERA': o.data.clip_start, o.data.clip_end = 0.5, S['radius'] * 300
+sc.frame_start = 0 if S['drone'] else 1
+sc.frame_end = max(sc.frame_start, S['frames'] - 1) if S['drone'] else 1
+sc.frame_set(sc.frame_start)
+
+# ---- 描き方 ----
+if ENGINE == 'CYCLES':
+    sc.render.engine = 'CYCLES'
+    sc.cycles.samples = SAMPLES
+    sc.cycles.use_denoising = True
+    try:                                       # 使えるGPUがあれば使う
+        pr = bpy.context.preferences.addons['cycles'].preferences
+        for t in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+            try: pr.compute_device_type = t
+            except Exception: continue
+            pr.get_devices()
+            if any(d.type == t for d in pr.devices):
+                for d in pr.devices: d.use = d.type == t
+                sc.cycles.device = 'GPU'; break
+    except Exception as e: print('GPU:', e)
+else:
+    for e in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
+        try: sc.render.engine = e; break
+        except TypeError: pass
+sc.render.resolution_x, sc.render.resolution_y = SIZE
+sc.render.resolution_percentage = 100
+sc.render.filepath = '//render/city_'
+sc.render.image_settings.file_format = 'PNG'   # 1コマずつの画像（途中で止めても続きから描けます）
+sc.render.use_overwrite = False
+
+# ---- 空 ----
+w = bpy.data.worlds.new('City_Sky'); sc.world = w
+try: w.use_nodes = True
+except Exception: pass
+nt = w.node_tree; nt.nodes.clear()
+out = nt.nodes.new('ShaderNodeOutputWorld'); bg = nt.nodes.new('ShaderNodeBackground')
+nt.links.new(bg.outputs[0], out.inputs[0])
+if S['night']:
+    bg.inputs[0].default_value = (0.006, 0.011, 0.03, 1); bg.inputs[1].default_value = 1.0
+else:
+    sky = nt.nodes.new('ShaderNodeTexSky')
+    for t in ('MULTIPLE_SCATTERING', 'NISHITA', 'SINGLE_SCATTERING'):
+        try: sky.sky_type = t; break
+        except TypeError: pass
+    sky.sun_disc = False                       # 太陽の光は「Sun」の明かりで作る
+    sky.sun_elevation = math.radians(max(0.5, S['sun_el']))
+    sky.sun_rotation = math.radians(S['sun_az'])   # 北（+Y）から時計回り
+    nt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 0.12
+sun = bpy.data.objects.get('Sun')
+if sun and sun.type == 'LIGHT': sun.data.angle = math.radians(0.53)   # 本物の太陽の大きさ（影のふちの柔らかさ）
+if S['anim'] and not S['night'] and sun:       # 太陽が動く時は、空も同じ向きに動かす
+    from mathutils import Vector
+    for f in list(range(sc.frame_start, sc.frame_end, 10)) + [sc.frame_end]:
+        sc.frame_set(f); v = sun.matrix_world.to_quaternion() @ Vector((0, 0, 1))
+        sky.sun_elevation = max(-0.2, math.asin(max(-1, min(1, v.z)))); sky.sun_rotation = math.atan2(v.x, v.y) % (2 * math.pi)
+        sky.keyframe_insert('sun_elevation', frame=f); sky.keyframe_insert('sun_rotation', frame=f)
+    sc.frame_set(sc.frame_start)
+if not bpy.data.objects.get('Horizon'):        # 地平線まで続く地面
+    q = S['radius'] * 400; me = bpy.data.meshes.new('Horizon'); me.from_pydata([(-q, -q, -1.6), (q, -q, -1.6), (q, q, -1.6), (-q, q, -1.6)], [], [(0, 1, 2, 3)])
+    o = bpy.data.objects.new('Horizon', me); sc.collection.objects.link(o); m = bpy.data.materials.new('Horizon'); m.diffuse_color = (0.2, 0.2, 0.19, 1); me.materials.append(m)
+    try: m.use_nodes = True
+    except Exception: pass
+    b = next((x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'), None)
+    if b: b.inputs['Base Color'].default_value = (0.2, 0.2, 0.19, 1); b.inputs['Roughness'].default_value = 1.0
+try: sc.view_settings.view_transform = 'AgX'
+except TypeError: pass
+sc.view_settings.exposure = 1.0 if S['night'] else max(0.0, min(1.3, (11 - S['sun_el']) * 0.13))
+
+# ---- 夜の窓（建物の材質に、階と幅で区切った明かりを足す）----
+def windows(mat):
+    if not mat.node_tree or mat.node_tree.nodes.get('CityWin'): return
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    b = next((x for x in n if x.type == 'BSDF_PRINCIPLED'), None)
+    if not b: return
+    def M(op, a, c=None, d=None):
+        x = n.new('ShaderNodeMath'); x.operation = op
+        for i, v in enumerate((a, c, d)):
+            if v is None: continue
+            if isinstance(v, (int, float)): x.inputs[i].default_value = v
+            else: l.new(v, x.inputs[i])
+        return x.outputs[0]
+    g = n.new('ShaderNodeNewGeometry'); g.name = 'CityWin'
+    p = n.new('ShaderNodeSeparateXYZ'); l.new(g.outputs['Position'], p.inputs[0])
+    q = n.new('ShaderNodeSeparateXYZ'); l.new(g.outputs['True Normal'], q.inputs[0])
+    h = M('SQRT', M('ADD', M('MULTIPLY', q.outputs[0], q.outputs[0]), M('ADD', M('MULTIPLY', q.outputs[1], q.outputs[1]), 1e-6)))
+    u = M('DIVIDE', M('DIVIDE', M('SUBTRACT', M('MULTIPLY', p.outputs[1], q.outputs[0]), M('MULTIPLY', p.outputs[0], q.outputs[1])), h), 2.6)
+    v = M('DIVIDE', p.outputs[2], 3.5)
+    side = M('ROUND', M('MULTIPLY', M('ADD', q.outputs[0], M('MULTIPLY', q.outputs[1], 3.0)), 4.0))
+    c = n.new('ShaderNodeCombineXYZ'); l.new(M('FLOOR', u), c.inputs[0]); l.new(M('FLOOR', v), c.inputs[1]); l.new(side, c.inputs[2])
+    r = n.new('ShaderNodeTexWhiteNoise'); r.noise_dimensions = '3D'; l.new(c.outputs[0], r.inputs[0])
+    fu, fv = M('FRACT', u), M('FRACT', v)
+    def box(x, lo, hi): return M('MULTIPLY', M('MAXIMUM', M('MINIMUM', M('MULTIPLY', M('SUBTRACT', x, lo), 8.0), 1.0), 0.0), M('MAXIMUM', M('MINIMUM', M('MULTIPLY', M('SUBTRACT', hi, x), 8.0), 1.0), 0.0))
+    on = M('LESS_THAN', r.outputs[0], S['windows'] * 0.8)
+    wall = M('LESS_THAN', M('ABSOLUTE', q.outputs[2]), 0.35)
+    k = M('MULTIPLY', M('MULTIPLY', on, wall), M('MULTIPLY', box(fu, 0.0, 1.0), box(fv, 0.04, 0.96)))
+    k = M('MULTIPLY', k, M('ADD', 0.45, M('MULTIPLY', fv, 0.55)))   # 天井の明かり: 上のほうが明るい
+    r2 = n.new('ShaderNodeSeparateColor'); l.new(r.outputs[1], r2.inputs[0])
+    k = M('MULTIPLY', k, M('ADD', 0.2, M('MULTIPLY', r2.outputs[1], r2.outputs[1])))
+    base = b.inputs['Base Color'].links[0].from_socket if b.inputs['Base Color'].links else None
+    ramp = n.new('ShaderNodeMix'); ramp.data_type = 'RGBA'
+    ramp.inputs[6].default_value = (1.0, 0.33, 0.07, 1); ramp.inputs[7].default_value = (1.0, 0.86, 0.68, 1)
+    l.new(M('MINIMUM', M('ADD', M('MULTIPLY', r2.outputs[2], 0.6), S['warm'] * 0.6), 1.0), ramp.inputs[0])
+    if base:                                   # 壁の写真の明暗を、中からの光に重ねる（写真の平均より明るい所を強く）
+        t = next((x for x in n if x.type == 'TEX_IMAGE' and x.image), None)
+        bw = n.new('ShaderNodeRGBToBW'); l.new(base, bw.inputs[0]); L = bw.outputs[0]
+        if t:                                  # 小さく縮めた写真＝まわりの平均の明るさ
+            im = t.image.copy(); im.name = 'avg_' + t.image.name; im.scale(max(4, im.size[0] // 24), max(4, im.size[1] // 24)); im.pack()
+            t2 = n.new('ShaderNodeTexImage'); t2.image = im; t2.interpolation = 'Cubic'
+            if t.inputs[0].links: l.new(t.inputs[0].links[0].from_socket, t2.inputs[0])
+            b2 = n.new('ShaderNodeRGBToBW'); l.new(t2.outputs[0], b2.inputs[0]); A = M('MAXIMUM', b2.outputs[0], 0.002)
+            def cl(x, lo, hi): return M('MAXIMUM', M('MINIMUM', x, hi), lo)
+            glass = cl(M('DIVIDE', L, A), 0.12, 1.7)                                  # 暗いガラス張り: 写真の明暗のまま照らす
+            wall2 = M('ADD', cl(M('MULTIPLY', M('SUBTRACT', M('SUBTRACT', M('SQRT', A), M('SQRT', L)), 0.02), 8.0), 0.0, 1.0), 0.08)   # 明るい壁: 暗い所（窓）だけ
+            f = cl(M('MULTIPLY', M('SUBTRACT', M('SQRT', A), 0.34), 6.0), 0.0, 1.0)
+            k = M('MULTIPLY', k, M('ADD', M('MULTIPLY', glass, M('SUBTRACT', 1.0, f)), M('MULTIPLY', wall2, f)))
+    l.new(ramp.outputs[2], b.inputs['Emission Color'])
+    l.new(M('MULTIPLY', k, S['window_power']), b.inputs['Emission Strength'])
+
+if S['windows'] > 0:
+    for m in bpy.data.materials:
+        if m.name.startswith('Bldg'): windows(m)
+rl = bpy.data.objects.get('RedLights')
+if rl:
+    rl.hide_render = rl.hide_viewport = not S['night']
+    m = bpy.data.materials.get('RedLight'); b = next((x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'), None)
+    for k in list(rl.data.polygons): k.use_smooth = True
+    if not rl.modifiers:                       # 角ばった玉を丸くする
+        rl.modifiers.new('Weld', 'WELD').merge_threshold = 0.01
+        z = rl.modifiers.new('Round', 'SUBSURF'); z.levels = 1; z.render_levels = 3
+    if b:                                      # 2秒ごとに点滅
+        b.inputs['Emission Color'].default_value = (1.0, 0.004, 0.0, 1); b.inputs['Specular IOR Level'].default_value = 0.0
+        e = b.inputs['Emission Strength']; f = S['fps']
+        d = e.driver_add('default_value').driver; d.type = 'SCRIPTED'
+        d.expression = '0.15 + 2.6 * max(0, sin(frame * 3.14159 / %d)) ** 2' % f
+
+print('設定しました:', S['time'], '/', S['credit'])
+print('静止画は F12、動画は「レンダー」→「アニメーションレンダリング」です。')
+`;
+function blSetup() { $('blGo').addEventListener('click', blMake); $('blS0').addEventListener('click', () => blSave(0)); $('blS1').addEventListener('click', () => blSave(1)); $('blFar').checked = fx.blFar; $('blFar').addEventListener('change', e => { fx.blFar = e.target.checked; saveFX(); }); fxRefreshers.push(() => { $('blFar').checked = fx.blFar; }); blUi(); }
 
 // ---------- モデル管理 ----------
 function disposeObject(obj) {
@@ -5615,7 +5875,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorFollow: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, stSS: 1.5, lnSite: 'ksc', lnSeas: 'now', lnHour: 21, lnStar: 1, lnCloud: 1, lnMilky: 1, lnLines: false, lnCnt: 'heavy', lnVo: 'male', lnVoR: true, lnVoV: 1, lnCH: 0.85, lnCLead: 6, lnCHold: 8, lnSH: 1.2, lnSLead: 8, lnSYaw: 0, lnEnt: 1, lnPlace: 'auto', lnCatchSnd: 'real', lnTwr: 'mz', lnMeth: true, lnSepT: 1, lnSlWhen: 'dusk', lnSlEl: 52, lnSlGap: 8, lnSlAlt: 275, lnSlBr: 1, lnSlLine: true, lnSplit: 0.575, lnLights: true, lnLitV: 1, lnTags: false, lnPhoto: true, lnHQ: true, lnShK: 0.45, lnShB: 1.2, lnCuA: 1, lnSelfK: 0.85, lnAoK: 0.8, lnH3: '22S', gHQ: false, gSelfK: 0.85, gAoK: 0.65, shPc: false, shPcK: 0.4, plLat: 35.68124, plLon: 139.76712, plName: '東京駅', plZ: 14, plR: 200, plShape: 'round', plLod: /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'lod2n' : 'lod2', plLook: 'real', plFlat: true, plGnd: 'photo', plCred: true, plLink: true, plMin: 900, plDay: 356, plPlay: false, plSpd: 60, plLoop: true, plShK: 0.9, plFine: true, plSunK: 1, plSkyK: 1, plSky: true, plN: 0, plSav: null, plAuto: false, plTex: 'high', drPre: 'round', drH: 100, drV: 170, drRd: 0.9, drLook: 'tgt', drTilt: -10, drBank: 0.6, drMm: 24, drAvoid: true, drLoop: false, drFarG: true, drPts: null, drTgt: null, drOff: null, nlMode: 'auto', nlF: 0.55, nlB: 1, nlC: 0.5, nlG: 1, nlLate: true, nlRed: true, nlRh: 60, nlRs: 1, lnGim: 1, lnHeat: 1, lnArmC: 'y', lnSlide: true, lnLower: true, lnLowT: 8, lnPadK: 'auto', lnCatchVol: 1, lnCX: 0, lnCY: 0, lnCD: 1, lnCam: null, vAdj: null, lnCount: 10, lnFly: 26, lnSpd: 1, lnFire: 1, lnSmoke: 1, lnShake: 1, lnStand: 'auto', lnTod: 'day', lnLand: 'cape', lnPad: true, lnTxt: 'both', lnSnd: true, lnVol: 1, lnSav: null, auMode: 'sky', auOX: 0, auOY: 0, auX: 0, auY: 0.1, auZ: -2.2, auRX: 0, auRY: 0, auRZ: 0, auSize: 2.6, auWid: 7, auU: 0, auO: null, auOn: false, auScene: 'curtain', auAz: 180, auLand: 'lake', auCG: false, auLit: true, auLitK: 1, auStars: true, auLines: false, auSite: 'yk', auHour: 23, auDark: 0, auHz: 3, auQ: 'std', auSav: null, auInt: 1, auSpd: 1, auN: 2, auW: 0.05, auGap: 1.3, auDist: 1.5, auFold: 0.85, auRay: 0.65, auTall: 1.1, auG: 1, auR: 0.4, auE: 0.3, auP: 0.18, auB: 77, auPuls: 0, auPick: 0, auC1: '#3dff86', auC2: '#ff3048', auC3: '#ff4fa8', auC4: '#6a4bff', auS1: '#03060f', auS2: '#0c1a26', iceOn: false, iceBody: true, iceCG: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
+  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, stSS: 1.5, lnSite: 'ksc', lnSeas: 'now', lnHour: 21, lnStar: 1, lnCloud: 1, lnMilky: 1, lnLines: false, lnCnt: 'heavy', lnVo: 'male', lnVoR: true, lnVoV: 1, lnCH: 0.85, lnCLead: 6, lnCHold: 8, lnSH: 1.2, lnSLead: 8, lnSYaw: 0, lnEnt: 1, lnPlace: 'auto', lnCatchSnd: 'real', lnTwr: 'mz', lnMeth: true, lnSepT: 1, lnSlWhen: 'dusk', lnSlEl: 52, lnSlGap: 8, lnSlAlt: 275, lnSlBr: 1, lnSlLine: true, lnSplit: 0.575, lnLights: true, lnLitV: 1, lnTags: false, lnPhoto: true, lnHQ: true, lnShK: 0.45, lnShB: 1.2, lnCuA: 1, lnSelfK: 0.85, lnAoK: 0.8, lnH3: '22S', gHQ: false, gSelfK: 0.85, gAoK: 0.65, shPc: false, shPcK: 0.4, plLat: 35.68124, plLon: 139.76712, plName: '東京駅', plZ: 14, plR: 200, plShape: 'round', plLod: /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'lod2n' : 'lod2', plLook: 'real', plFlat: true, plGnd: 'photo', plCred: true, plLink: true, plMin: 900, plDay: 356, plPlay: false, plSpd: 60, plLoop: true, plShK: 0.9, plFine: true, plSunK: 1, plSkyK: 1, plSky: true, plN: 0, plSav: null, plAuto: false, plTex: 'high', drPre: 'round', drH: 100, drV: 170, drRd: 0.9, drLook: 'tgt', drTilt: -10, drBank: 0.6, drMm: 24, drAvoid: true, drLoop: false, drFarG: true, drPts: null, drTgt: null, drOff: null, nlMode: 'auto', nlF: 0.55, nlB: 1, nlC: 0.5, nlG: 1, nlLate: true, nlRed: true, nlRh: 60, nlRs: 1, nlSty: 'photo', nlSg: 1, nlSgA: true, nlPn: {}, blFps: 30, blFar: true, lnGim: 1, lnHeat: 1, lnArmC: 'y', lnSlide: true, lnLower: true, lnLowT: 8, lnPadK: 'auto', lnCatchVol: 1, lnCX: 0, lnCY: 0, lnCD: 1, lnCam: null, vAdj: null, lnCount: 10, lnFly: 26, lnSpd: 1, lnFire: 1, lnSmoke: 1, lnShake: 1, lnStand: 'auto', lnTod: 'day', lnLand: 'cape', lnPad: true, lnTxt: 'both', lnSnd: true, lnVol: 1, lnSav: null, auMode: 'sky', auOX: 0, auOY: 0, auX: 0, auY: 0.1, auZ: -2.2, auRX: 0, auRY: 0, auRZ: 0, auSize: 2.6, auWid: 7, auU: 0, auO: null, auOn: false, auScene: 'curtain', auAz: 180, auLand: 'lake', auCG: false, auLit: true, auLitK: 1, auStars: true, auLines: false, auSite: 'yk', auHour: 23, auDark: 0, auHz: 3, auQ: 'std', auSav: null, auInt: 1, auSpd: 1, auN: 2, auW: 0.05, auGap: 1.3, auDist: 1.5, auFold: 0.85, auRay: 0.65, auTall: 1.1, auG: 1, auR: 0.4, auE: 0.3, auP: 0.18, auB: 77, auPuls: 0, auPick: 0, auC1: '#3dff86', auC2: '#ff3048', auC3: '#ff4fa8', auC4: '#6a4bff', auS1: '#03060f', auS2: '#0c1a26', iceOn: false, iceBody: true, iceCG: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -11483,7 +11743,7 @@ function setStudio(on) {
     studio.saved.mapSize = sun.shadow.mapSize.x; sun.shadow.mapSize.set(4096, 4096);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
     if (fx.stDof || fx.stAOx || fx.stFilm || fx.stFog) rebuildEffects();
-    studio.turn = 0; studio.origin = null; studio.viewMax = null;
+    studio.turn = 0; studio.origin = null; studio.homeY = null; studio.viewMax = null;
     // 前回のスタジオ撮影で写真から3D背景を置いていたら、その時のカメラの基準に戻す（写真とモデルの位置関係がそのまま再開できる）
     studio.frame = p3.img && studio.lastFrame ? { T: studio.lastFrame.T.clone(), R: studio.lastFrame.R } : null;
     studio.pose0 = models.map(m => ({ m, p: m.pivot.position.clone(), q: m.pivot.quaternion.clone(), s: m.pivot.scale.clone() }));
@@ -12659,20 +12919,26 @@ function stuViewReset() {
 function arCenterModel() {
   const m = sel && models.includes(sel) ? sel : models[0]; if (!m) { toast('モデルを読み込んでください', 1500); return; }
   camera.updateMatrixWorld();
+  if (m.homeQ) { const r = m.homeQ.clone().invert().multiply(m.pivot.quaternion), l = Math.hypot(r.y, r.w); m.pivot.quaternion.copy(m.homeQ); if (l > 1e-4) m.pivot.quaternion.multiply(new THREE.Quaternion(0, r.y / l, 0, r.w / l)); m.pivot.updateMatrixWorld(true); }   // 傾きは最初に置いた時へ戻す（左右の向きは残す）
   const b = new THREE.Box3(); boxOf(m, b); const c = b.getCenter(new THREE.Vector3());
   const pc = camera.worldToLocal(c.clone()); const z = pc.z < -0.2 ? pc.z : BASE_Z;   // カメラの後ろ・近すぎる時は、最初に置いた距離
   const to = camera.localToWorld(new THREE.Vector3(0, 0, z));
   m.pivot.position.add(to.sub(c)); m.pivot.updateMatrixWorld(true);
-  toast(`${models.length > 1 ? (models.indexOf(m) + 1) + '体目を' : 'モデルを'}画面の中心に戻しました`, 1500);
+  toast(`${models.length > 1 ? (models.indexOf(m) + 1) + '体目を' : 'モデルを'}傾きを戻して、画面の中心に置きました`, 1500);
 }
 function stuCenterModel() {
   // 選んだモデルを原点（0,0,0＝XYZ軸の根もと）へ: 外枠の中心を原点の真上に、いちばん下を原点の高さに。向き・大きさはそのまま
   const m = stuDragTarget(); if (!m) { toast('モデルを読み込んでください', 1500); return; }
-  stuFreezeFrame();
-  const O = studio.origin || studio.target, b = new THREE.Box3(), c = new THREE.Vector3(); boxOf(m, b); b.getCenter(c);
+  const ph = groundReady() || (fx.p3On && p3.img && p3.dimg) || (fx.sc3On && sc3.group); if (ph) stuFreezeFrame();
+  const O = (studio.origin || studio.target).clone(), b = new THREE.Box3(), c = new THREE.Vector3();
+  // 傾きを戻して、まっすぐ立てる（傾ける前に上を向いていた軸を真上へ。左右の向きはそのまま）
+  { const Q = m.pivot.quaternion, v = (m.upL || new THREE.Vector3(0, 1, 0)).clone().applyQuaternion(Q), Y = new THREE.Vector3(0, 1, 0), f = v.y < -0.999; Q.premultiply(f ? new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0).applyQuaternion(Q), Math.PI) : new THREE.Quaternion().setFromUnitVectors(v.normalize(), Y)).normalize(); m.pivot.updateMatrixWorld(true); }
+  if (!ph && studio.homeY != null && studio.fl) { O.y = studio.fl.y = studio.homeY; studio.fl.touch = true; }   // 傾けた時に下がった床も、最初の高さへ
+  boxOf(m, b); b.getCenter(c);
   m.pivot.position.x += O.x - c.x; m.pivot.position.z += O.z - c.z; m.pivot.position.y += O.y - b.min.y; m.pivot.updateMatrixWorld(true);
+  if (!ph) { boxOf(m, b); studio.frame = studio.frame && models.filter(x => x.pivot.visible).length === 1 ? { T: b.getCenter(new THREE.Vector3()), R: studio.frame.R } : null; walk.follow = true; fx.stPan = fx.stTilt = fx.stLift = 0; saveFX(); stuSyncSliders(); }   // 画面の真ん中にも戻す（見る向きと距離はそのまま）
   _stLockKey = ''; studio.mdrag = null;
-  toast(`${models.filter(x => x.pivot.visible).length > 1 ? (models.indexOf(m) + 1) + '体目を' : 'モデルを'}原点（0, 0, 0）に戻しました`, 1500);
+  toast(`${models.filter(x => x.pivot.visible).length > 1 ? (models.indexOf(m) + 1) + '体目を' : 'モデルを'}まっすぐ立てて、原点（0, 0, 0）の平面に戻しました`, 1500);
 }
 // 写真の中に新しいモデルを置く: 画面の下寄りで写真の床に当たる所を探し、1体目と同じくらいの背の高さにする
 function stuPlaceInPhoto(m, others) {
@@ -12743,7 +13009,11 @@ function stuRotHud(t) {
   let h = document.getElementById('rotHud'); if (!h) { h = document.createElement('div'); h.id = 'rotHud'; h.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 190px);transform:translateX(-50%);z-index:30;padding:6px 12px;border-radius:12px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;pointer-events:none'; document.body.appendChild(h); }
   h.textContent = t; h.style.display = 'block'; clearTimeout(_rotHudT); _rotHudT = setTimeout(() => { h.style.display = 'none'; }, 1200);
 }
+function upMark(m) {   // まっすぐ立っている時に、上を向いている軸を覚える（「中心」で、傾ける前の置き方に戻すため）
+  if (!m) return; const F = studio.fl, up = (m.upL || new THREE.Vector3(0, 1, 0)).clone().applyQuaternion(m.pivot.quaternion); if (up.y > 0.9986 && F && F.touch && F.y != null) studio.homeY = F.y; if (m.city) return; const v = new THREE.Vector3(0, 1, 0).applyQuaternion(m.pivot.quaternion.clone().invert()), a = [v.x, v.y, v.z], k = [0, 1, 2].sort((i, j) => Math.abs(a[j]) - Math.abs(a[i]))[0]; if (Math.abs(a[k]) > 0.9986) { m.upL = new THREE.Vector3(); m.upL.setComponent(k, Math.sign(a[k])); }
+}
 function stuRotModel(m, q) {
+  if (!m.upT || performance.now() - m.upT > 600) upMark(m); m.upT = performance.now();
   const c = new THREE.Vector3(), b = new THREE.Box3(); boxOf(m, b); b.getCenter(c);
   const P = m.pivot; P.position.sub(c).applyQuaternion(q).add(c); P.quaternion.premultiply(q); P.updateMatrixWorld(true);
 }
@@ -24907,12 +25177,12 @@ function initFXPanel() {
     const pct = v => Math.round(v * 100) + '%', no = () => {}, sec = v => v + '秒', re = () => lnReapply();
     $('ctShow').addEventListener('click', () => { const F = lnFL(), CB = F && (F.lnB || F.ln); if (!F || !CB.K.ct) return toast('先に、帰還の道を置いてください', 2200); if (walk.run) wkStop(); walk.u = ((CB.t0 || 0) + CB.count + 1.5) / F.T; walk.paused = true; wkPlace(walk.u, 1); updateFxButtons(true); });
     chipRow2('lnCatchChips', { real: '実際に近い（重い着座ときしみ）', film: '映画風（金属の響きを強く）' }, 'lnCatchSnd'); $('ctSndTest').addEventListener('click', () => { if (!fx.sfx) { toast('効果音がオフになっています', 1800); return; } ctCatchSound(); });
-    for (const [id, f, cb] of [['lnSelfK', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnAoK', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnShK', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnShB', v => '×' + (+v).toFixed(1), null], ['lnCuA', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnCatchVol', v => Math.round(v * 100) + '%', null], ['lnSH', v => Math.round(v * 100) + '%', () => { if (lnFL() && lnFL().ln.K.cs) lnFL().ln.man = null; re(); }], ['lnSLead', sec, re], ['lnEnt', v => Math.round(32 * v) + '秒', re], ['lnSYaw', v => Math.round(v) + '°', re], ['lnCH', v => Math.round(v * 100) + '%', () => { if (lnFL() && lnFL().ln.K.ct) lnFL().ln.man = null; re(); }], ['lnCLead', sec, re], ['lnLowT', sec, re], ['lnCHold', sec, re], ['lnCount', sec, re], ['lnFly', sec, re], ['lnSpd', pct, re], ['lnFire', pct, no], ['lnGim', pct, re], ['nlF', pct, no], ['nlB', pct, no], ['nlC', pct, no], ['nlG', pct, no], ['nlRh', v => Math.round(v) + 'm〜', no], ['nlRs', pct, no], ['drH', v => Math.round(v) + 'm', () => drUi()], ['drV', v => Math.round(v) + 'km/h', () => drUi()], ['drRd', pct, () => drUi()], ['drTilt', v => Math.round(v) + '°', no], ['drBank', pct, no], ['drMm', v => Math.round(v) + 'mm', no], ['plR', v => Math.round(v) + 'm', () => plMap()], ['plSpd', v => Math.round(v) + '分/秒', no], ['plShK', pct, no], ['plSunK', pct, no], ['plSkyK', pct, no], ['plN', v => Math.round(v) + '°', no], ['lnSepT', v => Math.round(((WK_PRE[fx.wkPre] || {}).launch === 'sl' ? 77 : 42) * v) + '秒', re], ['lnSlEl', v => Math.round(v) + '°', no], ['lnSlGap', v => Math.round(v) + 'km', no], ['lnSlAlt', v => Math.round(v) + 'km', no], ['lnSlBr', pct, no], ['lnSplit', pct, () => { for (const m of models) if (m.sep && (m.sep.gen || m.sep.none)) { seShow(m, 0); if (m.sep.gen) for (const g of [m.sep.up, m.sep.lo]) if (g.parent) g.parent.remove(g); m.sep = null; } }], ['lnLitV', pct, no], ['lnHeat', v => +v < 0.03 ? 'なし' : pct(v), no], ['lnSmoke', pct, no], ['lnShake', v => +v < 0.03 ? 'なし' : pct(v), no], ['lnVol', pct, no], ['lnStar', pct, no], ['lnVoV', pct, no], ['lnCloud', v => +v < 0.03 ? 'なし（快晴）' : pct(v), no], ['lnMilky', pct, no], ['lnHour', v => { const h = Math.floor(v), m = Math.round((v - h) * 60); return (h >= 24 ? '翌' + (h - 24) : h) + ':' + String(m).padStart(2, '0'); }, no]]) bind(id, id, f, cb);
+    for (const [id, f, cb] of [['lnSelfK', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnAoK', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnShK', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnShB', v => '×' + (+v).toFixed(1), null], ['lnCuA', v => v < 0.01 ? 'なし' : Math.round(v * 100) + '%', null], ['lnCatchVol', v => Math.round(v * 100) + '%', null], ['lnSH', v => Math.round(v * 100) + '%', () => { if (lnFL() && lnFL().ln.K.cs) lnFL().ln.man = null; re(); }], ['lnSLead', sec, re], ['lnEnt', v => Math.round(32 * v) + '秒', re], ['lnSYaw', v => Math.round(v) + '°', re], ['lnCH', v => Math.round(v * 100) + '%', () => { if (lnFL() && lnFL().ln.K.ct) lnFL().ln.man = null; re(); }], ['lnCLead', sec, re], ['lnLowT', sec, re], ['lnCHold', sec, re], ['lnCount', sec, re], ['lnFly', sec, re], ['lnSpd', pct, re], ['lnFire', pct, no], ['lnGim', pct, re], ['nlF', pct, no], ['nlB', pct, no], ['nlC', pct, no], ['nlG', pct, no], ['nlRh', v => Math.round(v) + 'm〜', no], ['nlRs', pct, no], ['nlSg', pct, no], ['drH', v => Math.round(v) + 'm', () => drUi()], ['drV', v => Math.round(v) + 'km/h', () => drUi()], ['drRd', pct, () => drUi()], ['drTilt', v => Math.round(v) + '°', no], ['drBank', pct, no], ['drMm', v => Math.round(v) + 'mm', no], ['plR', v => Math.round(v) + 'm', () => plMap()], ['plSpd', v => Math.round(v) + '分/秒', no], ['plShK', pct, no], ['plSunK', pct, no], ['plSkyK', pct, no], ['plN', v => Math.round(v) + '°', no], ['lnSepT', v => Math.round(((WK_PRE[fx.wkPre] || {}).launch === 'sl' ? 77 : 42) * v) + '秒', re], ['lnSlEl', v => Math.round(v) + '°', no], ['lnSlGap', v => Math.round(v) + 'km', no], ['lnSlAlt', v => Math.round(v) + 'km', no], ['lnSlBr', pct, no], ['lnSplit', pct, () => { for (const m of models) if (m.sep && (m.sep.gen || m.sep.none)) { seShow(m, 0); if (m.sep.gen) for (const g of [m.sep.up, m.sep.lo]) if (g.parent) g.parent.remove(g); m.sep = null; } }], ['lnLitV', pct, no], ['lnHeat', v => +v < 0.03 ? 'なし' : pct(v), no], ['lnSmoke', pct, no], ['lnShake', v => +v < 0.03 ? 'なし' : pct(v), no], ['lnVol', pct, no], ['lnStar', pct, no], ['lnVoV', pct, no], ['lnCloud', v => +v < 0.03 ? 'なし（快晴）' : pct(v), no], ['lnMilky', pct, no], ['lnHour', v => { const h = Math.floor(v), m = Math.round((v - h) * 60); return (h >= 24 ? '翌' + (h - 24) : h) + ':' + String(m).padStart(2, '0'); }, no]]) bind(id, id, f, cb);
     chipRow2('lnSiteChips', Object.assign({ auto: '✨ 自動（ロケットに合わせる）' }, Object.fromEntries(Object.entries(LN_SITE).map(([k, v]) => [k, v[0]]))), 'lnPlace'); fxRefreshers.push(epInfo); epInfo(); { const inf = () => { $('lnSiteInfo').textContent = { ksc: 'フロリダ。まっすぐな砂浜と潟、組立棟へ続く2本筋の道、高さ88mの給水塔、赤い鉄塔。', tane: '海へ突き出た岬、青緑の浅瀬と緑の丘、紅白の避雷鉄塔2本（75.5m）、灰色の移動発射台、白い組立棟。', star: 'テキサスの干潟と砂丘、アームの付いた塔（隣にもう1本）、横置きのタンク群、浜で終わる国道。' }[lnPlace()] || ''; }; fxRefreshers.push(inf); inf(); $('lnSiteChips').addEventListener('click', () => setTimeout(() => { inf(); re(); }, 0)); } chipRow2('lnSeasChips', LN_SEAS, 'lnSeas'); chipRow2('lnCntChips', { heavy: '重い衝撃音', horn: '低い警報', beep: '電子音', none: 'なし' }, 'lnCnt'); chipRow2('lnVoChips', { male: '英語・男性', female: '英語・女性', off: 'なし' }, 'lnVo'); $('lnVoChips').addEventListener('click', () => setTimeout(() => lnVoice(3), 0)); $('lnCntChips').addEventListener('click', () => setTimeout(() => { lnBeep(3); }, 0));
     chipRow2('plShapeChips', { round: '⭕ 円', sq: '⬜ 四角' }, 'plShape'); $('plShapeChips').addEventListener('click', () => plMap()); chipRow2('plLodChips', { lod2: '🏢 くわしい形＋写真（重い）', lod2n: '🏢 くわしい形・写真なし', lod1: '📦 箱の形（軽い）' }, 'plLod'); chipRow2('plTexChips', { std: '標準（軽い）', high: '高精細', raw: '最高' }, 'plTex'); chipRow2('plGndChips', { photo: '📷 航空写真', map: '🗺 地図', plain: '⬜ 無地', none: 'なし' }, 'plGnd'); chipRow2('plLookChips', { real: '🏢 本物の色', white: '⬜ 白い模型', height: '🌈 高さで色分け' }, 'plLook'); $('plLookChips').addEventListener('click', () => { for (const m of models) if (m.city) plMats(m); }); plSetup();
     chipRow2('drLookChips', { fwd: '⬆ 進む方を見る', tgt: '🎯 選んだ所を見続ける', down: '⬇ 真下を見る' }, 'drLook'); $('drLookChips').addEventListener('click', () => drUi()); for (const k of ['drAvoid', 'drFarG']) $(k).addEventListener('change', () => { if (k === 'drFarG' && DRN.on && $(k).checked) { fx.drFarG = true; drFar(); } setTimeout(drUi, 0); }); drSetup();
-    chipRow2('nlModeChips', { auto: '🌙 暗くなったら点ける', on: '💡 いつも点ける', off: '消す' }, 'nlMode'); $('nlModeChips').addEventListener('click', () => setTimeout(nlUi, 200)); $('nlGo').addEventListener('click', () => { fx.plMin = 1200; fx.plLink = true; fx.plPlay = false; if (fx.nlMode === 'off') fx.nlMode = 'auto'; saveFX(); refreshFXPanel(); setTimeout(nlUi, 200); }); fxRefreshers.push(nlUi); for (const e of ['plMin', 'plDay']) $(e).addEventListener('input', () => setTimeout(nlUi, 100));
-    for (const k of ['nlLate', 'nlRed', 'drAvoid', 'drFarG', 'drLoop', 'plAuto', 'plFlat', 'plCred', 'plLink', 'plLoop', 'plFine', 'plSky']) { $(k).checked = fx[k]; $(k).addEventListener('change', () => { fx[k] = $(k).checked; saveFX(); }); fxRefreshers.push(() => { $(k).checked = fx[k]; }); }
+    chipRow2('nlStyChips', { photo: '🖼 写真に合わせる', grid: '▦ 規則正しく並べる' }, 'nlSty'); npSetup(); blSetup(); chipRow2('blFpsChips', { 24: '24コマ', 30: '30コマ', 60: '60コマ' }, 'blFps'); chipRow2('nlModeChips', { auto: '🌙 暗くなったら点ける', on: '💡 いつも点ける', off: '消す' }, 'nlMode'); $('nlModeChips').addEventListener('click', () => setTimeout(nlUi, 200)); $('nlGo').addEventListener('click', () => { fx.plMin = 1200; fx.plLink = true; fx.plPlay = false; if (fx.nlMode === 'off') fx.nlMode = 'auto'; saveFX(); refreshFXPanel(); setTimeout(nlUi, 200); }); fxRefreshers.push(nlUi); for (const e of ['plMin', 'plDay']) $(e).addEventListener('input', () => setTimeout(nlUi, 100));
+    for (const k of ['nlSgA', 'nlLate', 'nlRed', 'drAvoid', 'drFarG', 'drLoop', 'plAuto', 'plFlat', 'plCred', 'plLink', 'plLoop', 'plFine', 'plSky']) { $(k).checked = fx[k]; $(k).addEventListener('change', () => { fx[k] = $(k).checked; saveFX(); }); fxRefreshers.push(() => { $(k).checked = fx[k]; }); }
     chipRow2('lnSlWhenChips', { dusk: '🌆 夕方（日の入りの後）', dawn: '🌅 明け方（日の出の前）' }, 'lnSlWhen'); chipRow2('lnTodChips', Object.fromEntries(Object.entries(LN_TOD).map(([k, v]) => [k, v.name])), 'lnTod'); chipRow2('lnLandChips', { cape: '🏝 発射場の景色', sky: '☁️ 空だけ', keep: '🖼 今の背景のまま' }, 'lnLand'); chipRow2('lnTxtChips', { both: '数字と中継風', big: '大きな数字', tv: '中継風（時刻・速度・高度）', none: '出さない' }, 'lnTxt'); chipRow2('lnStandChips', { auto: '✨ 自動', up: 'そのまま', flip: '🔃 上下を逆に' }, 'lnStand');
     for (const id of ['lnStandChips']) $(id).addEventListener('click', () => setTimeout(re, 0));
     for (const [id, [k, r]] of Object.entries(LV)) $(id).addEventListener('input', e => { const FL = lnFL(); if (!FL || !FL.ck || !FL.vb) return toast('先に撮り方を選んでください', 1500); const v = +e.target.value; fx[k] = r === 1 ? (k === 'stAz' ? cwWrap(FL.vb[k] + v) : THREE.MathUtils.clamp(FL.vb[k] + v, -85, 85)) : r === 2 ? 1 / v : v; vaSave(); saveFX(); lnCamUI(); });
