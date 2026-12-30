@@ -431,6 +431,9 @@
   #drBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 74px);z-index:8;display:flex;align-items:center;gap:8px;background:rgba(18,22,28,.95);color:#fff;border-radius:18px;padding:7px 10px;width:min(340px,calc(100vw - 40px))}
   #drBar button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;border-radius:13px;padding:7px 11px;font-size:13px;font-weight:700;white-space:nowrap}
   #drBar input{flex:1;min-width:0}
+  #opZm{position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 112px);z-index:7;display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;touch-action:none}
+  #opZm[hidden]{display:none} #opZm span,#opZm button{white-space:nowrap} #opZm input{width:min(38vw,190px);touch-action:none} #opZm output{min-width:38px;text-align:right}
+  #opZm button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:5px 9px;font-size:12px;font-weight:700} #opZm button.on{background:#1565c0;border-color:#90caf9}
   #wkCtl{position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 66px);z-index:7;display:flex;align-items:center;gap:5px;
     background:rgba(10,40,30,.78);border:1px solid rgba(120,220,170,.6);border-radius:16px;padding:4px 5px 4px 8px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
   #wkCtl[hidden]{display:none} #wkCtl button,#cwBar button{white-space:nowrap} #wkCtl button[hidden],#cwBar button[hidden]{display:none}
@@ -889,6 +892,12 @@
   <div class="subh" id="apS5" data-a="">5 撮り方（カメラ）</div>
   <div class="chips" id="wkViewChips"></div>
   <div class="pnote" id="wkViewInfo" style="margin-top:0"></div>
+  <div id="opFovBox" hidden>
+    <div class="prow"><span>画角</span></div>
+    <div class="chips"><button class="chip" id="opFovAuto">自動（2機に合わせて寄る）</button><button class="chip" id="opFovFix">一定（スライダーの画角のまま）</button></div>
+    <div class="prow"><span>横の画角</span><input type="range" id="opFovR" min="0" max="1000" step="1"><output id="oOpFov"></output></div>
+    <div class="pnote" style="margin-top:0">スライダーを動かすと、その画角のまま一定になります。左＝望遠（大きく写る）、右＝広角。撮り方ごとに覚えます。画面の小さなスライダーでも、飛ばしながら変えられます。</div>
+  </div>
   <div class="chips"><button class="chip apNext" type="button" data-n="apS6">次へ：6 実行する ›</button></div>
   <div class="subh" id="apS6" data-a="まだ置いていません">6 実行する</div>
   <div class="chips"><button class="chip" id="wkPreSet">📍 この道を置く</button><button class="chip" id="wkPreGo">▶ 置いて動かす</button><button class="chip" id="apSeq">⏭ 同じ種類の飛び方を、上から順に続けて見る</button></div>
@@ -1841,6 +1850,7 @@
   <div class="prow"><label><input type="checkbox" id="stGuideInfo"> カメラ情報と向き（XYZ）</label></div>
   <div class="prow"><label><input type="checkbox" id="stGuideAxes"> 床のXYZ軸（3D）</label></div>
   <div class="prow"><label><input type="checkbox" id="stGuideGrid"> 床の方眼（CGソフトのようなマス目）</label></div>
+  <div class="pnote">飛行機が空を飛ぶ道を、選んだ撮り方で見ている間は、床の方眼とXYZ軸を隠します。</div>
   <div class="prow"><label><input type="checkbox" id="stQuad"> 4画面（上面・正面・側面・カメラ）</label></div>
   <div class="chips" id="stQuadFrontChips"></div>
   <div class="chips" id="stQuadSideChips"></div>
@@ -2260,6 +2270,7 @@
 <div id="npBar" hidden><span>壁をタップ</span><button data-np="1">画面</button><button data-np="2">窓なし</button><button data-np="0">戻す</button><button id="npEnd">✔ 終わり</button></div>
 <div id="drBar" hidden><button id="drPp" aria-label="一時停止"></button><input type="range" id="drSeek" min="0" max="1000" step="1" value="0" aria-label="飛んでいる所"><button id="drEnd">■ やめる</button></div>
 <div id="wkBar" hidden><span>🛤️ 起点 → 経由点 → 終点 をタップ</span><button id="wkUndo">↶ 戻す</button><button id="wkDone">✔ 決定</button><button id="wkCancel">✕</button></div>
+<div id="opZm" hidden><span>画角</span><button id="opZmA">自動</button><input type="range" id="opZmR" min="0" max="1000" step="1" aria-label="画角"><output id="opZmO"></output></div>
 <div id="wkCtl" hidden><button id="wkCtlStart">⏮ 最初へ</button><button id="wkCtlPlay">▶ 再生</button><button id="wkCtlSm" hidden>💨 出す</button><button id="wkCtlFire">💥 撃つ</button><button id="wkCtlPc">💠</button><button id="wkCtlHide">✕</button></div>
 <button id="sbDualBadge" hidden>✌️ 二刀流中：指で刃を振る（ここを押すと終了）</button>
 <button id="ctBadge" hidden></button>
@@ -2291,7 +2302,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-30 d</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-30 e</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -5911,7 +5922,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorFollow: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, op5n: -1, op6n: -1, op5d: 'r', op6d: 'r', opGap: 0, opHx: 0, opUp: -1, opLife: 7, opSlow: 'auto', smMarks2: null, apKind: '', smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, stSS: 1.5, lnSite: 'ksc', lnSeas: 'now', lnHour: 21, lnStar: 1, lnCloud: 1, lnMilky: 1, lnLines: false, lnCnt: 'heavy', lnVo: 'male', lnVoR: true, lnVoV: 1, lnCH: 0.85, lnCLead: 6, lnCHold: 8, lnSH: 1.2, lnSLead: 8, lnSYaw: 0, lnEnt: 1, lnPlace: 'auto', lnCatchSnd: 'real', lnTwr: 'mz', lnMeth: true, lnSepT: 1, lnSlWhen: 'dusk', lnSlEl: 52, lnSlGap: 8, lnSlAlt: 275, lnSlBr: 1, lnSlLine: true, lnSplit: 0.575, lnLights: true, lnLitV: 1, lnTags: false, lnPhoto: true, lnHQ: true, lnShK: 0.45, lnShB: 1.2, lnCuA: 1, lnSelfK: 0.85, lnAoK: 0.8, lnH3: '22S', gHQ: false, gSelfK: 0.85, gAoK: 0.65, shPc: false, shPcK: 0.4, plLat: 35.68124, plLon: 139.76712, plName: '東京駅', plZ: 14, plR: 200, plShape: 'round', plLod: /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'lod2n' : 'lod2', plLook: 'real', plFlat: true, plGnd: 'photo', plCred: true, plLink: true, plMin: 900, plDay: 356, plPlay: false, plSpd: 60, plLoop: true, plShK: 0.9, plFine: true, plSunK: 1, plSkyK: 1, plSky: true, plN: 0, plSav: null, plAuto: false, c9n: 3, c9gap: 1, c9r: 1, c9mk: '', plTex: 'high', drPre: 'round', drH: 100, drV: 170, drRd: 0.9, drLook: 'tgt', drTilt: -10, drBank: 0.6, drMm: 24, drAvoid: true, drLoop: false, drFarG: true, drPts: null, drTgt: null, drOff: null, nlMode: 'auto', nlF: 0.55, nlB: 1, nlC: 0.5, nlG: 1, nlLate: true, nlRed: true, nlRh: 60, nlRs: 1, nlSty: 'photo', nlSg: 1, nlSgA: true, nlPn: {}, blFps: 30, blFar: true, lnGim: 1, lnHeat: 1, lnArmC: 'y', lnSlide: true, lnLower: true, lnLowT: 8, lnPadK: 'auto', lnCatchVol: 1, lnCX: 0, lnCY: 0, lnCD: 1, lnCam: null, vAdj: null, lnCount: 10, lnFly: 26, lnSpd: 1, lnFire: 1, lnSmoke: 1, lnShake: 1, lnStand: 'auto', lnTod: 'day', lnLand: 'cape', lnPad: true, lnTxt: 'both', lnSnd: true, lnVol: 1, lnSav: null, auMode: 'sky', auOX: 0, auOY: 0, auX: 0, auY: 0.1, auZ: -2.2, auRX: 0, auRY: 0, auRZ: 0, auSize: 2.6, auWid: 7, auU: 0, auO: null, auOn: false, auScene: 'curtain', auAz: 180, auLand: 'lake', auCG: false, auLit: true, auLitK: 1, auStars: true, auLines: false, auSite: 'yk', auHour: 23, auDark: 0, auHz: 3, auQ: 'std', auSav: null, auInt: 1, auSpd: 1, auN: 2, auW: 0.05, auGap: 1.3, auDist: 1.5, auFold: 0.85, auRay: 0.65, auTall: 1.1, auG: 1, auR: 0.4, auE: 0.3, auP: 0.18, auB: 77, auPuls: 0, auPick: 0, auC1: '#3dff86', auC2: '#ff3048', auC3: '#ff4fa8', auC4: '#6a4bff', auS1: '#03060f', auS2: '#0c1a26', iceOn: false, iceBody: true, iceCG: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
+  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, op5n: -1, op6n: -1, op5d: 'r', op6d: 'r', opGap: 0, opHx: 0, opUp: -1, opLife: 7, opFov: 'auto', opFovs: {}, opSlow: 'auto', smMarks2: null, apKind: '', smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', smW: 1, smLife: 16, smDens: 1, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, stSS: 1.5, lnSite: 'ksc', lnSeas: 'now', lnHour: 21, lnStar: 1, lnCloud: 1, lnMilky: 1, lnLines: false, lnCnt: 'heavy', lnVo: 'male', lnVoR: true, lnVoV: 1, lnCH: 0.85, lnCLead: 6, lnCHold: 8, lnSH: 1.2, lnSLead: 8, lnSYaw: 0, lnEnt: 1, lnPlace: 'auto', lnCatchSnd: 'real', lnTwr: 'mz', lnMeth: true, lnSepT: 1, lnSlWhen: 'dusk', lnSlEl: 52, lnSlGap: 8, lnSlAlt: 275, lnSlBr: 1, lnSlLine: true, lnSplit: 0.575, lnLights: true, lnLitV: 1, lnTags: false, lnPhoto: true, lnHQ: true, lnShK: 0.45, lnShB: 1.2, lnCuA: 1, lnSelfK: 0.85, lnAoK: 0.8, lnH3: '22S', gHQ: false, gSelfK: 0.85, gAoK: 0.65, shPc: false, shPcK: 0.4, plLat: 35.68124, plLon: 139.76712, plName: '東京駅', plZ: 14, plR: 200, plShape: 'round', plLod: /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'lod2n' : 'lod2', plLook: 'real', plFlat: true, plGnd: 'photo', plCred: true, plLink: true, plMin: 900, plDay: 356, plPlay: false, plSpd: 60, plLoop: true, plShK: 0.9, plFine: true, plSunK: 1, plSkyK: 1, plSky: true, plN: 0, plSav: null, plAuto: false, c9n: 3, c9gap: 1, c9r: 1, c9mk: '', plTex: 'high', drPre: 'round', drH: 100, drV: 170, drRd: 0.9, drLook: 'tgt', drTilt: -10, drBank: 0.6, drMm: 24, drAvoid: true, drLoop: false, drFarG: true, drPts: null, drTgt: null, drOff: null, nlMode: 'auto', nlF: 0.55, nlB: 1, nlC: 0.5, nlG: 1, nlLate: true, nlRed: true, nlRh: 60, nlRs: 1, nlSty: 'photo', nlSg: 1, nlSgA: true, nlPn: {}, blFps: 30, blFar: true, lnGim: 1, lnHeat: 1, lnArmC: 'y', lnSlide: true, lnLower: true, lnLowT: 8, lnPadK: 'auto', lnCatchVol: 1, lnCX: 0, lnCY: 0, lnCD: 1, lnCam: null, vAdj: null, lnCount: 10, lnFly: 26, lnSpd: 1, lnFire: 1, lnSmoke: 1, lnShake: 1, lnStand: 'auto', lnTod: 'day', lnLand: 'cape', lnPad: true, lnTxt: 'both', lnSnd: true, lnVol: 1, lnSav: null, auMode: 'sky', auOX: 0, auOY: 0, auX: 0, auY: 0.1, auZ: -2.2, auRX: 0, auRY: 0, auRZ: 0, auSize: 2.6, auWid: 7, auU: 0, auO: null, auOn: false, auScene: 'curtain', auAz: 180, auLand: 'lake', auCG: false, auLit: true, auLitK: 1, auStars: true, auLines: false, auSite: 'yk', auHour: 23, auDark: 0, auHz: 3, auQ: 'std', auSav: null, auInt: 1, auSpd: 1, auN: 2, auW: 0.05, auGap: 1.3, auDist: 1.5, auFold: 0.85, auRay: 0.65, auTall: 1.1, auG: 1, auR: 0.4, auE: 0.3, auP: 0.18, auB: 77, auPuls: 0, auPick: 0, auC1: '#3dff86', auC2: '#ff3048', auC3: '#ff4fa8', auC4: '#6a4bff', auS1: '#03060f', auS2: '#0c1a26', iceOn: false, iceBody: true, iceCG: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -12267,7 +12278,7 @@ function stuGuideDraw(gR, fovE, aspE) {
   $('camInfoTxt').innerHTML = `${+(+fx.stFocal).toFixed(fx.stFocal < 100 ? 1 : 0)}mm（35mm判）・画角 横${hf.toFixed(0)}°×縦${vf.toFixed(0)}°<br>`
     + `${fx.stDof ? 'F' + fx.stFStop : 'ボケなし'}・${fx.stDof ? 'ピント' : '見る点'}まで ${len(dist)}<br>`
     + `カメラの高さ ${len(hgt)}・${down >= 0 ? '見下ろし' : '見上げ'} ${Math.abs(down).toFixed(1)}°<br>`
-    + `向き ${az.toFixed(0)}°・水平の傾き ${roll.toFixed(1)}°` + (fx.stGuideGrid ? `<br>方眼 1マス ${stuGridLabel(stuGridCell().m)}` : '');
+    + `向き ${az.toFixed(0)}°・水平の傾き ${roll.toFixed(1)}°` + (fx.stGuideGrid && !flGuideOff() ? `<br>方眼 1マス ${stuGridLabel(stuGridCell().m)}` : '');
 }
 // ---- 原点・方眼・4画面（CGソフトのようなガイド）----
 // 原点: スタジオ撮影を始めた時の、見る点の真下の床（モデルを動かしても動かない。方眼とXYZ軸の根もと）
@@ -12279,8 +12290,10 @@ function stuGridCell() {
   const cm = n * e; return { m: cm, u: cm / s };
 }
 function stuGridLabel(cm) { return cm < 0.01 ? (cm * 1000).toFixed(0) + 'mm' : cm < 1 ? +(cm * 100).toFixed(1) + 'cm' : +cm.toFixed(1) + 'm'; }
+// 空を飛ぶ道を、その撮り方のカメラで見ている間は、床の方眼とXYZ軸を出さない（遠くから真横に見ると、空に浮いた白い雲や筋のように見えるため）
+function flGuideOff() { const FL = walk.flight, P = FL && WK_PRE[FL.id]; return !!(P && FL.view && !P.ground && !P.launch && !P.stay && models.includes(FL.m)); }
 function stuGridUpdate(floorTop) {
-  const show = stuGuideShow() && fx.stGuideGrid;
+  const show = stuGuideShow() && fx.stGuideGrid && !flGuideOff();
   if (!show) { if (studio.cgGrid) studio.cgGrid.visible = false; return; }
   const c = stuGridCell(), N = 40, light = new THREE.Color(fx.stBg === 'cyc' ? fx.stC2 : fx.stBg === 'solid' ? fx.stC1 : '#808080').getHSL({}).l > 0.45;
   const key = c.u.toFixed(6) + (light ? 'L' : 'D');
@@ -12439,7 +12452,7 @@ function stuAlignModel(m, toOrigin = true) {
 }
 // 床のXYZ軸（3D）: モデルの足元に、X 赤・Y 緑・Z 青の矢印。画面にだけ出す（書き出し・光の計算・録画には写さない）
 function stuAxesUpdate() {
-  const show = studio.on && fx.stGuideAxes && !studio.exporting && !capturing && !psRecording() && !(typeof recorder !== 'undefined' && recorder && recorder.state === 'recording');
+  const show = studio.on && fx.stGuideAxes && !flGuideOff() && !studio.exporting && !capturing && !psRecording() && !(typeof recorder !== 'undefined' && recorder && recorder.state === 'recording');
   if (!studio.axes) {
     if (!show) return;
     const g = new THREE.Group(); g.name = 'studioAxes';
@@ -12607,7 +12620,7 @@ function updateStudio(dt) {
   if (drOn()) drCam(dt);   // 街を飛ぶカメラ
   camera.updateMatrixWorld();
   studio.fovE = fovE; if (cw.on || $('cwFrame')) cwHud();
-  stuGuideDraw(gR, fovE, gR ? gR.A : camera.aspect); stuAxesUpdate(); stuGridUpdate(studio.floor ? studio.floor.position.y : (studio.origin ? studio.origin.y : 0));
+  opFovUI(); stuGuideDraw(gR, fovE, gR ? gR.A : camera.aspect); stuAxesUpdate(); stuGridUpdate(studio.floor ? studio.floor.position.y : (studio.origin ? studio.origin.y : 0));
   if (!stuQuadActive() && !stuViewMaxActive()) stuQuadOverlay(false);
   // 背景
   const bgMode = { solid: 0, grad: 1, cyc: 2, hdri: 3 }[fx.stBg];
@@ -20631,7 +20644,7 @@ function ckPose() {
   const mid = a.p.clone().lerp(b, 0.3), D = Math.PI / 180, ss = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, z = THREE.MathUtils.clamp(fx.stDist, 0.3, 4);
   let off, aim = mid, E = 2.25, org = mid;   // E=画面に入れる半径（全長の何倍）
   let vfit = null, nine = 0;
-  if (PL.op) ({ org, aim, off, E } = opPose(id, FL, u, a.p, b, S));
+  if (PL.op) { ({ org, aim, off, E } = opPose(id, FL, u, a.p, b, S)); if (fx.opFov === 'fix' && (id === 'ozoom' || id === 'onear' || id === 'otop')) aim = org.clone(); }   // 画角が一定の時は、カメラの向きも動かさない
   else if (FL.id === 'cork9') {   // 9機: 編隊の真ん中を見る。r=らせんの半径（全長の何倍）
     const r = nine = FL.c9r / L, o0 = FL.c9c, ce = a.p.clone().add(o0), kc = key.clone().add(o0); aim = org = ce;
     if (id === 'c9front') { const pk = wkFlightAt(FL.c9u).p.add(o0); off = Y.clone().multiplyScalar(-3.4 * r).addScaledVector(S, 0.7 * r); org = pk; const d = pk.clone().addScaledVector(off, L).distanceTo(ce) / L; E = 1.12 * r * Math.pow(Math.max(1, d / (4 * r)), 0.17); }
@@ -20679,8 +20692,32 @@ function ckPose() {
   if (id === 'ground') E *= Math.pow(Math.max(1, dist / (7 * L)), 0.45);   // 遠い時は少し引いておく＝近づくにつれて大きくなる
   const half = Math.asin(Math.min(0.85, E * z * L / dist)), asp = cwAsp(), v = asp < 1 && id !== 'side' || asp < 1 ? Math.atan(Math.tan(half) / asp) : id === 'side' || id === 'fix' ? Math.atan(Math.tan(half) / Math.max(1, asp * 0.85)) : half;
   fx.stFocal = THREE.MathUtils.clamp(12 / (vfit || Math.tan(Math.min(1.3, v))), 8, 600);
+  if (PL.op) opFovApply(id, z, asp);
   const far = L * (nine ? 420 : vc ? 170 : PL.op ? 200 : 70); if (camera.far < far || PL.stay && camera.far < far * 2) { camera.far = PL.stay ? far * 2 : far; camera.updateProjectionMatrix(); }
   return { pos, aim, R: FL.R };
+}
+// ---- すれ違いの画角: 自動（2機に合わせて寄り引き）／一定（スライダーで決めた横の画角のまま） ----
+const opFv = { H: 0, z: 1, id: '', drag: null }, OFV = { a: 1, b: 110, def: { ozoom: 14, onear: 6, otop: 22 } };   // H=今の横の画角（度・書き出しの範囲）
+const ofvT = h => Math.log(THREE.MathUtils.clamp(h, OFV.a, OFV.b) / OFV.a) / Math.log(OFV.b / OFV.a) * 1000, ofvH = t => OFV.a * Math.pow(OFV.b / OFV.a, t / 1000);
+function opFovApply(id, z, asp) {
+  const R2 = Math.PI / 360; opFv.id = id; opFv.z = z;
+  if (fx.opFov === 'fix') { let h = (fx.opFovs || {})[id]; if (h == null) { h = OFV.def[id] || Math.atan(12 / fx.stFocal * asp / z) / R2; fx.opFovs = Object.assign({}, fx.opFovs, { [id]: h }); } fx.stFocal = THREE.MathUtils.clamp(12 * asp / (Math.tan(h * R2) * z), 5, 2400); }   // 2本指での拡大縮小（z）も、そのまま効く
+  opFv.H = Math.atan(12 / fx.stFocal * asp) / R2;
+}
+function opFovSet(h) { if (!opFv.id) return; const R2 = Math.PI / 360; fx.opFov = 'fix'; fx.opFovs = Object.assign({}, fx.opFovs, { [opFv.id]: Math.atan(Math.tan(THREE.MathUtils.clamp(h, OFV.a, OFV.b) * R2) / opFv.z) / R2 }); opFv.H = h; }
+function opFovUI() {   // 毎フレーム: 画面の小さなスライダーと、パネルの欄を今の画角に合わせる
+  const FL = walk.flight, on = !!(studio.on && FL && FL.ck && (WK_PRE[FL.id] || {}).op && models.includes(FL.m) && !cw.on), bar = $('opZm'), hide = !on || fxOpen || panelOpen || sceneOpen || walk.ctlHidden || $('wkCtl').hidden; if (!bar) return;
+  if (bar.hidden !== hide) bar.hidden = hide; const bx = $('opFovBox'); if (bx && bx.hidden === on) bx.hidden = !on; if (!on) return;
+  if (!hide && !(bar._fm && bar._fm.pos)) { const r = $('wkCtl').getBoundingClientRect(), sd = window.innerWidth > window.innerHeight && r.right + 8 + bar.offsetWidth < window.innerWidth - 84, t = Math.round(sd ? r.top + (r.height - bar.offsetHeight) / 2 : r.bottom + 6) + 'px', l = Math.round(sd ? r.right + 8 : r.left) + 'px'; if (bar.style.top !== t) bar.style.top = t; if (bar.style.left !== l) bar.style.left = l; }   // 横持ちでは、再生のバーの右に並べる（機体に重ならないように）
+  const fix = fx.opFov === 'fix', tx = `${opFv.H < 10 ? opFv.H.toFixed(1) : Math.round(opFv.H)}°`;
+  for (const [sl, out, b] of [['opZmR', 'opZmO', 'opZmA'], ['opFovR', 'oOpFov', null]]) { const e = $(sl); if (!e) continue; if (opFv.drag !== sl) { const v = Math.round(ofvT(opFv.H)); if (+e.value !== v) e.value = v; } const o = $(out); if (o.textContent !== tx) o.textContent = tx; if (b) { const q = $(b), t = fix ? '一定' : '自動'; if (q.textContent !== t) { q.textContent = t; q.classList.toggle('on', fix); } } }
+  for (const [i, k] of [['opFovAuto', false], ['opFovFix', true]]) { const e = $(i); if (e) e.classList.toggle('on', fix === k); }
+}
+function opFovMode(fix) { if (fix) { if (walk.run || walk.paused) opFovSet(opFv.H); else fx.opFov = 'fix'; } else fx.opFov = 'auto'; saveFX(); opFovUI(); toast(fix ? '画角を一定にしました。スライダーで変えられます' : '2機に合わせて、画角を自動で変えます', 1500); }
+function opFovInit() {
+  for (const id of ['opZmR', 'opFovR']) { const e = $(id); e.addEventListener('pointerdown', () => { opFv.drag = id; }); for (const k of ['pointerup', 'pointercancel', 'change', 'blur']) e.addEventListener(k, () => { opFv.drag = null; saveFX(); }); e.addEventListener('input', () => { opFovSet(ofvH(+e.value)); opFovUI(); }); }
+  $('opZmA').addEventListener('click', () => opFovMode(fx.opFov !== 'fix')); $('opFovAuto').addEventListener('click', () => opFovMode(false)); $('opFovFix').addEventListener('click', () => opFovMode(true));
+  floatMove($('opZm'), 'opZm');
 }
 // ---------- 💨 スモーク（ブルーインパルスの発煙） ----------
 // 右エンジンの排気口から、細かい煙の粒を通り道に沿ってすき間なく置く。粒は少し後ろから白くなり、だんだん広がり、ゆれて、薄れて消える
@@ -21099,7 +21136,7 @@ function cwInit() {
   const bar = document.createElement('div'); bar.id = 'cwBar'; bar.hidden = true;
   bar.innerHTML = '<div class="r"><button id="cwPlay">▶</button><div class="tl"><div id="cwTicks"></div><input type="range" id="cwTime" min="0" max="1" step="0.001" value="0"></div><span id="cwPct">0%</span><button id="cwSm" hidden>💨</button><button id="cwAdd">◆＋ 構図</button><button id="cwHideB" title="隠す">✕</button></div>'
     + '<div class="r"><span>広角</span><input type="range" id="cwZoom" min="' + Math.log(8) + '" max="' + Math.log(400) + '" step="0.005"><span>望遠</span><span id="cwMm">50mm</span></div><div class="r"><button id="cwPickB" title="的を付け直す">🎯 的</button><button id="cwBaseB" title="追い方">🚶</button><span style="flex:1"></span><button id="cwCut" hidden>〰</button><button id="cwDel" hidden>🗑 消す</button></div>';
-  document.body.appendChild(bar); floatMove(bar, 'cwBar', bar.firstChild, true); floatMove($('wkCtl'), 'wkCtl', null, true); floatMove($('wkBar'), 'wkBar');
+  document.body.appendChild(bar); floatMove(bar, 'cwBar', bar.firstChild, true); floatMove($('wkCtl'), 'wkCtl', null, true); opFovInit(); floatMove($('wkBar'), 'wkBar');
   $('cwPlay').addEventListener('click', () => { if (!cwPath()) { toast('先に「飛行機」「ロケット」のお手本の道か、「モデル共通」のウォークスルーで道を置いてください', 2200); return; } if (walk.run) wkStop(); else if (walk.paused) wkResume(); else wkGo(true); });
   $('cwTime').addEventListener('input', e => cwScrub(+e.target.value)); $('cwAdd').addEventListener('click', () => { cw.fromPre = false; cwAddKey(); }); $('cwHideB').addEventListener('click', () => { cw.barHide = true; toast('操作バーを隠しました（「⋯ その他」の「再生パネルを出す」でまた出せます）', 1800); });
   const z = $('cwZoom'); z.addEventListener('pointerdown', () => { cw.zDrag = true; cwRelease(); }); for (const ev of ['pointerup', 'pointercancel', 'change']) z.addEventListener(ev, () => { cw.zDrag = false; });
@@ -24553,7 +24590,7 @@ function updateFxButtons(force) {
   setBtn('wkGoBtn', walk.run ? '■ 止める' : '▶ 動かす（最初から）', walk.run ? 'on' : '');
   {
     const show = !!(walk.curve && walk.m && models.includes(walk.m) && !walk.placing && !walk.ctlHidden) && !(cw.on && studio.on && !cw.barHide);
-    $('wkCtl').hidden = !show;
+    $('wkCtl').hidden = !show; if (!studio.on || !show) $('opZm').hidden = true;
     if (show) $('wkCtlPlay').textContent = walk.run ? '⏸ 止める' : walk.paused ? '▶ 続きから' : '▶ 再生';
   }
   setBtn('animeBtn', animePlacing ? '💥 タップで爆発（押すと終了）' : (fx.boomLook === 'real' ? '🔥 実写の爆発（タップした所に）' : '💥 アニメ爆発（タップした所に）'), animePlacing ? 'wait' : '');
@@ -24744,7 +24781,7 @@ function showDiagnostics() {
 // 軽くタップ → 小さく畳む ⇄ 元の大きさ。位置と大きさは画面の高さに対する割合で端末に保存
 function panelBounds() {
   const tb = $('top').getBoundingClientRect(), bb = $('bottom').getBoundingClientRect(), H = window.innerHeight;
-  let minTop = Math.max(4, tb.bottom + 4); for (const id of ['wkCtl', 'cwBar']) { const e = $(id); if (!e || e.hidden || !e.offsetHeight || e.classList.contains('fmoving')) continue; const r = e.getBoundingClientRect(); if (r.top < minTop + 60) minTop = Math.min(H * 0.4, Math.max(minTop, r.bottom + 6)); }   // 上に出ている再生のバーの下から
+  let minTop = Math.max(4, tb.bottom + 4); for (const id of ['wkCtl', 'opZm', 'cwBar']) { const e = $(id); if (!e || e.hidden || !e.offsetHeight || e.classList.contains('fmoving')) continue; const r = e.getBoundingClientRect(); if (r.top < minTop + 60) minTop = Math.min(H * 0.4, Math.max(minTop, r.bottom + 6)); }   // 上に出ている再生のバーの下から
   const sideShutter = bb.height > bb.width;                  // 横持ち: 撮影ボタンが右に縦に並ぶ
   const maxBottom = sideShutter ? H - 8 : Math.min(H - 8, bb.top - 6);
   return { minTop, maxBottom };
@@ -26240,7 +26277,7 @@ function initFXPanel() {
       const F = walk.flight, on = F && F.id === fx.wkPre && !F.ln; $('apS6').dataset.a = on ? '置いてあります' : 'まだ置いていません'; $('apS5').dataset.a = on && F.view && WK_VIEW[F.view] ? WK_VIEW[F.view].name.replace(/^\S+\s/, '') : ''; apFx();
     };
     $('opGap').addEventListener('input', e => { fx.opGap = +e.target.value; $('oOpGap').textContent = `全長の${fx.opGap.toFixed(1)}倍`; apBusy = performance.now(); apRe(); }); $('opLife').addEventListener('input', e => { fx.opLife = +e.target.value; $('oOpLife').textContent = `${fx.opLife}秒`; saveFX(); }); $('opUp').addEventListener('input', e => { fx.opUp = +e.target.value; $('oOpUp').textContent = fx.opUp ? `${fx.opUp}°` : '水平'; apBusy = performance.now(); apRe(); }); $('opR').addEventListener('input', e => { fx.opHx = +e.target.value; $('oOpR').textContent = fx.opHx < 0.01 ? 'なし' : `全長の${fx.opHx.toFixed(2)}倍`; apBusy = performance.now(); apRe(); });
-    $('opReset').addEventListener('click', () => { Object.assign(fx, { op5n: -1, op6n: -1, op5d: 'r', op6d: 'r', opGap: 0, opHx: 0, opUp: -1, opLife: 7, opSlow: 'auto', wkPreSide: 'r' }); apRe(); refreshFXPanel(); toast('この飛び方の初めの設定に戻しました', 1400); });
+    $('opReset').addEventListener('click', () => { Object.assign(fx, { op5n: -1, op6n: -1, op5d: 'r', op6d: 'r', opGap: 0, opHx: 0, opUp: -1, opLife: 7, opFov: 'auto', opFovs: {}, opSlow: 'auto', wkPreSide: 'r' }); apRe(); refreshFXPanel(); toast('この飛び方の初めの設定に戻しました', 1400); });
     for (const b of document.querySelectorAll('.apNext')) b.addEventListener('click', () => apGo(b.dataset.n));
     $('apLoad').addEventListener('click', () => $('fileModel').click());
     // ⏭ 同じ種類の飛び方を、一覧の上から順に動かす
