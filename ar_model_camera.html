@@ -301,6 +301,8 @@
   .apCard .n{font-size:12.5px;color:#fff;margin-top:8px}
   .chip.apNext{border-color:var(--cc,#6cc4ff);color:var(--cc,#6cc4ff);margin-top:8px}
   .apRow{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .wdGrp{margin:8px 0;padding:2px 9px 8px;border:1px solid rgba(159,211,255,.45);border-radius:9px;background:rgba(159,211,255,.07)}
+  .apIn{margin:0 0 8px;padding:6px 8px 8px;border-left:3px solid var(--cc,#6cf);background:rgba(255,255,255,.06);border-radius:0 9px 9px 0} .apIn[hidden]{display:none}
   .apRow label{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;min-height:44px}
   :is(#rkPick,#apPick){display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
   :is(#rkPick,#apPick) button{display:block;text-align:left;padding:8px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;font-size:13px;line-height:1.35;min-height:44px;overflow-wrap:anywhere}
@@ -885,18 +887,10 @@
   <div class="chips" id="wkPreSideChips"></div></div>
   <div class="prow"><span>道の大きさ</span><input type="range" id="fxWkPreSize" min="0.4" max="5" step="0.1"><output id="oWkPreSize"></output></div>
   <div class="prow"><span>道の向き</span><input type="range" id="fxWkPreYaw" min="-180" max="180" step="5"><output id="oWkPreYaw"></output></div>
-  <div class="chips"><button class="chip" data-goto="fxWkTime">⏱ 秒数・速さ・くり返しを変える</button></div>
+  <div class="chips"><button class="chip" id="apTime">⏱ 秒数・速さ・くり返しを変える ▾</button></div>
   <div class="chips"><button class="chip apNext" type="button" data-n="apS4">次へ：4 効果を付ける ›</button></div>
   <div class="subh" id="apS4" data-a="">4 効果を付ける（上から順に）</div>
   <div id="apFx"></div>
-  <div class="prow"><span>🍃 上空の風（スモークの流れと乱れ）</span></div>
-  <div class="chips" id="wdChips"></div>
-  <div id="wdBox" hidden>
-    <div class="prow"><span>上空の風速</span><input type="range" id="wdV" min="0" max="15" step="0.5"><output id="oWdV"></output></div>
-    <div class="prow"><span>風が吹いて来る方角</span><input type="range" id="wdFrom" min="0" max="337.5" step="22.5"><output id="oWdFrom"></output></div>
-    <div class="prow"><span>会場から見ている方角</span><input type="range" id="wdLook" min="0" max="337.5" step="22.5"><output id="oWdLook"></output></div>
-    <div class="pnote" id="wdInfo" style="margin-top:0"></div>
-  </div>
   <div class="prow"><label><input type="checkbox" id="wkAutoAB"> 飛び方に合わせてアフターバーナーを自動で切り替える（噴射炎を付けている時）</label></div>
   <div class="prow"><label><input type="checkbox" id="gHQ2"> 高精細の仕上げ（モデルどうしの影・すき間の暗さ）</label></div>
   <div class="chips"><button class="chip apNext" type="button" data-n="apS5">次へ：5 撮り方 ›</button></div>
@@ -915,6 +909,41 @@
   <div class="subh" id="apS6" data-a="まだ置いていません">6 実行する</div>
   <div class="chips"><button class="chip" id="wkPreSet">📍 この道を置く</button><button class="chip" id="wkPreGo">▶ 置いて動かす</button><button class="chip" id="apSeq">⏭ 同じ種類の飛び方を、上から順に続けて見る</button></div>
   <div class="pnote" id="apSeqInfo" style="margin-top:0">「置いて動かす」は、選んだ飛び方と効果をまとめて実行します。「続けて見る」は、2で選んだ種類の飛び方を、一覧の上から順に最後まで動かします。止める時は、画面の小さな操作パネルの一時停止を押してください。</div>
+  <h4 data-c="air" data-t="道を飛んでいる飛行機">💨 スモーク（ブルーインパルス）<button class="rkBack" type="button" data-go="apS4" aria-label="手順へ戻る" data-t="↑ 手順へ"></button></h4>
+  <div class="prow"><label><input type="checkbox" id="smOn"> スモークを使う</label></div>
+  <div class="chips"><button class="chip" id="smBtn">💨 今の所から出す</button><button class="chip" id="smClr">🧹 出ている煙を消す</button><button class="chip" id="smReset">↺ タイミングを初めに戻す</button></div>
+  <div class="pnote" id="smMarkTxt" style="margin-top:0"></div>
+  <div class="wdGrp">
+    <div class="prow"><span>🍃 風と空気の乱れ</span></div>
+    <div class="chips" id="wdChips"></div>
+    <div id="wdBox" hidden>
+      <div class="prow"><span>上空の風速</span><input type="range" id="wdV" min="0" max="15" step="0.5"><output id="oWdV"></output></div>
+      <div class="prow"><span>風が吹いて来る方角</span><input type="range" id="wdFrom" min="0" max="337.5" step="22.5"><output id="oWdFrom"></output></div>
+      <div class="prow"><span>会場から見ている方角</span><input type="range" id="wdLook" min="0" max="337.5" step="22.5"><output id="oWdLook"></output></div>
+    </div>
+    <div class="prow" id="wdOld"><span>流れる速さ</span><input type="range" id="smWind" min="0" max="1.5" step="0.05"><output id="oSmWind"></output></div>
+    <div class="prow"><span>空気の乱れ</span><input type="range" id="smAir" min="0" max="2.5" step="0.05"><output id="oSmAir"></output></div>
+    <div class="pnote" id="wdInfo" style="margin-top:0"></div>
+  </div>
+  <div class="prow"><span>出し始める所</span><input type="range" id="smFrom" min="0" max="0.98" step="0.01"><output id="oSmFrom"></output></div>
+  <div class="prow"><span>止める所</span><input type="range" id="smTo" min="0.02" max="1" step="0.01"><output id="oSmTo"></output></div>
+  <div class="prow"><span>色（1機目・5番機）</span></div>
+  <div class="chips" id="smC1Chips"></div>
+  <div class="prow"><span>色（2機目・6番機）</span></div>
+  <div class="chips" id="smC2Chips"></div>
+  <div class="prow"><span>「🎨 自由な色」の色</span><input type="color" id="smCust"></div>
+  <div class="prow"><span>スモークを出す機体（2機の時）</span></div>
+  <div class="chips" id="smWhoChips"></div>
+  <div class="prow"><span>出す排気口</span></div>
+  <div class="chips" id="smEngChips"></div>
+  <div class="prow"><span>太さ</span><input type="range" id="smW" min="0.4" max="3" step="0.05"><output id="oSmW"></output></div>
+  <div class="prow"><span>濃さ</span><input type="range" id="smDens" min="0.2" max="1.6" step="0.05"><output id="oSmDens"></output></div>
+  <div class="prow"><span>ふちのやわらかさ</span><input type="range" id="smSoft" min="0" max="1" step="0.05"><output id="oSmSoft"></output></div>
+  <div class="prow"><span>広がり方</span><input type="range" id="smGrow" min="0.3" max="2" step="0.05"><output id="oSmGrow"></output></div>
+  <div class="prow"><span>残る時間</span><input type="range" id="smLife" min="2" max="40" step="0.5"><output id="oSmLife"></output></div>
+  <div class="pnote">5番機・6番機のすれ違いだけは、「3 飛行機ごとの設定」の「スモークが消えるまで」を使います。</div>
+  <div class="prow"><span>煙の明るさ</span><input type="range" id="smLit" min="0.2" max="1.3" step="0.05"><output id="oSmLit"></output></div>
+  <div class="pnote">飛んでいる間に、画面の小さな操作パネルの「💨 出す／止める」を押すと、その場でスモークが切り替わります。押したタイミングは道の何%かで覚えるので、次に動かした時や🔴 動画の書き出しでも同じ所で出ます。どのお手本の道でも、自分で決めた道でも使えます。煙は噴射炎の「ノズルの位置」から出るので、排気口とずれる時は、噴射炎を付けて「🎯 炎をつかんで燃焼口に合わせる」で合わせてください（合わせた後は噴射炎を消してもかまいません）。</div>
   <h4 data-c="air" data-t="選んだ飛行機のモデル（エンジンの後ろ）">🔥 アフターバーナー（ジェットの噴射炎）<button class="rkBack" type="button" data-go="apS4" aria-label="手順へ戻る" data-t="↑ 手順へ"></button></h4>
   <div class="pnote" style="margin-top:0">選択中のモデル（戦闘機など）の後ろに、ジェットエンジンの噴射炎を付けます。単発・双発、出力、炎の長さ・太さ・色、ショックダイヤモンド（炎の中の明るい輪）を調整できます。</div>
   <div class="prow"><label><input type="checkbox" id="abOn"> 選択中のモデルに噴射炎を付ける</label></div>
@@ -950,32 +979,6 @@
   <div class="prow"><span>ノズルの前後</span><input type="range" id="abZ" min="-1" max="1" step="0.005"><output id="oAbZ"></output></div>
   <div class="prow"><span>ノズルの左右</span><input type="range" id="abX" min="-1" max="1" step="0.005"><output id="oAbX"></output></div>
   <div class="pnote">「機首の向き」は、モデルの前（機首）がどちらを向いているかです。炎は反対側（後ろ）に出ます。ノズルの位置は、モデルの外枠の後ろの面の中心からのずれ（外枠の大きさに対する割合）で、間隔・高さ・前後・左右で実機のノズルに合わせます。<b>ミリタリー</b>＝アフターバーナーなしの最大出力（うすい青い炎・短い）、<b>アフターバーナー</b>＝燃料を追加で燃やした長く明るい炎（オレンジ〜青白・ショックダイヤモンド）。出力のつまみで炎の勢いを連続して変えられます。</div>
-  <h4 data-c="air" data-t="道を飛んでいる飛行機">💨 スモーク（ブルーインパルス）<button class="rkBack" type="button" data-go="apS4" aria-label="手順へ戻る" data-t="↑ 手順へ"></button></h4>
-  <div class="prow"><label><input type="checkbox" id="smOn"> スモークを使う</label></div>
-  <div class="chips"><button class="chip" id="smBtn">💨 今の所から出す</button><button class="chip" id="smClr">🧹 出ている煙を消す</button><button class="chip" id="smReset">↺ タイミングを初めに戻す</button></div>
-  <div class="pnote" id="smMarkTxt" style="margin-top:0"></div>
-  <div class="prow"><span>出し始める所</span><input type="range" id="smFrom" min="0" max="0.98" step="0.01"><output id="oSmFrom"></output></div>
-  <div class="prow"><span>止める所</span><input type="range" id="smTo" min="0.02" max="1" step="0.01"><output id="oSmTo"></output></div>
-  <div class="prow"><span>色（1機目・5番機）</span></div>
-  <div class="chips" id="smC1Chips"></div>
-  <div class="prow"><span>色（2機目・6番機）</span></div>
-  <div class="chips" id="smC2Chips"></div>
-  <div class="prow"><span>「🎨 自由な色」の色</span><input type="color" id="smCust"></div>
-  <div class="prow"><span>スモークを出す機体（2機の時）</span></div>
-  <div class="chips" id="smWhoChips"></div>
-  <div class="prow"><span>出す排気口</span></div>
-  <div class="chips" id="smEngChips"></div>
-  <div class="prow"><span>太さ</span><input type="range" id="smW" min="0.4" max="3" step="0.05"><output id="oSmW"></output></div>
-  <div class="prow"><span>濃さ</span><input type="range" id="smDens" min="0.2" max="1.6" step="0.05"><output id="oSmDens"></output></div>
-  <div class="prow"><span>ふちのやわらかさ</span><input type="range" id="smSoft" min="0" max="1" step="0.05"><output id="oSmSoft"></output></div>
-  <div class="prow"><span>広がり方</span><input type="range" id="smGrow" min="0.3" max="2" step="0.05"><output id="oSmGrow"></output></div>
-  <div class="prow"><span>残る時間</span><input type="range" id="smLife" min="2" max="40" step="0.5"><output id="oSmLife"></output></div>
-  <div class="pnote">5番機・6番機のすれ違いだけは、「3 飛行機ごとの設定」の「スモークが消えるまで」を使います。</div>
-  <div class="chips"><button class="chip" data-goto="wdChips">🍃 東西南北の風と風速（m/s）で決める</button></div>
-  <div class="prow"><span>風で流れる速さ（「おまかせ」の時）</span><input type="range" id="smWind" min="0" max="1.5" step="0.05"><output id="oSmWind"></output></div>
-  <div class="prow"><span>空気の乱れ（2機の課目）</span><input type="range" id="smAir" min="0" max="2.5" step="0.05"><output id="oSmAir"></output></div>
-  <div class="prow"><span>煙の明るさ</span><input type="range" id="smLit" min="0.2" max="1.3" step="0.05"><output id="oSmLit"></output></div>
-  <div class="pnote">飛んでいる間に、画面の小さな操作パネルの「💨 出す／止める」を押すと、その場でスモークが切り替わります。押したタイミングは道の何%かで覚えるので、次に動かした時や🔴 動画の書き出しでも同じ所で出ます。どのお手本の道でも、自分で決めた道でも使えます。煙は噴射炎の「ノズルの位置」から出るので、排気口とずれる時は、噴射炎を付けて「🎯 炎をつかんで燃焼口に合わせる」で合わせてください（合わせた後は噴射炎を消してもかまいません）。</div>
   <h4 data-c="air" data-t="道を飛んでいる飛行機">✈️ 飛行機雲・ベイパートレイル<button class="rkBack" type="button" data-go="apS4" aria-label="手順へ戻る" data-t="↑ 手順へ"></button></h4>
   <div class="subh">✈️ コントレイル（エンジンの後ろの飛行機雲）</div>
   <div class="prow"><label><input type="checkbox" id="wkCon"> コントレイル（エンジンの後ろの白い飛行機雲）</label></div>
@@ -2319,7 +2322,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-30 p</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 a</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -20782,6 +20785,7 @@ function ckPose() {
   else { const al = id === 'rear' ? 152 : 12 + 141 * ss((u - 0.3) / 0.42), d = 9.5; off = F.clone().multiplyScalar(Math.cos(al * D) * d).addScaledVector(Y, -Math.sin(al * D) * d * 0.93).addScaledVector(S, Math.sin(al * D) * d * 0.36); if (al > 90) { aim = mid.clone().addScaledVector(F, -0.9 * L * ss((al - 90) / 50)); } }
   // ドラッグで、撮る方角と高さをずらす
   const da = cwWrap(fx.stAz - FL.ckAz), de = fx.stEl - FL.ckEl; if (pl) ice.da = da;   /* 回して構図を変えたら、柱も一緒に回す（いつもモデルの後ろに立つ） */ if (Math.abs(da) > 0.01) off.applyAxisAngle(Y, da * D); if (Math.abs(de) > 0.01) { const r = new THREE.Vector3().crossVectors(Y, off); if (r.lengthSq() > 1e-9) off.applyAxisAngle(r.normalize(), -de * D); }
+  if (PL.op && PL.op.tac && (id === 'ozoom' || id === 'onear')) off.multiplyScalar(THREE.MathUtils.clamp(1.25 / cwAsp(), 1, 1.8));   // 縦長の画面では後ろへ下がる（左右の輪まで入れると超広角になり、機体がゆがむため）
   const pos = org.clone().addScaledVector(off, L), dist = Math.max(0.5 * L, pos.distanceTo(aim)); if (nine && FL.id === 'cork9' && id !== 'c9fix') { /* 縦長の画面では、らせんの幅に合わせて引く */ }
   if (id === 'ground') E *= Math.pow(Math.max(1, dist / (7 * L)), 0.45);   // 遠い時は少し引いておく＝近づくにつれて大きくなる
   const half = Math.asin(Math.min(0.85, E * z * L / dist)), asp = cwAsp(), v = asp < 1 && id !== 'side' || asp < 1 ? Math.atan(Math.tan(half) / asp) : id === 'side' || id === 'fix' ? Math.atan(Math.tan(half) / Math.max(1, asp * 0.85)) : half;
@@ -20789,20 +20793,21 @@ function ckPose() {
     const u1 = FL.S[FL.S.k0].t / FL.T, each = fx.opEnter === 'each' && FL.S.k2 && u > FL.S[FL.S.kR].t / FL.T && u <= FL.S[FL.S.k2].t / FL.T; if ((fx.opEnter === 'in' || u >= u1) && !each) {
       const f = aim.clone().sub(pos).normalize(), rt = new THREE.Vector3().crossVectors(f, Y).normalize(), up = new THREE.Vector3().crossVectors(rt, f); let t = 0; for (const p of [a.p, b]) { const w = p.clone().sub(pos), d = Math.max(L * 0.3, w.dot(f)); t = Math.max(t, (Math.abs(w.dot(up)) + 0.62 * L) / d, (Math.abs(w.dot(rt)) + 0.72 * L) / d / asp); }
       vfit = Math.max(Math.tan(Math.min(1.3, v)), t * 1.05); } }
-  fx.stFocal = THREE.MathUtils.clamp(12 / (vfit || Math.tan(Math.min(1.3, v))), 8, 600);
+  fx.stFocal = THREE.MathUtils.clamp(12 / (vfit || Math.tan(Math.min(1.3, v))), PL.op ? 3 : 8, 600);
   if (PL.op) { opFovApply(id, z, asp); opAlign(FL, id, pos); }
   const far = L * (nine ? 420 : vc ? 170 : PL.op ? 200 : 70); if (camera.far < far || PL.stay && camera.far < far * 2) { camera.far = PL.stay ? far * 2 : far; camera.updateProjectionMatrix(); }
   return { pos, aim, R: FL.R };
 }
 // ---- すれ違いの画角: 自動（2機に合わせて寄り引き）／一定（スライダーで決めた横の画角のまま） ----
-const opFv = { H: 0, z: 1, id: '', drag: null }, OFV = { a: 1, b: 110, def: { ozoom: 14, onear: 6, otop: 22, twide: 56 } };   // H=今の横の画角（度・書き出しの範囲）
-const ofvT = h => Math.log(THREE.MathUtils.clamp(h, OFV.a, OFV.b) / OFV.a) / Math.log(OFV.b / OFV.a) * 1000, ofvH = t => OFV.a * Math.pow(OFV.b / OFV.a, t / 1000);
+const opFv = { H: 0, z: 1, id: '', drag: null }, OFV = { a: 1, b: 120, def: { ozoomT: 60, onearT: 14, otopT: 50, ozoom: 14, onear: 6, otop: 22, twide: 56 } };   // H=今の横の画角（度・書き出しの範囲）
+const ofvT = h => Math.pow(Math.log(THREE.MathUtils.clamp(h, OFV.a, OFV.b) / OFV.a) / Math.log(OFV.b / OFV.a), 1 / 0.65) * 1000, ofvH = t => OFV.a * Math.pow(OFV.b / OFV.a, Math.pow(t / 1000, 0.65));   // 真ん中で約21°、8割で約63°（広角の側を広めに取る）
+const opFvKey = id => id + (walk.flight && ((WK_PRE[walk.flight.id] || {}).op || {}).tac ? 'T' : '');   // オポジットとタック・クロスは、同じ撮り方でも必要な画角が違うので、別に覚える
 function opFovApply(id, z, asp) {
   const R2 = Math.PI / 360; opFv.id = id; opFv.z = z;
-  if (fx.opFov === 'fix') { let h = (fx.opFovs || {})[id]; if (h == null) { h = OFV.def[id] || Math.atan(12 / fx.stFocal * asp / z) / R2; fx.opFovs = Object.assign({}, fx.opFovs, { [id]: h }); } fx.stFocal = THREE.MathUtils.clamp(12 * asp / (Math.tan(h * R2) * z), 5, 2400); }   // 2本指での拡大縮小（z）も、そのまま効く
+  if (fx.opFov === 'fix') { let ky = opFvKey(id), h = (fx.opFovs || {})[ky]; if (h == null) { h = OFV.def[ky] || OFV.def[id] || Math.atan(12 / fx.stFocal * asp / z) / R2; fx.opFovs = Object.assign({}, fx.opFovs, { [ky]: h }); } fx.stFocal = THREE.MathUtils.clamp(12 * asp / (Math.tan(h * R2) * z), 3, 2400); }   // 2本指での拡大縮小（z）も、そのまま効く
   opFv.H = Math.atan(12 / fx.stFocal * asp) / R2;
 }
-function opFovSet(h) { if (!opFv.id) return; const R2 = Math.PI / 360; fx.opFov = 'fix'; fx.opFovs = Object.assign({}, fx.opFovs, { [opFv.id]: Math.atan(Math.tan(THREE.MathUtils.clamp(h, OFV.a, OFV.b) * R2) / opFv.z) / R2 }); opFv.H = h; }
+function opFovSet(h) { if (!opFv.id) return; const R2 = Math.PI / 360; fx.opFov = 'fix'; fx.opFovs = Object.assign({}, fx.opFovs, { [opFvKey(opFv.id)]: Math.atan(Math.tan(THREE.MathUtils.clamp(h, OFV.a, OFV.b) * R2) / opFv.z) / R2 }); opFv.H = h; }
 const stuTopY = () => { const w = $('stDragWrap'), r = w && w.getBoundingClientRect(); return r && r.height && r.top < 150 ? r.bottom : 74; };
 function opFovUI() {   // 毎フレーム: 画面の小さなスライダーと、パネルの欄を今の画角に合わせる
   const FL = walk.flight, on = !!(studio.on && FL && (WK_PRE[FL.id] || {}).op && models.includes(FL.m) && !cw.on), bar = $('opZm'), hide = !on || fxOpen || panelOpen || sceneOpen || walk.placing || fx.opZmHide; if (!bar) return;   // 再生のバーを閉じても、撮り方をまだ選んでいなくても出しておく
@@ -20907,11 +20912,11 @@ function wdView() {   // 観客が見ている向き（水平）
 }
 function wdVec(o) { const f = wdView(), rt = new THREE.Vector3(-f.z, 0, f.x), a = (fx.wdFrom + 180 - fx.wdLook) * Math.PI / 180; return o.copy(f).multiplyScalar(Math.cos(a)).addScaledVector(rt, Math.sin(a)); }   // 風が吹いて行く向き
 function wdUI() {
-  const q = $('wdChips'); if (!q) return; $('wdBox').hidden = !fx.wdOn; q.innerHTML = '';
+  const q = $('wdChips'); if (!q) return; $('wdBox').hidden = !fx.wdOn; $('wdOld').hidden = !!fx.wdOn; q.innerHTML = '';
   for (const [v, t] of [[-1, 'おまかせ（今までの流れ方）'], [0, '無風'], [3, '弱い 3m/s'], [6, 'ふつう 6m/s'], [10, '強め 10m/s'], [15, '限度 15m/s']]) { const b = document.createElement('button'); b.className = 'chip' + ((v < 0 ? !fx.wdOn : fx.wdOn && fx.wdV === v) ? ' on' : ''); b.type = 'button'; b.textContent = t; b.addEventListener('click', () => { fx.wdOn = v >= 0; if (v >= 0) fx.wdV = v; saveFX(); wdUI(); }); q.appendChild(b); }
   $('wdV').value = fx.wdV; $('wdFrom').value = fx.wdFrom; $('wdLook').value = fx.wdLook; $('oWdV').textContent = `${fx.wdV}m/s`; $('oWdFrom').textContent = `${wdName(fx.wdFrom)}の風`; $('oWdLook').textContent = `${wdName(fx.wdLook)}を見る`;
   const a = (fx.wdFrom + 180 - fx.wdLook) * Math.PI / 180, x = Math.sin(a), y = Math.cos(a), to = [Math.abs(x) > 0.3 ? (x > 0 ? '右' : '左') : '', Math.abs(y) > 0.3 ? (y > 0 ? '奥' : '手前') : ''].filter(Boolean).join('・');
-  $('wdInfo').textContent = (fx.wdV ? `会場から見ると、煙は${to}へ流れます。地上では約${Math.round(fx.wdV * 0.68)}m/s の風にあたります。` : '煙は流れず、その場で広がって消えます。') + '風が強いほど煙は乱れ、高い所ほど速く流れます。全長約13mのT-4を物差しにした、実際の速さです。15m/sより強い風は入れていません。';
+  $('wdInfo').textContent = !fx.wdOn ? '風速を選ぶと、東西南北の風で流れます。「空気の乱れ」は、おまかせの時は5番機・6番機の課目だけに効きます。' : (fx.wdV ? `会場から見ると、煙は${to}へ流れます。地上では約${Math.round(fx.wdV * 0.68)}m/s の風にあたります。` : '煙は流れず、その場で広がって消えます。') + '風が強いほど煙は乱れ、高い所ほど速く流れます。全長約13mのT-4を物差しにした、実際の速さです。15m/sより強い風は入れていません。';
 }
 function wdInit() { for (const k of ['wdV', 'wdFrom', 'wdLook']) $(k).addEventListener('input', e => { fx[k] = +e.target.value; saveFX(); wdUI(); }); fxRefreshers.push(wdUI); wdUI(); }
 function updateSmoke(dt) {
@@ -25132,7 +25137,7 @@ function setupFxTabs() {
   oa.innerHTML = '<button data-o="1">すべて開く</button><button data-o="0">すべて閉じる</button>';
   oa.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
-    const open = b.dataset.o === '1';
+    const open = b.dataset.o === '1'; if (P._apHome) P._apHome();
     for (const sct of secs) if (!sct.hidden) { sct.classList.toggle('closed', !open); closed[sct.querySelector('h4').textContent.trim()] = !open; }
     for (const b of subs) if (!b.closest('.fxSec').hidden) setSub(b, open);
     saveClosed(); refit();
@@ -26330,7 +26335,7 @@ function initFXPanel() {
   {
     // 道の一覧は、対象ごとの欄（飛行機・ロケット・光の柱）に分けて出す。欄ごとに、最後に選んだ道を覚える
     const HOST = { air: '', rk: '_rk', pl: '_pl' }, hostOf = k => { const g = (WK_PRE[k] || WK_PRE.flyby).g; return g === 'ロケット打ち上げ' ? 'rk' : g === '光の柱' ? 'pl' : 'air'; }, cur = h => hostOf(fx.wkPre) === h && WK_PRE[fx.wkPre] ? fx.wkPre : (WK_PRE[(fx.wkPreH || {})[h]] ? fx.wkPreH[h] : { air: 'flyby', rk: 'lnf9', pl: 'plstay' }[h]);
-    const use = k => { const p = WK_PRE[k]; fx.wkPre = k; sideSync(); fx.wkPreH = Object.assign({}, fx.wkPreH, { [hostOf(k)]: k }); if (p.pil && !fx.iceOn) iceSet(true, fx.iceScene); if (k === 'vcone' && !fx.vkOn) { fx.vkOn = true; refreshFXPanel(); } if (isBI(p.g) && !fx.smOn) { fx.smOn = true; smUI(); } saveFX(); };
+    const use = k => { const p = WK_PRE[k]; if (fx.wkPre !== k && p && p.op) fx.opFov = 'auto';   /* 前の飛び方で決めた画角を、次の飛び方へ持ち越さない */ fx.wkPre = k; sideSync(); fx.wkPreH = Object.assign({}, fx.wkPreH, { [hostOf(k)]: k }); if (p.pil && !fx.iceOn) iceSet(true, fx.iceScene); if (k === 'vcone' && !fx.vkOn) { fx.vkOn = true; refreshFXPanel(); } if (isBI(p.g) && !fx.smOn) { fx.smOn = true; smUI(); } saveFX(); };
     const ready = h => { const k = cur(h); if (fx.wkPre !== k || (WK_PRE[k].pil && !fx.iceOn)) { use(k); ui(); } return k; };
     // ---- ロケット: 1 機体 → 2 打ち上げ方 → 3 置く → 4 撮り方。選ぶと次の手順を開いて、そこへ動かす ----
     const RK_S = {
@@ -26397,9 +26402,19 @@ function initFXPanel() {
         box.appendChild(c);
       }
     };
+    // 「細かい設定」は、離れた欄へ移動せず、押した行のすぐ下にその欄の中身を持って来て開く。閉じる時や、元の欄の見出しを開く時に戻す
+    const apIns = {}, apInOf = (key, src) => apIns[key] || (apIns[key] = (() => {
+      const sct = src.closest('.fxSec'), sub = src.closest('.fxSec > .fxSub'), box = el('div', 'apIn'), mark = document.createComment(key); box.hidden = true; let mv = null;
+      const q = { box, sct, set(v) {
+        if (v === !box.hidden) return; const P = $('fxPanel');
+        if (v) { for (const o of Object.values(apIns)) if (o !== q) o.set(false); mv = sub ? [sub] : [...sct.children].filter(e => e.tagName !== 'H4' && !e.classList.contains('fxTgt')); sct.insertBefore(mark, mv[0]); if (sub) P._sub(src, true); box.append(...mv); if (!sub) sct.classList.add('closed'); box.hidden = false; }
+        else { mark.after(...mv); mark.remove(); mv = null; box.hidden = true; }
+        apFx(); if (P._restore) { P._restore(true); syncPanels(); } const row = box.previousElementSibling; if (v && row) findShow(P, row);
+      } };
+      sct.querySelector('h4').addEventListener('click', () => { if (!box.hidden && sct.classList.contains('closed')) q.set(false); }, true); return q; })());
     const apFx = () => {   // 効果の一覧: 上から順に、入れる・切る・細かい設定へ
-      const box = $('apFx'); box.innerHTML = ''; let n = 0, on = []; for (const [t, sh, id] of [['💨 スモーク', 'スモーク', 'smOn'], ['🔥 噴射炎（選んでいる機体）', '噴射炎', 'abOn'], ['✈️ 飛行機雲', '飛行機雲', 'wkCon'], ['☁️ 翼の白い雲（ベイパー）', 'ベイパー', 'wkVap'], ['💥 ベイパーコーン', 'コーン', 'vkOn'], ['🔊 飛行機の音', '音', 'wkSndOn']]) {
-        const src = $(id); if (!src) continue; const w = el('div', 'apRow'), l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = src.checked; if (src.checked) on.push(sh); c.addEventListener('change', () => { if (src.checked !== c.checked) src.click(); setTimeout(() => refreshFXPanel(), 0); }); l.append(c, document.createTextNode(`${++n}. ${t}`)); w.appendChild(l); chip(w, '細かい設定 ›', false, () => $('fxPanel')._goto(src)); box.appendChild(w); }
+      const box = $('apFx'); for (const q of [...box.querySelectorAll(':scope > .apRow')]) q.remove(); let n = 0, on = [];   /* 開いている細かい設定（.apIn）は、つまみを動かしている途中でも消さない */ for (const [t, sh, id] of [['💨 スモーク・風', 'スモーク', 'smOn'], ['🔥 噴射炎（選んでいる機体）', '噴射炎', 'abOn'], ['✈️ 飛行機雲', '飛行機雲', 'wkCon'], ['☁️ 翼の白い雲（ベイパー）', 'ベイパー', 'wkVap'], ['💥 ベイパーコーン', 'コーン', 'vkOn'], ['🔊 飛行機の音', '音', 'wkSndOn']]) {
+        const src = $(id); if (!src) continue; const w = el('div', 'apRow'), l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = src.checked; if (src.checked) on.push(sh); c.addEventListener('change', () => { if (src.checked !== c.checked) src.click(); setTimeout(() => refreshFXPanel(), 0); }); l.append(c, document.createTextNode(`${++n}. ${t}`)); w.appendChild(l); const IN = apInOf(id, src), op = !IN.box.hidden; chip(w, op ? '閉じる ▴' : '細かい設定 ▾', op, () => IN.set(IN.box.hidden)); if (IN.box.parentNode !== box) box.appendChild(IN.box); box.insertBefore(w, IN.box); }
       $('apS4').dataset.a = on.length ? on.join('・') : 'なし';
     };
     const apUI = () => {
@@ -26411,6 +26426,8 @@ function initFXPanel() {
     };
     $('opGap').addEventListener('input', e => { fx.opGap = +e.target.value; $('oOpGap').textContent = `全長の${fx.opGap.toFixed(1)}倍`; apBusy = performance.now(); apRe(); }); $('opDy').addEventListener('input', e => { fx.opDy = +e.target.value; $('oOpDy').textContent = fx.opDy ? `全長の${fx.opDy.toFixed(2)}倍` : '重なる'; saveFX(); }); $('opLife').addEventListener('input', e => { fx.opLf = +e.target.value; $('oOpLife').textContent = `${fx.opLf}秒`; saveFX(); }); $('opUp').addEventListener('input', e => { fx.opUp = +e.target.value; $('oOpUp').textContent = fx.opUp ? `${fx.opUp}°` : '水平'; apBusy = performance.now(); apRe(); }); $('opR').addEventListener('input', e => { fx.opHx = +e.target.value; $('oOpR').textContent = fx.opHx < 0.01 ? 'なし' : `全長の${fx.opHx.toFixed(2)}倍`; apBusy = performance.now(); apRe(); });
     $('opReset').addEventListener('click', () => { Object.assign(fx, { op5n: -1, op6n: -1, op5d: 'r', op6d: 'r', opGap: 0, opHx: 0, opUp: -1, opLf: -1, opFov: 'auto', opFovs: {}, opDy: 0, opSide: 'r', opFront: 5, opEnter: 'first', opSlow: 'auto', opSide: 'r', opFront: 5, opEnter: 'first' }); sideSync(); apRe(); refreshFXPanel(); toast('この飛び方の初めの設定に戻しました', 1400); });
+    $('fxPanel')._apHome = () => { for (const o of Object.values(apIns)) o.set(false); };
+    { const b = $('apTime'), T = apInOf('time', $('fxWkTime')); b.closest('.chips').after(T.box); b.addEventListener('click', () => T.set(T.box.hidden)); new MutationObserver(() => { b.classList.toggle('on', !T.box.hidden); b.textContent = T.box.hidden ? '⏱ 秒数・速さ・くり返しを変える ▾' : '⏱ 閉じる ▴'; }).observe(T.box, { attributes: true, attributeFilter: ['hidden'] }); }
     for (const b of document.querySelectorAll('.apNext')) b.addEventListener('click', () => apGo(b.dataset.n));
     $('apLoad').addEventListener('click', () => $('fileModel').click());
     // ⏭ 同じ種類の飛び方を、一覧の上から順に動かす
