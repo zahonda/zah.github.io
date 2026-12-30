@@ -2309,7 +2309,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-30 l</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-30 m</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -5973,6 +5973,7 @@ try { Object.assign(fx, JSON.parse(localStorage.getItem('arcam_fx') || '{}')); }
 // カメラのガイド: 向きの表示（XYZ）と床のXYZ軸を、初めからオンにした（前の版の設定でオフのままの人も、1回だけオンにする）
 fx.stQuad = false;   // 起動した時は、いつもカメラ（レンダリングの構図）の1画面から
 try { if (!localStorage.getItem('arcam_grid1')) { fx.stGuideGrid = true; fx.stAlignAxes = true; localStorage.setItem('arcam_grid1', '1'); } } catch (e) {}
+try { if (!localStorage.getItem('arcam_slw1')) { if (fx.opSlow !== 'auto') fx.opSlow = 'auto'; localStorage.setItem('arcam_slw1', '1'); } } catch (e) {}
 try { if (!localStorage.getItem('arcam_smk1')) { if (fx.smLife === 16) fx.smLife = 10; localStorage.setItem('arcam_smk1', '1'); } } catch (e) {}   // 前の版の初めの値（16秒）は長すぎたので、一度だけ短くする
 try { if (!localStorage.getItem('arcam_guide1')) { fx.stGuideInfo = true; fx.stGuideAxes = true; localStorage.setItem('arcam_guide1', '1'); } } catch (e) {}
 try { if (!localStorage.getItem('arcam_mode_anim1')) { if (fx.stMode === 'turn') fx.stMode = 'anim'; localStorage.setItem('arcam_mode_anim1', '1'); } } catch (e) {}
@@ -20330,8 +20331,8 @@ const WK_PRE = {
     info: '【左右から・交差は1回】会場の右から5番機、左から6番機が、向かい合って低く速く入ります。ふつうの姿勢から、どちらも右へ3回続けてロールしながら正面で交差し、そのまま上昇して左右へ離れます。交差の瞬間は、ちょうど正立（水平）です。戻って来ません。奥行き方向に全長の約4倍（約50m）の間隔があります。', views: ['opZoom', 'opNear', 'opPass', 'opFix', 'opR5', 'opR6', 'opTop', 'opAxis', 'opUnder'] },
   op8: { g: 'デュアルソロ①：オポジット・コンティニュアス・ロール（左右から・連続ロール・交差は1回）', name: '➡️ 水平のまま交差し、直後に3回ロールする版', duo: true, op: {"n": 3, "gap": 3.8, "after": "up", "post": 1}, key: 0.5, spd: 5.6, segs: [],
     info: '【左右から・交差は1回】水平（正立）のまま正面で交差し、その直後に両機が右へ3回続けて速くロールします。資料によって、「ロールしながら交差」と「交差の後にロール」の両方の説明があるので、選べるようにしました。', views: ['opZoom', 'opNear', 'opPass', 'opFix', 'opR5', 'opR6', 'opTop', 'opAxis', 'opUnder'] },
-  op7: { g: 'デュアルソロ①：オポジット・コンティニュアス・ロール（左右から・連続ロール・交差は1回）', name: '💥 近接・スロー版', duo: true, op: {"n": 3, "gap": 1.1, "after": "up", "slow": 2}, key: 0.5, spd: 5.6, segs: [],
-    info: 'オポジット・コンティニュアス・ロールの間隔を全長の約1倍まで詰め、交差の瞬間を約1/8のスローで、すぐ近くから写します。見せるための間隔で、実際は約50mあけています。', views: ['opNear', 'opPass', 'opZoom', 'opFix', 'opR5', 'opR6', 'opTop', 'opAxis', 'opUnder'] },
+  op7: { g: 'デュアルソロ①：オポジット・コンティニュアス・ロール（左右から・連続ロール・交差は1回）', name: '💥 近接版（すれ違う所で固定）', duo: true, op: {"n": 3, "gap": 1.1, "after": "up", "near": 1}, key: 0.5, spd: 5.6, segs: [],
+    info: 'オポジット・コンティニュアス・ロールの間隔を全長の約1倍まで詰めました。カメラはすれ違う所に固定し、スローなしの速さで、2機が画面の外から入って目の前で交差し、外へ抜けます。見せるための間隔で、実際は約50mあけています。', views: ['opFix'] },
   op2: { g: 'デュアルソロ①：オポジット・コンティニュアス・ロール（左右から・連続ロール・交差は1回）', name: '🔍 ロールを2回にした、ゆっくり版（説明用）', duo: true, op: {"n": 2, "gap": 1.7, "after": "flat", "slow": 1}, key: 0.5, spd: 3.4, segs: [],
     info: '交差の前と後に1回転ずつにして、ゆっくり・近い間隔で見せます。どちらの翼が先に下がるか、交差の瞬間に正立になることがよくわかります。', views: ['opZoom', 'opNear', 'opPass', 'opFix', 'opR5', 'opR6', 'opTop', 'opAxis', 'opUnder'] },
   op3: { g: 'デュアルソロ①：オポジット・コンティニュアス・ロール（左右から・連続ロール・交差は1回）', name: '↕️ 上下にずらした版（説明用）', duo: true, op: {"n": 3, "gap": 1.9, "after": "flat", "vert": 1}, key: 0.5, spd: 5.2, segs: [],
@@ -20340,8 +20341,8 @@ const WK_PRE = {
     info: '画面には、交差する空だけを写して待ちます。5番機が右の画面外から、6番機が左の画面外から背面飛行で入って来て、目の前で1回目の交差をします。5番機は左へ、6番機は右へ離れ、約65度で上昇しながら2回転半ロールし、スプリットSで降りて向き直ります。カメラは2機を枠に入れたまま追い続け、最後に5番機が左、6番機が右から、背面飛行のまま2回目の交差をします。', views: ['tcFront', 'tcWide', 'tcNear', 'opPass', 'opFix', 'opTop'] },
   tc2: { g: 'デュアルソロ②：タック・クロス（会場の正面で・背面飛行・交差は2回）', name: '⚔️ タック・クロスⅡ（低い雲の日の形）', duo: true, op: {"n": 0, "gap": 4.2, "after": "tac", "tac": 2, "climb": 0, "life": 9}, key: 0.5, spd: 6, segs: [],
     info: '左右の画面外から入ります。1回目の交差まではⅠと同じで、高く昇らず、斜めに傾いた大きな円を約4分の3周して戻り、背面飛行で2回目の交差をします。傾きの角度は目安です。', views: ['tcFront', 'tcWide', 'tcNear', 'opPass', 'opFix', 'opTop'] },
-  tc3: { g: 'デュアルソロ②：タック・クロス（会場の正面で・背面飛行・交差は2回）', name: '💥 近接・スロー版（背面の交差）', duo: true, op: {"n": 2, "gap": 1.3, "after": "tac", "tac": 1, "climb": 0, "life": 9, "slow": 2}, key: 0.5, spd: 6, segs: [],
-    info: 'タック・クロスⅠの間隔を詰め、2回の交差を約1/8のスローで、近くから写します。見せるための間隔で、実際はもっと離れています。', views: ['tcNear', 'opPass', 'tcFront', 'tcWide', 'opFix', 'opTop'] },
+  tc3: { g: 'デュアルソロ②：タック・クロス（会場の正面で・背面飛行・交差は2回）', name: '💥 近接版（背面の交差・すれ違う所で固定）', duo: true, op: {"n": 0, "gap": 1.3, "after": "up", "inv": 1, "climb": 3, "flip": 1, "near": 1}, key: 0.5, spd: 5.6, segs: [],
+    info: 'タック・クロスの見せ場、背面飛行の交差だけを取り出しました。カメラはすれ違う所に固定し、スローなしの速さで、5番機が左、6番機が右の画面の外から入って交差し、外へ抜けます。間隔は見せるために詰めています。', views: ['opFix'] },
   tc4: { g: 'デュアルソロ②の別の形：正面の奥から進入するタック・クロス', name: '🛫 Ⅰ：奥から近づいて来る所から', duo: true, op: {"n": 2, "gap": 4.2, "after": "tac", "far": 1, "tac": 1, "climb": 0, "life": 9}, key: 0.5, spd: 6, segs: [],
     info: '正面の奥の遠くから、2機がこちらへ向かって来る所を長めに入れた形です。途中で背面になり、近づいてから左右へ分かれます。交差から後はⅠと同じです。', views: ['tcFront', 'tcWide', 'tcNear', 'opPass', 'opFix', 'opTop'] },
   tc5: { g: 'デュアルソロ②の別の形：正面の奥から進入するタック・クロス', name: '🛫 Ⅱ：奥から近づいて来る所から', duo: true, op: {"n": 0, "gap": 4.2, "after": "tac", "far": 1, "tac": 2, "climb": 0, "life": 9}, key: 0.5, spd: 6, segs: [],
@@ -20611,6 +20612,7 @@ function tcSim(P, F, Y, L, side) {
 function sideSync() { const op = !!(WK_PRE[fx.wkPre] || {}).op; if (op) { if (fx.sideN == null) fx.sideN = fx.wkPreSide || 'r'; fx.wkPreSide = fx.opSide || 'r'; } else if (fx.sideN != null) { fx.wkPreSide = fx.sideN; fx.sideN = null; } }
 function opSim(P, F, Y, L, side) {
   if (P.op.tac) return tcSim(P, F, Y, L, side);
+  if (P.op.flip) { F = F.clone().negate(); side = -side; }   // 5番機が会場の左から来る（タック・クロスの2回目の交差の向き）
   const fr = fx.opFront === 6 ? -1 : 1, O = P.op, D = Math.PI / 180, ds = 0.08, ss = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (10 - 15 * x + 6 * x * x); }, tw = O.after === 'twice', zm = O.after === 'zoom', RT = 6, ARC = Math.PI * RT, OUT = 17;
   const c0 = tw ? 17 : 20, tot = tw ? c0 + OUT * 2 + ARC + 19 : c0 + (zm ? 40 : 25), N = Math.round(tot / ds), i0 = Math.round(c0 / ds), R0 = new THREE.Vector3().crossVectors(F, Y).normalize().multiplyScalar(side), gap = opGapOf(P), slow = opSlowOf(P), bump = x => { const q = Math.max(0, 1 - (x / 7) * (x / 7)); return q * q; }, tt = [0]; for (let i = 1; i <= N; i++) { const x = (i - 0.5) * ds - c0, v = slow ? 1 - (slow > 1 ? 0.88 : 0.74) * Math.max(bump(x), tw ? bump(x - OUT * 2 - ARC) : 0) : 1; tt.push(tt[i - 1] + ds / v); }   // tt=時刻。スローの時は、すれ違う前後だけ約1/4（もっとスローは約1/8）の速さになる
   // R0=会場の奥の向き（5番機が右から来る側で）
@@ -20657,7 +20659,7 @@ function opPose(id, FL, u, a, b, S, E0) {   // カメラ: 2機の位置から決
   if (id === 'twide') { const as = cwAsp(); return { org: C, aim: C.clone().addScaledVector(Y, (WK_PRE[FL.id].op.tac === 2 ? 6 : 11) * L), off: S.clone().multiplyScalar(78).addScaledVector(Y, -6), E: Math.max(15, 49 / Math.max(1, as)) }; }
   if (id === 'onear') return { org: C, aim: C.clone().lerp(mid, stg), off: S.clone().multiplyScalar(40).addScaledVector(Y, TC ? -6 : -2), E: Math.min(TC ? 33 : 13, Math.max(WK_PRE[FL.id].op.vert ? opGapOf(WK_PRE[FL.id]) * 0.5 + 0.35 : 0.32, mix(Math.min(2.1, Math.hypot(sep * 0.36, 0.46) / W), Math.hypot(sep * 0.5, 0.46) / W + up * 0.3))) };
   if (id === 'opass') { const G = opGapOf(WK_PRE[FL.id]), vt = WK_PRE[FL.id].op.vert, z = vt ? 2.3 + G * 0.4 : G / 2 + 1.35; return { org: C, aim: C, off: S.clone().multiplyScalar(z).addScaledVector(F, 0.25).addScaledVector(Y, -0.3), E: z * (W > 1 ? 0.55 : 0.8) }; }
-  if (id === 'ofix') return { org: C, aim: C, off: S.clone().multiplyScalar(26).addScaledVector(Y, -1.4), E: Math.max(2.4, 5 / W) };
+  if (id === 'ofix') return { org: C, aim: C, off: S.clone().multiplyScalar(26).addScaledVector(Y, -1.4), E: WK_PRE[FL.id].op.near ? Math.max(1.05, 2.1 / W) : Math.max(2.4, 5 / W) };
   if (id === 'otop') return { org: C, aim: mid.addScaledVector(Y, -up * L), off: Y.clone().multiplyScalar(TC ? 95 : 44).addScaledVector(S, 1.2), E: Math.min(TC ? 45 : 12 + 3 * aft, Math.max(1.7, (sep * 0.52 + 0.9) / W, dep * (W > 1 ? 0.62 : 0.4) + 0.75)) };
   if (id === 'ounder') return { org: C, aim: C, off: Y.clone().multiplyScalar(-13).addScaledVector(S, 3.2), E: 4.4 };
   if (id === 'oaxis') return { org: C, aim: C, off: F.clone().multiplyScalar(-34).addScaledVector(S, 3.4).addScaledVector(Y, 0.8), E: 2.9 };
@@ -26375,7 +26377,7 @@ function initFXPanel() {
     for (const b of document.querySelectorAll('.apNext')) b.addEventListener('click', () => apGo(b.dataset.n));
     $('apLoad').addEventListener('click', () => $('fileModel').click());
     // ⏭ 同じ種類の飛び方を、一覧の上から順に動かす
-    const apRun = () => { const Q = apQ.list; if (!Q) return; if (apQ.i >= Q.length) { apQ.list = null; toast('最後まで終わりました', 1800); return; } const k = Q[apQ.i++], nx = Q.length; apQ.hold = true; try { const ov = walk.flight && walk.flight.view; use(k); apReady(); if (!wkPreApply(true)) { apQ.list = null; return; } if (studio.on && !cw.on) { const w = apQ.near && apQ.i > 1 ? 'opZoom' : ov; apQ.near = k === 'op7' && ov === 'opZoom'; wkViewApply(apQ.near ? 'opNear' : WK_PRE[k].views.includes(w) ? w : WK_PRE[k].views[0]); } wkGo(true); } finally { apQ.hold = false; } toast(`${apQ.i} / ${nx}　${WK_PRE[k].name}`, 2600); ui(); };
+    const apRun = () => { const Q = apQ.list; if (!Q) return; if (apQ.i >= Q.length) { apQ.list = null; toast('最後まで終わりました', 1800); return; } const k = Q[apQ.i++], nx = Q.length; apQ.hold = true; try { const ov = walk.flight && walk.flight.view; use(k); apReady(); if (!wkPreApply(true)) { apQ.list = null; return; } if (studio.on && !cw.on) { const w = apQ.near && apQ.i > 1 ? 'opZoom' : ov; apQ.near = k === 'op7' && ov === 'opZoom'; wkViewApply(apQ.near ? 'opFix' : WK_PRE[k].views.includes(w) ? w : WK_PRE[k].views[0]); } wkGo(true); } finally { apQ.hold = false; } toast(`${apQ.i} / ${nx}　${WK_PRE[k].name}`, 2600); ui(); };
     apQ.next = apRun; $('apSeq').addEventListener('click', () => { if (!wkTarget()) return toast('先に飛行機のモデルを読み込んでください', 1800); if (fx.sfx) ensureAudio(); if (walk.run) wkStop(); clearTimeout(apQ.t); const g = WK_PRE[cur('air')].g; apQ.list = Object.keys(WK_PRE).filter(k => WK_PRE[k].g === g); apQ.i = 0; apRun(); });
     const rkModes = (box, sel) => {
       const m = wkTarget(), S = RK_S[rkKind(m)], all = Object.keys(WK_PRE).filter(k => hostOf(k) === 'rk'), lb = t => { const d = document.createElement('div'); d.style.cssText = 'flex-basis:100%;font-size:12px;color:#cfd8e6;margin-top:3px'; d.textContent = t; box.appendChild(d); };
