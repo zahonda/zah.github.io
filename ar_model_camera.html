@@ -2304,7 +2304,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-30 h</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-30 i</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -2903,7 +2903,7 @@ function drCam(dt) {
   const kap = wr(hd(s + a * 0.4) - hd(s - a * 0.4)) / (a * 0.8), w = Math.min(1, Math.min(s, P.L - s) / a + (P.closed ? 1 : 0)); roll = Math.max(-0.5, Math.min(0.5, Math.atan(v * v * kap / 9.8) * 0.6)) * fx.drBank * Math.max(0, w);
   if (fx.drLook === 'tgt') { const c = fx.drTgt || [0, 0], g = drGrid(m.city), ty = Math.min(60, Math.max(6, drHm(g, c[0], c[1], 15) * 0.45)), dx = c[0] - _dA.x, dz = c[1] - _dA.z; const d = Math.hypot(dx, dz), h0 = h; if (d > 1) h = Math.atan2(dx, -dz); roll *= Math.max(0, Math.cos(h - h0)); pit = Math.atan2(ty - _dA.y, Math.max(d, 1)); } else if (fx.drLook === 'down') { pit = -89 * drRad; roll = 0; } else { const c0 = _dC.y; drAt(P, s + a, _dC); pit = fx.drTilt * drRad + Math.atan2(_dC.y - _dA.y, a) * 0.35; }
   h -= cwWrap(fx.stAz - DRN.az0) * drRad; pit = Math.max(-1.56, Math.min(1.5, pit - (fx.stEl - DRN.el0) * drRad)); const root = m.city.root; root.updateWorldMatrix(true, false); camera.position.copy(_dA).applyMatrix4(root.matrixWorld); camera.quaternion.copy(root.getWorldQuaternion(_dQ)).multiply(_dQ2.setFromEuler(_dE.set(pit, -h, -roll, 'YXZ'))); const u = root.getWorldScale(_dB).x, nr = Math.max(1e-5, 1.2 * u);
-  if (DRN.nf == null) DRN.nf = [camera.near, camera.far]; const fr = Math.max(DRN.nf[1], m.city.r * 40 * u); if (Math.abs(camera.near - nr) > nr * 0.01 || camera.far !== fr) { camera.near = nr; camera.far = fr; camera.updateProjectionMatrix(); }
+  if (DRN.nf == null) { depthOff(); DRN.nf = [camera.near, camera.far]; } const fr = Math.max(DRN.nf[1], m.city.r * 40 * u); if (Math.abs(camera.near - nr) > nr * 0.01 || camera.far !== fr) { camera.near = nr; camera.far = fr; camera.updateProjectionMatrix(); }
   DRN.pos = [_dA.x, _dA.z, h]; if (!studio.exporting) { const n = performance.now(); if (n - (DRN.ui || 0) > 120) { DRN.ui = n; const e = $('drSeek'); if (e && document.activeElement !== e || DRN.run) e.value = Math.round(DRN.t / T * 1000); if (fxOpen) drMap(); } }
 }
 async function drFar() {   // まわりの地面を、写真で遠くまで広げる（遠くは空の色へ溶かす）
@@ -11778,7 +11778,7 @@ function stuReflUpdate(floorY, stTh, stRad, T, R) {
   if (fx.stStage) { m.scale.setScalar(stRad * 0.985); m.position.set(T.x, floorY + R * 0.0006, T.z); }
   else { m.scale.setScalar(R * 3.5); m.position.set(T.x, floorY + R * 0.0006, T.z); }
 }
-function setStudio(on) {
+function setStudio(on) { if (!on) depthOff();
   if (on === studio.on) return;
   if (!studio.bg) stuBuild();
   studio.on = on; studio.camTouch = false; if (studio.fl) studio.fl.y = null; if (!on && studio.bgEdit) bgEditSet(false);
@@ -12293,6 +12293,15 @@ function stuGridCell() {
 }
 function stuGridLabel(cm) { return cm < 0.01 ? (cm * 1000).toFixed(0) + 'mm' : cm < 1 ? +(cm * 100).toFixed(1) + 'cm' : +cm.toFixed(1) + 'm'; }
 // 空を飛ぶ道を、その撮り方のカメラで見ている間は、床の方眼とXYZ軸を出さない（遠くから真横に見ると、空に浮いた白い雲や筋のように見えるため）
+// 遠くの飛行機を写す時は、描き始める距離（near）を機体の近くまで上げる。1cm のままだと、遠くでは奥行きの細かさが足りず、薄い翼や胴体の裏側の色がまだらに透けて出るため
+const dpF = { on: false, n: 0.01 };
+function depthOff() { if (dpF.on) { camera.near = dpF.n; camera.updateProjectionMatrix(); dpF.on = false; } }   // 元に戻す（カメラのAR・ロケット・街の空撮に移る時）
+function depthFit() {
+  const FL = walk.flight, ok = studio.on && FL && !FL.ln && !DRN.on && !cw.on && walk.m && models.includes(walk.m); let n = dpF.n;
+  if (ok) { let d = Infinity; const v = new THREE.Vector3(); for (const m of models) if (m.pivot.visible) d = Math.min(d, m.pivot.getWorldPosition(v).distanceTo(camera.position) - 1.6 * (m === walk.m ? FL.R : Math.max(FL.R, 0))); if (FL.team && FL.c9r) d = Math.min(d, camera.position.distanceTo(walk.m.pivot.position) - 3 * FL.c9r); if (!isFinite(d)) return; n = Math.max(dpF.n, d * 0.04); }
+  else if (!dpF.on) return;
+  if (ln.near0 != null) return; if (Math.abs(camera.near / n - 1) > 0.08 || !ok) { camera.near = n; camera.updateProjectionMatrix(); } dpF.on = !!ok;
+}
 function flGuideOff() { const FL = walk.flight, P = FL && WK_PRE[FL.id]; return !!(P && FL.view && !P.ground && !P.launch && !P.stay && models.includes(FL.m)); }
 function stuGridUpdate(floorTop) {
   const show = stuGuideShow() && fx.stGuideGrid && !flGuideOff();
@@ -12622,7 +12631,7 @@ function updateStudio(dt) {
   if (drOn()) drCam(dt);   // 街を飛ぶカメラ
   camera.updateMatrixWorld();
   studio.fovE = fovE; if (cw.on || $('cwFrame')) cwHud();
-  opFovUI(); stuGuideDraw(gR, fovE, gR ? gR.A : camera.aspect); stuAxesUpdate(); stuGridUpdate(studio.floor ? studio.floor.position.y : (studio.origin ? studio.origin.y : 0));
+  depthFit(); opFovUI(); stuGuideDraw(gR, fovE, gR ? gR.A : camera.aspect); stuAxesUpdate(); stuGridUpdate(studio.floor ? studio.floor.position.y : (studio.origin ? studio.origin.y : 0));
   if (!stuQuadActive() && !stuViewMaxActive()) stuQuadOverlay(false);
   // 背景
   const bgMode = { solid: 0, grad: 1, cyc: 2, hdri: 3 }[fx.stBg];
@@ -20693,7 +20702,7 @@ function ckPose() {
     const da = cwWrap(fx.stAz - FL.ckAz + (A.stAz || 0)), de = fx.stEl - FL.ckEl + (A.stEl || 0), z = THREE.MathUtils.clamp(fx.stDist * (A.stDist || 1), 0.2, 6), sx = fx.lnCX + (A.lnCX || 0), sy = fx.lnCY + (A.lnCY || 0);
     if (Math.abs(da) > 0.01) o.applyAxisAngle(FL.Y, da * D0); if (Math.abs(de) > 0.01) { const r = new THREE.Vector3().crossVectors(FL.Y, o); if (r.lengthSq() > 1e-9) o.applyAxisAngle(r.normalize(), -de * D0); }
     o.multiplyScalar(THREE.MathUtils.clamp(fx.lnCD * (A.lnCD || 1), 0.15, 8)); if (sx || sy) { const r = new THREE.Vector3().crossVectors(FL.Y, o); if (r.lengthSq() > 1e-9) q.aim = q.aim.clone().addScaledVector(r.normalize(), sx * L).addScaledVector(FL.Y, sy * L); }
-    const pos = q.aim.clone().add(o), gy = FL.ln.G.y + 0.03 * L; if (pos.y < gy) pos.y = gy; const asp = cwAsp(); fx.stFocal = THREE.MathUtils.clamp(12 / (q.tn * z * (asp < 1 ? 1.12 : 1)), 6, 900); { if (ln.near0 == null) { ln.near0 = camera.near; ln.far0 = camera.far; } const nr = Math.max(ln.near0, pos.distanceTo(q.aim) * 0.03 * (id === 'lbody' || q.close ? 0.2 : 1)), fa = Math.max(ln.far0, L * 260); if (Math.abs(camera.near / nr - 1) > 0.05 || camera.far !== fa) { camera.near = nr; camera.far = fa; camera.updateProjectionMatrix(); } } if (A.stPan || A.stTilt) { const v = q.aim.clone().sub(pos), r = new THREE.Vector3().crossVectors(v, FL.Y).normalize(); if (A.stTilt) v.applyAxisAngle(r, A.stTilt * D0); if (A.stPan) v.applyAxisAngle(FL.Y, -A.stPan * D0); q.aim = pos.clone().add(v); } return { pos, aim: q.aim, R: FL.R };
+    const pos = q.aim.clone().add(o), gy = FL.ln.G.y + 0.03 * L; if (pos.y < gy) pos.y = gy; const asp = cwAsp(); fx.stFocal = THREE.MathUtils.clamp(12 / (q.tn * z * (asp < 1 ? 1.12 : 1)), 6, 900); { if (ln.near0 == null) { depthOff(); ln.near0 = camera.near; ln.far0 = camera.far; } const nr = Math.max(ln.near0, pos.distanceTo(q.aim) * 0.03 * (id === 'lbody' || q.close ? 0.2 : 1)), fa = Math.max(ln.far0, L * 260); if (Math.abs(camera.near / nr - 1) > 0.05 || camera.far !== fa) { camera.near = nr; camera.far = fa; camera.updateProjectionMatrix(); } } if (A.stPan || A.stTilt) { const v = q.aim.clone().sub(pos), r = new THREE.Vector3().crossVectors(v, FL.Y).normalize(); if (A.stTilt) v.applyAxisAngle(r, A.stTilt * D0); if (A.stPan) v.applyAxisAngle(FL.Y, -A.stPan * D0); q.aim = pos.clone().add(v); } return { pos, aim: q.aim, R: FL.R };
   }
   const PL = WK_PRE[FL.id], pl = !!PL.pil, vk = FL.id === 'vcone' || pl, vc = FL.id === 'vclimb' || vk;
   const L = PL.stay ? 2 * FL.R : FL.L * fx.wkPreSize, u = wkEase(THREE.MathUtils.clamp(walk.u, 0, 1)), a = wkFlightAt(u), b = FL.duo && models.includes(FL.duo.m) ? wkFlightAt(u, {}, FL.duo.S).p : a.p, key = vc ? FL.kp : wkFlightAt(WK_PRE[FL.id].key).p, Y = FL.Y, F = FL.F0, S = new THREE.Vector3().crossVectors(F, Y).normalize().multiplyScalar(vk ? (fx.vkFrom === 'r' ? -1 : 1) : (fx.wkPreSide === 'l') === vc ? -1 : 1);   // バーティカルは観客から見て左→右に飛ぶ側、コークスクリューは離れていく側と反対
