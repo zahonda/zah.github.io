@@ -2403,7 +2403,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 n</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 o</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -2872,10 +2872,20 @@ async function plLoad() {
   } catch (e) { if (job === PL.job && !sig.aborted) { console.warn(e); plSay('⚠️ ' + (/fetch|network|Load failed/i.test(e.message) ? 'PLATEAUの配信サーバーにつながりませんでした。通信を確認して、もう一度押してください' : e.message)); } }
   finally { if (job === PL.job) { PL.busy = false; plBtn(); } }
 }
+// 街を置く前に、カメラを街を見る構図へ戻す。飛行機・ロケットの追尾や、前に使った首振り・上下・望遠が残っていると、街が枠の外へ外れるため
+function plViewPre() {
+  if (!studio.on || studio.exporting) return; try { if (DRN.on) drStop(); if (cw.on) cwOff(); if (walk.run) wkStop(); wkBack(); if (walk.flight && walk.flight.ln) wkClear(); else if (walk.flight) { wkRewind(); const F = walk.flight; F.ck = F.pan = F.view = null; F.noCk = false; } } catch (e) { console.warn('plViewPre', e); }
+  wkViewPrev = null; if (fx.p3On && p3.img || groundReady()) return; studio.camTouch = false; studio.turn = 0; studio.frame = null; _stLockKey = ''; Object.assign(fx, { stAz: 20, stEl: 30, stDist: 1, stPan: 0, stTilt: 0, stLift: 0, stFocal: 50, lnCX: 0, lnCY: 0, lnCD: 1 }); stuSyncSliders();
+}
+function plViewPost(m) {   // ほかのモデルもある時は、街だけが枠いっぱいに入るように見る
+  if (!studio.on || studio.exporting || fx.p3On && p3.img || groundReady()) return; if (!models.some(x => x !== m && x.pivot.visible)) { studio.frame = null; return; }
+  const b = new THREE.Box3(); boxOf(m, b); if (!b.isEmpty()) studio.frame = { T: b.getCenter(new THREE.Vector3()), R: b.getSize(new THREE.Vector3()).length() / 2 };
+}
 function plPlace(o, S, root, meshes, gt) {
     const { lat, lon, r } = o; for (const q of meshes) root.add(q); if (o.gnd !== 'none') { const th = Math.max(1, r * 0.02), R = r * 1.08, gm = new THREE.MeshStandardMaterial({ map: gt, roughness: 0.95, metalness: 0 }), sd = new THREE.MeshStandardMaterial({ color: 0x5b5f66, roughness: 0.8 }), g = S.sq ? new THREE.BoxGeometry(R * 2, th, R * 2) : new THREE.CylinderGeometry(R, R, th, 128, 1); const uv = g.attributes.uv, P = g.attributes.position, nm = g.attributes.normal; for (let i = 0; i < uv.count; i++) if (nm.getY(i) > 0.9) uv.setXY(i, P.getX(i) / (2 * R) + 0.5, 0.5 - P.getZ(i) / (2 * R)); const q = new THREE.Mesh(g, S.sq ? [sd, sd, gm, sd, sd, sd] : [sd, gm, sd]); q.position.y = -th / 2 - 0.05; q.name = 'plGround'; root.add(q); }
     for (const m of [...models]) if (m.city) { if (m.city.keep) continue; removeModel(m); }
-    pendingSrc = null; addModel(root, [], `街（${o.name || lat.toFixed(4) + ', ' + lon.toFixed(4)}）`); const m = models[models.length - 1]; m.city = { spec: o, full: S.full, gt, lat, lon, r, meshes, root, nb: S.nb, tri: S.tri, l3: S.l3, txU: S.txU, txF: S.txF, white: new THREE.MeshStandardMaterial({ color: 0xc4c2bd, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), hcol: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.BackSide }) }; nlPrep(m.city); plMats(m); if (!studio.on) { if (models.length === 1) { camera.updateMatrixWorld(); m.home.copy(camera.localToWorld(new THREE.Vector3(0, 0, BASE_Z))); m.pivot.position.copy(m.home); } m.pivot.rotateX(0.65); if (m.homeQ) m.homeQ.copy(m.pivot.quaternion); } PL.key = '';
+    plViewPre(); if (studio.on) { updateStudio(0); camera.updateMatrixWorld(true); }
+    pendingSrc = null; addModel(root, [], `街（${o.name || lat.toFixed(4) + ', ' + lon.toFixed(4)}）`); const m = models[models.length - 1]; m.city = { spec: o, full: S.full, gt, lat, lon, r, meshes, root, nb: S.nb, tri: S.tri, l3: S.l3, txU: S.txU, txF: S.txF, white: new THREE.MeshStandardMaterial({ color: 0xc4c2bd, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.BackSide }), hcol: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.BackSide }) }; nlPrep(m.city); plMats(m); if (!studio.on) { if (!models.some(x => x !== m && x.pivot.visible)) { camera.updateMatrixWorld(); m.home.copy(camera.localToWorld(new THREE.Vector3(0, 0, BASE_Z))); m.pivot.position.copy(m.home); } m.pivot.rotateX(0.65); if (m.homeQ) m.homeQ.copy(m.pivot.quaternion); } PL.key = ''; plViewPost(m);
     saveFX(); fx.stEl = Math.max(fx.stEl, 28); refreshFXPanel(); DRN.t = 0; DRN.mz = 1; DRN.mc = [0, 0]; fx.drOff = null; if (DR_REC[fx.drPre]) { const v = DR_REC[fx.drPre](r); fx.drTgt = null; fx.drH = v.drH; fx.drV = Math.min(600, Math.max(10, Math.round(v.drV / 5) * 5)); } refreshFXPanel(); setTimeout(() => toast('街を置きました。時刻のスライダーで影が動きます', 3000), 300); loadAstro().catch(() => {});
 }
 const plSum = (o, S, t = '') => `${o.name ? o.name + '　' : ''}建物 ${S.nb.toLocaleString()} 棟・${Math.round(S.tri / 1000).toLocaleString()} 千面${S.l3 ? `・窓の形まであるLOD3 ${S.l3} 棟` : ''}${S.txF ? `・写真の細かさは元の約${Math.min(100, Math.max(1, Math.round(S.txU / S.txF * 100)))}%` : ''}${S.full ? '（多すぎるので途中まで。広さを小さくするか「箱の形」にしてください）' : ''}${t}`;
@@ -20485,7 +20495,7 @@ const walk = { m: null, pts: [], placing: false, mode: 'ground', line: null, mar
 // 「飛び終えたら：消える」で隠れた機体（wkGone）は、読み込まれている機体として扱う。次に飛ばす時・課目を選ぶ時に表示へ戻す
 function wkHere(x) { return x.pivot.visible || !!x.wkGone; }
 function wkBack() { for (const x of models) if (x.wkGone) { x.wkGone = false; x.pivot.visible = true; if (x === sel) $('hideBtn').classList.remove('off'); } }
-function wkTarget() { return sel && wkHere(sel) ? sel : models.find(wkHere); }
+function wkTarget() { const q = x => wkHere(x) && !x.city; return sel && q(sel) ? sel : models.find(q); }   // 街は、飛ばす・歩かせる相手にしない
 function wkUp() { return studio.on || anchor.on ? new THREE.Vector3(0, 1, 0) : _n.clone().normalize(); }
 // 道をすべて消す（点・線・覚えている向き）
 function wkClear() {
@@ -21153,7 +21163,7 @@ function cuSim(F, Y, L, side) {
 }
 const cuNo = m => { const n = (m.name || '').replace(/（.*?機目）/g, '').replace(/(^|[^a-z])T-?4(?!\d)/gi, '$1 '), t = [...n.matchAll(/(?:^|[^0-9])([1-6])(?=番|号|[^0-9]|$)/g)].pop(); return t ? +t[1] : 0; };
 function cuPick() {   // 名前の番号で5・6・4番機を決め、足りない役は残りの機体で埋める
-  const A = models.filter(m => !m.image && !m.video && (wkHere(m) || walk.flight && (walk.flight.m === m || walk.flight.duo && walk.flight.duo.m === m || walk.flight.tri && walk.flight.tri.m === m))), o = {}, used = new Set(); for (const k of [5, 6, 4]) { const m = A.find(q => !used.has(q) && cuNo(q) === k); if (m) { o[k] = m; used.add(m); } } for (const k of [5, 6, 4]) if (!o[k]) { const m = A.find(q => !used.has(q)); if (m) { o[k] = m; used.add(m); } } return o;
+  const A = models.filter(m => !m.image && !m.video && !m.city && (wkHere(m) || walk.flight && (walk.flight.m === m || walk.flight.duo && walk.flight.duo.m === m || walk.flight.tri && walk.flight.tri.m === m))), o = {}, used = new Set(); for (const k of [5, 6, 4]) { const m = A.find(q => !used.has(q) && cuNo(q) === k); if (m) { o[k] = m; used.add(m); } } for (const k of [5, 6, 4]) if (!o[k]) { const m = A.find(q => !used.has(q)); if (m) { o[k] = m; used.add(m); } } return o;
 }
 function triPlace(e) { const d = walk.flight.tri; if (!d || !models.includes(d.m)) return; const k = wkFlightAt(e, {}, d.S), P = d.m.pivot; P.visible = true; P.quaternion.copy(k.q); P.position.copy(k.p).sub(d.cl.clone().applyQuaternion(k.q)); d.lastP = P.position.clone(); d.m.abOv = walk.m.abOv && d.m.abGroup ? { mode: 'mil', pow: 0.75 } : null; }
 function triHome(d, L) { if (d && models.includes(d.m) && d.lastP && (L == null || d.lastP.distanceTo(d.m.pivot.position) < 1e-4 * (1 + L))) { d.m.pivot.position.copy(d.homeP); d.m.pivot.quaternion.copy(d.homeQ); d.m.abOv = null; d.m.pivot.visible = true; } }
@@ -21184,7 +21194,7 @@ function teamPlace(u) {
 function teamTick() {   // 毎コマ: 道が消えたら片付け、見た目（材質・影）を元のモデルに合わせる
   if (!TM.m) return; const FL = walk.flight; if (!FL || !FL.team || FL.m !== TM.m || !models.includes(TM.m) || TM.src !== TM.m.holder.children[0]) { teamOff(); return; } for (const t of TM.list) { t.c.position.copy(TM.m.holder.position); t.c.quaternion.copy(TM.m.holder.quaternion); t.c.scale.copy(TM.m.holder.scale); for (const [a, b] of t.pr) { if (b.material !== a.material) b.material = a.material; b.visible = a.visible; b.castShadow = a.castShadow; b.receiveShadow = a.receiveShadow; } }
 }
-function ckWing(m) { const d = walk.flight && walk.flight.duo; if (d && d.m !== m && models.includes(d.m)) return d.m; return models.find(x => x !== m && wkHere(x) && !x.image && !x.video) || null; }
+function ckWing(m) { const d = walk.flight && walk.flight.duo; if (d && d.m !== m && models.includes(d.m)) return d.m; return models.find(x => x !== m && wkHere(x) && !x.city && !x.image && !x.video) || null; }
 function ckPlace(e) {   // 6番機を、5番機と同じ時刻の場所へ
   const d = walk.flight.duo; if (!d || !models.includes(d.m)) return; const k = wkFlightAt(e, {}, d.S), P = d.m.pivot;
   P.visible = true; P.quaternion.copy(k.q); P.position.copy(k.p).sub(d.cl.clone().applyQuaternion(k.q)); d.lastP = P.position.clone(); d.c = k.p; d.m.abOv = walk.m.abOv && d.m.abGroup ? { mode: 'mil', pow: 0.75 } : null;
@@ -21516,7 +21526,7 @@ function wkPreApply(quiet) { wkBack(); sideSync(); for (const q of models) seSho
   // 前の道で動かした2機目は、置いてあった場所に戻す
   const d0 = FL && FL.duo; if (d0 && models.includes(d0.m) && d0.lastP && d0.lastP.distanceTo(d0.m.pivot.position) < 1e-4 * (1 + FL.L)) { d0.m.pivot.position.copy(d0.homeP); d0.m.pivot.quaternion.copy(d0.homeQ); d0.m.abOv = null; }
   if (FL) triHome(FL.tri, FL.L);
-  const wing = P.duo ? (ckForce && ckForce !== m ? ckForce : cuP && cuP[6] && cuP[6] !== m ? cuP[6]  : by6 || ckWing(m)) : null, third = P.trio ? models.find(q => q !== m && q !== wing && cuP && q === cuP[4]) || models.find(q => q !== m && q !== wing && !q.image && !q.video && q.pivot.visible) || null : null;
+  const wing = P.duo ? (ckForce && ckForce !== m ? ckForce : cuP && cuP[6] && cuP[6] !== m ? cuP[6]  : by6 || ckWing(m)) : null, third = P.trio ? models.find(q => q !== m && q !== wing && cuP && q === cuP[4]) || models.find(q => q !== m && q !== wing && !q.city && !q.image && !q.video && q.pivot.visible) || null : null;
   const Y = studio.on ? new THREE.Vector3(0, 1, 0) : wkUp(), M = wkModelFrame(m), sc = new THREE.Vector3().setFromMatrixScale(PV.matrixWorld).x;
   const F0 = M.fwd.clone().applyQuaternion(homeQ); F0.addScaledVector(Y, -F0.dot(Y)); if (F0.lengthSq() < 1e-6) F0.set(0, 0, 1).addScaledVector(Y, -Y.z); F0.normalize().applyAxisAngle(Y, -fx.wkPreYaw * Math.PI / 180);
   let floorY = null; if (P.ground || P.launch) { const fb = new THREE.Box3(); boxOf(m, fb); floorY = fb.min.y; }
@@ -26920,7 +26930,7 @@ function initFXPanel() {
     // ---- 飛行機: 1 飛行機 → 2 飛び方 → 3 飛行機ごとの設定 → 4 効果 → 5 撮り方 → 6 実行 ----
     const AP_K = { bi: { n: '🐬 ブルーインパルス（T-4）', t: 'すれ違い・らせん・9機編隊', g: ['デュアルソロ①：オポジット・コンティニュアス・ロール（左右から・連続ロール・交差は1回）', 'デュアルソロ②：タック・クロス（会場の正面で・背面飛行・交差は2回）', 'デュアルソロ②の別の形：正面の奥から進入するタック・クロス', 'デュアルソロ③：そのほか（T-2の時代の課目・創作）', 'ブルーインパルス', '編隊（9機）'], d: 'op1' }, ft: { n: '⚔️ 戦闘機', t: 'F-15・F-2・F-22など', g: ['戦闘機', '編隊（9機）'], d: 'hirate' }, al: { n: '🛫 旅客機・その他', t: '離着陸・旋回・フライパス', g: ['旅客機・共通'], d: 'flyby' } }, AP_S = ['apS1', 'apS2', 'apS3', 'apS4', 'apS5', 'apS6'];
     const apGuess = m => !m ? '' : m.apK || (/t-?4(?!\d)|blue|ブルー|impulse|dolphin/i.test(m.name) ? 'bi' : /(^|[^a-z])(f|su|mig|j|jas)[-_ ]?\d{1,3}|fighter|eagle|raptor|戦闘/i.test(m.name) ? 'ft' : /7[0-8]7|a3\d0|boeing|airbus|ana|jal|旅客/i.test(m.name) ? 'al' : ''), apKind = () => { const k = apGuess(wkTarget()) || fx.apKind; if (AP_K[k]) return k; const g = WK_PRE[cur('air')].g; return Object.keys(AP_K).find(q => AP_K[q].g.includes(g)) || 'al'; };
-    const apGo = id => { if (mapOn()) return; const P = $('fxPanel'); if (AP_S.includes(id)) for (const q of AP_S) if (q !== id) P._sub($(q), false); P._goto($(id)); }, apPlanes = () => models.filter(m => !m.image && !m.video);
+    const apGo = id => { if (mapOn()) return; const P = $('fxPanel'); if (AP_S.includes(id)) for (const q of AP_S) if (q !== id) P._sub($(q), false); P._goto($(id)); }, apPlanes = () => models.filter(m => !m.image && !m.video && !m.city);
     const apSetKind = k => { fx.apKind = k; const m = wkTarget(); if (m) m.apK = k; if (!AP_K[k].g.includes(WK_PRE[cur('air')].g)) { const ck0 = !!(walk.flight && walk.flight.ck); use(AP_K[k].d); if (walk.flight && !walk.flight.ln) { apReady(); if (wkPreApply(true)) ckAuto(ck0); } } saveFX(); ui(); apGo('apS2'); };
     const apReady = () => { wkBack(); if ((WK_PRE[fx.wkPre] || {}).cu && wkTarget()) { for (let i = apPlanes().length; i < 3; i++) ckAddCopy(); return; } if ((WK_PRE[fx.wkPre] || {}).op && wkTarget() && !ckWing(walk.flight && models.includes(walk.flight.m) ? walk.flight.m : wkTarget())) ckAddCopy(); };   // すれ違いは2機いるので、足りない時は同じ機体を増やす
     const apAssign = (a, b) => { if (!a || !b || a === b) return; if (walk.run) wkStop(); const V = walk.flight ? [walk.flight.view, walk.flight.ck, walk.flight.ckAz, walk.flight.ckEl, walk.flight.vb] : null, on = !!walk.flight; if (on) wkClear(); selectModel(a); ckForce = b; try { if (on) wkPreApply(true); } finally { ckForce = null; } apPair = [a, b]; if (V && walk.flight) [walk.flight.view, walk.flight.ck, walk.flight.ckAz, walk.flight.ckEl, walk.flight.vb] = V; ui(); };
