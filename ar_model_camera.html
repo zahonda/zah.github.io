@@ -433,6 +433,40 @@
   #drBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 74px);z-index:8;display:flex;align-items:center;gap:8px;background:rgba(18,22,28,.95);color:#fff;border-radius:18px;padding:7px 10px;width:min(340px,calc(100vw - 40px))}
   #drBar button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;border-radius:13px;padding:7px 11px;font-size:13px;font-weight:700;white-space:nowrap}
   #drBar input{flex:1;min-width:0}
+/* ---- 🗺 見取り図 ---- */
+  #mapV{position:fixed;z-index:40;display:flex;flex-direction:column;box-sizing:border-box;background:rgba(14,19,28,.975);color:#fff;border:1px solid rgba(255,255,255,.18);--cc:#6cc4ff;-webkit-user-select:none;user-select:none}
+  #mapV[hidden]{display:none}
+  #mapHd{display:flex;align-items:center;gap:7px;flex:none;min-height:38px;padding:3px 10px;border-bottom:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:700}
+  #mapHd b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #mapHd button{min-width:34px;min-height:32px;padding:3px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700}
+  #mapHd button[hidden]{display:none}
+  #mapBd{flex:1;min-height:0;display:flex}
+  #mapG{position:relative;flex:1;min-width:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 10px}
+  #mapEd{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 12px 14px;font-size:13px}
+  #mapEd .tip{color:#9aa6b8;font-size:12.5px;line-height:1.7}
+  #mapEd .subh{display:none} #mapEd .chip.apNext{display:none}
+  #mapEd .apCard .t{display:none} #mapEd .apCard{border:none;background:none;margin:0;padding:0}
+  #mapEd #apCards[data-k="5"]>.apCard:nth-child(2),#mapEd #apCards[data-k="6"]>.apCard:nth-child(1){display:none}
+  #mapV svg.ln{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+  .mst{position:relative} .mst>.mh{font-size:11px;font-weight:700;color:#9fb0c6;white-space:nowrap}
+  .mnd{box-sizing:border-box;text-align:left;border:1px solid rgba(255,255,255,.28);border-left:4px solid var(--nc,#6cc4ff);border-radius:9px;background:#252e3c;color:#fff;font-size:12.5px;font-weight:700;line-height:1.25;cursor:pointer}
+  .mnd small{display:block;font-size:11px;font-weight:400;color:#bcd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mnd .nt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mnd.off{background:#171d28;color:#8793a6;border-color:rgba(255,255,255,.2);border-style:dashed;--nc:#56657a;border-left-style:solid} .mnd.off small{color:#717d90} .mnd.sel{background:#ffcc33;color:#1a1a1a;border-color:#ffcc33;opacity:1} .mnd.sel small{color:#443a10} .mnd.act{background:#2a6b2e;border-color:#a5d6a7} .mnd.act.rec{background:#8f1d1d;border-color:#ef9a9a}
+  @media (hover:hover){.mnd:hover{background:#364357} .mnd.sel:hover{background:#ffcc33}}
+  /* 並べ方1・2: 段ごとに横へ並べる（スマホ、iPadの縦） */
+  #mapV.rows .mst{display:flex;align-items:flex-start;gap:8px;padding:0 0 8px 13px} #mapV.rows .mst::before{content:'';position:absolute;left:3px;top:15px;bottom:-15px;width:2px;background:rgba(108,196,255,.5)} #mapV.rows .mst:last-child::before{display:none} #mapV.rows .mst::after{content:'';position:absolute;left:0;top:11px;width:8px;height:8px;border-radius:50%;background:#6cc4ff}
+  #mapV.rows .mst>.mh{flex:none;width:42px;padding-top:8px} #mapV.rows .mns{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+  #mapV.rows .mnd{min-height:36px;max-width:100%;padding:3px 9px} #mapV.rows .mnd small{max-width:112px}
+  #mapV.cmp #mapG{padding:7px 8px 2px} #mapV.cmp .mst{padding-bottom:5px;gap:4px} #mapV.cmp .mst::before{top:14px;bottom:-14px} #mapV.cmp .mst::after{top:10px} #mapV.cmp .mst>.mh{width:36px;padding-top:7px;font-size:10.5px} #mapV.cmp .mns{gap:5px} #mapV.cmp .mnd{min-height:31px;padding:2px 7px;display:flex;align-items:center;gap:5px;font-size:12px} #mapV.cmp .mnd small{display:none} #mapV.cmp .mnd.sv small{display:block;max-width:104px} #mapV.cmp .mnd[data-n="kata"] small{max-width:66px} #mapV.cmp .mnd.off svg{display:none} #mapV.cmp .mnd.off{padding:2px 6px}
+  #mapEd .prow>span:not(:only-child){width:8.2em}
+  #mapV.swap.ed #mapG{display:none} #mapV.swap:not(.ed) #mapEd{display:none}
+  #mapV.rows:not(.swap) #mapG{flex:0 0 50%;border-right:1px solid rgba(255,255,255,.14)}
+  /* 並べ方3: 左から右へ流れる図（iPadの横・パソコン） */
+  #mapV.graph .mcv{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:var(--ng,22px);min-width:max-content}
+  #mapV.graph .mst{display:flex;flex-direction:column;gap:5px} #mapV.graph .mst>.mh{margin-bottom:1px} #mapV.graph .mns{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:6px 12px}
+  #mapV.graph .mnd{position:relative;z-index:1;width:var(--nw,118px);min-height:37px;padding:2px 8px}
+  #mapV.graph #mapEd{flex:0 0 clamp(290px,27vw,420px);border-left:1px solid rgba(255,255,255,.14)}
   #opZm{flex-wrap:wrap;max-width:min(400px,calc(100vw - 16px));box-sizing:border-box;position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 112px);z-index:7;display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;touch-action:none}
   #opZm[hidden],#opZmE[hidden]{display:none} #opZmE{display:flex;flex:1 0 100%;align-items:center;gap:6px} #opZm #opZmX{margin-left:auto} #opZm{width:min(382px,calc(100vw - 16px))} #opZm.mini{flex-wrap:nowrap} #opZmB{display:flex;gap:6px;flex:1 0 100%;order:1} #opZmB button{flex:1} #opZmE{order:2} #opZm.mini #opZmB{flex:0 0 auto;order:0} #opZm.mini #opZmX{order:1} #opZm.mini #opZmE,#opZm.mini .nm{display:none} #opZm [hidden]{display:none} #opZm span,#opZm button{white-space:nowrap} #opZm input{flex:1 1 70px;width:70px;min-width:60px;touch-action:none} #opZm output{min-width:38px;text-align:right}
   #smZm{position:fixed;left:8px;top:170px;z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(330px,calc(100vw - 16px));box-sizing:border-box;padding:5px 9px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;touch-action:none} #smZm[hidden],#smZmB[hidden],#smZmC[hidden]{display:none} #smZmC{border-top:1px solid rgba(255,255,255,.3);margin:8px 0;padding-top:7px} #smZm #smZmC label span{width:98px;white-space:nowrap} @media (max-height:520px) and (orientation:landscape){#smZm.cu.op{max-width:min(620px,calc(100vw - 110px))} #smZm.cu #smZmB:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:18px} #smZm.cu #smZmB>label{grid-column:1} #smZm.cu #smZmC{grid-column:2;grid-row:1/5;border-top:0;border-left:1px solid rgba(255,255,255,.3);margin:4px 0;padding:0 0 0 14px} #smZm.cu #smZmR{grid-column:2;justify-self:end}} #smZmB{flex:1 0 100%} #smZmB label{display:flex;align-items:center;gap:8px;margin:7px 0} #smZmB label span{width:70px} #smZmB input{flex:1;min-width:90px;touch-action:none} #smZmB output{width:42px;text-align:right} #smZm button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:5px 9px;font-size:12px;font-weight:700}
@@ -570,6 +604,7 @@
     <button class="btn" id="findBtn">🔍 機能をさがす</button>
     <button class="btn" id="showDragBtn">👁 視点パネル: 表示</button>
     <button class="btn" id="showShutBtn">📸 書き出しボタン: 表示</button>
+    <button class="btn" id="mapOpenB">🗺️ 飛行機の見取り図</button>
     <button class="btn" id="showSmZmBtn">💨 スモークの調整: 表示</button>
     <button class="btn" id="showZmBtn">🔭 画角パネル: 表示</button>
     <button class="btn" id="showWalkBtn" hidden>🛤️ 再生パネルを出す</button>
@@ -847,6 +882,7 @@
   <div class="chips"><button class="chip" id="blS0" hidden></button><button class="chip" id="blS1" hidden></button></div>
   <div class="pnote">2つを同じフォルダに保存し、Blender（4.2以降）の「Scripting」画面で blender_setup.py を開いて実行すると、読み込みから設定まで終わります。「時間を進める」を入れている時は、太陽の動きも入ります。</div>
   <h4 data-c="air" data-t="選んだ飛行機のモデル。上から順に進めます">✈️ 飛行機を飛ばす（1→6の順に）</h4>
+  <div class="chips"><button class="chip" id="mapOpenA">🗺️ 見取り図で開く（試作）</button></div>
   <div class="subh" id="apS1" data-a="まだ選んでいません">1 飛行機を選ぶ</div>
   <div class="pnote" id="apNow" style="margin-top:0"></div>
   <div id="apPick"></div>
@@ -2302,7 +2338,8 @@
 <div id="drBar" hidden><button id="drPp" aria-label="一時停止"></button><input type="range" id="drSeek" min="0" max="1000" step="1" value="0" aria-label="飛んでいる所"><button id="drEnd">■ やめる</button></div>
 <div id="wkBar" hidden><span>🛤️ 起点 → 経由点 → 終点 をタップ</span><button id="wkUndo">↶ 戻す</button><button id="wkDone">✔ 決定</button><button id="wkCancel">✕</button></div>
 <div id="opZm" hidden><span class="nm">画角</span><input type="range" id="opZmR" min="0" max="1000" step="1" aria-label="画角"><output id="opZmO"></output><div id="opZmB"><button data-z="all">全体</button><button data-z="near">寄り</button><button data-z="auto">自動</button></div><button id="opZmX" aria-label="画角パネルを隠す">✕</button><div id="opZmE"><span>自動の追い方</span><button data-e="first">外から</button><button data-e="in">ずっと枠内</button><button data-e="each">交差ごと</button></div></div>
-<div id="smZm" hidden><button id="smZmT">💨 濃さ・太さ ▾</button><button id="smZmX" aria-label="スモークのパネルを隠す">✕</button><div id="smZmB" hidden>
+<div id="mapV" hidden><div id="mapHd"><button id="mapBack" hidden>‹ 図へ</button><b id="mapTt">🗺️ 見取り図</b><button id="mapPv" hidden aria-label="前の箱">◀</button><button id="mapNx" hidden aria-label="次の箱">▶</button><button id="mapSz" aria-label="大きさを変える">⤢</button><button id="mapX" aria-label="見取り図を閉じる">✕</button></div><div id="mapBd"><div id="mapG"></div><div id="mapEd"></div></div></div>
+<div id="smZm" hidden><button id="smZmM" aria-label="見取り図を開く">🗺️</button><button id="smZmT">💨 濃さ・太さ ▾</button><button id="smZmX" aria-label="スモークのパネルを隠す">✕</button><div id="smZmB" hidden>
 <label><span>濃さ</span><input type="range" data-k="smDens" min="0.05" max="1.6" step="0.05"><output></output></label>
 <label><span>太さ</span><input type="range" data-k="smW" min="0.4" max="3" step="0.05"><output></output></label>
 <label><span>根元の太さ</span><input type="range" data-k="smRoot" min="0.5" max="5" step="0.1"><output></output></label>
@@ -2342,7 +2379,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 i</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 j</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -2698,7 +2735,9 @@ function clampPanels() {
 setInterval(clampPanels, 800);
 setInterval(() => { if (fxOpen && typeof sbSyncUI === 'function') sbSyncUI(); }, 500);   // 選んだモデルが変わったら刃の設定表示も切り替える
 window.addEventListener('resize', () => setTimeout(() => { for (const id of ['lightPanel', 'fxPanel', 'scenePanel', 'videoPanel']) { const P = $(id); if (P && !P.hidden && P._restore) P._restore(); } syncPanels(); }, 300));
+const mapOn = () => !$('mapV').hidden;
 function syncPanels() {
+  if ((panelOpen || fxOpen || sceneOpen || videoOpen) && mapOn() && walk.mapClose) walk.mapClose();
   $('lightPanel').hidden = !panelOpen;
   $('fxPanel').hidden = !fxOpen;
   $('scenePanel').hidden = !sceneOpen;
@@ -20906,8 +20945,13 @@ function opZoomTo(m) { if (!opFv.id) return; fx.opZM = Object.assign({}, fx.opZM
 const stuTopY = () => { const w = $('stDragWrap'), r = w && w.getBoundingClientRect(); return r && r.height && r.top < 150 ? r.bottom : 74; };
 // ---- スモークの濃さ・太さを、画面で飛ばしながら直接変えるパネル（ふだんは小さくたたんでおく） ----
 const SMZ_DEF = { smDens: 0.6, smW: 1.2, smRoot: 1.6, smGrow: 1 };
+// 2機・3機・9機の課目を飛ばしている間は、その課目に出ない番号付きの機体（1〜6番機）を隠す。止めて初めに戻すか、道を外すと、また見える
+function idleTick() {
+  const F = walk.flight, P = F && WK_PRE[F.id], on = !!(P && (P.duo || P.team) && (walk.run || walk.paused && walk.u > 0.001)), who = on ? [F.m, F.duo && F.duo.m, F.tri && F.tri.m] : null;
+  for (const m of models) { const hide = on && !who.includes(m) && !m.image && !m.video && cuNo(m) > 0; if (hide !== !!m._idle && m.holder) { m._idle = hide; m.holder.visible = !hide; } }
+}
 function smZmUI() {
-  const p = $('smZm'); if (!p) return; const hide = !fx.smOn || !walk.curve || !walk.m || cw.on || fxOpen || panelOpen || sceneOpen || walk.placing || !!fx.smZmHide; if (p.hidden !== hide) p.hidden = hide; if (hide) return;
+  const p = $('smZm'); if (!p) return; const hide = !fx.smOn || !walk.curve || !walk.m || cw.on || fxOpen || panelOpen || sceneOpen || walk.placing || mapOn() || !!fx.smZmHide; if (p.hidden !== hide) p.hidden = hide; if (hide) return;
   const cu = !!(walk.flight && walk.flight.cu), op = !!fx.smZmOpen, b = $('smZmB'), pn = (cu ? '💨 濃さ・太さ・💘矢 ' : '💨 濃さ・太さ ') + (op ? '▴' : '▾'); p.classList.toggle('cu', cu); p.classList.toggle('op', op); if ($('smZmC').hidden === cu) $('smZmC').hidden = !cu; if ($('smZmT').dataset.t !== pn) { $('smZmT').dataset.t = pn; $('smZmT').textContent = pn; } if (b.hidden === op) b.hidden = !op;
   if (op) for (const e of p.querySelectorAll('input')) { const v = fx[e.dataset.k], t = e.dataset.k[0] === 'c' ? (v < 0.02 ? '縁' : v > 0.44 && v < 0.56 ? '中ほど' : Math.round(v * 100) + '%') : e.dataset.k === 'smDens' ? Math.round(v * 100) + '%' : (+v).toFixed(e.dataset.k === 'smRoot' ? 1 : 2) + '×', o = e.nextElementSibling; if (Math.abs(+e.value - v) > 1e-4) e.value = v; if (o.textContent !== t) o.textContent = t; }
   if (!(p._fm && p._fm.pos)) { let y = stuTopY(), x = 8; for (const id of ['wkCtl', 'opZm']) { const q = $(id), c = q && !q.hidden && q.getBoundingClientRect(); if (c && c.height && c.left < 60 && c.top < window.innerHeight / 2) y = Math.max(y, c.bottom); } const t = Math.round(Math.min(y + 6, window.innerHeight - p.offsetHeight - 6)) + 'px'; if (p.style.top !== t) p.style.top = t; if (p.style.left !== x + 'px') p.style.left = x + 'px'; }
@@ -20919,7 +20963,7 @@ function smZmInit() {
   floatMove($('smZm'), 'smZm');
 }
 function opFovUI() {   // 毎フレーム: 画面の小さなスライダーと、パネルの欄を今の画角に合わせる
-  const FL = walk.flight, on = !!(studio.on && FL && (WK_PRE[FL.id] || {}).op && models.includes(FL.m) && !cw.on), bar = $('opZm'), hide = !on || fxOpen || panelOpen || sceneOpen || walk.placing || fx.opZmHide; if (!bar) return;   // 再生のバーを閉じても、撮り方をまだ選んでいなくても出しておく
+  const FL = walk.flight, on = !!(studio.on && FL && (WK_PRE[FL.id] || {}).op && models.includes(FL.m) && !cw.on), bar = $('opZm'), hide = !on || fxOpen || panelOpen || sceneOpen || walk.placing || mapOn() || fx.opZmHide; if (!bar) return;   // 再生のバーを閉じても、撮り方をまだ選んでいなくても出しておく
   if (bar.hidden !== hide) bar.hidden = hide; const bx = $('opFovBox'); if (bx && bx.hidden === on) bx.hidden = !on; if (!on) return; if (!FL.ck) opFv.id = opFvId(FL);
   if (!hide && !(bar._fm && bar._fm.pos)) { let r = $('wkCtl').getBoundingClientRect(); if (!r.height) { const y = stuTopY(); r = { left: 8, right: 0, top: y + 6, bottom: y, height: bar.offsetHeight }; } const sd = r.right > 0 && window.innerWidth > window.innerHeight && r.right + 8 + bar.offsetWidth < window.innerWidth - 84, t = Math.round(sd ? r.top : r.bottom + 6) + 'px', l = Math.round(sd ? r.right + 8 : r.left) + 'px'; if (bar.style.top !== t) bar.style.top = t; if (bar.style.left !== l) bar.style.left = l; }   // 横持ちでは、再生のバーの右に並べる（機体に重ならないように）
   const md = opMode(opFv.id), can = OP_FIT.includes(opFv.id), tx = `${opFv.H < 10 ? opFv.H.toFixed(1) : Math.round(opFv.H)}°`;
@@ -21029,7 +21073,7 @@ function wdUI() {
 }
 function wdInit() { for (const k of ['wdV', 'wdFrom', 'wdLook']) $(k).addEventListener('input', e => { fx[k] = +e.target.value; saveFX(); wdUI(); }); fxRefreshers.push(wdUI); wdUI(); }
 function updateSmoke(dt) {
-  smZmUI(); if (!smoke.mesh && !(fx.smOn && walk.run)) return; smInit(); const now = performance.now() / 1000, FL = walk.flight, duo = FL && FL.duo && models.includes(FL.duo.m) ? FL.duo.m : null;
+  idleTick(); smZmUI(); if (!smoke.mesh && !(fx.smOn && walk.run)) return; smInit(); const now = performance.now() / 1000, FL = walk.flight, duo = FL && FL.duo && models.includes(FL.duo.m) ? FL.duo.m : null;
   const still = walk.paused && !walk.run; if (still && smoke.nowP) smoke.t0 += now - smoke.nowP; const isOp = !!(FL && (WK_PRE[FL.id] || {}).op); if (isOp && walk.run && smoke.nowP && smoke.n) smoke.t0 += (now - smoke.nowP) * (1 - smRate(FL)); smoke.nowP = now;   // 途中で止めている間は、煙も止める（構図を決めて静止画を撮れるように）
   if (!smoke.n) smoke.t0 = now; const T = now - smoke.t0, cu = FL && FL.cu, tri = cu && FL.tri && models.includes(FL.tri.m) ? FL.tri.m : null, on = fx.smOn && walk.run && walk.m && dt > 0 && (!!cu || smStateAt(walk.u) || !!duo && smStateAt(walk.u, 2)), s1 = cu ? cuSmAt(walk.u, cu.sm.h) : !duo || smStateAt(walk.u), s2 = cu ? s1 : !duo || smStateAt(walk.u, 2);
   if (walk.run && walk.smU != null && walk.u < walk.smU) { if (isOp || cu) smClear(); else smoke.last.clear(); } walk.smU = walk.u;   // くり返しで始めに戻った時は、線をつながない
@@ -26551,6 +26595,74 @@ function initFXPanel() {
     $('opReset').addEventListener('click', () => { Object.assign(fx, { op5n: -1, op6n: -1, op5d: 'r', op6d: 'r', opGap: 0, opHx: 0, opUp: -1, opLf: -1, opZM: {}, opZH: {}, opDy: 0, opSide: 'r', opFront: 5, opEnter: 'first', opSlow: 'auto', opSide: 'r', opFront: 5, opEnter: 'first' }); sideSync(); apRe(); refreshFXPanel(); toast('この飛び方の初めの設定に戻しました', 1400); });
     $('fxPanel')._apHome = () => { for (const o of Object.values(apIns)) o.set(false); };
     { const b = $('apTime'), T = apInOf('time', $('fxWkTime')); b.closest('.chips').after(T.box); b.addEventListener('click', () => T.set(T.box.hidden)); new MutationObserver(() => { b.classList.toggle('on', !T.box.hidden); b.textContent = T.box.hidden ? '⏱ 秒数・速さ・くり返しを変える ▾' : '⏱ 閉じる ▴'; }).observe(T.box, { attributes: true, attributeFilter: ['hidden'] }); }
+    // ---- 🗺 見取り図: 設定を「機体 → 飛び方 → 形 → 効果 → カメラ → 実行」のつながりで見せる。箱を押すと、その設定だけが開く ----
+    // 設定の部品は複製せず、同じ物をここへ一時的に移して使い、閉じる時に元の場所へ戻す（値が二重にならない）
+    {
+      const V = $('mapV'), G = $('mapG'), Ed = $('mapEd'), st = { sel: '', key: '', back: [], big: false, tm: 0, list: [] };
+      const nm = m => m ? m.name.replace(/\.(glb|gltf|fbx|obj|usdz|stl)$/i, '') : 'まだ', strip = t => t.replace(/^[^\wぁ-んァ-ヶ一-龠０-９]+/, ''), YL = '#ffd23f', OR = '#ff9f43', PK = '#ff6fae';
+      const nodes = () => {
+        const k = cur('air'), P = WK_PRE[k], F = walk.flight, on = F && F.id === k, W = P.cu ? (o => [o[5], o[6], o[4]])(cuPick()) : apWho(), D = [], add = (s, id, t, v, els, o = {}) => D.push(Object.assign({ s, id, t, v, els }, o)), pc = v => Math.round(v * 100) + '%';
+        add(0, 'mdl', '📂 モデル', apPlanes().length ? `${apPlanes().length}機 読み込み済み` : '読み込む', ['#apNow', '#apPick', 'up:apLoad', 'hd:wkNoseChips']);
+        if (P.duo) { add(0, 'p5', '5番機', nm(W[0]), ['#apCards', 'up:ckSwapBtn'], { c: YL, k: 5, to: ['kata'] }); add(0, 'p6', '6番機', nm(W[1]), ['#apCards', 'row:ckFit'], { c: OR, k: 6, to: ['kata'] }); if (P.trio) add(0, 'p4', '4番機', nm(W[2]), ['#ckWho', 'hd:cuC4Chips'], { c: PK, to: ['kata'] }); } else D[0].to = ['kata'];
+        const sh = P.cu ? ['heart', 'arrow'] : P.op ? ['op'] : k === 'cork' ? ['cork'] : k === 'cork9' ? ['c9'] : k === 'vcone' ? ['vk'] : [], fxs = ['smoke', 'ab', 'con', 'vap', 'cone', 'snd'];
+        add(1, 'kata', '🌀 課目', strip(P.name), ['#wkPreChips', '#wkPreInfo'], { sv: 1, to: sh.length ? [...sh, ...fxs.slice(1)] : fxs });
+        add(1, 'path', '📐 大きさ・向き', `${(+fx.wkPreSize).toFixed(1)}倍・${fx.wkPreYaw}°`, ['row:fxWkPreSize', 'row:fxWkPreYaw', '#apSideRow']);
+        add(1, 'time', '⏱ 秒数', `${fx.wkTime}秒`, ['sub:fxWkTime']);
+        if (P.cu) { add(2, 'heart', '💘 ハート', `ふくらみ ${pc(fx.cuPuff)}`, ['row:cuPuff'], { c: OR, to: ['smoke'] }); add(2, 'arrow', '🏹 矢', fx.cuOff > 0.02 || fx.cuOn > 0.02 ? `切る ${$('oCuOff').textContent}・出す ${$('oCuOn').textContent}` : '縁で切る', ['row:cuOff', 'row:cuOn', '#cuTxt'], { c: PK, to: ['smoke'] }); }
+        else if (P.op) add(2, 'op', '✖️ すれ違い方', `間隔 ${$('oOpGap').textContent.replace('全長の', '')}`, ['#opBox', 'up:opReset'], { to: ['smoke'] });
+        else if (k === 'cork') add(2, 'cork', '🌀 らせん', `半径 ${$('oCkR').textContent}`, ['#ckRBox', '#ckInRow'], { to: ['smoke'] });
+        else if (k === 'cork9') add(2, 'c9', '🔷 編隊とらせん', `${fx.c9n}回`, ['#c9Box'], { to: ['smoke'] });
+        else if (k === 'vcone') add(2, 'vk', '↔️ 来る向き', '', ['#vkBox'], { to: ['smoke'] });
+        const ef = (id, t, chk, els, v) => { const e = $(chk), o = !!(e && e.checked); add(3, id, t, o ? v || '入り' : '切り', els, { off: !o, to: ['view'] }); };
+        ef('smoke', '💨 スモーク', 'smOn', ['row:smOn', 'up:smBtn', '#smMarkTxt', 'row:smFrom', 'row:smTo', 'hd:smC1Chips', 'hd:smC2Chips', 'row:smCust', 'hd:smWhoChips', 'hd:smEngChips'], strip((SM_COL[fx.smC1] || SM_COL.white)[0]));
+        if (fx.smOn) { add(3, 'look', '🌫 煙の見た目', `濃さ ${pc(fx.smDens)}・太さ ${(+fx.smW).toFixed(1)}`, ['row:smDens', 'row:smW', 'row:smRoot', 'row:smGrow', 'row:smSoft', 'row:smLife', 'row:smLit'], { sub: 1 }); add(3, 'wind', '🍃 風と乱れ', fx.wdOn ? fx.wdV ? `${wdName(fx.wdFrom)}の風 ${fx.wdV}m/s` : '無風' : 'おまかせ', ['cl:wdChips'], { sub: 1 }); }
+        ef('ab', '🔥 噴射炎', 'abOn', ['sec:abOn']); ef('con', '✈️ 飛行機雲', 'wkCon', ['sub:wkCon']); ef('vap', '☁️ 白い雲', 'wkVap', ['sub:wkVap']); ef('cone', '💥 コーン', 'vkOn', ['sec:vkOn']); ef('snd', '🔊 音', 'wkSndOn', ['sec:wkSndOn']);
+        add(4, 'view', '🎥 撮り方', on && F.view && WK_VIEW[F.view] ? strip(WK_VIEW[F.view].name) : 'おすすめ', ['#wkViewChips', '#wkViewInfo'], { sv: 1, to: ['run', 'mov'] });
+        if (P.op) add(4, 'fov', '🔭 画角', $('oOpFov').textContent || '全体', ['#opFovBox']);
+        add(5, 'run', walk.run ? '⏸ 止める' : '▶ 飛ばす', walk.run ? '再生中' : '最初から', null, { act: () => { if (walk.run) wkStop(); else $('wkPreGo').click(); } });
+        add(5, 'mov', '⏺ 動画', '書き出し', null, { act: () => { if (!walk.flight) return toast('先に「▶ 飛ばす」で道を置いてください', 1800); close(); stuExportVideo(); }, rec: 1 });
+        return D;
+      };
+      const STG = ['機体', '飛び方', '形', '効果', 'カメラ', '実行'];
+      const find = q => { const i = q.indexOf(':'); if (q[0] === '#') return [$(q.slice(1))]; const h = q.slice(0, i), e = $(q.slice(i + 1)); if (!e) return []; if (h === 'row') return [e.closest('.prow')]; if (h === 'up') return [e.closest('.chips')]; if (h === 'cl') return [e.closest('.wdGrp')]; if (h === 'hd') return [e.previousElementSibling, e]; if (h === 'sub') return [e.closest('.fxSub')]; const c = e.closest('.fxSec'); return [...c.children].filter(x => x.tagName !== 'H4' && !x.classList.contains('fxTgt')); };
+      const giveBack = () => { for (const [mk, e, cl] of st.back.reverse()) { if (cl) e.classList.add('closed'); mk.replaceWith(e); } st.back = []; delete $('apCards').dataset.k; };
+      const openNode = id => {
+        const n = st.list.find(q => q.id === id); if (!n) { st.sel = ''; giveBack(); Ed.innerHTML = ''; }
+        else if (n.act) { n.act(); setTimeout(draw, 60); return; }
+        else {
+          giveBack(); $('fxPanel')._apHome(); Ed.innerHTML = ''; st.sel = id; if (n.k) $('apCards').dataset.k = n.k;
+          for (const q of n.els) for (const e of find(q)) if (e && !V.contains(e)) { const mk = document.createComment('map'), cl = e.classList.contains('fxSub') && e.classList.contains('closed'); e.before(mk); if (cl) e.classList.remove('closed'); st.back.push([mk, e, cl]); Ed.appendChild(e); for (const x of e.querySelectorAll('.fxSub.closed')) { x.classList.remove('closed'); } }
+          Ed.scrollTop = 0; }
+        if (!st.sel) Ed.innerHTML = '<div class="tip">箱を押すと、その設定がここに開きます。<br>点線の箱は「切り」の効果です。押して入れると、線がつながります。<br>左から右へ、機体・飛び方・形・効果・カメラ・実行の順です。</div>';
+        draw();
+      };
+      const layout = () => {   // 画面の大きさで、並べ方を変える
+        const W = innerWidth, H = innerHeight, phoneL = H < 520 && W > H, phoneP = !phoneL && W < 700, tab = !phoneL && !phoneP && W < 1000, wide = !phoneL && !phoneP && !tab, b = st.big, S = V.style;
+        V.classList.toggle('rows', !wide); V.classList.toggle('swap', phoneL || phoneP); V.classList.toggle('graph', wide); V.classList.toggle('cmp', (phoneL || phoneP) && !b);
+        if (phoneL) { const w = Math.min(b ? W * 0.72 : 400, W * 0.72); Object.assign(S, { left: 'auto', right: '0', top: '0', bottom: '0', width: w + 'px', height: 'auto', borderRadius: '14px 0 0 14px', paddingRight: 'env(safe-area-inset-right)' }); }
+        else { const h = phoneP ? Math.max(b ? 0 : 316, H * (b ? 0.74 : 0.38)) : tab ? Math.min(H * (b ? 0.6 : 0.36), b ? 720 : 430) : Math.min(H * (b ? 0.62 : 0.42), b ? 560 : 312); Object.assign(S, { left: '0', right: '0', top: 'auto', bottom: '0', width: 'auto', height: Math.round(h) + 'px', borderRadius: '14px 14px 0 0', paddingRight: '0', paddingBottom: 'env(safe-area-inset-bottom)' }); }
+        const gp = W < 1300 ? 16 : 26, gw = W - Math.min(420, Math.max(290, W * 0.27)) - 46; V.style.setProperty('--ng', gp + 'px'); V.style.setProperty('--nw', Math.floor(Math.min(158, Math.max(84, (gw - gp * 5 - 14) / 7))) + 'px');
+      };
+      const lines = () => {   // 箱をつなぐ線（横に流れる図の時だけ）
+        const old = G.querySelector('svg.ln'); if (old) old.remove(); const cv = G.querySelector('.mcv'); if (!cv || !V.classList.contains('graph')) return; const o = cv.getBoundingClientRect(), NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'ln'); sv.setAttribute('width', cv.scrollWidth); sv.setAttribute('height', cv.scrollHeight);
+        const R = id => { const e = G.querySelector(`[data-n="${id}"]`); if (!e) return null; const q = e.getBoundingClientRect(); return { l: q.left - o.left, r: q.right - o.left, y: q.top - o.top + q.height / 2 }; };
+        for (const n of st.list) { if (n.off) continue; const a = R(n.id); if (!a) continue; for (const t of n.to || []) { const m = st.list.find(q => q.id === t); if (!m || m.off) continue; const b = R(t); if (!b) continue; const hot = st.sel === n.id || st.sel === t, dx = Math.max(12, (b.l - a.r) * 0.5), p = document.createElementNS(NS, 'path'); p.setAttribute('d', `M${a.r},${a.y} C${a.r + dx},${a.y} ${b.l - dx},${b.y} ${b.l},${b.y}`); p.setAttribute('fill', 'none'); p.setAttribute('stroke', n.c || m.c || '#6cc4ff'); p.setAttribute('stroke-width', hot ? 3 : 1.6); p.setAttribute('opacity', hot ? 1 : 0.55); sv.appendChild(p); } }
+        cv.prepend(sv);
+      };
+      const draw = () => {
+        if (V.hidden) return; st.list = nodes(); const L = st.list, key = L.map(n => n.id + (n.off ? '-' : '')).join() + V.className.replace(/ ?ed/, '') + innerWidth;
+        if (key !== st.key || !G.firstChild) { st.key = key; const sc = [G.scrollLeft, G.scrollTop]; G.innerHTML = ''; const cv = el('div', 'mcv'); STG.forEach((t, s) => { const q = L.filter(n => n.s === s); if (!q.length) return; const d = el('div', 'mst'), h = el('div', 'mh', t), b = el('div', 'mns'); for (const n of q) { const e = el('button', 'mnd'); e.type = 'button'; e.dataset.n = n.id; if (n.c) e.style.setProperty('--nc', n.c); e.append(el('span', 'nt', n.t), el('small', '', n.v)); e.addEventListener('click', () => openNode(n.id)); b.appendChild(e); } d.append(h, b); cv.appendChild(d); }); G.appendChild(cv); [G.scrollLeft, G.scrollTop] = sc; st.txt = {}; }
+        for (const n of L) { const e = G.querySelector(`[data-n="${n.id}"]`), k = n.t + '|' + n.v; if (!e) continue; if (st.txt[n.id] !== k) { st.txt[n.id] = k; e.querySelector('.nt').textContent = n.t; e.querySelector('small').textContent = n.v; e.title = `${n.t} ${n.v}`; } e.classList.toggle('off', !!n.off); e.classList.toggle('sel', st.sel === n.id); e.classList.toggle('act', !!n.act); e.classList.toggle('rec', !!n.rec); e.classList.toggle('sv', !!n.sv); }
+        const n = L.find(q => q.id === st.sel), sw = V.classList.contains('swap'); if (st.sel && !n) { openNode(''); return; } V.classList.toggle('ed', !!n);
+        const tt = n ? `${n.t}　${n.v}` : '🗺️ 見取り図'; if (st.tt !== tt) { st.tt = tt; $('mapTt').textContent = tt; } $('mapBack').hidden = !(sw && n); $('mapPv').hidden = $('mapNx').hidden = !n; lines();
+      };
+      const step = d => { const L = st.list.filter(n => !n.act), i = L.findIndex(n => n.id === st.sel); openNode(L[(i + d + L.length) % L.length].id); };
+      const close = () => { if (V.hidden) return; giveBack(); Ed.innerHTML = ''; st.sel = ''; V.hidden = true; clearInterval(st.tm); refreshFXPanel(); };
+      const open = () => { if (fxOpen || panelOpen || sceneOpen || videoOpen) { fxOpen = panelOpen = sceneOpen = videoOpen = false; syncPanels(); } $('moreRow').hidden = true; $('moreBtn').classList.remove('on'); $('fxPanel')._apHome(); V.hidden = false; st.key = ''; st.tt = ''; layout(); ui(); openNode(''); clearInterval(st.tm); st.tm = setInterval(draw, 350); };
+      walk.mapClose = close; for (const id of ['mapOpenA', 'mapOpenB', 'smZmM']) $(id).addEventListener('click', open); $('mapX').addEventListener('click', close); $('mapBack').addEventListener('click', () => openNode('')); $('mapPv').addEventListener('click', () => step(-1)); $('mapNx').addEventListener('click', () => step(1)); $('mapSz').addEventListener('click', () => { st.big = !st.big; layout(); st.key = ''; draw(); });
+      addEventListener('resize', () => { if (!V.hidden) { layout(); st.key = ''; draw(); } }); G.addEventListener('scroll', () => {}, { passive: true });
+      addEventListener('keydown', e => { if (!V.hidden && e.key === 'Escape') { if (st.sel) openNode(''); else close(); } });
+    }
     for (const b of document.querySelectorAll('.apNext')) b.addEventListener('click', () => apGo(b.dataset.n));
     $('apLoad').addEventListener('click', () => $('fileModel').click());
     // ⏭ 同じ種類の飛び方を、一覧の上から順に動かす
