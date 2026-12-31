@@ -2325,7 +2325,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 c</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 d</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -20370,9 +20370,9 @@ const WK_PRE = {
   op4: { g: 'デュアルソロ③：そのほか（T-2の時代の課目・創作）', name: '🔁 折り返して2回交差（創作）', duo: true, op: {"n": 2, "gap": 2.6, "after": "twice"}, key: 0.5, spd: 5.8, segs: [],
     info: '左右から入り、1回目の交差のあと水平に旋回して向きを変え、もう一度交差します。実際の課目にはない、創作の飛び方です。', views: ['opZoom', 'opNear', 'opPass', 'opFix', 'opR5', 'opR6', 'opTop', 'opAxis', 'opUnder'] },
   cork: { g: 'ブルーインパルス', name: '🌀 コークスクリュー（2機）', duo: true, key: 0.55, spd: 5.5, segs: [],
-    info: '1機目（5番機）がくるっと背面になって真っすぐ飛び、少し後ろから2機目（6番機）が、そのまわりをバレルロールで3回転半します。最後は2機とも横へ離れます。モデルを2機読み込み、5番機にする方を選んでから置いてください。', views: ['ckGround', 'ckUnder', 'ckSide', 'ckFix', 'ckRear'] },
+    info: '1機目（5番機）がくるっと背面になって真っすぐ飛び、少し後ろから2機目（6番機）が、そのまわりをバレルロールで3回転半します。最後は2機とも横へ離れます。モデルを2機読み込み、5番機にする方を選んでから置いてください。', views: ['ckGround', 'ckThru', 'ckUnder', 'ckSide', 'ckFix', 'ckRear'] },
   cork9: { g: '編隊（9機）', name: '🌀 コークスクリュー（9機・スノーバーズ風）', team: true, key: 0.5, spd: 5.2, segs: [],
-    info: '7機が三角形に近い編隊を組んで真っすぐ飛び、2機が向かい合ったまま、そのまわりをらせんに回ります。最後は2機が編隊の後ろへ戻り、9機のひし形になります。モデルは1つ読み込むだけで、残りの8機は同じ機体が並びます。', views: ['c9Front', 'c9Under', 'c9Side', 'c9Fix', 'c9Rear'] },
+    info: '7機が三角形に近い編隊を組んで真っすぐ飛び、2機が向かい合ったまま、そのまわりをらせんに回ります。最後は2機が編隊の後ろへ戻り、9機のひし形になります。モデルは1つ読み込むだけで、残りの8機は同じ機体が並びます。', views: ['c9Front', 'c9Thru', 'c9Under', 'c9Side', 'c9Fix', 'c9Rear'] },
   vclimb: { g: 'ブルーインパルス', name: '🚀 バーティカルクライムロール（1機）', key: 0.12, spd: 5.5, segs: [],
     info: '会場の左から低く速く入り、正面で一気に真上へ引き起こします。そのまま右へ4回転と1/4ロールしながら昇り、だんだん遅くなって、昇り切った所で水平に戻ります。', views: ['vcGround', 'vcSide', 'vcTail', 'vcTop', 'vcFix'] },
   lnf9:   { g: 'ロケット打ち上げ', name: '🚀 打ち上げ（ファルコン9風）', key: 0, spd: 1, launch: 'f9', cam0: true, segs: [],
@@ -20452,6 +20452,8 @@ const WK_VIEW = {
   opTop:   { name: '⬇️ 真上から（間隔がわかる）', ck: 'otop', az: 90, el: 80, mm: 60, d: 1, why: '2機の通り道と、すれ違う間隔が見えます。ぶつからない理由がわかる角度です。' },
   opAxis:  { name: '➡️ 飛ぶ線に沿って（手前へ来る・奥へ行く）', ck: 'oaxis', az: 170, el: 2, mm: 135, d: 1, why: '片方は奥へ、もう片方は手前へ。両方とも右へ回っているのに、逆向きに回って見えるのがわかります。' },
   opUnder: { name: '🌀 真下から見上げる', ck: 'ounder', az: 90, el: -75, mm: 50, d: 1, why: '頭の上ですれ違う2機を見上げます。翼が回る様子とスモークの線が見えます。' },
+  ckThru: { name: '🎪 正面→頭上を通り抜ける', ck: 'thru', az: 8, el: -20, mm: 85, d: 1, why: '地上の観客の目線です。正面から向かって来る2機を見上げ、頭の上を通り抜けて画面の上へ消えて行くまでを撮ります。振り向かないので、回る向きは最後まで同じに見えます。' },
+  c9Thru: { name: '🎪 正面→頭上を通り抜ける', ck: 'c9thru', az: 8, el: -20, mm: 85, d: 1, why: '正面から来る編隊とらせんのスモークを見上げ、頭の上を通り抜けて画面の上へ消えて行くまでを撮ります。振り向きません。' },
   c9Front: { name: '🎪 正面から頭上へ・見送る（動画と同じ）', ck: 'c9front', az: 8, el: -20, mm: 85, d: 1, why: '地上の観客の目線です。正面から来る編隊と、まわりに広がる2本のらせんのスモークを見上げ、頭上を通り過ぎたら振り向いて見送ります。ズームは自動です。' },
   c9Under: { name: '🌀 前→下→後ろへ回り込む', ck: 'c9under', az: 8, el: -10, mm: 40, d: 1, why: 'カメラが編隊と一緒に飛び、正面から下をくぐって後ろへ回り込みます。らせんの筒の中を飛ぶように見えます。' },
   c9Side: { name: '↔️ 真横について飛ぶ', ck: 'c9side', az: 90, el: -6, mm: 60, d: 1, why: '横に並んで飛びます。7本のまっすぐなスモークに、2本のらせんが巻き付く形がわかります。' },
@@ -20748,7 +20750,8 @@ function ckPose() {
   if (PL.op) { ({ org, aim, off, E } = opPose(id, FL, u, a.p, b, S)); }
   else if (FL.id === 'cork9') {   // 9機: 編隊の真ん中を見る。r=らせんの半径（全長の何倍）
     const r = nine = FL.c9r / L, o0 = FL.c9c, ce = a.p.clone().add(o0), kc = key.clone().add(o0); aim = org = ce;
-    if (id === 'c9front') { const pk = wkFlightAt(FL.c9u).p.add(o0); off = Y.clone().multiplyScalar(-3.4 * r).addScaledVector(S, 0.7 * r); org = pk; const d = pk.clone().addScaledVector(off, L).distanceTo(ce) / L; E = 1.12 * r * Math.pow(Math.max(1, d / (4 * r)), 0.17); }
+    if (id === 'c9thru') { off = Y.clone().multiplyScalar(-3.4 * r).addScaledVector(S, 0.2 * r); org = wkFlightAt(FL.c9u).p.add(o0); const d = org.clone().addScaledVector(off, L).distanceTo(ce) / L; E = 1.12 * r * Math.pow(Math.max(1, d / (4 * r)), 0.17); }
+    else if (id === 'c9front') { const pk = wkFlightAt(FL.c9u).p.add(o0); off = Y.clone().multiplyScalar(-3.4 * r).addScaledVector(S, 0.7 * r); org = pk; const d = pk.clone().addScaledVector(off, L).distanceTo(ce) / L; E = 1.12 * r * Math.pow(Math.max(1, d / (4 * r)), 0.17); }
     else if (id === 'c9side') { off = S.clone().multiplyScalar(6.5 * r).addScaledVector(Y, -0.6 * r); org = aim = ce.addScaledVector(F, -1.1 * r * L); E = 2.1 * r; }
     else if (id === 'c9fix') { off = S.clone().multiplyScalar(13 * r).addScaledVector(F, 6 * r).addScaledVector(Y, -1.2 * r); org = aim = kc; E = 7.5 * r; }
     else { const al = id === 'c9rear' ? 168 : 10 + 150 * ss((u - 0.28) / 0.46), d = 4.2 * r; off = F.clone().multiplyScalar(Math.cos(al * D) * d).addScaledVector(Y, (id === 'c9rear' ? 0.3 : -0.8) * Math.sin(al * D) * d + (id === 'c9rear' ? 0.5 * r : 0)).addScaledVector(S, Math.sin(al * D) * d * 0.45); E = 1.3 * r; }
@@ -20783,6 +20786,7 @@ function ckPose() {
   else if (id === 'vtail') { const f = new THREE.Vector3(); for (let i = -4; i <= 4; i++) f.add(wkFlightAt(Math.min(1, u + 0.012 + i * 0.008)).p).sub(wkFlightAt(Math.max(0, u - 0.012 + i * 0.008)).p); if (f.lengthSq() < 1e-12) f.copy(F); f.normalize(); off = f.multiplyScalar(-8.5).addScaledVector(S, 4.2).addScaledVector(Y, -0.8); E = 1.35; }
   else if (id === 'vtop') { off = S.clone().multiplyScalar(6.5).addScaledVector(F, 10).addScaledVector(Y, 31); org = key; const d = key.clone().addScaledVector(off, L).distanceTo(mid) / L; E = 1.35 * Math.pow(Math.max(1, d / 7), 0.45); }
   else if (id === 'vfix') { const c = FL.box.getCenter(new THREE.Vector3()), z2 = FL.box.getSize(new THREE.Vector3()), w = Math.abs(z2.x * F.x) + Math.abs(z2.z * F.z); org = aim = c; off = S.clone().multiplyScalar(95); vfit = Math.max(z2.y / 2 + 1.6 * L, (w / 2 + 1.2 * L) / cwAsp()) * z / (95 * L); }
+  else if (id === 'thru') { off = Y.clone().multiplyScalar(-6.2).addScaledVector(S, 0.7); org = wkFlightAt(0.74).p; }   // らせんの終わり近くで頭上を通る
   else if (id === 'ground') { off = Y.clone().multiplyScalar(-6.2).addScaledVector(S, 3.1); org = key; }
   else if (id === 'fix') { off = S.clone().multiplyScalar(30).addScaledVector(Y, -4); org = aim = key; E = 13; }
   else if (id === 'side') { off = S.clone().multiplyScalar(16).addScaledVector(Y, -1.6); org = aim = mid.clone().addScaledVector(F, -3.6 * L); E = 6.6; }
@@ -20791,8 +20795,14 @@ function ckPose() {
   // ドラッグで、撮る方角と高さをずらす
   const da = cwWrap(fx.stAz - FL.ckAz), de = fx.stEl - FL.ckEl; if (pl) ice.da = da;   /* 回して構図を変えたら、柱も一緒に回す（いつもモデルの後ろに立つ） */ if (Math.abs(da) > 0.01) off.applyAxisAngle(Y, da * D); if (Math.abs(de) > 0.01) { const r = new THREE.Vector3().crossVectors(Y, off); if (r.lengthSq() > 1e-9) off.applyAxisAngle(r.normalize(), -de * D); }
   if (PL.op) off.multiplyScalar(opTacBack(PL, id));
-  const pos = org.clone().addScaledVector(off, L), dist = Math.max(0.5 * L, pos.distanceTo(aim)); if (nine && FL.id === 'cork9' && id !== 'c9fix') { /* 縦長の画面では、らせんの幅に合わせて引く */ }
-  if (id === 'ground') E *= Math.pow(Math.max(1, dist / (7 * L)), 0.45);   // 遠い時は少し引いておく＝近づくにつれて大きくなる
+  const pos = org.clone().addScaledVector(off, L);
+  if (id === 'thru' || id === 'c9thru') {   // 正面から見上げて行き、真上の手前で首を止める。機体は画面の上の端へ抜ける（振り向かない）
+    const w = aim.clone().sub(pos), x = -w.dot(F), y = w.dot(Y), d0 = Math.hypot(off.dot(Y), off.dot(S)) * L, near = Math.max(d0, x > 0 ? w.length() : 0), as = cwAsp(), h0 = Math.asin(Math.min(0.85, E * z * L / d0)), hv = Math.atan(Math.tan(nine ? Math.min(h0, Math.asin(Math.min(0.85, 1.12 * nine * z * L / d0))) : h0) / Math.min(1, as)) / D;
+    const mx = THREE.MathUtils.clamp(91 - hv, 35, 78), th = Math.atan2(y, x) / D, k = 5, t = (Math.min(th, mx) - k * Math.log(1 + Math.exp(-Math.abs(th - mx) / k))) * D;
+    aim = pos.clone().addScaledVector(F, -Math.cos(t) * near).addScaledVector(Y, Math.sin(t) * near).addScaledVector(S, w.dot(S) * Math.min(1, near / Math.max(1e-6, w.length()))); if (nine) E = Math.min(E, 1.12 * nine * Math.pow(Math.max(1, near / L / (4 * nine)), 0.17));
+  }
+  const dist = Math.max(0.5 * L, pos.distanceTo(aim)); if (nine && FL.id === 'cork9' && id !== 'c9fix') { /* 縦長の画面では、らせんの幅に合わせて引く */ }
+  if (id === 'ground' || id === 'thru') E *= Math.pow(Math.max(1, dist / (7 * L)), 0.45);   // 遠い時は少し引いておく＝近づくにつれて大きくなる
   const half = Math.asin(Math.min(0.85, E * z * L / dist)), asp = cwAsp(), v = asp < 1 && id !== 'side' || asp < 1 ? Math.atan(Math.tan(half) / asp) : id === 'side' || id === 'fix' ? Math.atan(Math.tan(half) / Math.max(1, asp * 0.85)) : half;
   if (PL.op && (id === 'ozoom' || id === 'onear')) {   // 2機の全体（翼と機首・尾の分も）が、書き出しの枠に必ず入る画角にする
     const u1 = FL.S[FL.S.k0].t / FL.T, each = fx.opEnter === 'each' && FL.S.k2 && u > FL.S[FL.S.kR].t / FL.T && u <= FL.S[FL.S.k2].t / FL.T; if ((fx.opEnter === 'in' || u >= u1) && !each) {
