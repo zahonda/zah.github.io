@@ -2012,8 +2012,14 @@
     <div class="prow"><span>粗さ（鏡 ⇔ つや消し）</span><input type="range" id="mtR" min="0" max="0.8" step="0.01"><output id="oMtR"></output></div>
     <div class="chips"><button class="chip" id="mtReset">↺ この金属を初めの値に戻す</button></div>
   </div>
+  <div id="mwBox" hidden>
+    <div class="pnote" id="mwName" style="margin:4px 0 0"></div>
+    <div class="prow"><span id="mwLK"></span><input type="range" id="mwK" min="0" max="1" step="0.02"><output id="oMwK"></output></div>
+    <div class="prow"><span id="mwLZ"></span><input type="range" id="mwZ" min="0.3" max="3" step="0.05"><output id="oMwZ"></output></div>
+    <div class="chips"><button class="chip" id="mwRnd">🎲 模様の場所を変える</button><button class="chip" id="mwReset">↺ 初めの値に戻す</button></div>
+  </div>
   <div class="prow"><label><input type="checkbox" id="stMatKeep"> 元の色や模様を生かす</label></div>
-  <div class="pnote">最近の物理ベースの材質（光の当たり方を現実の物と同じに計算する材質）で、モデルの質感をまとめて変えます。車の塗装＝塗装の上の透明な層（クリアコート）に映り込みが乗る。ベルベット＝布のふちが白っぽく光る（シーン）。真珠・玉虫＝薄い膜で虹色に光る（薄膜干渉）。ガラス＝向こうが透けて曲がって見える（透過・屈折）。宝石＝光が虹色に分かれる（分散）。ヘアライン金属＝流れるような映り込み（異方性）。鏡面の金属・金属（金・銀・チタン・アルミなど）・陶器・ろう（半透明）もあります。ボタンを押すと小窓が出て、その中の種類（例：金属なら金・銀・プラチナ・チタン・アルミ・銅…、宝石ならダイヤモンド・ルビー・サファイア…）を選べます。金属の色は、本物の金属の反射率の実測値を使っています。表現スタイルが「通常」の時に効きます。ガラス・宝石・ろうは、パストレーシングで書き出すと一番本物らしくなります。</div>
+  <div class="pnote">最近の物理ベースの材質（光の当たり方を現実の物と同じに計算する材質）で、モデルの質感をまとめて変えます。車の塗装＝塗装の上の透明な層（クリアコート）に映り込みが乗る。ベルベット＝布のふちが白っぽく光る（シーン）。真珠・玉虫＝薄い膜で虹色に光る（薄膜干渉）。ガラス＝向こうが透けて曲がって見える（透過・屈折）。宝石＝光が虹色に分かれる（分散）。ヘアライン金属＝流れるような映り込み（異方性）。鏡面の金属・金属（金・銀・チタン・アルミなど）・陶器・ろう（半透明）もあります。傷んだ物や手づくりの物もあります：車の塗装の中に「錆びた塗装・傷だらけの塗装」、ロケットのステンレスの中に「戦闘ダメージ」、ガラスの中に「ステンドグラス」、陶器の中に「砂・土器・縄文土器」。これらを選ぶと、強さと模様の大きさのつまみが下に出ます。ボタンを押すと小窓が出て、その中の種類（例：金属なら金・銀・プラチナ・チタン・アルミ・銅…、宝石ならダイヤモンド・ルビー・サファイア…）を選べます。金属の色は、本物の金属の反射率の実測値を使っています。表現スタイルが「通常」の時に効きます。ガラス・宝石・ろうは、パストレーシングで書き出すと一番本物らしくなります。</div>
   <div class="subh">表現スタイル</div>
   <div class="chips" id="stStyleChips"></div>
   <div class="prow"><span>線の太さ</span><input type="range" id="fxStLine" min="0.3" max="4" step="0.05"><output id="oStLine"></output></div>
@@ -2403,7 +2409,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 o</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 p</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -11989,7 +11995,8 @@ const STU_MAT_VARS = {
     blue: { n: 'ミッドナイトブルー', c: '#13285a', metalness: 0.5, roughness: 0.38 },
     pearlw: { n: 'パールホワイト', c: '#f2f0ea', metalness: 0.1, roughness: 0.3, iridescence: 0.35, iridescenceIOR: 1.4, iridescenceThicknessRange: [250, 500] },
     black: { n: 'ピアノブラック', c: '#060607', metalness: 0.1, roughness: 0.3, clearcoatRoughness: 0.02 },
-    matte: { n: 'マット（つや消し）', c: '#3c4a3e', metalness: 0.2, roughness: 0.65, clearcoat: 0 } } },
+    matte: { n: 'マット（つや消し）', c: '#3c4a3e', metalness: 0.2, roughness: 0.65, clearcoat: 0 },
+    rust: { n: '錆びた塗装', c: '#3f6f78', metalness: 0.1, roughness: 0.5, wear: 'rust', sw: 'linear-gradient(135deg,#4a7f88 35%,#8a4a1c 50%,#4a2010)' }, scr: { n: '傷だらけの塗装', c: '#a3161c', metalness: 0.2, roughness: 0.4, wear: 'scr', sw: 'linear-gradient(115deg,#a3161c 30%,#cfcfcf 33%,#a3161c 37%,#a3161c 60%,#8d8d8d 63%,#a3161c 66%)' } } },
   velvet: { label: 'ベルベット', v: {
     purple: { n: '紫', c: '#5a1a6e' }, wine: { n: 'ワインレッド', c: '#5e0f1f' }, royal: { n: 'ロイヤルブルー', c: '#1c2d7a' },
     emerald: { n: 'エメラルドグリーン', c: '#0f5a3c' }, black: { n: '黒', c: '#141414' },
@@ -12003,7 +12010,8 @@ const STU_MAT_VARS = {
     clear: { n: '透明なガラス' }, frosted: { n: 'すりガラス', roughness: 0.35 },
     blue: { n: '青いガラス', a: '#3a7bd5', attDR: 0.35 }, green: { n: '緑のびん', a: '#3f8f3a', attDR: 0.3 },
     amber: { n: '琥珀色', a: '#c77a14', attDR: 0.3 }, crystal: { n: 'クリスタル', ior: 1.6, dispersion: 1.5 },
-    water: { n: '水', ior: 1.33 } } },
+    water: { n: '水', ior: 1.33 },
+    stain: { n: 'ステンドグラス（大聖堂）', wear: 'stain', noKeep: true, thickR: 0.04, sw: 'conic-gradient(#c0101a 0 25%,#1838c0 0 50%,#f0a010 0 75%,#0f8030 0)' }, stainS: { n: 'ステンドグラス（夕焼け）', wear: 'stain', wPal: 1, noKeep: true, thickR: 0.04, sw: 'conic-gradient(#e83010 0 25%,#ffa020 0 50%,#c01040 0 75%,#ffd890 0)' }, stainB: { n: 'ステンドグラス（海）', wear: 'stain', wPal: 2, noKeep: true, thickR: 0.04, sw: 'conic-gradient(#1040c0 0 25%,#10a0d8 0 50%,#10b090 0 75%,#c0f0ff 0)' } } },
   gem: { label: '宝石（分散）', v: {
     diamond: { n: 'ダイヤモンド', ior: 2.42, dispersion: 6 },
     ruby: { n: 'ルビー', ior: 1.77, dispersion: 2, a: '#e0115f', attDR: 0.25 },
@@ -12025,14 +12033,16 @@ const STU_MAT_VARS = {
     copper: { n: '銅', l: [0.955, 0.638, 0.538] }, brass: { n: '真鍮', l: [0.91, 0.778, 0.423] }, iron: { n: '鉄', l: [0.562, 0.565, 0.578], roughness: 0.35 } } },
   rksteel: { label: 'ロケットのステンレス', v: {
     used: { n: '使い込んだステンレス', l: [0.60, 0.61, 0.62], roughness: 0.27, rkW: 1, rkD: 0.45 }, fresh: { n: '新品のステンレス', l: [0.72, 0.73, 0.74], roughness: 0.17, rkW: 0.55, rkD: 0 },
-    burnt: { n: '帰還後の焼けあと', l: [0.58, 0.58, 0.58], roughness: 0.34, rkW: 1, rkD: 0.8, rkH: 1 }, dark: { n: '黒っぽい耐熱合金', l: [0.16, 0.165, 0.17], roughness: 0.38, rkW: 0.9, rkD: 0.4 } } },
+    burnt: { n: '帰還後の焼けあと', l: [0.58, 0.58, 0.58], roughness: 0.34, rkW: 1, rkD: 0.8, rkH: 1 }, dark: { n: '黒っぽい耐熱合金', l: [0.16, 0.165, 0.17], roughness: 0.38, rkW: 0.9, rkD: 0.4 },
+    battle: { n: '戦闘ダメージ', l: [0.46, 0.47, 0.48], roughness: 0.34, wear: 'battle', sw: 'radial-gradient(circle at 60% 40%,#050505 18%,#b9b4aa 24%,#3a332d 40%,#8d9196 75%)' }, battleHot: { n: '戦闘ダメージ（赤く焼ける）', l: [0.40, 0.41, 0.42], roughness: 0.36, wear: 'battle', wHot: true, sw: 'radial-gradient(circle at 60% 40%,#1a0500 16%,#ff5a14 24%,#2a211d 42%,#7d8186 75%)' }, battleK: { n: '戦闘ダメージ（元の色のまま）', rkKeep: true, metalness: 0.1, roughness: 0.5, wear: 'battle', sw: 'radial-gradient(circle at 60% 40%,#050505 18%,#b9b4aa 24%,#3a332d 40%,#5d8fc0 75%)' } } },
   rkpaint: { label: 'ロケットの塗装', v: {
     white: { n: '白（つやあり）', c: '#d9dbdb', roughness: 0.42, rkP: 1, rkW: 0.8, rkD: 0.12 }, flown: { n: '白（飛行後のすす）', c: '#cbcac4', roughness: 0.55, clearcoat: 0.35, rkP: 1, rkW: 1, rkD: 1, rkH: 0.45 },
     matte: { n: '白（つや消し）', c: '#d2d3d1', roughness: 0.82, clearcoat: 0, rkP: 1, rkW: 0.9, rkD: 0.2 }, orange: { n: '断熱材のオレンジ', c: '#8f4a20', roughness: 0.92, clearcoat: 0, rkP: 1, rkW: 1, rkD: 0.35 },
     black: { n: '黒（つや消し）', c: '#17181a', roughness: 0.68, clearcoat: 0.15, rkP: 1, rkW: 0.8, rkD: 0.2 }, keep: { n: '元の色のまま塗装', rkKeep: true, roughness: 0.45, rkP: 1, rkW: 0.8, rkD: 0.15 } } },
   ceramic: { label: '陶器', v: {
     white: { n: '白磁', c: '#f2efe8' }, celadon: { n: '青磁', c: '#a9c7b8' }, kuro: { n: '黒釉', c: '#1b1a1a' },
-    ruri: { n: '瑠璃釉', c: '#1d3d8f' }, terracotta: { n: '素焼き（テラコッタ）', c: '#b5603c', roughness: 0.85, clearcoat: 0 } } },
+    ruri: { n: '瑠璃釉', c: '#1d3d8f' }, terracotta: { n: '素焼き（テラコッタ）', c: '#b5603c', roughness: 0.85, clearcoat: 0 },
+    sand: { n: '砂（粒状）', c: '#cfae7c', roughness: 0.98, clearcoat: 0, noKeep: true, noTex: true, wear: 'sand', sw: 'radial-gradient(#fff3d6 12%,transparent 14%) 0 0/5px 5px,radial-gradient(#6e5636 12%,transparent 14%) 2px 3px/7px 6px,#cfae7c' }, dune: { n: '砂（風紋つき）', c: '#d2a567', roughness: 0.98, clearcoat: 0, noKeep: true, noTex: true, wear: 'sand', wDune: true, sw: 'repeating-linear-gradient(160deg,#e0b880 0 3px,#a87c48 5px 6px)' }, doki: { n: '土器', c: '#a06a45', roughness: 0.95, clearcoat: 0, noKeep: true, noTex: true, wear: 'doki', sw: 'radial-gradient(circle at 70% 30%,#33251c 18%,#a06a45 48%)' }, jomon: { n: '縄文土器（縄目）', c: '#96603e', roughness: 0.95, clearcoat: 0, noKeep: true, noTex: true, wear: 'doki', wJo: true, sw: 'repeating-linear-gradient(45deg,#a46d49 0 3px,#5b3823 4px 5px)' } } },
   wax: { label: 'ろう（半透明）', v: {
     wax: { n: 'ろう', c: '#f3dcb8' }, soap: { n: '石けん', c: '#e9f0f2', transmission: 0.4, attDR: 0.4 },
     jade: { n: '翡翠', c: '#5fa26e', roughness: 0.25, transmission: 0.5, ior: 1.66, clearcoat: 0.5 },
@@ -12050,6 +12060,95 @@ function stuMetalColor(fam, vk) {
   for (const k of ['r', 'g', 'b']) c[k] = mx * Math.pow(c[k] / mx, a.s);   // 濃さ: いちばん強い色はそのままで、ほかの色を減らす
   if (a.h) { const q = {}; c.getHSL(q); c.setHSL((q.h + a.h / 360 + 1) % 1, q.s, q.l); }
   c.multiplyScalar(a.b); c.r = Math.min(1, c.r); c.g = Math.min(1, c.g); c.b = Math.min(1, c.b); return c;
+}
+// ==== 傷んだ材質・手づくりの材質（錆・傷・戦闘ダメージ・ステンドグラス・砂・土器） ====
+// 模様は画像ではなく、モデルの立体の中の場所から計算する（UVのない形でも切れ目が出ない）。モデルのいちばん長い所を10とした座標を使う
+const WEAR_KIND = { rust: 1, scr: 2, battle: 3, stain: 4, sand: 5, doki: 6 };
+const WEAR_UI = { rust: ['錆の広がり', '錆の模様の大きさ', 0.5], scr: ['傷の多さ', '傷の大きさ', 0.5], battle: ['損傷のひどさ', '弾痕の大きさ', 0.5], stain: ['鉛の線の太さ', 'ガラス片の大きさ', 0.4], sand: ['粒のざらつき', '砂粒の大きさ', 0.6], doki: ['ひび・焼きむら', '粒と模様の大きさ', 0.45] };
+const WU = { uWk: { value: 0.5 }, uWz: { value: 1 }, uWo: { value: new THREE.Vector3() } };
+const wearV = () => { if (fx.stStyle !== 'normal' || fx.stMat === 'off') return null; const F = STU_MAT_VARS[fx.stMat], V = F && F.v[stuMatVarKey(fx.stMat)]; return V && V.wear ? V : null; };
+const wearAdj = (fam, vk) => { const V = STU_MAT_VARS[fam].v[vk]; return Object.assign({ k: WEAR_UI[V.wear][2], z: 1, o: 0 }, fx.stMatAdj && fx.stMatAdj[fam + '/' + vk]); };
+function wearSync() { const V = wearV(); if (!V) return; const a = wearAdj(fx.stMat, stuMatVarKey(fx.stMat)); WU.uWk.value = a.k; WU.uWz.value = 1 / a.z; WU.uWo.value.set((a.o * 7.31) % 41, (a.o * 11.7) % 37, (a.o * 5.93) % 43); }
+const WEAR_GL = `
+  varying vec3 vWk, vWn; uniform float uWk, uWz; uniform vec3 uWo; float wRo = 0.0, wRoA = 0.0, wMe = 0.0, wMeA = 0.0, wCc = 1.0, wHt = 0.0, wLd = 0.0, wPx = 0.0; vec3 wEm = vec3(0.0), wGr = vec3(0.0);
+  float wH(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+  vec3 wH3(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+  float wN(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(wH(i), wH(i + vec3(1,0,0)), f.x), mix(wH(i + vec3(0,1,0)), wH(i + vec3(1,1,0)), f.x), f.y), mix(mix(wH(i + vec3(0,0,1)), wH(i + vec3(1,0,1)), f.x), mix(wH(i + vec3(0,1,1)), wH(i + vec3(1,1,1)), f.x), f.y), f.z); }
+  float wF(vec3 p, float w){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { float k = a * (1.0 - smoothstep(0.4, 1.1, w)); s += (k > 0.001 ? wN(p) * k : 0.0) + 0.5 * (a - k); a *= 0.5; p = p * 2.03 + 5.17; w *= 2.03; } return s / 0.97; }
+  float wS2(vec2 q, float px, float dn, float wd, float sd){ float r = 0.0;   /* ばらばらの向きの線 */
+    for (int i = 0; i < 4; i++) { float fi = float(i) + sd, a = fi * 2.399 + 0.35 * sin(fi * 5.1), c = cos(a), s = sin(a); vec2 u = mat2(c, s, -s, c) * q * (1.0 + 0.45 * fract(fi * 0.618)); vec2 g = vec2(u.x * 0.42, u.y * 1.7), id = floor(g), f = fract(g); vec3 h = wH3(vec3(id, fi * 7.0 + 2.0)); if (h.x > dn) continue; float y = 0.25 + 0.5 * h.y + (f.x - 0.5) * 0.36 * (h.z - 0.5) + 0.05 * sin(f.x * 4.0 + h.y * 6.0), d = abs(f.y - y) / 1.7, w = wd * (0.4 + h.z); r = max(r, (1.0 - smoothstep(w * 0.4, w + px, d)) * min(1.0, w / px) * smoothstep(0.03, 0.35, f.x) * (1.0 - smoothstep(0.60 + 0.3 * h.y, 0.97, f.x)) * (0.45 + 0.55 * h.y)); } return r; }
+  float wS(vec3 p, vec3 n, float px, float dn, float wd, float sd){ vec3 a = pow(abs(n), vec3(6.0)); a /= a.x + a.y + a.z + 1e-4; float r = 0.0; if (a.x > 0.03) r += a.x * wS2(p.zy, px, dn, wd, sd); if (a.y > 0.03) r += a.y * wS2(p.xz + 9.0, px, dn, wd, sd + 0.3); if (a.z > 0.03) r += a.z * wS2(p.xy + 21.0, px, dn, wd, sd + 0.6); return r; }`;
+const WEAR_COL = {
+  rust: `{ vec3 P = vWk * uWz + uWo; float px = wPx * uWz, n = wF(P * 0.75, px * 0.75), n2 = wF(P * 3.1 + 7.0, px * 3.1), st = wF(vec3(P.x * 3.2, P.y * 0.42, P.z * 3.2) + 3.0, px * 3.2), v = n * 0.66 + n2 * 0.34 + 0.10 * (st - 0.5) - 0.012 * vWk.y, th = mix(0.74, 0.36, uWk);
+    float ru = smoothstep(th, th + 0.022 + px * 0.10, v), ed = smoothstep(th - 0.030, th - 0.004, v) * (1.0 - ru), sn = smoothstep(th - 0.17, th, v), n3 = wF(P * 9.0 + 2.0, px * 9.0), dp = smoothstep(th + 0.02, th + 0.22, v);
+    vec3 rc = mix(vec3(0.36, 0.125, 0.030), vec3(0.13, 0.042, 0.018), smoothstep(0.35, 0.68, n2 * 0.6 + n3 * 0.4)); rc = mix(rc, vec3(0.52, 0.235, 0.060), smoothstep(0.56, 0.74, n3) * 0.75); rc = mix(rc, vec3(0.045, 0.022, 0.016), dp * smoothstep(0.42, 0.66, n) * 0.65);
+    vec3 pc = diffuseColor.rgb * (1.0 - 0.18 * uWk * n2); pc = mix(pc, pc * 0.45 + vec3(0.17, 0.060, 0.016), sn * (0.25 + 0.75 * smoothstep(0.35, 0.65, st)) * 0.72); pc = mix(pc, vec3(0.34, 0.30, 0.26), ed * 0.55);
+    diffuseColor.rgb = mix(pc, rc, ru); wRoA = max(ru, 0.6 * sn); wRo = mix(0.55, 0.93, ru); wMeA = ru; wMe = 0.08; wCc = (1.0 - ru) * (1.0 - 0.55 * sn) * (1.0 - 0.35 * uWk); wHt = -0.012 * ru + ru * (0.040 * n3 + 0.045 * n2) + 0.022 * ed; }`,
+  scr: `{ vec3 P = vWk * uWz + uWo, N = vWn; float px = wPx * uWz, zo = smoothstep(0.40, 0.66, wF(P * 0.55 + 4.0, px * 0.55)), de = uWk * (0.35 + 0.9 * zo);
+    float f1 = wS(P * 2.6, N, px * 2.6, 0.30 + 0.70 * de, 0.012, 0.0), f2 = wS(P * 1.15 + 3.0, N, px * 1.15, 0.75 * de, 0.022, 11.0), dp = wS(P * 0.62 + 8.0, N, px * 0.62, 0.95 * de, 0.030, 23.0), sc = smoothstep(0.62, 0.74, wF(P * vec3(1.3, 4.5, 1.3) + 12.0, px * 4.5) + 0.18 * (de - 0.5)) * smoothstep(0.05, 0.5, uWk);
+    float ch = smoothstep(0.735 - 0.06 * de, 0.775 - 0.06 * de, wF(P * 5.5 + 30.0, px * 5.5) + 0.05 * wN(P * 1.7)) * step(0.02, uWk), pr = max(f2 * 0.75, max(smoothstep(0.10, 0.45, dp), ch)), me = max(smoothstep(0.42, 0.72, dp), ch * smoothstep(0.76, 0.82, wF(P * 5.5 + 30.0, px * 5.5) + 0.05));
+    vec3 c = diffuseColor.rgb; c = mix(c, c * 0.72 + 0.16, clamp(f1 * 0.75 + sc * 0.42, 0.0, 1.0)); c = mix(c, vec3(0.30, 0.29, 0.275), pr); c = mix(c, vec3(0.56, 0.56, 0.57), me); diffuseColor.rgb = c;
+    wRoA = clamp(f1 * 0.7 + sc * 0.8 + pr, 0.0, 1.0); wRo = mix(0.62, 0.34, me); wMeA = max(pr, me); wMe = me; wCc = (1.0 - pr) * (1.0 - 0.85 * sc) * (1.0 - 0.75 * f1); wHt = -0.006 * f1 - 0.007 * f2 - 0.020 * dp - 0.016 * ch - 0.20 * smoothstep(0.55, 0.85, wF(P * 0.62 + 17.0, 0.0)) * uWk; }`,
+  battle: `{ vec3 P = vWk * uWz + uWo, N = vWn; float px = wPx * uWz, so = 0.0, ho = 0.0, ri = 0.0, h = 0.0, em = 0.0;
+    for (int l = 0; l < 2; l++) { float sz = l == 0 ? 0.42 : 1.15; vec3 q = P * sz + float(l) * 13.0, ip = floor(q), fp = fract(q); float dn = l == 0 ? mix(0.02, 0.55, uWk) : mix(0.03, 0.42, uWk);
+      for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) { vec3 g = vec3(float(i), float(j), float(k)), hh = wH3(ip + g + 3.0); if (wH(ip + g + 71.0) > dn) continue; vec3 dv = g + 0.2 + 0.6 * hh - fp; float d = length(dv); if (d > 0.95) continue; float rg = 0.35 * (wN(P * (l == 0 ? 3.0 : 7.0) + hh * 9.0) - 0.5), r = (l == 0 ? 0.24 : 0.17) * (0.55 + 0.75 * hh.x * hh.x * 1.5), x = d / r * (1.0 + rg * 1.5), pw = px * sz / r;
+        float ha = 1.0 - smoothstep(0.80 - pw, 0.90 + pw, x), rm = smoothstep(0.78, 0.92, x) * (1.0 - smoothstep(1.02, 1.42, x)); ho = max(ho, ha); ri = max(ri, rm); em = max(em, smoothstep(0.62, 0.90, x) * (1.0 - smoothstep(0.92, 1.06, x))); h += (0.055 * rm - 0.10 * ha) * r / sz * 3.0; so = max(so, (1.0 - smoothstep(0.7, l == 0 ? 4.2 : 4.6, x * (0.75 + 0.6 * wN(P * 1.6 + hh * 5.0)))) * (0.6 + 0.4 * hh.y)); } }
+    float gz = smoothstep(0.36, 0.62, wF(P * 0.5 + 9.0, px * 0.5)), g1 = wS(P * 0.60 + 5.0, N, px * 0.60, uWk * (0.35 + 0.8 * gz), 0.036, 3.0), g2 = wS(P * 2.0 + 2.0, N, px * 2.0, 0.25 + 0.7 * uWk, 0.013, 31.0), gr = wF(P * 2.4 + 19.0, px * 2.4), di = smoothstep(0.44, 0.74, wF(P * vec3(0.9, 0.55, 0.9) + 40.0, px * 0.9) * 0.7 + gr * 0.3) * (0.35 + 0.55 * uWk);
+    vec3 c = diffuseColor.rgb, bare = vec3(0.50, 0.49, 0.47); c = mix(c, c * vec3(0.40, 0.355, 0.31), di); c = mix(c, c * 0.8 + 0.08, g2 * 0.5); c = mix(c, vec3(0.30, 0.17, 0.10) * (0.5 + gr), so * 0.35); c = mix(c, vec3(0.020, 0.018, 0.017), clamp(pow(so, 1.25) * 1.9 * (0.40 + 0.85 * gr), 0.0, 0.95)); c = mix(c, bare, clamp(max(ri * 0.80 * (0.45 + 0.8 * gr), smoothstep(0.22, 0.60, g1)), 0.0, 1.0)); c = mix(c, vec3(0.006), ho);
+    diffuseColor.rgb = c; float mt = max(ri * 0.8, smoothstep(0.22, 0.60, g1)); wRoA = clamp(max(max(so, ho), max(di * 0.8, mt)), 0.0, 1.0); wRo = mix(mix(0.52, 0.95, max(so, ho)), 0.36, mt * (1.0 - ho)); wMeA = clamp(max(ho, max(so * 0.8, mt)), 0.0, 1.0); wMe = mt * (1.0 - ho); wCc = (1.0 - wRoA) * 0.6; wHt = h - 0.022 * g1 - 0.003 * g2 - 0.16 * uWk * smoothstep(0.52, 0.85, wF(P * 0.55 + 27.0, 0.0));
+    #ifdef W_HOT
+    { float fl = 0.72 + 0.28 * wN(P * 3.0 + 50.0); wEm = (vec3(1.0, 0.16, 0.015) * em * 3.2 * fl + vec3(0.8, 0.07, 0.0) * ho * 0.35 * smoothstep(0.45, 0.75, gr)) * (0.35 + gr); }
+    #endif
+    }`,
+  stain: `{ vec3 P = vWk * uWz * 0.62 + uWo + 0.10 * (wN(vWk * uWz * 0.9) - 0.5); float px = wPx * uWz * 0.62; vec3 ip = floor(P), fp = fract(P), mg = vec3(0.0), mr = vec3(0.0); float md = 9.0;
+    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) { vec3 g = vec3(float(i), float(j), float(k)), r = g + 0.08 + 0.84 * wH3(ip + g) - fp; float d = dot(r, r); if (d < md) { md = d; mr = r; mg = g; } }
+    vec3 SN = normalize(cross(dFdx(vWk), dFdy(vWk)) + 1e-12); float e = 9.0; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) { vec3 g = mg + vec3(float(i), float(j), float(k)), r = g + 0.08 + 0.84 * wH3(ip + g) - fp; if (dot(mr - r, mr - r) > 1e-4) { vec3 en = normalize(r - mr); float q = dot(en, SN); e = min(e, dot(0.5 * (mr + r), en) / max(0.12, sqrt(max(0.0, 1.0 - q * q)))); } }
+    float w = mix(0.012, 0.085, uWk), ld = 1.0 - smoothstep(w - px, w + px, e); vec3 hh = wH3(ip + mg + 17.0); float a = hh.x; vec3 c =
+    #if W_PAL == 1
+      a < 0.22 ? vec3(0.95, 0.10, 0.03) : a < 0.42 ? vec3(1.0, 0.36, 0.03) : a < 0.62 ? vec3(1.0, 0.66, 0.08) : a < 0.76 ? vec3(0.85, 0.05, 0.22) : a < 0.88 ? vec3(0.42, 0.06, 0.45) : vec3(1.0, 0.86, 0.55);
+    #elif W_PAL == 2
+      a < 0.24 ? vec3(0.02, 0.16, 0.75) : a < 0.46 ? vec3(0.02, 0.48, 0.85) : a < 0.66 ? vec3(0.03, 0.68, 0.62) : a < 0.80 ? vec3(0.10, 0.72, 0.36) : a < 0.92 ? vec3(0.70, 0.92, 1.0) : vec3(0.28, 0.12, 0.70);
+    #else
+      a < 0.20 ? vec3(0.85, 0.02, 0.03) : a < 0.42 ? vec3(0.02, 0.10, 0.78) : a < 0.58 ? vec3(0.02, 0.50, 0.12) : a < 0.75 ? vec3(1.0, 0.62, 0.03) : a < 0.87 ? vec3(0.38, 0.04, 0.58) : vec3(0.92, 0.93, 0.86);
+    #endif
+    float sw = wF(P * vec3(3.2, 9.0, 3.2) + hh * 20.0, px * 9.0); c = mix(c, c * c, 0.35 * smoothstep(0.35, 0.7, sw)) * (0.80 + 0.35 * hh.y); diffuseColor.rgb = mix(c, vec3(0.055, 0.056, 0.060), ld); wLd = ld; wEm = c * (0.10 + 0.10 * sw) * (1.0 - ld); wRoA = 1.0; wRo = mix(0.06 + 0.10 * hh.z, 0.55, ld); wMeA = ld; wMe = 0.75; wCc = 1.0 - ld;
+    float b = 1.0 - clamp(e / max(w, 1e-3), 0.0, 1.0); wHt = (0.055 * sqrt(max(0.0, 1.0 - (1.0 - b) * (1.0 - b))) + (1.0 - ld) * (0.030 * sw + dot(mr, hh - 0.5) * 0.10)) / 0.62; }`,
+  sand: `{ vec3 P = vWk * uWz + uWo; float px = wPx * uWz, big = wF(P * 0.6, px * 0.6), md = wF(P * 3.0 + 4.0, px * 3.0); vec3 c = diffuseColor.rgb * (0.80 + 0.42 * big) * (0.88 + 0.26 * md); float h = 0.0, gl = 0.0;
+    for (int l = 0; l < 2; l++) { float fr = l == 0 ? 11.0 : 24.0, fd = 1.0 - smoothstep(0.35, 1.0, px * fr); if (fd < 0.01) continue; mat3 RM = l == 0 ? mat3(0.36, 0.48, -0.8, -0.8, 0.6, 0.0, 0.48, 0.64, 0.6) : mat3(0.6, 0.0, 0.8, 0.64, 0.6, -0.48, -0.48, 0.8, 0.36); vec3 q = RM * P * fr + 0.55 * (vec3(wN(P * fr * 0.45), wN(P * fr * 0.45 + 9.0), wN(P * fr * 0.45 + 19.0)) - 0.5), ip = floor(q), fp = fract(q), id = vec3(0.0); vec3 rr = vec3(0.0); float m = 9.0; for (int i = 0; i <= 1; i++) for (int j = 0; j <= 1; j++) for (int k = 0; k <= 1; k++) { vec3 g = vec3(float(i), float(j), float(k)) - step(fp, vec3(0.5)), hh = wH3(ip + g), r = g + 0.14 + 0.72 * hh - fp; float d = dot(r, r) * (0.75 + 0.6 * hh.y); if (d < m) { m = d; id = hh; rr = r; } }
+      vec3 t = id.x < 0.10 ? vec3(0.34, 0.29, 0.26) : id.x < 0.24 ? vec3(1.42, 1.36, 1.26) : id.x < 0.40 ? vec3(1.16, 0.90, 0.70) : vec3(0.80 + 0.40 * id.y); float s = 1.0 - smoothstep(0.05, 0.55, m); c *= mix(vec3(1.0), t * (0.62 + 0.45 * s), fd * uWk * (l == 0 ? 0.80 : 0.55)); { float tt = clamp((m - 0.05) / 0.5, 0.0, 1.0); wGr += (rr * RM) * 24.0 * tt * (1.0 - tt) * fr * fd * uWk * (l == 0 ? 0.034 : 0.014); } gl = max(gl, fd * step(0.955, id.z) * smoothstep(0.72, 0.95, s)); }
+    float rp = 0.0;
+    #ifdef W_DUNE
+      rp = sin((P.y + 0.35 * P.x + 0.9 * wF(P * 0.45 + 3.0, 0.0)) * 13.0); rp = 0.030 * (1.0 - smoothstep(0.3, 1.0, px * 4.0)) * rp;
+    #endif
+    diffuseColor.rgb = c * (1.0 + 4.0 * rp); wRoA = 1.0; wRo = mix(0.98, 0.18, gl * 0.8); wCc = 0.0; wEm = vec3(0.10) * gl * uWk; wHt = 0.05 * md * uWk + rp; }`,
+  doki: `{ vec3 P = vWk * uWz + uWo; float px = wPx * uWz, big = wF(P * 0.38 + 2.0, px * 0.38), md = wF(P * 2.2, px * 2.2), fi = wF(P * 11.0, px * 11.0), h = 0.0; vec3 c = diffuseColor.rgb * (0.78 + 0.42 * md) * (0.86 + 0.28 * fi); c = mix(c, c * vec3(1.18, 0.86, 0.66), smoothstep(0.42, 0.66, wF(P * 0.8 + 8.0, px * 0.8)) * 0.8);
+    c = mix(c, vec3(0.040, 0.031, 0.026), smoothstep(0.66 - 0.20 * uWk, 0.84 - 0.18 * uWk, big + 0.25 * (md - 0.5)) * 0.88);   /* 野焼きの黒い焼きむら */
+    { float fr = 13.0, fd = 1.0 - smoothstep(0.35, 1.0, px * fr); vec3 q = P * fr, hh = wH3(floor(q)); float d = length(fract(q) - 0.3 - 0.4 * hh), s = step(0.80, wH(floor(q) + 9.0)) * (1.0 - smoothstep(0.16, 0.26, d)) * fd; c = mix(c, hh.x < 0.35 ? vec3(0.62, 0.56, 0.48) : hh.x < 0.6 ? vec3(0.12, 0.10, 0.09) : vec3(0.40, 0.23, 0.15), s * 0.75); h += 0.022 * s; }
+    #ifdef W_JOMON
+    { float an = atan(vWk.z, vWk.x), rr = max(0.6, length(vWk.xz)), cy = 1.0 - smoothstep(0.55, 0.85, abs(vWn.y)); float ry = 6.2831 * 2.2, k = floor(vWk.y * uWz / 1.9), sg = mod(k, 2.0) < 1.0 ? 1.0 : -1.0; vec2 u = vec2(an * max(2.0, floor(2.2 * uWz)) * 2.0, vWk.y * uWz * 2.7); u = vec2(u.x + sg * u.y * 0.72, u.y); float rw = floor(u.y * 1.6); u.x += 0.37 * rw; vec2 f = vec2(fract(u.x * 1.6) - 0.5, fract(u.y * 1.6) - 0.5); f.x += sg * f.y * 0.55; float g = (1.0 - smoothstep(0.55, 1.0, length(f / vec2(0.40, 0.36)))) * (0.65 + 0.35 * wN(P * 2.0)), fd = 1.0 - smoothstep(0.3, 0.9, px * 4.0); float bd = abs(fract(vWk.y * uWz / 1.9) - 0.0), gr = 1.0 - smoothstep(0.035, 0.075, min(bd, 1.0 - bd)); g *= cy * fd * (1.0 - gr) * smoothstep(0.22, 0.42, wF(P * 0.7 + 60.0, 0.0)); h -= 0.085 * g + 0.11 * gr * cy; c *= 1.0 - 0.34 * g - 0.42 * gr * cy; }
+    #endif
+    { vec3 q = P * 0.55 + 0.30 * vec3(wN(P * 1.3), wN(P * 1.3 + 9.0), wN(P * 1.3 + 17.0)), ip = floor(q), fp = fract(q); float a = 9.0, b = 9.0; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) { vec3 g = vec3(float(i), float(j), float(k)), r = g + wH3(ip + g + 40.0) - fp; float d = length(r); if (d < a) { b = a; a = d; } else if (d < b) b = d; } float w = 0.030 * uWk * smoothstep(0.40, 0.62, wF(P * 0.5 + 33.0, 0.0) + 0.25 * (uWk - 0.4)), cr = (1.0 - smoothstep(w * 0.5, w + px * 0.55 + 1e-4, b - a)) * smoothstep(0.0005, 0.006, w); c = mix(c, c * 0.12, cr); h -= 0.05 * cr; }
+    diffuseColor.rgb = c; wRoA = 1.0; wRo = 0.90 + 0.08 * fi; wCc = 0.0; wHt = h + 0.055 * fi * 0.6 + 0.10 * md; }`,
+};
+function wearMat(kind, src, o, m, vk) {
+  const V = STU_MAT_VARS[kind].v[vk], M = stuMatPreset(kind, src, studio.R || 1, vk), w = V.wear; m.pivot.updateMatrixWorld(true);
+  let G = m.userData_wG; const k0 = (studio.styleGen || 0); if (!G || G.k !== k0) { const pi = m.pivot.matrixWorld.clone().invert(), b = new THREE.Box3(); m.holder.traverse(q => { if (!q.isMesh || q.userData.stAdd || !q.geometry || !q.geometry.attributes.position) return; if (!q.geometry.boundingBox) q.geometry.computeBoundingBox(); b.union(q.geometry.boundingBox.clone().applyMatrix4(pi.clone().multiply(q.matrixWorld))); }); const s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = 10 / (Math.max(s.x, s.y, s.z) || 1); G = m.userData_wG = { k: k0, m: new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)).multiply(pi) }; }
+  const mtx = { value: G.m.clone().multiply(o.matrixWorld) }, def = (V.wHot ? '#define W_HOT\n' : '') + (V.wDune ? '#define W_DUNE\n' : '') + (V.wJo ? '#define W_JOMON\n' : '') + `#define W_PAL ${V.wPal || 0}\n`;
+  M.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, WU, { uWm: mtx });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWk, vWn; uniform mat4 uWm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWk = (uWm * vec4(position, 1.0)).xyz; vWn = mat3(uWm) * normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + def + WEAR_GL)
+      .replace('#include <color_fragment>', `#include <color_fragment>\nwPx = max(length(dFdx(vWk)), length(dFdy(vWk))) + 1e-5;\n${WEAR_COL[w].replace(/\bN = vWn\b/g, 'N = normalize(dot(vWn, vWn) > 1e-8 ? vWn : cross(dFdx(vWk), dFdy(vWk)))').replace(/abs\(vWn\.y\)/g, 'abs(normalize(vWn + 1e-6).y)')}`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(mix(roughnessFactor, wRo, wRoA), 0.03, 1.0);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, wMe, wMeA);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec3 vx = dFdx(-vViewPosition), vy = dFdy(-vViewPosition); float us = length(vx) / max(1e-7, length(dFdx(vWk))) / uWz, fa = 1.0 - smoothstep(0.10, 0.60, wPx * uWz); vec3 r1 = cross(vy, normal), r2 = cross(normal, vx); float dt = dot(vx, r1); vec2 dh = (vec2(dFdx(wHt), dFdy(wHt)) * fa + vec2(dot(wGr, dFdx(vWk)), dot(wGr, dFdy(vWk))) * uWz) * us; vec3 gd = sign(dt) * (dh.x * r1 + dh.y * r2); float gl = length(gd) / max(1e-9, abs(dt)); normal = normalize(abs(dt) * normal - gd * min(1.0, 1.6 / max(gl, 1e-4))); }`)
+      .replace('#include <clearcoat_normal_fragment_begin>', '#include <clearcoat_normal_fragment_begin>\n#ifdef USE_CLEARCOAT\nclearcoatNormal = normalize(mix(clearcoatNormal, normal, 0.6));\n#endif')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += wEm;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= wCc;\n#endif')
+      .replace('#include <transmission_fragment>', THREE.ShaderChunk.transmission_fragment.replace('material.transmission = transmission;', 'material.transmission = transmission * (1.0 - wLd);'));
+  };
+  M.customProgramCacheKey = () => 'wear3' + w + def; return M;
 }
 // 材質プリセット: 元の材質（色・模様・凹凸）をもとに、物理ベースの材質（MeshPhysicalMaterial）を作る
 function stuMatPreset(kind, src, R, varKey) {
@@ -12089,11 +12188,11 @@ function stuMatPreset(kind, src, R, varKey) {
     for (const [k, v] of Object.entries(V)) {
       if (k === 'thickR') m.thickness = R * v;
       else if (k === 'attDR') m.attenuationDistance = R * v;
-      else if (k === 'n' || k === 'c' || k === 'l' || k === 'a' || k === 'noKeep' || k === 'noTex') continue;
+      else if (k === 'sw' || k === 'wear' || k === 'n' || k === 'c' || k === 'l' || k === 'a' || k === 'noKeep' || k === 'noTex') continue;
       else if (k in m) m[k] = Array.isArray(v) ? v.slice() : v;
     }
     if (STU_METAL[kind] != null) { const vk = varKey || stuMatVarKey(kind); m.color.copy(stuMetalColor(kind, vk)); m.roughness = stuMetalR(kind, vk); }
-    if (kind === 'rkpaint') { if (V.rkKeep) { m.map = src && src.map || null; m.vertexColors = !!(src && src.vertexColors); m.color.copy(c0); } else { m.map = null; m.vertexColors = false; } }
+    if (kind === 'rkpaint' || V.wear && V.rkKeep) { if (V.rkKeep) { m.map = src && src.map || null; m.vertexColors = !!(src && src.vertexColors); m.color.copy(c0); } else { m.map = null; m.vertexColors = false; } }
     if (kind === 'velvet') m.sheenColor.copy(m.color.clone().lerp(new THREE.Color(1, 1, 1), 0.55));
     if (kind === 'wax') m.attenuationColor = m.color.clone();
     if (m.transmission > 0) m.transparent = false;
@@ -12104,7 +12203,7 @@ function stuStyleApply() {
   const st = fx.stStyle, R = studio.R || 1;
   studio.styleAdds = []; studio.styleMats = []; studio.hullMats = []; studio.edgeMats = []; studio.lineFills = [];
   if (st === 'normal') {
-    if (fx.stMat === 'off') return;
+    if (fx.stMat === 'off') return; studio.styleGen = (studio.styleGen || 0) + 1; wearSync();
     // 材質プリセット（表現スタイルが通常の時だけ）
     const cache = new Map();
     for (const m of models) m.holder.traverse(o => {
@@ -12113,7 +12212,7 @@ function stuStyleApply() {
       // ヘアライン（異方性）は、模様の座標（UV）がない形だと白黒に崩れるので、その時は普通の金属にする
       const kind = fx.stMat === 'brushed' && !o.geometry.attributes.uv ? 'brushedNoUV' : fx.stMat;
       const vk = stuMatVarKey(fx.stMat), conv = one => { const ck = one.uuid + kind + vk; let nm = cache.get(ck); if (!nm) { nm = stuMatPreset(kind === 'brushedNoUV' ? 'brushed' : kind, one, R, vk); if (kind === 'brushedNoUV' && 'anisotropy' in nm) { nm.anisotropy = 0; if (stuMetalAdj('brushed', vk).r == null) nm.roughness = 0.38; } cache.set(ck, nm); } return nm; };
-      const rk = STU_MAT_VARS[kind] && kind.startsWith('rk'), cv = rk ? one => rkMat(kind, one, o, m, vk) : conv; o.material = Array.isArray(orig) ? orig.map(cv) : cv(orig);
+      const rk = STU_MAT_VARS[kind] && kind.startsWith('rk'), wv = STU_MAT_VARS[kind] && STU_MAT_VARS[kind].v[vk].wear, cv = wv ? one => wearMat(kind, one, o, m, vk) : rk ? one => rkMat(kind, one, o, m, vk) : conv; o.material = Array.isArray(orig) ? orig.map(cv) : cv(orig);
     });
     for (const m of models) if (m.sep && m.sep.gen && lnFL()) seDrop(m);
     return;
@@ -26441,7 +26540,7 @@ function initFXPanel() {
         const b = document.createElement('button'), sel = fx.stMat === fam, vk = stuMatVarKey(fam), V = F.v[vk];
         b.className = 'chip matChip' + (sel ? ' on' : '');
         const sw = (STU_METAL[fam] != null ? stuMetalColor(fam, vk) : stuVarColor(V)) || new THREE.Color(0xe8f0f8);
-        b.innerHTML = `<i class="matSw" style="background:#${sw.getHexString()}"></i>${sel ? V.n : F.label}<span class="matDn">▾</span>`;
+        b.innerHTML = `<i class="matSw" style="background:${V.sw || '#' + sw.getHexString()}"></i>${sel ? V.n : F.label}<span class="matDn">▾</span>`;
         b.title = F.label + '（押すと種類を選べます）';
         b.addEventListener('click', () => { if (!sel) { fx.stMat = fam; saveFX(); draw(); } matPopOpen(fam, box.querySelectorAll('.matChip')[Object.keys(STU_MAT_VARS).indexOf(fam)]); });
         box.appendChild(b);
@@ -26449,14 +26548,17 @@ function initFXPanel() {
       mtUI();
     };
     const mtUI = () => {   // 金属を選んでいる時だけ、調整のつまみを出す
+      const wV = fx.stMat !== 'off' && STU_MAT_VARS[fx.stMat] && STU_MAT_VARS[fx.stMat].v[stuMatVarKey(fx.stMat)]; $('mwBox').hidden = !(wV && wV.wear); if (wV && wV.wear) { const L = WEAR_UI[wV.wear], a = wearAdj(fx.stMat, stuMatVarKey(fx.stMat)); wearSync(); $('mwName').textContent = `「${wV.n}」の調整（種類ごとに覚えます）`; $('mwLK').textContent = L[0]; $('mwLZ').textContent = L[1]; $('mwK').value = a.k; $('mwZ').value = a.z; $('oMwK').textContent = Math.round(a.k * 100) + '%'; $('oMwZ').textContent = (+a.z).toFixed(2) + '×'; }
       const fam = fx.stMat, on = STU_METAL[fam] != null; $('mtBox').hidden = !on; if (!on) return; const vk = stuMatVarKey(fam), a = stuMetalAdj(fam, vk), r = stuMetalR(fam, vk);
       $('mtName').textContent = `「${STU_MAT_VARS[fam].v[vk].n}」の調整（種類ごとに覚えます）`;
       $('mtS').value = a.s; $('mtH').value = a.h; $('mtB').value = a.b; $('mtR').value = r;
       $('oMtS').textContent = Math.round(a.s * 100) + '%'; $('oMtH').textContent = (a.h > 0 ? '+' : '') + a.h + '°'; $('oMtB').textContent = Math.round(a.b * 100) + '%'; $('oMtR').textContent = r.toFixed(2);
     };
     for (const [id, k] of [['mtS', 's'], ['mtH', 'h'], ['mtB', 'b'], ['mtR', 'r']]) $(id).addEventListener('input', e => { const fam = fx.stMat; if (STU_METAL[fam] == null) return; const key = fam + '/' + stuMatVarKey(fam); fx.stMatAdj = Object.assign({}, fx.stMatAdj, { [key]: Object.assign({}, (fx.stMatAdj || {})[key], { [k]: +e.target.value }) }); saveFX(); draw(); });
+    const mwSet = q => { const V = fx.stMat !== 'off' && STU_MAT_VARS[fx.stMat].v[stuMatVarKey(fx.stMat)]; if (!V || !V.wear) return; const key = fx.stMat + '/' + stuMatVarKey(fx.stMat), o = Object.assign({}, fx.stMatAdj); if (q) o[key] = Object.assign({}, o[key], q); else delete o[key]; fx.stMatAdj = o; saveFX(); mtUI(); };
+    $('mwK').addEventListener('input', e => mwSet({ k: +e.target.value })); $('mwZ').addEventListener('input', e => mwSet({ z: +e.target.value })); $('mwRnd').addEventListener('click', () => mwSet({ o: 1 + Math.floor(Math.random() * 9000) })); $('mwReset').addEventListener('click', () => { mwSet(null); toast('初めの値に戻しました', 1000); });
     $('mtReset').addEventListener('click', () => { const o = Object.assign({}, fx.stMatAdj); delete o[fx.stMat + '/' + stuMatVarKey(fx.stMat)]; fx.stMatAdj = o; saveFX(); draw(); toast('初めの値に戻しました', 1000); });
-    const pop = document.createElement('div'); pop.id = 'matPop'; pop.hidden = true; document.body.appendChild(pop);
+    const pop = document.createElement('div'); pop.id = 'matPop'; pop.style.boxSizing = 'border-box'; pop.hidden = true; document.body.appendChild(pop);
     const close = () => { pop.hidden = true; };
     const matPopOpen = (fam, anchor) => {
       const F = STU_MAT_VARS[fam], cur = stuMatVarKey(fam);
@@ -26464,7 +26566,7 @@ function initFXPanel() {
       const g = pop.querySelector('.matPopG');
       for (const [k, d] of Object.entries(F.v)) {
         const c = STU_METAL[fam] != null ? stuMetalColor(fam, k) : stuVarColor(d), bt = document.createElement('button'); bt.className = 'matOpt' + (k === cur ? ' on' : '');
-        const sw = c ? '#' + c.getHexString() : 'linear-gradient(135deg,#ffffff,#cfe3f5 55%,#9fc4e6)';
+        const sw = d.sw ? d.sw : c ? '#' + c.getHexString() : 'linear-gradient(135deg,#ffffff,#cfe3f5 55%,#9fc4e6)';
         bt.innerHTML = `<i class="matSw big" style="background:${sw}"></i><span>${d.n}</span>`;
         bt.addEventListener('click', () => { fx.stMatVar = Object.assign({}, fx.stMatVar, { [fam]: k }); fx.stMat = fam; saveFX(); draw(); close(); toast(F.label + '：' + d.n, 1200); });
         g.appendChild(bt);
