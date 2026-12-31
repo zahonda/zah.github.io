@@ -27,6 +27,7 @@
   /* 上のバー: アイコン＋小さな文字の四角いボタン */
   .btn.ib{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;height:44px;min-width:52px;
     padding:0 6px;border-radius:12px;font-size:18px;line-height:1.05;box-sizing:border-box}
+  @media (max-width:440px){.btn.ib{min-width:47px;padding:0 3px} #top > .tb:first-child{gap:5px;flex-wrap:nowrap}}
   .btn.ib small{font-size:10px;color:#dfe6f0;margin-top:2px;white-space:nowrap}
   .btn.ib.on small{color:#fff}
   #moreRow{background:rgba(0,0,0,.35);border-radius:16px;padding:6px;max-width:96vw;box-sizing:border-box;pointer-events:auto}
@@ -444,7 +445,7 @@
   #mapG{position:relative;flex:1;min-width:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 10px}
   #mapEd{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 12px 14px;font-size:13px}
   #mapEd .tip{color:#9aa6b8;font-size:12.5px;line-height:1.7}
-  #mapEd .subh{display:none} #mapEd .chip.apNext{display:none}
+  #mapEd>.fxSub>.subh{display:none} #mapEd .subh{font-size:13px;font-weight:700;color:#9fd3ff;margin:10px 0 2px} #mapEd .chip.apNext{display:none}
   #mapEd .apCard .t{display:none} #mapEd .apCard{border:none;background:none;margin:0;padding:0}
   #mapEd #apCards[data-k="5"]>.apCard:nth-child(2),#mapEd #apCards[data-k="6"]>.apCard:nth-child(1){display:none}
   #mapV svg.ln{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
@@ -453,7 +454,16 @@
   .mnd small{display:block;font-size:11px;font-weight:400;color:#bcd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mnd .nt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mnd.off{background:#171d28;color:#8793a6;border-color:rgba(255,255,255,.2);border-style:dashed;--nc:#56657a;border-left-style:solid} .mnd.off small{color:#717d90} .mnd.sel{background:#ffcc33;color:#1a1a1a;border-color:#ffcc33;opacity:1} .mnd.sel small{color:#443a10} .mnd.act{background:#2a6b2e;border-color:#a5d6a7} .mnd.act.rec{background:#8f1d1d;border-color:#ef9a9a}
+  #mapV.tight .mnd .nt svg{display:none} #mapV.tight .mnd{padding:2px 6px;font-size:12px} .mnd .nt svg.uic{margin-right:.28em;vertical-align:-2px}
   @media (hover:hover){.mnd:hover{background:#364357} .mnd.sel:hover{background:#ffcc33}}
+  #mapKs{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch} #mapKs::-webkit-scrollbar{display:none} #mapKs[hidden],#mapHd b[hidden],#mapKp[hidden]{display:none}
+  #mapHd #mapKs button{flex:none;border-radius:16px;min-height:30px;font-size:12.5px} #mapHd #mapKs button.on{background:#f5c842;border-color:#f5c842;color:#1a1a1a}
+  #mapKp{flex:1;min-width:0;max-width:none;height:34px;line-height:32px;font-size:14px;font-weight:700;border-radius:10px;background:#252e3c}
+  #mapEd .mt{font-size:14px;font-weight:700;color:#ffcc33;margin:0 0 6px} #mapV.swap #mapEd .mt{display:none}
+  #mapEd.sec>.fxSub>.subh{display:block;font-size:13px;font-weight:700;color:#9fd3ff;margin:10px 0 2px;border-top:1px solid rgba(255,255,255,.14);padding-top:8px}
+  #mapEd .fxSub{margin:0} #mapEd .rkBack,#mapEd .fxTgt{display:none}
+  /* 分類の一覧（流れの線がない図）: 見出しを上、箱を下に */
+  #mapV.cat.rows .mst{display:block;padding:0 0 9px 13px} #mapV.cat.rows .mst>.mh{width:auto;padding:0 0 4px;font-size:12px;color:#c5d3e6;white-space:normal} #mapV.cat.rows .mst::before{display:none} #mapV.cat.rows .mst::after{top:4px} #mapV.cat.rows .mnd small{max-width:130px}
   /* 並べ方1・2: 段ごとに横へ並べる（スマホ、iPadの縦） */
   #mapV.rows .mst{display:flex;align-items:flex-start;gap:8px;padding:0 0 8px 13px} #mapV.rows .mst::before{content:'';position:absolute;left:3px;top:15px;bottom:-15px;width:2px;background:rgba(108,196,255,.5)} #mapV.rows .mst:last-child::before{display:none} #mapV.rows .mst::after{content:'';position:absolute;left:0;top:11px;width:8px;height:8px;border-radius:50%;background:#6cc4ff}
   #mapV.rows .mst>.mh{flex:none;width:42px;padding-top:8px} #mapV.rows .mns{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
@@ -596,6 +606,7 @@
     <button class="btn ib" id="loadBtn"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2.4h8.8A1.5 1.5 0 0 1 21 9.4v8.1a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5.5"/><path d="M9.25 13.75h5.5"/></svg><small>追加</small></button>
     <button class="btn ib" id="lightBtn"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5"/><path d="M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.5 1.1-2.1A6 6 0 0 0 12 3z"/></svg><small>光と影</small></button>
     <button class="btn ib" id="fxBtn"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z"/><path d="M18 14l.8 2.2 2.2.8-2.2.8L18 20l-.8-2.2-2.2-.8 2.2-.8z"/></svg><small>効果</small></button>
+    <button class="btn ib" id="mapBtn"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="5" rx="1"/><rect x="3" y="15" width="7" height="5" rx="1"/><rect x="15" y="9.5" width="6" height="5" rx="1"/><path d="M10 6.5h1.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10M12.5 12H15"/></svg><small>見取り図</small></button>
     <button class="btn ib" id="anchorBtn"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M8.5 11h7"/><path d="M4.5 14a7.5 7.5 0 0 0 15 0"/></svg><small>固定</small></button>
     <button class="btn ib" id="sceneBtn"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h11l3 3V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19z"/><path d="M8.5 3.5v4.5h6V3.5"/><path d="M8.5 20.5v-6h7v6"/></svg><small>シーン</small></button>
     <button class="btn ib" id="moreBtn"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><small>その他</small></button>
@@ -604,7 +615,6 @@
     <button class="btn" id="findBtn">🔍 機能をさがす</button>
     <button class="btn" id="showDragBtn">👁 視点パネル: 表示</button>
     <button class="btn" id="showShutBtn">📸 書き出しボタン: 表示</button>
-    <button class="btn" id="mapOpenB">🗺️ 飛行機の見取り図</button>
     <button class="btn" id="showSmZmBtn">💨 スモークの調整: 表示</button>
     <button class="btn" id="showZmBtn">🔭 画角パネル: 表示</button>
     <button class="btn" id="showWalkBtn" hidden>🛤️ 再生パネルを出す</button>
@@ -882,7 +892,6 @@
   <div class="chips"><button class="chip" id="blS0" hidden></button><button class="chip" id="blS1" hidden></button></div>
   <div class="pnote">2つを同じフォルダに保存し、Blender（4.2以降）の「Scripting」画面で blender_setup.py を開いて実行すると、読み込みから設定まで終わります。「時間を進める」を入れている時は、太陽の動きも入ります。</div>
   <h4 data-c="air" data-t="選んだ飛行機のモデル。上から順に進めます">✈️ 飛行機を飛ばす（1→6の順に）</h4>
-  <div class="chips"><button class="chip" id="mapOpenA">🗺️ 見取り図で開く（試作）</button></div>
   <div class="subh" id="apS1" data-a="まだ選んでいません">1 飛行機を選ぶ</div>
   <div class="pnote" id="apNow" style="margin-top:0"></div>
   <div id="apPick"></div>
@@ -1910,7 +1919,6 @@
   <div class="prow"><label><input type="checkbox" id="stKeepSize"> 焦点距離を変えてもモデルの大きさを保つ（距離も一緒に変わる）</label></div>
   <div class="pnote">焦点距離は本物のカメラと同じで、大きくすると望遠（ズームアップ）、小さくすると広角（引いて広く写る）。「大きさを保つ」をオンにすると、カメラが前後に動いてモデルの大きさは変わらず、背景の写り方と遠近感（広角ほど迫力、望遠ほど平ら）だけが変わります。</div>
   <div class="prow"><label><input type="checkbox" id="stOrbit"> 画面ドラッグで視点を回す（2本指で寄る・離れる）</label></div>
-  <div class="subh">被写界深度（ボケ）</div>
   <div class="subh">カメラのガイド（画面にだけ出ます。書き出しには写りません）</div>
   <div class="prow"><label><input type="checkbox" id="stGuideFrame"> 書き出し範囲の枠</label></div>
   <div class="chips" id="stGuideBaseChips"></div>
@@ -1924,6 +1932,7 @@
   <div class="prow"><label><input type="checkbox" id="stAlignAxes"> モデルを読み込んだら、XYZ軸と原点に合わせる</label></div>
   <div class="chips"><button class="chip" id="stAlignBtn">⊹ 選んだモデルを原点・XYZ軸に合わせる</button><button class="chip" id="stOriginBtn">⊹ 原点を今の見る点に置き直す</button></div>
   <div class="pnote">CGソフトのカメラビューと同じように、書き出した時に写る範囲を、画面の中央に枠で示します。枠の外も少し暗くして見えるので、枠の外に何があるかを確かめながら構図を決められます。枠は「静止画の大きさ（大きさ・背景）」か「動画の大きさ（大きさ・なめらかさ）」の縦横比で決まります。どちらかの大きさを選ぶと、枠は自動でその大きさに切り替わります（最後に触った方に合わせます）。書き出しと同じカメラで計算するので、縦長・横長でもぴったり同じ範囲です。「床の方眼」は、原点（XYZ軸の根もと）から広がるマス目で、1マスの大きさは「モデルの実物の大きさ」から、1・2・5cm／10・20・50cm／1・2・5mのきりのよい長さに自動で決まります（カメラ情報に「方眼 1マス ○cm」と出ます）。5マスごとに太い線です。「4画面」は、CGソフトのように画面を4つに分け、左上＝上面、右上＝正面（または背面）、左下＝右側面（または左側面）、右下＝カメラ（レンダリングの構図。白い枠が書き出し範囲）を同時に出します。上面・正面・側面には、カメラの位置と写る範囲（四角すい）も出ます。画面のドラッグでカメラを回すと、ほかの3つの画面でカメラが動く様子が見えます。初期設定は1画面（レンダリングの構図）です。「XYZ軸と原点に合わせる」は、読み込んだモデルを、いちばん上を向いている軸をY（上）にまっすぐ立て、向きを90°ごとのきりのよい角度（正面が＋Z）にそろえ、足元の中心を原点に置きます（2体目からは横に並べます）。「床のXYZ軸」は、CGソフトのように、モデルの足元の床にX（赤）・Y（緑・上向き）・Z（青）の軸の矢印を3Dで出します（モデルの向きや、カメラがどちらから見ているかが分かります）。画面の左上の「⌖ ガイド」ボタンで、ガイドをまとめてオン・オフできます。「カメラ情報と向き」は、焦点距離・画角・F値・モデルまでの距離・カメラの高さ・見下ろす角度と、X（赤）・Y（緑）・Z（青）の向きの矢印を出します。距離と高さは「モデルの実物の大きさ」の設定で、本当の長さに直して出します。画面の録画中は、枠は自動で消えます（録画は画面そのままのため）。</div>
+  <div class="subh">被写界深度（ボケ）</div>
   <div class="prow"><label><input type="checkbox" id="stDof"> 被写界深度（ピントの前後をぼかす）</label></div>
   <div class="prow"><span>F値（ボケ）</span><input type="range" id="fxStFStop" min="0.9" max="22" step="0.1"><output id="oStFStop"></output></div>
   <div class="prow"><span>モデルの実物の大きさ</span><input type="range" id="fxStRealLog" min="-2" max="1.3" step="0.01"><output id="oStRealLog"></output></div>
@@ -2338,7 +2347,7 @@
 <div id="drBar" hidden><button id="drPp" aria-label="一時停止"></button><input type="range" id="drSeek" min="0" max="1000" step="1" value="0" aria-label="飛んでいる所"><button id="drEnd">■ やめる</button></div>
 <div id="wkBar" hidden><span>🛤️ 起点 → 経由点 → 終点 をタップ</span><button id="wkUndo">↶ 戻す</button><button id="wkDone">✔ 決定</button><button id="wkCancel">✕</button></div>
 <div id="opZm" hidden><span class="nm">画角</span><input type="range" id="opZmR" min="0" max="1000" step="1" aria-label="画角"><output id="opZmO"></output><div id="opZmB"><button data-z="all">全体</button><button data-z="near">寄り</button><button data-z="auto">自動</button></div><button id="opZmX" aria-label="画角パネルを隠す">✕</button><div id="opZmE"><span>自動の追い方</span><button data-e="first">外から</button><button data-e="in">ずっと枠内</button><button data-e="each">交差ごと</button></div></div>
-<div id="mapV" hidden><div id="mapHd"><button id="mapBack" hidden>‹ 図へ</button><b id="mapTt">🗺️ 見取り図</b><button id="mapPv" hidden aria-label="前の箱">◀</button><button id="mapNx" hidden aria-label="次の箱">▶</button><button id="mapSz" aria-label="大きさを変える">⤢</button><button id="mapX" aria-label="見取り図を閉じる">✕</button></div><div id="mapBd"><div id="mapG"></div><div id="mapEd"></div></div></div>
+<div id="mapV" hidden><div id="mapHd"><button id="mapBack" hidden>‹ 図へ</button><select id="mapKp" aria-label="見取り図の種類"></select><div id="mapKs"></div><b id="mapTt"></b><button id="mapPv" hidden aria-label="前の箱">◀</button><button id="mapNx" hidden aria-label="次の箱">▶</button><button id="mapSz" aria-label="大きさを変える">⤢</button><button id="mapX" aria-label="見取り図を閉じる">✕</button></div><div id="mapBd"><div id="mapG"></div><div id="mapEd"></div></div></div>
 <div id="smZm" hidden><button id="smZmM" aria-label="見取り図を開く">🗺️</button><button id="smZmT">💨 濃さ・太さ ▾</button><button id="smZmX" aria-label="スモークのパネルを隠す">✕</button><div id="smZmB" hidden>
 <label><span>濃さ</span><input type="range" data-k="smDens" min="0.05" max="1.6" step="0.05"><output></output></label>
 <label><span>太さ</span><input type="range" data-k="smW" min="0.4" max="3" step="0.05"><output></output></label>
@@ -2379,7 +2388,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 j</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 k</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -2733,11 +2742,11 @@ function clampPanels() {
   }
 }
 setInterval(clampPanels, 800);
-setInterval(() => { if (fxOpen && typeof sbSyncUI === 'function') sbSyncUI(); }, 500);   // 選んだモデルが変わったら刃の設定表示も切り替える
+setInterval(() => { if ((fxOpen || mapOn()) && typeof sbSyncUI === 'function') sbSyncUI(); }, 500);   // 選んだモデルが変わったら刃の設定表示も切り替える
 window.addEventListener('resize', () => setTimeout(() => { for (const id of ['lightPanel', 'fxPanel', 'scenePanel', 'videoPanel']) { const P = $(id); if (P && !P.hidden && P._restore) P._restore(); } syncPanels(); }, 300));
 const mapOn = () => !$('mapV').hidden;
 function syncPanels() {
-  if ((panelOpen || fxOpen || sceneOpen || videoOpen) && mapOn() && walk.mapClose) walk.mapClose();
+  if (mapOn() && walk.mapClose && (panelOpen || fxOpen || sceneOpen || videoOpen || walk.mapClk)) walk.mapClose();   // mapClk=見取り図の中のボタンが「画面をタップする操作」などでパネルを閉じた時は、見取り図も閉じて画面を空ける
   $('lightPanel').hidden = !panelOpen;
   $('fxPanel').hidden = !fxOpen;
   $('scenePanel').hidden = !sceneOpen;
@@ -2760,7 +2769,7 @@ function syncPanels() {
   $('mocapPanel').hidden = other || mode !== 'mocap';
   $('camCtl').hidden = other || mode !== 'normal';
   $('lightBtn').classList.toggle('on', panelOpen);
-  $('fxBtn').classList.toggle('on', fxOpen);
+  $('fxBtn').classList.toggle('on', fxOpen); $('mapBtn').classList.toggle('on', mapOn());
 }
 
 const BASE_Z = -3;
@@ -14608,7 +14617,7 @@ function updateSky(dt) {
   const G = sky.group;
   if (sky.dirty || performance.now() - sky.calcT > 2000) skyCompute();
   if (facing === 'user') { G.visible = false; return; }
-  if (!skyCamQuat(sky.qT)) { G.visible = false; if (fxOpen && performance.now() - (sky.infoT || 0) > 400) { sky.infoT = performance.now(); skyStatus(); } return; }
+  if (!skyCamQuat(sky.qT)) { G.visible = false; if ((fxOpen || mapOn()) && performance.now() - (sky.infoT || 0) > 400) { sky.infoT = performance.now(); skyStatus(); } return; }
   G.visible = true;
   // 空の座標 → カメラ座標（ジャイロの値のまま、少しだけなめらかに）
   if (!sky.qInit) { sky.q.copy(sky.qT); sky.qInit = true; } else sky.q.slerp(sky.qT, 1 - Math.exp(-dt / 0.06));
@@ -14652,7 +14661,7 @@ function updateSky(dt) {
     p.dot.material.opacity = below(p.v); skyLabelScale(p.lab, fovT);
   }
   // 状態の表示
-  if (fxOpen && performance.now() - (sky.infoT || 0) > 400) { sky.infoT = performance.now(); skyStatus(); }
+  if ((fxOpen || mapOn()) && performance.now() - (sky.infoT || 0) > 400) { sky.infoT = performance.now(); skyStatus(); }
 }
 function skyStatus() {
   const I = sky.info, el = $('skyInfo'); if (!el) return;
@@ -25316,10 +25325,11 @@ function setupFxTabs() {
   }
   // 検索から: その項目のある見出しを開いて、そこまで動かし、しばらく黄色い枠で示す
   P._goto = el => {
-    const sct = el.closest('.fxSec'); if (!sct) return; fxOpen = true; panelOpen = sceneOpen = videoOpen = false;
+    if (mapOn() && walk.mapGoto && walk.mapGoto(el)) return; const sct = el.closest('.fxSec'); if (!sct) return; fxOpen = true; panelOpen = sceneOpen = videoOpen = false;
     if (sct.hidden) show(sct.dataset.tab, false); sct.classList.remove('closed'); closed[sct.querySelector('h4').textContent.trim()] = false; { const b = subs.find(x => x.contains(el)); if (b) setSub(b, true); } saveClosed(); syncPanels(); if (P._restore) P._restore(); syncPanels();
     const b = bar.querySelector('.on'); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); findShow(P, el);
   };
+  { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.id = 'mapOpenP'; b.style.margin = '8px 0 2px'; b.textContent = '🗺️ この分類を見取り図で開く'; const f = P.querySelector('.fxCat,.fxSec'); f.parentNode.insertBefore(b, f); }
   P._sub = (el, open) => { const b = subs.find(x => x.contains(el)); if (b) { setSub(b, open); saveClosed(); } };
   bar.addEventListener('pointerdown', e => e.stopPropagation());   // つまみのドラッグにしない（横にスクロールできる）
   grip.appendChild(bar);
@@ -25398,7 +25408,8 @@ function findOpen(on) {
   }
   b.hidden = !on; if (!on) { $('findIn').blur(); return; } findIdx = findBuild(); $('findIn').value = ''; findRun(''); $('findOut').scrollTop = 0; $('findIn').focus({ preventScroll: true });
 }
-$('findBtn').addEventListener('click', () => findOpen(true));
+$('findBtn').addEventListener('click', () => { if (mapOn() && walk.mapClose) walk.mapClose(); });
+  $('findBtn').addEventListener('click', () => findOpen(true));
 $('showDragBtn').addEventListener('click', () => {
   fx.stDragFloat = !fx.stDragFloat; if (!fx.stDragFloat) stuSetDrag('view'); saveFX(); refreshFXPanel(); updateFxButtons(true);
   toast(!fx.stDragFloat ? '視点パネルを隠しました' : studio.on ? '視点パネルを出しました' : models.length ? '視点パネルを出しました。「視点を回す」やガイドは、スタジオ撮影の時に出ます' : '表示にしました。モデルを読み込むか、スタジオ撮影にすると出ます', 2200);
@@ -26515,7 +26526,7 @@ function initFXPanel() {
     const RK_J = [['rkTime', '⏱ 時間と昇り方'], ['rkFire', '🔥 噴射炎と煙'], ['rkSep', '✂️ 高空・分離の場面'], ['rkSl', '🛰 スターリンクトレイン'], ['rkEnt', '🔥 大気圏突入'], ['rkCt', '🛢 スーパーヘビーの帰還'], ['rkCs', '🛸 スターシップの帰還'], ['rkCat', '🗼 受け止めた後と音'], ['rkSite', '🏝 場所と時間帯'], ['rkPad', '🗼 発射台と塔'], ['rkShG', '✨ 影の調整'], ['rkTxt', '🔢 カウントの文字'], ['rkSnd', '🔊 音']];
     const RK_OLD = { '見本の宇宙船': 'cs', '見本のブースター': 'ct', '見本のスターシップ風ロケット': 'sh' };   // 前の版で保存したシーンの名前
     const rkKind = m => m ? Object.keys(RK_S).find(k => RK_S[k].n === m.name) || RK_OLD[m.name] || 'own' : '', rkCode = () => WK_PRE[cur('rk')].launch, rkFits = id => { const u = $(id).dataset.u; return !u || u.split(' ').includes(rkCode()); };
-    const rkGo = (id, done) => { const P = $('fxPanel'); if (/^rkS\d$/.test(id)) for (const q of ['rkS1', 'rkS2', 'rkS3', 'rkS4']) if (q !== id) P._sub($(q), false); if (done) P._sub($(done), false); P._goto($(id)); };
+    const rkGo = (id, done) => { if (mapOn()) return; const P = $('fxPanel'); if (/^rkS\d$/.test(id)) for (const q of ['rkS1', 'rkS2', 'rkS3', 'rkS4']) if (q !== id) P._sub($(q), false); if (done) P._sub($(done), false); P._goto($(id)); };
     const rkPicked = m => {   // 機体が決まった: 合わない打ち上げ方なら、合う方に替えて次へ
       const k = rkKind(m), S = RK_S[k]; if (S && !S.k.includes(cur('rk'))) use(S.k[0]); else if (hostOf(fx.wkPre) !== 'rk') use(cur('rk'));
       if (walk.flight && walk.flight.m !== m) wkClear(); ui(); refreshFXPanel(); rkGo('rkS2', 'rkS1');
@@ -26547,7 +26558,7 @@ function initFXPanel() {
     // ---- 飛行機: 1 飛行機 → 2 飛び方 → 3 飛行機ごとの設定 → 4 効果 → 5 撮り方 → 6 実行 ----
     const AP_K = { bi: { n: '🐬 ブルーインパルス（T-4）', t: 'すれ違い・らせん・9機編隊', g: ['デュアルソロ①：オポジット・コンティニュアス・ロール（左右から・連続ロール・交差は1回）', 'デュアルソロ②：タック・クロス（会場の正面で・背面飛行・交差は2回）', 'デュアルソロ②の別の形：正面の奥から進入するタック・クロス', 'デュアルソロ③：そのほか（T-2の時代の課目・創作）', 'ブルーインパルス', '編隊（9機）'], d: 'op1' }, ft: { n: '⚔️ 戦闘機', t: 'F-15・F-2・F-22など', g: ['戦闘機', '編隊（9機）'], d: 'hirate' }, al: { n: '🛫 旅客機・その他', t: '離着陸・旋回・フライパス', g: ['旅客機・共通'], d: 'flyby' } }, AP_S = ['apS1', 'apS2', 'apS3', 'apS4', 'apS5', 'apS6'];
     const apGuess = m => !m ? '' : m.apK || (/t-?4(?!\d)|blue|ブルー|impulse|dolphin/i.test(m.name) ? 'bi' : /(^|[^a-z])(f|su|mig|j|jas)[-_ ]?\d{1,3}|fighter|eagle|raptor|戦闘/i.test(m.name) ? 'ft' : /7[0-8]7|a3\d0|boeing|airbus|ana|jal|旅客/i.test(m.name) ? 'al' : ''), apKind = () => { const k = apGuess(wkTarget()) || fx.apKind; if (AP_K[k]) return k; const g = WK_PRE[cur('air')].g; return Object.keys(AP_K).find(q => AP_K[q].g.includes(g)) || 'al'; };
-    const apGo = id => { const P = $('fxPanel'); if (AP_S.includes(id)) for (const q of AP_S) if (q !== id) P._sub($(q), false); P._goto($(id)); }, apPlanes = () => models.filter(m => !m.image && !m.video);
+    const apGo = id => { if (mapOn()) return; const P = $('fxPanel'); if (AP_S.includes(id)) for (const q of AP_S) if (q !== id) P._sub($(q), false); P._goto($(id)); }, apPlanes = () => models.filter(m => !m.image && !m.video);
     const apSetKind = k => { fx.apKind = k; const m = wkTarget(); if (m) m.apK = k; if (!AP_K[k].g.includes(WK_PRE[cur('air')].g)) { const ck0 = !!(walk.flight && walk.flight.ck); use(AP_K[k].d); if (walk.flight && !walk.flight.ln) { apReady(); if (wkPreApply(true)) ckAuto(ck0); } } saveFX(); ui(); apGo('apS2'); };
     const apReady = () => { if ((WK_PRE[fx.wkPre] || {}).cu && wkTarget()) { for (let i = apPlanes().length; i < 3; i++) ckAddCopy(); return; } if ((WK_PRE[fx.wkPre] || {}).op && wkTarget() && !ckWing(walk.flight && models.includes(walk.flight.m) ? walk.flight.m : wkTarget())) ckAddCopy(); };   // すれ違いは2機いるので、足りない時は同じ機体を増やす
     const apAssign = (a, b) => { if (!a || !b || a === b) return; if (walk.run) wkStop(); const V = walk.flight ? [walk.flight.view, walk.flight.ck, walk.flight.ckAz, walk.flight.ckEl, walk.flight.vb] : null, on = !!walk.flight; if (on) wkClear(); selectModel(a); ckForce = b; try { if (on) wkPreApply(true); } finally { ckForce = null; } apPair = [a, b]; if (V && walk.flight) [walk.flight.view, walk.flight.ck, walk.flight.ckAz, walk.flight.ckEl, walk.flight.vb] = V; ui(); };
@@ -26595,12 +26606,12 @@ function initFXPanel() {
     $('opReset').addEventListener('click', () => { Object.assign(fx, { op5n: -1, op6n: -1, op5d: 'r', op6d: 'r', opGap: 0, opHx: 0, opUp: -1, opLf: -1, opZM: {}, opZH: {}, opDy: 0, opSide: 'r', opFront: 5, opEnter: 'first', opSlow: 'auto', opSide: 'r', opFront: 5, opEnter: 'first' }); sideSync(); apRe(); refreshFXPanel(); toast('この飛び方の初めの設定に戻しました', 1400); });
     $('fxPanel')._apHome = () => { for (const o of Object.values(apIns)) o.set(false); };
     { const b = $('apTime'), T = apInOf('time', $('fxWkTime')); b.closest('.chips').after(T.box); b.addEventListener('click', () => T.set(T.box.hidden)); new MutationObserver(() => { b.classList.toggle('on', !T.box.hidden); b.textContent = T.box.hidden ? '⏱ 秒数・速さ・くり返しを変える ▾' : '⏱ 閉じる ▴'; }).observe(T.box, { attributes: true, attributeFilter: ['hidden'] }); }
-    // ---- 🗺 見取り図: 設定を「機体 → 飛び方 → 形 → 効果 → カメラ → 実行」のつながりで見せる。箱を押すと、その設定だけが開く ----
+    // ---- 🗺 見取り図: 設定をつながりで見せる。箱を押すと、その設定だけが開く。流れのある種類（飛行機・ロケット・街・スタジオ）は線でつなぎ、ほかは分類の一覧にする ----
     // 設定の部品は複製せず、同じ物をここへ一時的に移して使い、閉じる時に元の場所へ戻す（値が二重にならない）
     {
       const V = $('mapV'), G = $('mapG'), Ed = $('mapEd'), st = { sel: '', key: '', back: [], big: false, tm: 0, list: [] };
       const nm = m => m ? m.name.replace(/\.(glb|gltf|fbx|obj|usdz|stl)$/i, '') : 'まだ', strip = t => t.replace(/^[^\wぁ-んァ-ヶ一-龠０-９]+/, ''), YL = '#ffd23f', OR = '#ff9f43', PK = '#ff6fae';
-      const nodes = () => {
+      const airNodes = () => {
         const k = cur('air'), P = WK_PRE[k], F = walk.flight, on = F && F.id === k, W = P.cu ? (o => [o[5], o[6], o[4]])(cuPick()) : apWho(), D = [], add = (s, id, t, v, els, o = {}) => D.push(Object.assign({ s, id, t, v, els }, o)), pc = v => Math.round(v * 100) + '%';
         add(0, 'mdl', '📂 モデル', apPlanes().length ? `${apPlanes().length}機 読み込み済み` : '読み込む', ['#apNow', '#apPick', 'up:apLoad', 'hd:wkNoseChips']);
         if (P.duo) { add(0, 'p5', '5番機', nm(W[0]), ['#apCards', 'up:ckSwapBtn'], { c: YL, k: 5, to: ['kata'] }); add(0, 'p6', '6番機', nm(W[1]), ['#apCards', 'row:ckFit'], { c: OR, k: 6, to: ['kata'] }); if (P.trio) add(0, 'p4', '4番機', nm(W[2]), ['#ckWho', 'hd:cuC4Chips'], { c: PK, to: ['kata'] }); } else D[0].to = ['kata'];
@@ -26616,14 +26627,64 @@ function initFXPanel() {
         const ef = (id, t, chk, els, v) => { const e = $(chk), o = !!(e && e.checked); add(3, id, t, o ? v || '入り' : '切り', els, { off: !o, to: ['view'] }); };
         ef('smoke', '💨 スモーク', 'smOn', ['row:smOn', 'up:smBtn', '#smMarkTxt', 'row:smFrom', 'row:smTo', 'hd:smC1Chips', 'hd:smC2Chips', 'row:smCust', 'hd:smWhoChips', 'hd:smEngChips'], strip((SM_COL[fx.smC1] || SM_COL.white)[0]));
         if (fx.smOn) { add(3, 'look', '🌫 煙の見た目', `濃さ ${pc(fx.smDens)}・太さ ${(+fx.smW).toFixed(1)}`, ['row:smDens', 'row:smW', 'row:smRoot', 'row:smGrow', 'row:smSoft', 'row:smLife', 'row:smLit'], { sub: 1 }); add(3, 'wind', '🍃 風と乱れ', fx.wdOn ? fx.wdV ? `${wdName(fx.wdFrom)}の風 ${fx.wdV}m/s` : '無風' : 'おまかせ', ['cl:wdChips'], { sub: 1 }); }
-        ef('ab', '🔥 噴射炎', 'abOn', ['sec:abOn']); ef('con', '✈️ 飛行機雲', 'wkCon', ['sub:wkCon']); ef('vap', '☁️ 白い雲', 'wkVap', ['sub:wkVap']); ef('cone', '💥 コーン', 'vkOn', ['sec:vkOn']); ef('snd', '🔊 音', 'wkSndOn', ['sec:wkSndOn']);
+        ef('ab', '🔥 噴射炎', 'abOn', ['row:wkAutoAB', 'sec:abOn']); ef('con', '✈️ 飛行機雲', 'wkCon', ['sub:wkCon', 'sub:fxWkEngPos']); ef('vap', '☁️ 白い雲', 'wkVap', ['sub:wkVap']); ef('cone', '💥 コーン', 'vkOn', ['sec:vkOn']); ef('snd', '🔊 音', 'wkSndOn', ['sec:wkSndOn']);
         add(4, 'view', '🎥 撮り方', on && F.view && WK_VIEW[F.view] ? strip(WK_VIEW[F.view].name) : 'おすすめ', ['#wkViewChips', '#wkViewInfo'], { sv: 1, to: ['run', 'mov'] });
-        if (P.op) add(4, 'fov', '🔭 画角', $('oOpFov').textContent || '全体', ['#opFovBox']);
+        if (P.op) add(4, 'fov', '🔭 画角', $('oOpFov').textContent || '全体', ['#opFovBox']); add(4, 'hq', '✨ 高精細', $('gHQ2').checked ? '入り' : '切り', ['row:gHQ2'], { off: !$('gHQ2').checked, sub: 1 });
         add(5, 'run', walk.run ? '⏸ 止める' : '▶ 飛ばす', walk.run ? '再生中' : '最初から', null, { act: () => { if (walk.run) wkStop(); else $('wkPreGo').click(); } });
         add(5, 'mov', '⏺ 動画', '書き出し', null, { act: () => { if (!walk.flight) return toast('先に「▶ 飛ばす」で道を置いてください', 1800); close(); stuExportVideo(); }, rec: 1 });
         return D;
       };
-      const STG = ['機体', '飛び方', '形', '効果', 'カメラ', '実行'];
+      // 設定画面の見出し（大項目・中項目）の一覧。部品が借り出されていない時に、1回だけ作る
+      let IDX = null; const index = () => IDX || (IDX = [...$('fxPanel').querySelectorAll('.fxSec')].map(sc => {
+        const h = sc.querySelector('h4'), tx = e => { let t = ''; for (const c of e.childNodes) if (c.nodeType === 3) t += c.nodeValue; else if (c.nodeType === 1 && !/^(BUTTON|svg)$/i.test(c.tagName)) t += c.textContent; return t.trim(); }, cl = t => t.replace(/^\d+\.?\s*/, '').replace(/（[^）]*）/g, '').replace(/^スタジオ撮影：/, '').trim(), sv = e => { const q = e.querySelector('svg'); return q ? q.outerHTML : ''; };
+        const subs = [...sc.querySelectorAll(':scope > .fxSub')].map(e => { const q = e.querySelector('.subh'); return { e, t: tx(q), n: cl(tx(q)), id: q.id, ic: sv(q) }; }), loose = [...sc.children].filter(e => e.tagName !== 'H4' && !e.classList.contains('fxTgt') && !e.classList.contains('fxSub'));
+        return { sc, tab: sc.dataset.tab, t: tx(h), n: cl(tx(h)), ic: sv(h), subs, loose, has: loose.some(e => e.matches('.chips') || e.querySelector('input,select,button,.chips')) };
+      }));
+      // 箱に出す今の値: 見出しの一言 → 入り切り → 選んでいる項目 → 最初のつまみの値
+      const auto = els => {
+        const o = { v: '', off: false, na: false }; for (const e of els) { if (e.classList.contains('na')) o.na = true; }
+        const h = els[0] && els[0].querySelector(':scope > .subh'), da = h && h.dataset.a || ''; if (h && /^(rk|ap)S\d/.test(h.id) && da) { o.v = da; return o; }
+        const vis = (x, e) => { const q = x.closest('[hidden]'); return !q || !e.contains(q); }, sh = c => { const t = c.textContent.trim(); return strip(t) || t; };
+        let f = null; for (const e of els) { f = e.matches('input,.chip') ? e : e.querySelector('input,.chip'); if (f) break; }
+        if (f && f.type === 'checkbox') { const l = (f.closest('label') || f).textContent; if (/(使う|出す|付ける|表示|入れる|光らせ|つける|描く|回す|動かす|敷く|流す|かける|にする|補正|追う|ぼか|オン)/.test(l)) { o.v = f.checked ? '入り' : '切り'; o.off = !f.checked; return o; } }
+        for (const e of els) { const c = [...e.querySelectorAll('.chip.on')].find(x => vis(x, e)); if (c) { o.v = sh(c); return o; } if (e.matches('.chips') && !e.hidden) { const q = e.querySelector('.chip.on'); if (q) { o.v = sh(q); return o; } } }
+        for (const e of els) { const c = [...e.querySelectorAll('.prow')].find(x => { const q = x.querySelector('output'); return q && q.textContent && vis(x, e); }); if (c) { const q = c.querySelector('span'), t = q ? q.textContent.replace(/（.*/, '') : ''; o.v = (t.length < 6 ? t + ' ' : '') + c.querySelector('output').textContent.trim(); return o; } } o.v = da; return o;
+      };
+      const S0 = t => index().find(q => q.t.includes(t)), SB = (t, u) => { const c = S0(t); return c && c.subs.find(q => q.id === u || q.t.includes(u)); };
+      // 書き方: ['大項目>中項目', 名前]／['大項目>*', 名前]=中項目に入っていない部分／['大項目', 名前]=大項目を丸ごと
+      const FLOW = {
+        rk: { st: ['機体', '方法', '動き', '場所', '見た目', 'カメラ', '実行'], n: [
+          [0, 'ロケット打ち上げ>rkS1', '🚀 ロケット'], [0, '動きと炎>rkStand', '📏 立て方'], [1, 'ロケット打ち上げ>rkS2', '🧭 打ち上げ方'],
+          [2, '動きと炎>rkTime', '⏱ 時間・昇り方'], [2, '動きと炎>rkDir', '↗️ 傾く向き'], [2, '動きと炎>rkFire', '🔥 噴射炎と煙'], [2, '分離・帰還>rkSep', '✂️ 分離'], [2, '分離・帰還>rkSl', '🛰 スターリンク'], [2, '分離・帰還>rkEnt', '☄️ 大気圏突入'], [2, '分離・帰還>rkCt', '🔄 ブースター帰還'], [2, '分離・帰還>rkCs', '🔄 宇宙船の帰還'], [2, '分離・帰還>rkCat', '🗼 受け止め'],
+          [3, '発射場と景色>rkSite', '🌍 場所と時間'], [3, '発射場と景色>rkPad', '🏗 発射台と塔'], [3, '発射場と景色>rkGnd', '⛅ 地面と雲'], [3, '発射場と景色>rkLit', '💡 灯りと名札'], [3, '発射場と景色>rkNight', '✨ 星空'],
+          [4, '高精細（影と質感）>*', '💎 高精細'], [4, '高精細（影と質感）>rkShP', '影の描き方'], [4, '高精細（影と質感）>rkShG', '地面の影'], [4, '高精細（影と質感）>rkShO', '機体の影'], [4, '高精細（影と質感）>rkCu', '☁️ 入道雲'], [4, 'カウントと音>rkTxt', '🔢 カウント'], [4, 'カウントと音>rkVo', '🗣 秒読みの声'], [4, 'カウントと音>rkSnd', '🔊 打ち上げの音'],
+          [5, 'ロケット打ち上げ>rkS4', '🎥 撮り方'], [5, 'ロケット打ち上げ>rkCam', '🎚 微調整'], [6, 'ロケット打ち上げ>rkS3', '📍 置き方']],
+          act: () => [[6, 'run', walk.run ? '⏸ 止める' : '🚀 打ち上げ', walk.run ? '再生中' : '最初から', () => { if (walk.run) wkStop(); else $('wkPreGo_rk').click(); }], [6, 'mov', '⏺ 動画', '書き出し', () => { if (!walk.flight || !walk.flight.ln) return toast('先に「🚀 打ち上げ」で置いてください', 1800); close(); stuExportVideo(); }, 1]] },
+        pl: { st: ['場所', '時刻', '見た目', '飛ぶ', '出力'], n: [
+          [0, 'PLATEAU>場所を選ぶ', '📍 場所'], [0, 'PLATEAU>広さと形', '📐 広さ・読み込み'], [0, 'PLATEAU>端末に残す', '💾 残す・消す'], [0, 'PLATEAU>*', 'ℹ️ 説明'], [1, 'PLATEAU>日付・時刻', '🕒 日付・時刻'], [1, 'PLATEAU>夜の灯り', '🌃 夜の灯り'], [2, 'PLATEAU>見た目', '🏙 見た目'], [3, 'PLATEAU>空から飛ぶ', '🛸 ドローンの道'], [4, 'PLATEAU>Blender', '📦 Blender用']],
+          act: () => [[3, 'run', DRN.run ? '⏸ 止める' : '▶ 飛ぶ', DRN.run ? '飛行中' : 'ドローン視点', () => { if (DRN.run) { DRN.run = false; drBarUi(); } else { close(); drStart(); } }], [4, 'mov', '⏺ 空撮の動画', '書き出し', () => { close(); drMovie(); }, 1]] },
+        look: { st: ['背景', '光', 'カメラ', '仕上げ', '出力'], n: [
+          [0, '背景と環境光>プリセット', '⭐ プリセット'], [0, '背景と環境光>=背景', '🖼 背景・動画'], [0, '背景と環境光>重ねる画像', '🗂 重ねる画像'], [0, '背景と環境光>*', '背景の基本'], [0, '写真から3D背景', '🏞 写真から3D'], [0, '空間シーン風', '📱 空間シーン'], [0, '3Dスキャン背景', '📷 3Dスキャン'], [0, '背景になじませる', '🤝 なじませる'],
+          [1, 'ライトと影>キーライト', '💡 キーライト'], [1, 'ライトと影>フィル', '🔆 フィル・リム'], [1, 'ライトと影>=影', '🌑 影'], [1, 'ライトと影>霧', '🌫 霧・光の筋'], [1, '背景と環境光>環境光', '🌐 環境光'], [1, 'ライトと影>*', 'ライトの基本'],
+          [2, 'カメラとボケ>カメラの位置', '📷 位置'], [2, 'カメラとボケ>被写界深度', '🔍 ボケ'], [2, 'カメラとボケ>ガイド', '📏 ガイド'], [2, '追尾カメラ', '🎯 追尾カメラ'], [2, 'カメラとボケ>*', 'カメラの基本'],
+          [3, '画質とスタイル>=画質', '✨ 画質'], [3, '画質とスタイル>色の仕上げ', '🎨 色の仕上げ'], [3, '画質とスタイル>表現スタイル', '🖌 スタイル'], [3, '画質とスタイル>材質（', '🪙 材質'], [3, 'モデルの材質を調べて', '🔧 材質を直す'], [3, 'ブルーム', '🌟 ブルーム'], [3, '色調', '色調'], [3, '質感', '質感'],
+          [4, '静止画の書き出し', '⚪ 静止画の設定'], [4, '動画の書き出し', '🔴 動画の設定'], [4, '動画の音', '🎵 動画の音'], [4, '画質とスタイル>動画の質', '動画の質'], [4, '画質とスタイル>編集アプリ', '編集アプリ用'], [4, '画質とスタイル>どの書き出し', '📋 対応の一覧'], [4, '画質とスタイル>*', '画質の基本']],
+          act: () => [[4, 'still', '⚪ 静止画を出す', '書き出し', () => { close(); stuExportStill(); }], [4, 'mov', '🔴 動画を出す', '書き出し', () => { close(); stuExportVideo(); }, 1]] }
+      };
+      const SHORT = { 'ダイヤモンドダスト・サンピラー・ムーンピラー': '氷の粒・光の柱', '人物にエフェクト': '体につける効果', 'グリップを色で追う': 'おもちゃの刀を追う', 'ウォークスルー': '道を決めて動かす', '録画の画質': '録画の画質', '戦車・車の足回り': '足回り' };
+      const KIND = { air: '✈️ 飛行機', rk: '🚀 ロケット', pl: '🏙️ 街', look: '🎬 スタジオ', nat: '🌌 自然・空', man: '🧍 人物', atk: '💥 攻撃・爆発', veh: '🛡️ 戦車・戦艦', mdl: '📦 モデル', snd: '🔊 音・設定' }, built = {};
+      const bld = kd => built[kd] || (built[kd] = (() => {   // 図の骨組み（部品への参照）を作る
+        const X = index(), L = [], ST = []; if (FLOW[kd]) { FLOW[kd].n.forEach(([si, q, t], i) => { const [a, u] = q.split('>'), c = a === '質感' || a === '色調' ? X.find(z => z.t === a) : S0(a); if (!c) return console.warn('見取り図: 見出しがありません', q); let els, sec = false; if (u === '*') { if (!c.has) return; els = c.loose; } else if (u) { const e = u[0] === '=' ? c.subs.find(z => z.n === u.slice(1)) : c.subs.find(z => z.id === u || z.t.includes(u)); if (!e) return console.warn('見取り図: 中項目がありません', q); els = [e.e]; } else { els = [...c.loose, ...c.subs.map(z => z.e)]; sec = c.subs.length > 0; } L.push({ s: si, id: 'n' + i, t, els, sec }); }); return { L, ST: FLOW[kd].st }; }
+        const C = X.filter(c => c.tab === kd), solo = C.filter(c => c.subs.length < 2); let k = 0; if (solo.length) { ST.push(C.length === solo.length ? 'すべて' : '単独の効果'); for (const c of solo) L.push({ s: 0, id: 'n' + k++, t: SHORT[c.n] || c.n, ic: c.ic, els: [...c.loose, ...c.subs.map(z => z.e)], sec: c.subs.length > 0 }); }
+        for (const c of C) if (c.subs.length > 1) { const si = ST.push(SHORT[c.n] || c.n) - 1; if (c.has) L.push({ s: si, id: 'n' + k++, t: '基本', ic: c.ic, els: c.loose }); for (const z of c.subs) L.push({ s: si, id: 'n' + k++, t: z.n, ic: z.ic, els: [z.e] }); } return { L, ST };
+      })());
+      let kind = 'air', STG = ['機体', '飛び方', '形', '効果', 'カメラ', '実行'];
+      const nodes = () => {
+        if (kind === 'air') { STG = ['機体', '飛び方', '形', '効果', 'カメラ', '実行']; return airNodes(); }
+        const B = bld(kind), D = []; STG = B.ST; for (const n of B.L) { const a = auto(n.els); if (a.na) continue; D.push(Object.assign({}, n, { v: a.v, off: a.off, sv: n.s < 2 && kind === 'rk' ? 1 : 0 })); }
+        if (FLOW[kind]) for (const [si, id, t, v, act, rec] of FLOW[kind].act()) D.push({ s: si, id, t, v, act, rec });
+        return D;
+      };
       const find = q => { const i = q.indexOf(':'); if (q[0] === '#') return [$(q.slice(1))]; const h = q.slice(0, i), e = $(q.slice(i + 1)); if (!e) return []; if (h === 'row') return [e.closest('.prow')]; if (h === 'up') return [e.closest('.chips')]; if (h === 'cl') return [e.closest('.wdGrp')]; if (h === 'hd') return [e.previousElementSibling, e]; if (h === 'sub') return [e.closest('.fxSub')]; const c = e.closest('.fxSec'); return [...c.children].filter(x => x.tagName !== 'H4' && !x.classList.contains('fxTgt')); };
       const giveBack = () => { for (const [mk, e, cl] of st.back.reverse()) { if (cl) e.classList.add('closed'); mk.replaceWith(e); } st.back = []; delete $('apCards').dataset.k; };
       const openNode = id => {
@@ -26631,35 +26692,40 @@ function initFXPanel() {
         else if (n.act) { n.act(); setTimeout(draw, 60); return; }
         else {
           giveBack(); $('fxPanel')._apHome(); Ed.innerHTML = ''; st.sel = id; if (n.k) $('apCards').dataset.k = n.k;
-          for (const q of n.els) for (const e of find(q)) if (e && !V.contains(e)) { const mk = document.createComment('map'), cl = e.classList.contains('fxSub') && e.classList.contains('closed'); e.before(mk); if (cl) e.classList.remove('closed'); st.back.push([mk, e, cl]); Ed.appendChild(e); for (const x of e.querySelectorAll('.fxSub.closed')) { x.classList.remove('closed'); } }
-          Ed.scrollTop = 0; }
-        if (!st.sel) Ed.innerHTML = '<div class="tip">箱を押すと、その設定がここに開きます。<br>点線の箱は「切り」の効果です。押して入れると、線がつながります。<br>左から右へ、機体・飛び方・形・効果・カメラ・実行の順です。</div>';
+          for (const q of n.els) for (const e of typeof q === 'string' ? find(q) : [q]) if (e && !V.contains(e)) { const mk = document.createComment('map'), cl = e.classList.contains('fxSub') && e.classList.contains('closed'); e.before(mk); if (cl) e.classList.remove('closed'); st.back.push([mk, e, cl]); Ed.appendChild(e); for (const x of e.querySelectorAll('.fxSub.closed')) { x.classList.remove('closed'); } }
+          Ed.classList.toggle('sec', !!n.sec); Ed.prepend(el('div', 'mt', n.t)); Ed.scrollTop = 0; refreshFXPanel(); }
+        if (!st.sel) Ed.innerHTML = '<div class="tip">箱を押すと、その設定がここに開きます。<br>点線の箱は「切り」の効果です。押して入れると、線がつながります。<br>' + (kind === 'air' || FLOW[kind] ? '左から右へ、設定する順に並んでいます。' : '上の段の名前が、設定の分類です。') + '</div>';
         draw();
       };
       const layout = () => {   // 画面の大きさで、並べ方を変える
-        const W = innerWidth, H = innerHeight, phoneL = H < 520 && W > H, phoneP = !phoneL && W < 700, tab = !phoneL && !phoneP && W < 1000, wide = !phoneL && !phoneP && !tab, b = st.big, S = V.style;
-        V.classList.toggle('rows', !wide); V.classList.toggle('swap', phoneL || phoneP); V.classList.toggle('graph', wide); V.classList.toggle('cmp', (phoneL || phoneP) && !b);
+        const W = innerWidth, H = innerHeight, phoneL = H < 520 && W > H, phoneP = !phoneL && W < 700, tab = !phoneL && !phoneP && W < 1000, wide = !phoneL && !phoneP && !tab && (kind === 'air' || !!FLOW[kind]), b = st.big, S = V.style;
+        V.classList.toggle('rows', !wide); V.classList.toggle('swap', phoneL || phoneP); V.classList.toggle('graph', wide); V.classList.toggle('cmp', (phoneL || phoneP) && !b); V.classList.toggle('cat', kind !== 'air' && !FLOW[kind]);
         if (phoneL) { const w = Math.min(b ? W * 0.72 : 400, W * 0.72); Object.assign(S, { left: 'auto', right: '0', top: '0', bottom: '0', width: w + 'px', height: 'auto', borderRadius: '14px 0 0 14px', paddingRight: 'env(safe-area-inset-right)' }); }
-        else { const h = phoneP ? Math.max(b ? 0 : 316, H * (b ? 0.74 : 0.38)) : tab ? Math.min(H * (b ? 0.6 : 0.36), b ? 720 : 430) : Math.min(H * (b ? 0.62 : 0.42), b ? 560 : 312); Object.assign(S, { left: '0', right: '0', top: 'auto', bottom: '0', width: 'auto', height: Math.round(h) + 'px', borderRadius: '14px 14px 0 0', paddingRight: '0', paddingBottom: 'env(safe-area-inset-bottom)' }); }
-        const gp = W < 1300 ? 16 : 26, gw = W - Math.min(420, Math.max(290, W * 0.27)) - 46; V.style.setProperty('--ng', gp + 'px'); V.style.setProperty('--nw', Math.floor(Math.min(158, Math.max(84, (gw - gp * 5 - 14) / 7))) + 'px');
+        else { const h = phoneP ? Math.max(b ? 0 : 316, H * (b ? 0.74 : 0.38)) : !wide ? Math.min(H * (b ? 0.6 : 0.36), b ? 720 : 430) : Math.min(H * (b ? 0.62 : 0.42), b ? 560 : 312); Object.assign(S, { left: '0', right: '0', top: 'auto', bottom: '0', width: 'auto', height: Math.round(h) + 'px', borderRadius: '14px 14px 0 0', paddingRight: '0', paddingBottom: 'env(safe-area-inset-bottom)' }); }
+        const gp = W < 1300 ? 16 : 26, gw = W - Math.min(420, Math.max(290, W * 0.27)) - 46, cn = {}; for (const n of nodes()) cn[n.s] = (cn[n.s] || 0) + 1; const cl = Object.values(cn).reduce((q, c) => q + Math.ceil(c / 5), 0), ns = Object.keys(cn).length; V.classList.toggle('tight', wide && gw / cl < 128); V.style.setProperty('--ng', gp + 'px'); V.style.setProperty('--nw', Math.floor(Math.min(158, Math.max(86, (gw - gp * (ns - 1) - 12 * (cl - ns) - 4) / cl))) + 'px');
       };
       const lines = () => {   // 箱をつなぐ線（横に流れる図の時だけ）
         const old = G.querySelector('svg.ln'); if (old) old.remove(); const cv = G.querySelector('.mcv'); if (!cv || !V.classList.contains('graph')) return; const o = cv.getBoundingClientRect(), NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'ln'); sv.setAttribute('width', cv.scrollWidth); sv.setAttribute('height', cv.scrollHeight);
         const R = id => { const e = G.querySelector(`[data-n="${id}"]`); if (!e) return null; const q = e.getBoundingClientRect(); return { l: q.left - o.left, r: q.right - o.left, y: q.top - o.top + q.height / 2 }; };
+        if (kind !== 'air') { const add = (d, hot) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', hot ? '#ffcc33' : '#6cc4ff'); p.setAttribute('stroke-width', hot ? 2.6 : 1.7); p.setAttribute('opacity', hot ? 1 : 0.6); sv.appendChild(p); }, P0 = st.list.map(n => ({ n, b: R(n.id) })).filter(q => q.b); if (P0.length) { const y = P0[0].b.y; add(`M${Math.min(...P0.map(q => q.b.l))},${y} H${Math.max(...P0.filter(q => Math.abs(q.b.y - y) < 3).map(q => q.b.l)) + 4}`); const cs = {}; for (const q of P0) (cs[Math.round(q.b.l)] = cs[Math.round(q.b.l)] || []).push(q); for (const c of Object.values(cs)) for (const q of c) if (!q.n.off && q.b.y - y > 3) add(`M${q.b.l - 7},${y} V${q.b.y - 6} q0,6 6,6 H${q.b.l}`, st.sel === q.n.id); } cv.prepend(sv); return; }
         for (const n of st.list) { if (n.off) continue; const a = R(n.id); if (!a) continue; for (const t of n.to || []) { const m = st.list.find(q => q.id === t); if (!m || m.off) continue; const b = R(t); if (!b) continue; const hot = st.sel === n.id || st.sel === t, dx = Math.max(12, (b.l - a.r) * 0.5), p = document.createElementNS(NS, 'path'); p.setAttribute('d', `M${a.r},${a.y} C${a.r + dx},${a.y} ${b.l - dx},${b.y} ${b.l},${b.y}`); p.setAttribute('fill', 'none'); p.setAttribute('stroke', n.c || m.c || '#6cc4ff'); p.setAttribute('stroke-width', hot ? 3 : 1.6); p.setAttribute('opacity', hot ? 1 : 0.55); sv.appendChild(p); } }
         cv.prepend(sv);
       };
       const draw = () => {
-        if (V.hidden) return; st.list = nodes(); const L = st.list, key = L.map(n => n.id + (n.off ? '-' : '')).join() + V.className.replace(/ ?ed/, '') + innerWidth;
-        if (key !== st.key || !G.firstChild) { st.key = key; const sc = [G.scrollLeft, G.scrollTop]; G.innerHTML = ''; const cv = el('div', 'mcv'); STG.forEach((t, s) => { const q = L.filter(n => n.s === s); if (!q.length) return; const d = el('div', 'mst'), h = el('div', 'mh', t), b = el('div', 'mns'); for (const n of q) { const e = el('button', 'mnd'); e.type = 'button'; e.dataset.n = n.id; if (n.c) e.style.setProperty('--nc', n.c); e.append(el('span', 'nt', n.t), el('small', '', n.v)); e.addEventListener('click', () => openNode(n.id)); b.appendChild(e); } d.append(h, b); cv.appendChild(d); }); G.appendChild(cv); [G.scrollLeft, G.scrollTop] = sc; st.txt = {}; }
-        for (const n of L) { const e = G.querySelector(`[data-n="${n.id}"]`), k = n.t + '|' + n.v; if (!e) continue; if (st.txt[n.id] !== k) { st.txt[n.id] = k; e.querySelector('.nt').textContent = n.t; e.querySelector('small').textContent = n.v; e.title = `${n.t} ${n.v}`; } e.classList.toggle('off', !!n.off); e.classList.toggle('sel', st.sel === n.id); e.classList.toggle('act', !!n.act); e.classList.toggle('rec', !!n.rec); e.classList.toggle('sv', !!n.sv); }
+        if (V.hidden) return; st.list = nodes(); const L = st.list, key = L.map(n => n.id + (n.off ? '-' : '')).join() + V.className.replace(/ ?ed\b/, '') + innerWidth + kind;
+        if (key !== st.key || !G.firstChild) { st.key = key; const sc = [G.scrollLeft, G.scrollTop]; G.innerHTML = ''; const cv = el('div', 'mcv'); STG.forEach((t, s) => { const q = L.filter(n => n.s === s); if (!q.length) return; const d = el('div', 'mst'), h = el('div', 'mh', t), b = el('div', 'mns'); for (const n of q) { const e = el('button', 'mnd'); e.type = 'button'; e.dataset.n = n.id; if (n.c) e.style.setProperty('--nc', n.c); e.append(el('span', 'nt', ''), el('small', '', n.v)); e.addEventListener('click', () => openNode(n.id)); b.appendChild(e); } d.append(h, b); cv.appendChild(d); }); G.appendChild(cv); [G.scrollLeft, G.scrollTop] = sc; st.txt = {}; }
+        for (const n of L) { const e = G.querySelector(`[data-n="${n.id}"]`), k = n.t + '|' + n.v; if (!e) continue; if (st.txt[n.id] !== k) { st.txt[n.id] = k; { const q = e.querySelector('.nt'); q.textContent = n.t; if (n.ic) q.insertAdjacentHTML('afterbegin', n.ic); } { const q = e.querySelector('small'); q.textContent = n.v; q.style.display = n.v ? '' : 'none'; } e.title = `${n.t} ${n.v}`; } e.classList.toggle('off', !!n.off); e.classList.toggle('sel', st.sel === n.id); e.classList.toggle('act', !!n.act); e.classList.toggle('rec', !!n.rec); e.classList.toggle('sv', !!n.sv); }
         const n = L.find(q => q.id === st.sel), sw = V.classList.contains('swap'); if (st.sel && !n) { openNode(''); return; } V.classList.toggle('ed', !!n);
-        const tt = n ? `${n.t}　${n.v}` : '🗺️ 見取り図'; if (st.tt !== tt) { st.tt = tt; $('mapTt').textContent = tt; } $('mapBack').hidden = !(sw && n); $('mapPv').hidden = $('mapNx').hidden = !n; lines();
+        const tt = n ? `${n.t}　${n.v || ''}` : ''; if (st.tt !== tt) { st.tt = tt; $('mapTt').textContent = tt; } $('mapTt').hidden = !(sw && n); $('mapKp').hidden = !sw || !!n; $('mapKs').hidden = sw; $('mapBack').hidden = !(sw && n); $('mapPv').hidden = $('mapNx').hidden = !n; lines();
       };
       const step = d => { const L = st.list.filter(n => !n.act), i = L.findIndex(n => n.id === st.sel); openNode(L[(i + d + L.length) % L.length].id); };
-      const close = () => { if (V.hidden) return; giveBack(); Ed.innerHTML = ''; st.sel = ''; V.hidden = true; clearInterval(st.tm); refreshFXPanel(); };
-      const open = () => { if (fxOpen || panelOpen || sceneOpen || videoOpen) { fxOpen = panelOpen = sceneOpen = videoOpen = false; syncPanels(); } $('moreRow').hidden = true; $('moreBtn').classList.remove('on'); $('fxPanel')._apHome(); V.hidden = false; st.key = ''; st.tt = ''; layout(); ui(); openNode(''); clearInterval(st.tm); st.tm = setInterval(draw, 350); };
-      walk.mapClose = close; for (const id of ['mapOpenA', 'mapOpenB', 'smZmM']) $(id).addEventListener('click', open); $('mapX').addEventListener('click', close); $('mapBack').addEventListener('click', () => openNode('')); $('mapPv').addEventListener('click', () => step(-1)); $('mapNx').addEventListener('click', () => step(1)); $('mapSz').addEventListener('click', () => { st.big = !st.big; layout(); st.key = ''; draw(); });
+      const close = () => { if (V.hidden) return; giveBack(); Ed.innerHTML = ''; st.sel = ''; V.hidden = true; clearInterval(st.tm); $('mapBtn').classList.remove('on'); refreshFXPanel(); };
+      const setKind = kd => { if (!KIND[kd]) kd = 'air'; giveBack(); Ed.innerHTML = ''; st.sel = ''; $('fxPanel')._apHome(); index(); kind = kd; try { localStorage.setItem('arcam_map', kd); } catch (e) {} $('mapKp').value = kd; for (const b of $('mapKs').children) { const o = b.dataset.k === kd; b.classList.toggle('on', o); if (o) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } st.key = ''; st.tt = null; layout(); G.scrollTop = G.scrollLeft = 0; openNode(''); };
+      for (const [k, t] of Object.entries(KIND)) { const o = el('option', '', t.replace(/^\S+\s/, '')); o.value = k; $('mapKp').appendChild(o); const b = el('button', '', t); b.type = 'button'; b.dataset.k = k; b.addEventListener('click', () => setKind(k)); $('mapKs').appendChild(b); } $('mapKp').addEventListener('change', e => setKind(e.target.value));
+      walk.mapGoto = t => { const has = () => st.list.find(n => n.els && !n.act && n.els.some(q => (typeof q === 'string' ? find(q) : [q]).some(e => e && (e === t || e.contains(t) || t.contains(e))))); let n = has(); if (!n) { const c = index().find(q => q.sc.contains(t) || q.loose.includes(t) || q.subs.some(z => z.e.contains(t))); if (!c || !KIND[c.tab]) return false; setKind(c.tab); n = has(); } if (!n) return false; openNode(n.id); return true; };
+      walk.mapOpen = kd => open(kd); walk.mapDump = kd => { index(); return kd === 'air' ? null : bld(kd).L; };
+      const open = kd => { if (fxOpen || panelOpen || sceneOpen || videoOpen) { fxOpen = panelOpen = sceneOpen = videoOpen = false; syncPanels(); } $('moreRow').hidden = true; $('moreBtn').classList.remove('on'); $('fxPanel')._apHome(); V.hidden = false; ui(); setKind(typeof kd === 'string' ? kd : (() => { try { return localStorage.getItem('arcam_map') || 'air'; } catch (e) { return 'air'; } })()); $('mapBtn').classList.add('on'); clearInterval(st.tm); st.tm = setInterval(draw, 350); };
+      walk.mapClose = close; $('smZmM').addEventListener('click', () => open(walk.flight && walk.flight.ln ? 'rk' : 'air')); $('mapBtn').addEventListener('click', () => { if (V.hidden) open(); else close(); }); $('mapOpenP').addEventListener('click', () => { const b = document.querySelector('.fxTabs .on'); open(b && KIND[b.dataset.tab] ? b.dataset.tab : undefined); }); Ed.addEventListener('click', () => { walk.mapClk = true; setTimeout(() => { walk.mapClk = false; }, 0); }, true); $('mapX').addEventListener('click', close); $('mapBack').addEventListener('click', () => openNode('')); $('mapPv').addEventListener('click', () => step(-1)); $('mapNx').addEventListener('click', () => step(1)); $('mapSz').addEventListener('click', () => { st.big = !st.big; layout(); st.key = ''; draw(); });
       addEventListener('resize', () => { if (!V.hidden) { layout(); st.key = ''; draw(); } }); G.addEventListener('scroll', () => {}, { passive: true });
       addEventListener('keydown', e => { if (!V.hidden && e.key === 'Escape') { if (st.sel) openNode(''); else close(); } });
     }
