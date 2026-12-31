@@ -435,7 +435,7 @@
   #drBar input{flex:1;min-width:0}
   #opZm{flex-wrap:wrap;max-width:min(400px,calc(100vw - 16px));box-sizing:border-box;position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 112px);z-index:7;display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;touch-action:none}
   #opZm[hidden],#opZmE[hidden]{display:none} #opZmE{display:flex;flex:1 0 100%;align-items:center;gap:6px} #opZm #opZmX{margin-left:auto} #opZm{width:min(382px,calc(100vw - 16px))} #opZm.mini{flex-wrap:nowrap} #opZmB{display:flex;gap:6px;flex:1 0 100%;order:1} #opZmB button{flex:1} #opZmE{order:2} #opZm.mini #opZmB{flex:0 0 auto;order:0} #opZm.mini #opZmX{order:1} #opZm.mini #opZmE,#opZm.mini .nm{display:none} #opZm [hidden]{display:none} #opZm span,#opZm button{white-space:nowrap} #opZm input{flex:1 1 70px;width:70px;min-width:60px;touch-action:none} #opZm output{min-width:38px;text-align:right}
-  #smZm{position:fixed;left:8px;top:170px;z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(330px,calc(100vw - 16px));box-sizing:border-box;padding:5px 9px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;touch-action:none} #smZm[hidden],#smZmB[hidden]{display:none} #smZmB{flex:1 0 100%} #smZmB label{display:flex;align-items:center;gap:8px;margin:7px 0} #smZmB label span{width:70px} #smZmB input{flex:1;min-width:90px;touch-action:none} #smZmB output{width:42px;text-align:right} #smZm button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:5px 9px;font-size:12px;font-weight:700}
+  #smZm{position:fixed;left:8px;top:170px;z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(330px,calc(100vw - 16px));box-sizing:border-box;padding:5px 9px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;touch-action:none} #smZm[hidden],#smZmB[hidden],#smZmC[hidden]{display:none} #smZmC{border-top:1px solid rgba(255,255,255,.3);margin:8px 0;padding-top:7px} #smZm #smZmC label span{width:98px;white-space:nowrap} @media (max-height:520px) and (orientation:landscape){#smZm.cu.op{max-width:min(620px,calc(100vw - 110px))} #smZm.cu #smZmB:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:18px} #smZm.cu #smZmB>label{grid-column:1} #smZm.cu #smZmC{grid-column:2;grid-row:1/5;border-top:0;border-left:1px solid rgba(255,255,255,.3);margin:4px 0;padding:0 0 0 14px} #smZm.cu #smZmR{grid-column:2;justify-self:end}} #smZmB{flex:1 0 100%} #smZmB label{display:flex;align-items:center;gap:8px;margin:7px 0} #smZmB label span{width:70px} #smZmB input{flex:1;min-width:90px;touch-action:none} #smZmB output{width:42px;text-align:right} #smZm button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:5px 9px;font-size:12px;font-weight:700}
   #opZm button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:5px 9px;font-size:12px;font-weight:700} #opZm button.on{background:#1565c0;border-color:#90caf9}
   #wkCtl{position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 66px);z-index:7;display:flex;align-items:center;gap:5px;
     background:rgba(10,40,30,.78);border:1px solid rgba(120,220,170,.6);border-radius:16px;padding:4px 5px 4px 8px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
@@ -2307,6 +2307,9 @@
 <label><span>太さ</span><input type="range" data-k="smW" min="0.4" max="3" step="0.05"><output></output></label>
 <label><span>根元の太さ</span><input type="range" data-k="smRoot" min="0.5" max="5" step="0.1"><output></output></label>
 <label><span>広がり方</span><input type="range" data-k="smGrow" min="0.3" max="2" step="0.05"><output></output></label>
+<div id="smZmC" hidden><b>💘 矢（4番機）の煙</b>
+<label><span>左の煙を切る所</span><input type="range" data-k="cuOff" min="0" max="1" step="0.05"><output></output></label>
+<label><span>右でまた出す所</span><input type="range" data-k="cuOn" min="0" max="1" step="0.05"><output></output></label></div>
 <button id="smZmR">↺ 初めの値</button></div></div>
 <div id="wkCtl" hidden><button id="wkCtlStart">⏮ 最初へ</button><button id="wkCtlPlay">▶ 再生</button><button id="wkCtlSm" hidden>💨 出す</button><button id="wkCtlFire">💥 撃つ</button><button id="wkCtlPc">💠</button><button id="wkCtlHide">✕</button></div>
 <button id="sbDualBadge" hidden>✌️ 二刀流中：指で刃を振る（ここを押すと終了）</button>
@@ -2339,7 +2342,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 h</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 i</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -20905,13 +20908,13 @@ const stuTopY = () => { const w = $('stDragWrap'), r = w && w.getBoundingClientR
 const SMZ_DEF = { smDens: 0.6, smW: 1.2, smRoot: 1.6, smGrow: 1 };
 function smZmUI() {
   const p = $('smZm'); if (!p) return; const hide = !fx.smOn || !walk.curve || !walk.m || cw.on || fxOpen || panelOpen || sceneOpen || walk.placing || !!fx.smZmHide; if (p.hidden !== hide) p.hidden = hide; if (hide) return;
-  const op = !!fx.smZmOpen, b = $('smZmB'); if (b.hidden === op) { b.hidden = !op; $('smZmT').textContent = op ? '💨 濃さ・太さ ▴' : '💨 濃さ・太さ ▾'; }
-  if (op) for (const e of p.querySelectorAll('input')) { const v = fx[e.dataset.k], t = e.dataset.k === 'smDens' ? Math.round(v * 100) + '%' : (+v).toFixed(e.dataset.k === 'smRoot' ? 1 : 2) + '×', o = e.nextElementSibling; if (Math.abs(+e.value - v) > 1e-4) e.value = v; if (o.textContent !== t) o.textContent = t; }
+  const cu = !!(walk.flight && walk.flight.cu), op = !!fx.smZmOpen, b = $('smZmB'), pn = (cu ? '💨 濃さ・太さ・💘矢 ' : '💨 濃さ・太さ ') + (op ? '▴' : '▾'); p.classList.toggle('cu', cu); p.classList.toggle('op', op); if ($('smZmC').hidden === cu) $('smZmC').hidden = !cu; if ($('smZmT').dataset.t !== pn) { $('smZmT').dataset.t = pn; $('smZmT').textContent = pn; } if (b.hidden === op) b.hidden = !op;
+  if (op) for (const e of p.querySelectorAll('input')) { const v = fx[e.dataset.k], t = e.dataset.k[0] === 'c' ? (v < 0.02 ? '縁' : v > 0.44 && v < 0.56 ? '中ほど' : Math.round(v * 100) + '%') : e.dataset.k === 'smDens' ? Math.round(v * 100) + '%' : (+v).toFixed(e.dataset.k === 'smRoot' ? 1 : 2) + '×', o = e.nextElementSibling; if (Math.abs(+e.value - v) > 1e-4) e.value = v; if (o.textContent !== t) o.textContent = t; }
   if (!(p._fm && p._fm.pos)) { let y = stuTopY(), x = 8; for (const id of ['wkCtl', 'opZm']) { const q = $(id), c = q && !q.hidden && q.getBoundingClientRect(); if (c && c.height && c.left < 60 && c.top < window.innerHeight / 2) y = Math.max(y, c.bottom); } const t = Math.round(Math.min(y + 6, window.innerHeight - p.offsetHeight - 6)) + 'px'; if (p.style.top !== t) p.style.top = t; if (p.style.left !== x + 'px') p.style.left = x + 'px'; }
 }
 function smZmInit() {
   $('smZmT').addEventListener('click', () => { fx.smZmOpen = !fx.smZmOpen; saveFX(); smZmUI(); }); const show = v => { fx.smZmHide = !v; saveFX(); updateFxButtons(true); smZmUI(); toast(v ? 'スモークを使って飛ばすと、画面に調整パネルが出ます' : '隠しました。「その他」の「💨 スモークの調整」で戻せます', 2000); };
-  $('smZmX').addEventListener('click', () => show(false)); $('showSmZmBtn').addEventListener('click', () => show(!!fx.smZmHide)); $('smZmR').addEventListener('click', () => { Object.assign(fx, SMZ_DEF); saveFX(); refreshFXPanel(); smZmUI(); });
+  $('smZmX').addEventListener('click', () => show(false)); $('showSmZmBtn').addEventListener('click', () => show(!!fx.smZmHide)); $('smZmR').addEventListener('click', () => { Object.assign(fx, SMZ_DEF, walk.flight && walk.flight.cu ? { cuOff: 0, cuOn: 0 } : {}); saveFX(); refreshFXPanel(); smZmUI(); });
   for (const e of $('smZm').querySelectorAll('input')) { e.addEventListener('input', () => { fx[e.dataset.k] = +e.value; smZmUI(); }); e.addEventListener('change', () => { saveFX(); refreshFXPanel(); }); }
   floatMove($('smZm'), 'smZm');
 }
