@@ -680,7 +680,7 @@
   <div class="subh" id="rkS3" data-a="まだ置いていません">3 置いて動かす</div>
   <div class="pnote" id="wkPreInfo_rk" style="margin-top:0"></div>
   <div class="pnote" id="rkWarn" hidden></div>
-  <div class="chips"><button class="chip" id="wkPreSet_rk">📍 この道を置く</button><button class="chip" id="wkPreGo_rk">▶ 置いて動かす</button></div>
+  <div class="chips"><button class="chip" id="wkPreSet_rk">📍 この道を置く</button><button class="chip" id="wkPreGo_rk">▶ 置いて動かす</button><button class="chip" id="bxJumpR">📦 Blenderへ書き出す</button></div>
   <div class="prow"><span>この打ち上げ方で使う設定へ飛ぶ</span></div><div class="chips" id="rkJump"></div>
   <div class="subh" id="rkS4" data-a="画面の見え方">4 撮り方（カメラ）</div>
   <div class="chips" id="wkViewChips_rk"></div>
@@ -923,6 +923,8 @@
     </div>
     <div class="prow" id="ckInRow" hidden><span>回り始めの緩やかさ</span><input type="range" id="ckIn" min="4" max="30" step="1"><output id="oCkIn"></output></div>
     <div id="cuBox" hidden><div class="prow"><span>ハートのふくらみ</span><input type="range" id="cuPuff" min="0" max="1" step="0.05"><output id="oCuPuff"></output></div>
+      <div class="prow"><span>くぼみの深さ</span><input type="range" id="cuDip" min="0" max="1" step="0.05"><output id="oCuDip"></output></div>
+      <div class="prow"><span>描き始めのぼかし</span><input type="range" id="cuFade" min="0" max="1" step="0.05"><output id="oCuFade"></output></div>
       <div class="prow"><span>左の煙を切る所</span><input type="range" id="cuOff" min="0" max="1" step="0.05"><output id="oCuOff"></output></div>
       <div class="prow"><span>右で、また出す所</span><input type="range" id="cuOn" min="0" max="1" step="0.05"><output id="oCuOn"></output></div>
       <div class="pnote" id="cuTxt" style="margin-top:0"></div><div class="prow"><span>4番機（矢）のスモークの色</span></div><div class="chips" id="cuC4Chips"></div></div>
@@ -962,7 +964,7 @@
   </div>
   <div class="chips"><button class="chip apNext" type="button" data-n="apS6">次へ：6 実行する ›</button></div>
   <div class="subh" id="apS6" data-a="まだ置いていません">6 実行する</div>
-  <div class="chips"><button class="chip" id="wkPreSet">📍 この道を置く</button><button class="chip" id="wkPreGo">▶ 置いて動かす</button><button class="chip" id="apSeq">⏭ 同じ種類の飛び方を、上から順に続けて見る</button></div>
+  <div class="chips"><button class="chip" id="wkPreSet">📍 この道を置く</button><button class="chip" id="wkPreGo">▶ 置いて動かす</button><button class="chip" id="apSeq">⏭ 同じ種類の飛び方を、上から順に続けて見る</button><button class="chip" id="bxJumpA">📦 Blenderへ書き出す</button></div>
   <div class="pnote" id="apSeqInfo" style="margin-top:0">「置いて動かす」は、選んだ飛び方と効果をまとめて実行します。「続けて見る」は、2で選んだ種類の飛び方を、一覧の上から順に最後まで動かします。止める時は、画面の小さな操作パネルの一時停止を押してください。</div>
   <h4 data-c="air" data-t="道を飛んでいる飛行機">💨 スモーク（ブルーインパルス）<button class="rkBack" type="button" data-go="apS4" aria-label="手順へ戻る" data-t="↑ 手順へ"></button></h4>
   <div class="prow"><label><input type="checkbox" id="smOn"> スモークを使う</label></div>
@@ -2148,6 +2150,18 @@
   <div class="chips"><button class="chip" id="stVidBtn">🔴 動画を書き出す</button><button class="chip" id="stWavBtn" hidden>🎵 音声ファイルを保存</button></div>
   <div class="pnote" id="stAudInfo" hidden></div>
   <div class="pnote">時間を止めて1コマずつ描くので、重いモデルや効果でもカクつきません（書き出しには時間がかかります）。「🔄 ターンテーブル」はカメラがモデルのまわりを回る動画。「▶ アニメーションのみ（カメラ固定）」は、モデルに入っているアニメーションだけを、1回分の長さ×回数でつなぎ目なく書き出します（アニメーションの入ったモデルがない時は、カメラを固定して「長さ」の秒数だけ書き出します）。書き出しを始める時に、どの書き出し方で書き出すかが画面に出ます。「🛤 ウォークスルーを最初から」は、決めた道をモデルが最初から最後まで進む様子を、カメラが追いながら書き出します。「🎬 記録した動きを再現」は、あなたの操作を記録して、同じタイミングで流して動画にします。まず「⏺ 動きを記録する」を押し、ふだん通りに効果のボタン（撃つ・発射など）やウォークスルーの再生、スライダー、画面のタップやドラッグ（モデルを動かす・回す）を操作して「■ 止める」。記録するのは「操作」と「記録を始めた時の状態（位置・設定・アニメーションが何秒目か）」と音です。モデルに入っているアニメーション（リグの動き）そのものは記録せず、書き出しの時もその場で動かします。書き出す時は、記録を始めた時の状態に戻し、アニメーションも同じ秒から動かしながら、同じ操作を同じ時刻に流して描くので、「腕を振り上げた瞬間に発射」のようなタイミングもそのまま再現されます（記録はスタジオ撮影の状態で行います）。</div>
+  <h4 data-c="look" data-t="見えているモデルと、置いた道">📦 場面をBlenderへ書き出す</h4>
+  <div class="pnote" style="margin-top:0">飛行機・ロケット・道を歩くモデルなど、今の場面をBlenderで組み立てるファイルにします。入る物：モデルと材質、動き、カメラの動きと画角、スモーク・飛行機雲・打ち上げの煙、噴射炎、光、背景。</div>
+  <div class="prow"><span>動き</span></div><div class="chips" id="bxModeChips"></div>
+  <div class="prow"><span>1秒のコマ数</span></div><div class="chips" id="bxFpsChips"></div>
+  <div class="prow"><span>空と背景</span></div><div class="chips" id="bxSkyChips"></div>
+  <div class="prow" id="bxLenRow"><span>飛行機の実際の全長</span><input type="range" id="bxLen" min="3" max="80" step="0.5"><output id="oBxLen"></output></div>
+  <div class="prow"><label><input type="checkbox" id="bxSmoke"> 煙も入れる</label></div>
+  <div class="chips"><button class="chip" id="bxGo">📦 Blender用のファイルを作る</button></div>
+  <div class="pnote" id="bxInfo"></div>
+  <div class="chips"><button class="chip" id="bxS0" hidden></button><button class="chip" id="bxS1" hidden></button><button class="chip" id="bxAi" hidden>📋 AIへの指示文をコピー</button></div>
+  <div class="pnote" id="bxAiT" hidden style="white-space:pre-wrap"></div>
+  <div class="pnote">2つを同じフォルダに保存し、Blender（4.2以降）の「Scripting」画面で arcam_setup.py を開いて実行します。MCPでつないだAIに頼む時は、指示文をコピーして渡してください。煙はBlenderの煙に作り直すので、見た目は同じにはなりません。白い雲（コーン）・雪や雨・爆発・音・街は入りません（街は「街」の「Blender用に書き出す」から）。</div>
   <h4 data-c="look" data-t="選択中のモデル">🎨 モデルの材質を調べて直す（選択中のモデル）</h4>
   <div class="pnote" style="margin-top:0">Blenderの材質（Principled BSDF）と同じ項目を、材質ごとに調べて上書きできます。ライトを変えても白く光ったままの時などに。</div>
   <div class="prow"><span>材質</span><select id="miSel" style="flex:1;min-width:0"></select><button class="chip" id="miReload" style="margin-left:6px">↻</button></div>
@@ -2353,7 +2367,8 @@
 <label><span>太さ</span><input type="range" data-k="smW" min="0.4" max="3" step="0.05"><output></output></label>
 <label><span>根元の太さ</span><input type="range" data-k="smRoot" min="0.5" max="5" step="0.1"><output></output></label>
 <label><span>広がり方</span><input type="range" data-k="smGrow" min="0.3" max="2" step="0.05"><output></output></label>
-<div id="smZmC" hidden><b>💘 矢（4番機）の煙</b>
+<div id="smZmC" hidden><b>💘 ハートと矢の煙</b>
+<label><span>描き始めのぼかし</span><input type="range" data-k="cuFade" min="0" max="1" step="0.05"><output></output></label>
 <label><span>左の煙を切る所</span><input type="range" data-k="cuOff" min="0" max="1" step="0.05"><output></output></label>
 <label><span>右でまた出す所</span><input type="range" data-k="cuOn" min="0" max="1" step="0.05"><output></output></label></div>
 <button id="smZmR">↺ 初めの値</button></div></div>
@@ -2388,7 +2403,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 l</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 n</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -3151,7 +3166,8 @@ async function blMake() {
     BLX.files = [new File([hd.buffer, js, h2.buffer, ...bin], 'plateau_city.glb', { type: 'model/gltf-binary' }), new File([blPy(cfg)], 'blender_setup.py', { type: 'text/x-python' })]; say(`できました：建物 ${C.nb.toLocaleString()} 棟・${P ? `ドローンの道 ${dur.toFixed(0)}秒（${N}コマ）` : '道なし（今の視点のカメラだけ）'}・${cfg.time}${tl ? '（太陽も動きます）' : ''}。下の2つを同じフォルダに保存してください。`);
   } catch (e) { console.error(e); say('⚠️ 書き出せませんでした：' + ((e && e.message) || '')); } finally { BLX.busy = false; blUi(); }
 }
-async function blSave(i) { const f = BLX.files[i]; if (!f) return; if (!isPC && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); }
+async function blSave(i) { return blSaveF(BLX.files[i]); }
+async function blSaveF(f) { if (!f) return; if (!isPC && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); }
 function blUi() { const b = $('blGo'); if (!b) return; b.disabled = BLX.busy; b.innerHTML = icoTxt(BLX.busy ? '⏳ お待ちください' : '📦 Blender用のファイルを作る'); for (const [i, id] of [[0, 'blS0'], [1, 'blS1']]) { const f = BLX.files[i], e = $(id); e.hidden = !f || BLX.busy; if (f) e.innerHTML = icoTxt(`💾 ${f.name}（${plMB(f.size)}）`); } }
 const blPy = c => `# -*- coding: utf-8 -*-
 # 街（plateau_city.glb）を Blender で読み込み、空・太陽・カメラ・夜の窓を設定します（Blender 4.2 以降）
@@ -3329,6 +3345,344 @@ if rl:
 
 print('設定しました:', S['time'], '/', S['credit'])
 print('静止画は F12、動画は「レンダー」→「アニメーションレンダリング」です。')
+`;
+// ==== 📦 場面をBlenderへ: 見えているモデル・動き・カメラ・煙・炎・光・背景を .glb と .py に ====
+// 動画の書き出しと同じ時計で1コマずつ進め（絵は描かない）、変わった所だけを動きとして記録する
+const BXS = { busy: false, files: [], cancel: false }, BX_AI = `ダウンロードした arcam_scene.glb と arcam_setup.py で、Blenderに場面を組み立ててください。
+1. 新しいシーンで arcam_setup.py を読み込んで実行する（.glb も自動で読み込まれます）
+2. 物の名前: 機体＝モデルの名前、カメラ＝App_Camera、太陽＝App_Sun、煙＝Smoke_ で始まる物（モディファイアー ArcamSmoke の Thickness・Density・Life・Wind・Turbulence で調整）、噴射炎＝Flame_ で始まる物
+3. カメラと機体の動きは変えずに、組み立てた後の1コマを試しに描いて見せてください`;
+async function bxMake() {
+  if (BXS.busy || studio.exporting) return; const inf = s => { $('bxInfo').textContent = s; }, P0 = walk.m && models.includes(walk.m) && walk.curve, mode = fx.bxMode === 'path' ? (P0 ? 'walk' : 'none') : fx.bxMode;
+  if (mode === 'none') return toast('先に、道を置いてください（飛行機は「▶ 飛ばす」、ロケットは「🚀 打ち上げ」）', 2800); wkBack(); if (!models.some(m => m.pivot.visible)) return toast('先にモデルを読み込んでください', 1800);
+  let GE; try { ({ GLTFExporter: GE } = await import('three/addons/exporters/GLTFExporter.js')); } catch (e) { return toast('書き出しの部品を読み込めませんでした（通信を確認してください）', 3000); }
+  if (!studio.on) setStudio(true); { const EF = lnFL(); if (EF && fx.lnLand === 'cape') { try { await eaReady((EF.lnA || EF.ln).K); } catch (e) {} } }
+  const fps = +fx.bxFps || 30, N = mode === 'still' ? 1 : Math.max(2, Math.round((mode === 'walk' ? wkDur() + (lnFL() ? 0 : 1.5) : fx.stSec) * fps)); if (N / fps > 240) return toast('長すぎます（4分まで）。秒数を短くしてください', 3000);
+  if (take.rec) takeStop(); BXS.busy = true; BXS.cancel = false; BXS.files = []; bxUi(); inf('動きを記録しています…'); workSnap(true); const [W, H] = stuVidSize(), turn0 = studio.turn, mute = sfxMaster ? sfxMaster.gain.value : null, rr = renderer.render, paused0 = walk.paused && !walk.run;
+  const recs = new Map(), Cam = { p: [], q: [], t: [], f: [] }, V = () => new THREE.Vector3(), Qn = () => new THREE.Quaternion(), pts = {}, tr = new Map(), lnSeen = new Set(), out = new THREE.Scene(), tmp = [V(), Qn(), V()], v3 = V(), ground = [null]; let K = 1, kSet = false, sI = -1, cap = null, F = 0, wind = V(), rkF = null, smL = 1, meth = false;
+  const FL0 = walk.flight, mv = v => [v.x * K, v.y * K, v.z * K], inModel = o => { for (const m of models) if (m.pivot === o) return m; return null; };
+  // ---- 記録: 位置・向き・大きさが変わった時だけ鍵を打つ ----
+  const same = (a, b, e) => { for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > e) return false; return true; };
+  const key = (R, k, val, e) => { const A = R.k[k] || (R.k[k] = { t: [], v: [], l: null, lf: 0 }); if (A.l && k === 'q') { let d = 0; for (let i = 0; i < 4; i++) d += A.l[i] * val[i]; if (d < 0) val = val.map(x => -x); } if (A.l && same(A.l, val, e)) { A.lf = F; return; } if (A.l && A.t[A.t.length - 1] < A.lf) { A.t.push(A.lf); A.v.push(...A.l); } A.t.push(F); A.v.push(...val); A.l = val; A.lf = F; };
+  const local = R => { const o = R.o; if (R.top) { o.updateWorldMatrix(true, false); o.matrixWorld.decompose(...tmp); } else if (o.matrixAutoUpdate) { tmp[0].copy(o.position); tmp[1].copy(o.quaternion); tmp[2].copy(o.scale); } else o.matrix.decompose(...tmp); const s = R.top ? K : 1; return [[tmp[0].x * s, tmp[0].y * s, tmp[0].z * s], tmp[1].toArray(), [tmp[2].x * s, tmp[2].y * s, tmp[2].z * s]]; };
+  const mats = new Map(), okTex = t => t && t.image && (t.image.width || t.image.videoWidth || t.image.data) && !t.isVideoTexture && !t.isCompressedTexture;
+  const mat1 = m => { if (mats.has(m)) return mats.get(m); let q; if (!m || m.isShaderMaterial || m.isRawShaderMaterial) q = new THREE.MeshStandardMaterial({ color: 0xbfc4c9, roughness: 0.6 }); else { q = m.isMeshBasicMaterial ? new THREE.MeshBasicMaterial() : m.isMeshPhysicalMaterial ? new THREE.MeshPhysicalMaterial() : new THREE.MeshStandardMaterial(); q.name = m.name; if (m.color) q.color.copy(m.color); for (const k of ['opacity', 'transparent', 'alphaTest', 'side', 'vertexColors', 'roughness', 'metalness', 'emissiveIntensity', 'clearcoat', 'clearcoatRoughness', 'transmission', 'ior', 'thickness', 'aoMapIntensity']) if (m[k] !== undefined && q[k] !== undefined) q[k] = m[k]; if (m.emissive && q.emissive) q.emissive.copy(m.emissive); if (m.normalScale && q.normalScale) q.normalScale.copy(m.normalScale); for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (k in q && okTex(m[k])) q[k] = m[k]; } if (!q.name) q.name = 'Mat_' + (mats.size + 1); if (m && m.vertexColors) q.name = 'VC_' + q.name; mats.set(m, q); return q; };
+  const matOf = o => { const m = o.userData && o.userData.stOrig || o.material; return Array.isArray(m) ? m.map(mat1) : mat1(m); };
+  const expand = o => {   // 同じ形をたくさん並べた物（塔の鉄骨など）を、1つの形にまとめる
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = g.attributes.position, nr = g.attributes.normal, n = p.count, C = Math.min(o.count, Math.floor(3e6 / n)), A = new Float32Array(n * C * 3), B = new Float32Array(n * C * 3), D = new Float32Array(n * C * 3), M = new THREE.Matrix4(), nm = new THREE.Matrix3(), c = new THREE.Color(1, 1, 1), c0 = o.material.color || new THREE.Color(1, 1, 1); let k = 0;
+    for (let i = 0; i < C; i++) { o.getMatrixAt(i, M); nm.getNormalMatrix(M); if (o.instanceColor) o.getColorAt(i, c); else c.set(1, 1, 1); c.multiply(c0); for (let j = 0; j < n; j++, k += 3) { v3.fromBufferAttribute(p, j).applyMatrix4(M).toArray(A, k); if (nr) v3.fromBufferAttribute(nr, j).applyMatrix3(nm).normalize().toArray(B, k); D[k] = c.r; D[k + 1] = c.g; D[k + 2] = c.b; } }
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(A, 3)); if (nr) q.setAttribute('normal', new THREE.BufferAttribute(B, 3)); q.setAttribute('color', new THREE.BufferAttribute(D, 3)); return q; };
+  const vcM = new THREE.MeshStandardMaterial({ name: 'VC_Site', vertexColors: true, roughness: 0.9, metalness: 0 }), flM = [0, 1].map(i => new THREE.MeshBasicMaterial({ name: i ? 'Flame_Core' : 'Flame_Outer', color: i ? 0xffd9a8 : 0xff7a2a, transparent: true, opacity: 0.6, side: THREE.DoubleSide })), rkM = [0, 1].map(i => { const q = flM[i].clone(); q.name = 'Flame_Rocket_' + (i ? 'Core' : 'Outer'); return q; });
+  const ensure = (o, kind, m) => {   // 書き出す側に、同じ組み立ての物を作る
+    let R = recs.get(o); if (R && (R.mesh || !kind)) return R; const root = m ? o === m.pivot : !o.parent || o.parent === scene, par = root ? null : ensure(o.parent, null, m); let n;
+    if (kind === 'skin') n = new THREE.SkinnedMesh(o.geometry, matOf(o)); else if (kind === 'inst') n = new THREE.Mesh(expand(o), vcM); else if (kind === 'flame') n = new THREE.Mesh(o.geometry, flM[o.material.uniforms.uCore.value ? 1 : 0]); else if (kind) n = new THREE.Mesh(o.geometry, matOf(o)); else n = o.isBone ? new THREE.Bone() : new THREE.Object3D();
+    n.name = root ? (m ? m.name.replace(/\.(glb|gltf|fbx|obj|usdz|stl)$/i, '') : o.name || 'Scene_' + recs.size) : kind === 'flame' ? 'Flame_' + (recs.size) : (o.name || (o.parent && o.parent.name || 'part') + '_' + recs.size); if (kind && root && m) n.name += '_mesh';
+    if (n.morphTargetInfluences && o.morphTargetInfluences) n.morphTargetInfluences = o.morphTargetInfluences.slice(); if (R) { while (R.n.children.length) n.add(R.n.children[0]); R.n.removeFromParent(); R.n = n; R.mesh = true; } else { R = { o, n, k: {}, mesh: !!kind, top: root, flame: kind === 'flame', vis: [], seen: -1 }; recs.set(o, R); } (par ? par.n : out).add(n); if (kind) R.kind = kind;
+    if (kind === 'skin') { const bs = o.skeleton.bones.map(b => ensure(b, null, m).n); n.bindMode = o.bindMode; n.bind(new THREE.Skeleton(bs, o.skeleton.boneInverses.map(x => x.clone())), o.bindMatrix.clone()); } return R; };
+  const skip = new Set([studio.floor, studio.bg, ...(studio.contact || [])]), visit = (o, m, ab) => {
+    if (!o.visible || o === camera || skip.has(o)) return; if (m && o !== m.pivot && o.userData && o.userData.stAdd && !o.userData.team && !ab) { if (o !== m.abGroup) return; ab = true; }
+    if (o.isMesh && o.geometry && o.geometry.attributes.position) { let kind = null; if (ab) { const u = o.material.uniforms; if (u && u.uCore && u.uPow.value > 0.02) kind = 'flame'; } else { const M0 = o.userData && o.userData.stOrig || o.material, M = Array.isArray(M0) ? M0[0] : M0; if (m ? M && M.visible !== false && !(M.isShaderMaterial && !o.userData.stOrig) && M.blending !== THREE.AdditiveBlending : M && M.isMeshStandardMaterial && M.visible && M.colorWrite && (!M.transparent || M.opacity > 0.05)) kind = o.isInstancedMesh ? 'inst' : o.isSkinnedMesh ? 'skin' : 'mesh'; } if (kind) { const R = ensure(o, kind, m); R.seen = F; } }
+    for (const c of o.children) visit(c, m, ab); };
+  const put = (id, col, o) => { const A = pts[id] || (pts[id] = { col, a: [] }); if (A.a.length < 90000) A.a.push(o); };
+  const sample = () => {
+    if (!kSet) { kSet = true; const FL = walk.flight; if (FL && FL.ln) K = FL.ln.K.real / FL.ln.L; else if (FL && FL.m) { FL.m.pivot.updateWorldMatrix(true, false); K = (+fx.bxLen || 13) / (wkFrameOf(FL.m).Lm * new THREE.Vector3().setFromMatrixScale(FL.m.pivot.matrixWorld).x); } if (!isFinite(K) || K <= 0) K = 1; }
+    for (const c of scene.children) { const m = inModel(c); if (m && m.city) continue; visit(c, m, false); }
+    if (cap) { Cam.p.push(...mv(cap.p)); const l = Cam.q.length; let q = cap.q.toArray(); if (l) { let d = 0; for (let i = 0; i < 4; i++) d += q[i] * Cam.q[l - 4 + i]; if (d < 0) q = q.map(x => -x); } Cam.q.push(...q); Cam.t.push(F / fps); Cam.f.push(+(12 * cap.f).toFixed(3)); }
+    const now = performance.now() / 1000, T0 = F / fps;
+    if (fx.bxSmoke && smoke.mesh && smoke.a) { const A = smoke.a, U = smoke.mesh.material.uniforms; if (sI < 0) sI = smoke.i; if (F === 0) sI = 0; const nw = Math.min(smoke.n, (smoke.i - sI + smoke.N) % smoke.N); for (let j = 0; j < nw; j++) { const i = (sI + j) % smoke.N, L = A.d.getZ(i) * K; if (!(L > 0)) continue; const dw = A.d.getW(i), w = fx.smW * (dw < 0.79 ? 0.35 + 0.65 * dw : 1); if (dw < 0.79 && Math.random() > 0.25 + dw) continue; const c = new THREE.Color(A.c.getX(i), A.c.getY(i), A.c.getZ(i)); smL = L; put('Smoke_' + c.getHexString(), c, [A.p.getX(i) * K, A.p.getY(i) * K, A.p.getZ(i) * K, T0 - (now - smoke.t0 - A.d.getX(i)), A.d.getY(i), L, 0.03 * fx.smRoot * w, 0.085 * fx.smGrow * w, 0.04 * fx.smGrow * w, 0.385, U.uLife.value, 0, 0, 0, 1]); } sI = smoke.i; if (nw) wind.copy(U.uWind.value).multiplyScalar(smL); }
+    if (fx.bxSmoke) for (const T of wkTrails.list) { let q = tr.get(T); const con = T.kind === 'con', L = walk.flight && walk.flight.m ? wkFrameOf(walk.flight.m).Lm * walk.flight.m.pivot.scale.x * K : (walk.s || 1) * K; if (!(smoke.n > 0)) smL = L; if (!q) tr.set(T, q = { t: -1, p: null }); for (const e of T.pts) { if (e.t <= q.t) continue; if (q.p && e.k > 0.05) { const d = q.p.distanceTo(e.p) * K, n = Math.max(1, Math.min(60, Math.ceil(d / (L * 0.03)))); for (let i = 0; i < n; i++) { v3.copy(q.p).lerp(e.p, i / n); put(con ? 'Smoke_Contrail' : 'Smoke_Vapor', new THREE.Color(1, 1, 1), [v3.x * K, v3.y * K, v3.z * K, T0 - (now - (q.t + (e.t - q.t) * i / n)), Math.random(), L, con ? 0.008 : 0.006, con ? 0.014 : 0.008, con ? 0.012 : 0.003, 0.5, con ? fx.wkConLife : 0.75 * fx.vpL, 0, 0, 0, 1]); } } q.t = e.t; q.p = e.p.clone(); } }
+    const FL = lnFL(); if (FL && ln.cl && ln.W === FL.ln) { const W = FL.ln, L = W.L * K; ground[0] = W.G.y * K;
+      if (fx.bxSmoke && !lnSeen.has(W) && fx.lnSmoke > 0.02) { lnSeen.add(W); const g = ln.cl.geometry, [A, B, C, D] = ['aA', 'aB', 'aC', 'aD'].map(k => g.attributes[k]), at = lnTm(), o = V(), d = V(), Z = V().copy(W.F), wd = (q, x, y, z) => q.set(0, 0, 0).addScaledVector(W.R, x).addScaledVector(W.Y, y).addScaledVector(Z, z); for (let i = 0; i < g.instanceCount; i++) { const life = D.getZ(i), sd = C.getW(i), dn = C.getZ(i); if (life <= 0 || Math.random() > dn / 0.5) continue; wd(o, A.getX(i), A.getY(i), A.getZ(i)).multiplyScalar(W.L).add(W.G); wd(d, B.getX(i), B.getY(i), B.getZ(i)).multiplyScalar(L); const k = 0.72 * (0.7 + 0.6 * ((sd * 7.13) % 1)), r0 = C.getX(i), r1 = C.getY(i), tu = B.getW(i); put('Smoke_Rocket', new THREE.Color(...(W.K.sh && fx.lnMeth ? [0.92, 0.84, 0.75] : [0.93, 0.94, 0.96])), [o.x * K, o.y * K, o.z * K, T0 + A.getW(i) - at, sd, L, r0 * k, (r1 - r0) * k, 0.006 * k, tu * 1.25, life, d.x, d.y, d.z, tu]); } wind.copy(W.R).multiplyScalar(0.012 * L); smL = L; }
+      const u = ln.pl.material.uniforms; if (!rkF) { const g = new THREE.CylinderGeometry(0.35, 1, 1, 32, 12, true); g.translate(0, 0.5, 0); const mk = i => { const n = new THREE.Mesh(g, rkM[i]); n.name = i ? 'Flame_Rocket_Core' : 'Flame_Rocket'; out.add(n); const R = { n, k: {}, mesh: true, top: true, vis: [], flame: true }; recs.set(n, R); R.o = n; R.syn = true; return R; }; rkF = [mk(0), mk(1)]; }
+      const pv = ln.pl.visible, on = FL.lnP > 0.02 && (pv || ln.jt.visible); if (on && (W.K.sh || W.K.ct) && fx.lnMeth) meth = true; const q = Qn().setFromUnitVectors(V().set(0, 1, 0), V().copy(u.uD.value).normalize()), len = Math.max(0.01, Math.min(pv ? u.uLen.value : ln.jt.material.uniforms.uLen.value, u.uCl.value)) * W.L * (0.4 + 0.6 * FL.lnP), r = u.uRn.value * W.L * (pv ? 1 : 0.75); rkF.forEach((R, i) => { R.o.position.copy(u.uNz.value); R.o.quaternion.copy(q); R.o.scale.set(r * (i ? 0.6 : 1.1), len * (i ? 0.6 : 1), r * (i ? 0.6 : 1.1)); R.o.updateMatrixWorld(true); R.seen = on ? F : -1; }); }
+    for (const R of recs.values()) { const [p, q, s] = local(R); key(R, 'p', p, 1e-5 * (R.top ? 1 : Math.max(1e-3, Math.hypot(...p)))); key(R, 'q', q, 1e-6); key(R, 's', s, 1e-6 * Math.max(1e-3, Math.abs(s[0]))); if (R.mesh) { const v = R.seen === F; if (!R.vis.length || R.vis[R.vis.length - 1][1] !== v) { if (!R.vis.length && F > 0) R.vis.push([0, false]); R.vis.push([F, v]); } if (R.n.morphTargetInfluences) key(R, 'm', [...R.o.morphTargetInfluences], 1e-4); } }
+  };
+  let err = null, sunD = null, lights = [], tail = '';
+  studio.exporting = true; updateFxButtons(true); studio.cancel = () => { BXS.cancel = true; }; $('procCancel') && ($('procCancel').hidden = false); if (sfxMaster) sfxMaster.gain.value = 0;
+  const spc0 = canvas.setPointerCapture, rpc0 = canvas.releasePointerCapture;
+  try {
+    stuSetSize(W, H, 1); stuTimeStart(); canvas.setPointerCapture = () => {}; canvas.releasePointerCapture = () => {};
+    renderer.render = (s, c) => { if (s === scene && c === camera) cap = { p: c.getWorldPosition(V()), q: c.getWorldQuaternion(Qn()), f: c.projectionMatrix.elements[5] }; };
+    if (mode === 'walk') { if (walk.run) wkStop(); smClear(); wkGo(true); }
+    for (F = 0; F < N && !BXS.cancel; F++) {
+      if (mode === 'turn') studio.turn = turn0 + (fx.stDir === 'ccw' ? -1 : 1) * 360 * fx.stTurns * F / N;
+      capturing = true; stuStep(F === 0 ? 0 : 1 / fps); capturing = false; if (!cap) cap = { p: camera.getWorldPosition(V()), q: camera.getWorldQuaternion(Qn()), f: camera.projectionMatrix.elements[5] }; sample();
+      if (F === 0) { const dl = (l, n, e) => { if (!l || !(l.intensity > 0.01) || l.visible === false) return; const d = l.position.clone().sub(l.target.position).normalize(); lights.push({ n, d: [d.x, -d.z, d.y].map(x => +x.toFixed(4)), c: [l.color.r, l.color.g, l.color.b].map(x => +x.toFixed(4)), e: +e(l).toFixed(3) }); }; dl(sun, 'App_Sun', l => l.intensity); dl(studio.fill, 'App_Fill', l => l.intensity); dl(studio.rim, 'App_Rim', l => l.intensity); }
+      if (F % 5 === 0) { procShow(`動きを記録しています ${F + 1}/${N}`, F / N * 0.8); await sleep(0); }
+    }
+  } catch (e) { err = e; console.error(e); }
+  const floorY = studio.floor && studio.floor.visible && fx.stFloor && !(FL0 && !FL0.ln) ? studio.floor.getWorldPosition(V()).y * K : null, isAir = !!(walk.flight && !walk.flight.ln && mode === 'walk'), isRk = !!lnFL();
+  renderer.render = rr; canvas.setPointerCapture = spc0; canvas.releasePointerCapture = rpc0; stuTimeEnd(); studio.turn = turn0; stuRestoreSize(); if (sfxMaster && mute !== null) sfxMaster.gain.value = mute; studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true); updateFxButtons(true); workBack();
+  try {
+    if (err) throw err; if (BXS.cancel) { inf('やめました。'); return; }
+    procShow('ファイルを作っています…', 0.85); await sleep(0); inf('ファイルを作っています…');
+    const tk = [], vis = {}, names = new Set(), uniq = s => { s = s.replace(/[.:/\\[\]]/g, '_').slice(0, 50); let q = s, i = 2; while (names.has(q)) q = s.slice(0, 46) + '_' + i++; names.add(q); return q; };
+    for (const R of recs.values()) { const n = R.n; n.name = uniq(n.name); for (const [k, pr, TT] of [['p', 'position', THREE.VectorKeyframeTrack], ['q', 'quaternion', THREE.QuaternionKeyframeTrack], ['s', 'scale', THREE.VectorKeyframeTrack], ['m', 'morphTargetInfluences', THREE.NumberKeyframeTrack]]) { const A = R.k[k]; if (!A) continue; if (k !== 'm') n[pr].fromArray(A.v.slice(0, k === 'q' ? 4 : 3)); if (A.t.length > 1) tk.push(new TT(n.uuid + '.' + pr, A.t.map(f => f / fps), A.v)); } if (R.mesh && (R.vis.length > 1 || !R.vis[0][1])) vis[n.name] = R.vis.map(([f, v]) => [f, v ? 1 : 0]); }
+    const cm = new THREE.PerspectiveCamera(2 * Math.atan(12 / Cam.f[0]) * 180 / Math.PI, W / H, 0.1, 1e5); cm.name = 'App_Camera'; names.add('App_Camera'); cm.position.fromArray(Cam.p); cm.quaternion.fromArray(Cam.q); out.add(cm); if (N > 1) tk.push(new THREE.VectorKeyframeTrack(cm.uuid + '.position', Cam.t, Cam.p), new THREE.QuaternionKeyframeTrack(cm.uuid + '.quaternion', Cam.t, Cam.q));
+    const smk = []; for (const id in pts) { const P = pts[id], n = P.a.length, g = new THREE.BufferGeometry(), A = new Float32Array(n * 3); P.a.forEach((q, i) => { A[i * 3] = q[0]; A[i * 3 + 1] = q[1]; A[i * 3 + 2] = q[2]; }); g.setAttribute('position', new THREE.BufferAttribute(A, 3)); ['BIRTH', 'SEED', 'LEN', 'RA', 'RB', 'RC', 'TAU', 'LIFE', 'DX', 'DY', 'DZ', 'TD'].forEach((k, j) => g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(P.a, q => j === 9 ? -q[13] : j === 10 ? q[12] : q[3 + j]), 1))); const o = new THREE.Points(g, new THREE.PointsMaterial({ name: id })); o.name = uniq(id); out.add(o); smk.push({ n: o.name, c: [P.col.r, P.col.g, P.col.b].map(x => +x.toFixed(4)), k: id === 'Smoke_Rocket' ? 'rocket' : 'smoke', cnt: n }); }
+    // 背景
+    const im = studio.hdr && (studio.hdrBg || studio.hdr).image, photo = fx.stBg === 'hdri' && studio.hdr && !studio.hdrIsHDR && !studio.vid && im && (im.width || im.naturalWidth), sky = fx.bxSky === 'sky' || fx.bxSky === 'auto' && !photo && (isAir || isRk) ? 'sky' : photo ? studio.pano.mode === 'sphere' ? 'sphere' : 'plate' : 'color';
+    if (photo && sky !== 'sky') { const k = Math.min(1, 4096 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.mimeType = 'image/jpeg'; t.flipY = false; const o = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial({ name: 'BG_IMAGE', map: t })); o.name = 'BG_IMAGE'; out.add(o); }
+    const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b].map(x => +x.toFixed(4)); }, nt = isRk && lnTodN() === 'night', w3 = [wind.x, -wind.z, wind.y].map(x => +x.toFixed(4));
+    const cfg = { fps, frames: N, size: [W, H], lens: Cam.f.every(x => Math.abs(x - Cam.f[0]) < 0.01) ? [Cam.f[0]] : Cam.f, vis, smoke: smk, wind: w3, len: +smL.toFixed(4), lights, sky, night: nt, c1: lin(fx.stC1), c2: lin(fx.stBg === 'solid' ? fx.stC1 : fx.stC2), ground: ground[0] != null && fx.lnLand === 'cape' ? [+ground[0].toFixed(3), [0.16, 0.19, 0.10], 1] : floorY != null ? [+floorY.toFixed(4), lin(fx.stC2), 0] : null, dens: +fx.smDens, meth, far: isRk ? 2e5 : 1e5 };
+    const clip = tk.length ? [new THREE.AnimationClip('AppMotion', N / fps, tk)] : [], glb = await new GE().parseAsync(out, { binary: true, trs: true, onlyVisible: false, animations: clip, maxTextureSize: 4096, includeCustomExtensions: false });
+    BXS.files = [new File([glb], 'arcam_scene.glb', { type: 'model/gltf-binary' }), new File([bxPy(cfg)], 'arcam_setup.py', { type: 'text/x-python' })];
+    const nm = [...recs.values()].filter(R => R.top && !R.syn).length; inf(`できました：物 ${nm}個・${N === 1 ? '1コマ' : `${(N / fps).toFixed(1)}秒（${N}コマ・${fps}fps）`}・${W}×${H}${smk.length ? `・煙 ${smk.reduce((a, q) => a + q.cnt, 0).toLocaleString()}粒` : ''}${flM.some(m => [...recs.values()].some(R => R.flame)) ? '・噴射炎' : ''}。下の2つを同じフォルダに保存してください。`); BXS.last = { cfg, n: recs.size, tracks: tk.length }; toast('Blender用のファイルができました', 1800);
+  } catch (e) { console.error(e); inf('⚠️ 書き出せませんでした：' + ((e && e.message) || e)); } finally { procShow(''); BXS.busy = false; bxUi(); }
+}
+function bxUi() { const b = $('bxGo'); if (!b) return; b.disabled = BXS.busy; b.innerHTML = icoTxt(BXS.busy ? '⏳ お待ちください' : '📦 Blender用のファイルを作る'); for (const [i, id] of [[0, 'bxS0'], [1, 'bxS1']]) { const f = BXS.files[i], e = $(id); e.hidden = !f || BXS.busy; if (f) e.innerHTML = icoTxt(`💾 ${f.name}（${plMB(f.size)}）`); } $('bxAi').hidden = !BXS.files.length || BXS.busy; $('bxLenRow').hidden = !!(walk.flight && walk.flight.ln); $('oBxLen').textContent = (+fx.bxLen).toFixed(1) + 'm'; $('bxLen').value = fx.bxLen; $('bxSmoke').checked = fx.bxSmoke; }
+function bxSetup() {
+  $('bxGo').addEventListener('click', bxMake); $('bxS0').addEventListener('click', () => blSaveF(BXS.files[0])); $('bxS1').addEventListener('click', () => blSaveF(BXS.files[1])); $('bxSmoke').addEventListener('change', e => { fx.bxSmoke = e.target.checked; saveFX(); }); $('bxLen').addEventListener('input', e => { fx.bxLen = +e.target.value; saveFX(); bxUi(); });
+  $('bxAi').addEventListener('click', async () => { try { await navigator.clipboard.writeText(BX_AI); toast('AIへの指示文をコピーしました', 1600); } catch (e) { $('bxAiT').hidden = false; $('bxAiT').textContent = BX_AI; toast('コピーできなかったので、下に出しました', 2000); } }); for (const id of ['bxJumpA', 'bxJumpR']) $(id).addEventListener('click', () => $('fxPanel')._goto($('bxGo'))); fxRefreshers.push(bxUi); bxUi();
+}
+const bxPy = c => `# -*- coding: utf-8 -*-
+# ARエフェクトカメラの場面（arcam_scene.glb）を Blender に組み立てます（Blender 4.2 以降）
+# 使い方: Blender の「Scripting」画面でこのファイルを開き、実行（▶）を押します。.glb は同じフォルダに置いてください。
+#         MCPでつながったAIに「arcam_setup.py を実行して」と頼む方法でも使えます。
+import bpy, math, os, json
+from mathutils import Vector
+
+S = json.loads(r'''${JSON.stringify(c)}''')
+ENGINE = 'CYCLES'      # 'CYCLES'＝高画質 / 'EEVEE'＝速い
+SAMPLES = 96
+SKY = S['sky']         # 'sky'＝本物の空 / 'color'＝アプリの背景色 / 'sphere'・'plate'＝アプリの背景写真（写真を使った時だけ）
+GLB = 'arcam_scene.glb'
+
+def find_glb():
+    here = []
+    try: here.append(os.path.dirname(os.path.abspath(__file__)))
+    except NameError: pass
+    for t in bpy.data.texts:
+        if t.filepath: here.append(os.path.dirname(bpy.path.abspath(t.filepath)))
+    if bpy.data.filepath: here.append(os.path.dirname(bpy.data.filepath))
+    here += [os.getcwd(), os.path.join(os.path.expanduser('~'), 'Downloads')]
+    for d in here:
+        p = os.path.join(d, GLB)
+        if os.path.isfile(p): return p
+    return None
+
+def nodes_on(x):
+    try: x.use_nodes = True
+    except Exception: pass
+    return x.node_tree
+
+sc = bpy.context.scene
+sc.render.fps = S['fps']; sc.render.fps_base = 1.0      # コマ数を合わせてから読み込む
+if not bpy.data.objects.get('App_Camera'):
+    p = find_glb()
+    if not p: raise RuntimeError(GLB + ' が見つかりません。このファイルと同じフォルダに置いてください。')
+    for n in ('Cube', 'Light', 'Camera'):
+        o = bpy.data.objects.get(n)
+        if o: bpy.data.objects.remove(o, do_unlink=True)
+    bpy.ops.import_scene.gltf(filepath=p)
+sc.frame_start = 0; sc.frame_end = max(0, S['frames'] - 1); sc.frame_set(0)
+sc.render.resolution_x, sc.render.resolution_y = S['size']; sc.render.resolution_percentage = 100
+
+def step_keys(idb, path):      # 入り切りは、間をつながない
+    ad = idb.animation_data
+    if not ad or not ad.action: return
+    fcs = []
+    try: fcs = list(ad.action.fcurves)
+    except AttributeError:
+        for l in ad.action.layers:
+            for st in l.strips:
+                for cb in st.channelbags: fcs += list(cb.fcurves)
+    for fc in fcs:
+        if fc.data_path == path:
+            for k in fc.keyframe_points: k.interpolation = 'CONSTANT'
+
+# ---- カメラ（画角の動きも） ----
+cam = bpy.data.objects['App_Camera']; sc.camera = cam; cd = cam.data
+cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24.0; cd.clip_start, cd.clip_end = 0.1, S['far']
+cd.lens_unit = 'MILLIMETERS'; cd.lens = S['lens'][0]
+if len(S['lens']) > 1:
+    for f, l in enumerate(S['lens']): cd.lens = l; cd.keyframe_insert('lens', frame=f)
+
+# ---- 出たり消えたりする物 ----
+for n, L in S['vis'].items():
+    o = bpy.data.objects.get(n)
+    if not o: continue
+    for f, v in L:
+        o.hide_render = o.hide_viewport = not v
+        o.keyframe_insert('hide_render', frame=f); o.keyframe_insert('hide_viewport', frame=f)
+    step_keys(o, 'hide_render'); step_keys(o, 'hide_viewport')
+
+# ---- 色を頂点に持つ物（発射台・塔など） ----
+for m in bpy.data.materials:
+    if m.name.startswith('VC_') and m.node_tree:
+        nt = m.node_tree; b = next((x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED'), None)
+        if b and not b.inputs['Base Color'].is_linked:
+            a = nt.nodes.new('ShaderNodeVertexColor'); nt.links.new(a.outputs['Color'], b.inputs['Base Color'])
+
+# ---- 噴射炎: 根元が明るく、先へ行くほど透ける光 ----
+for m in bpy.data.materials:
+    if not m.name.startswith('Flame_'): continue
+    core = 'Core' in m.name; nt = nodes_on(m); nt.nodes.clear(); N = nt.nodes.new; lk = nt.links.new
+    out = N('ShaderNodeOutputMaterial'); mix = N('ShaderNodeMixShader'); tr = N('ShaderNodeBsdfTransparent'); em = N('ShaderNodeEmission')
+    uv = N('ShaderNodeUVMap'); sp = N('ShaderNodeSeparateXYZ'); rp = N('ShaderNodeValToRGB'); lw = N('ShaderNodeLayerWeight'); mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; iv = N('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1.0
+    tc = N('ShaderNodeTexCoord'); lk(tc.outputs['Generated'], sp.inputs[0]); ax = 2
+    lk(sp.outputs[ax], rp.inputs[0])
+    a = rp.color_ramp.elements; k = 0.85 if core else 0.5
+    a[0].position = 0.0; a[0].color = (k, k, k, 1); a[1].position = 1.0; a[1].color = (0, 0, 0, 1)
+    e = a.new(0.55); e.color = (k * 0.3, k * 0.3, k * 0.3, 1)
+    lk(lw.outputs['Facing'], iv.inputs[1]); lk(rp.outputs[0], mu.inputs[0]); lk(iv.outputs[0], mu.inputs[1])
+    em.inputs[0].default_value = (1, 0.72, 0.42, 1) if core else (1, 0.30, 0.07, 1); em.inputs[1].default_value = 40.0 if core else 14.0
+    if S['meth'] and 'Rocket' in m.name: em.inputs[0].default_value = (1, 0.62, 0.72, 1) if core else (0.85, 0.28, 0.62, 1)      # メタンの炎は、桃色がかった紫
+    lk(mu.outputs[0], mix.inputs[0]); lk(tr.outputs[0], mix.inputs[1]); lk(em.outputs[0], mix.inputs[2]); lk(mix.outputs[0], out.inputs['Surface'])
+    try: m.surface_render_method = 'BLENDED'
+    except Exception: pass
+
+# ---- 煙: 出た時刻を持つ点を、時間とともに広げて、体積のある煙にする（ジオメトリノード） ----
+def smoke_tree():
+    t = bpy.data.node_groups.get('ArcamSmoke')
+    if t: return t
+    t = bpy.data.node_groups.new('ArcamSmoke', 'GeometryNodeTree'); I = t.interface
+    I.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); I.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    def fs(n, d, lo=0.0, hi=1000.0, ty='NodeSocketFloat'):
+        s = I.new_socket(n, in_out='INPUT', socket_type=ty); s.default_value = d
+        if ty == 'NodeSocketFloat': s.min_value, s.max_value = lo, hi
+    fs('Thickness', 1.0, 0.05, 10); fs('Density', 1.0); fs('Life', 1.0, 0.05, 10); fs('Wind', (0, 0, 0), ty='NodeSocketVector'); fs('Turbulence', 1.0, 0, 20); fs('Voxel', 0.5, 0.001)
+    I.new_socket('Material', in_out='INPUT', socket_type='NodeSocketMaterial')
+    N = t.nodes.new; lk = t.links.new; gi = N('NodeGroupInput'); go = N('NodeGroupOutput')
+    def at(n):
+        x = N('GeometryNodeInputNamedAttribute'); x.data_type = 'FLOAT'; x.inputs['Name'].default_value = n; return x.outputs[0]
+    def mt(op, a, b=None, clamp=False):
+        x = N('ShaderNodeMath'); x.operation = op; x.use_clamp = clamp
+        for i, v in enumerate((a, b)):
+            if v is None: continue
+            if isinstance(v, (int, float)): x.inputs[i].default_value = v
+            else: lk(v, x.inputs[i])
+        return x.outputs[0]
+    def vm(op, a, b):
+        x = N('ShaderNodeVectorMath'); x.operation = op; lk(a, x.inputs[0])
+        if op == 'SCALE': lk(b, x.inputs['Scale'])
+        else: lk(b, x.inputs[1])
+        return x.outputs[0]
+    age = mt('SUBTRACT', N('GeometryNodeInputSceneTime').outputs['Seconds'], at('_BIRTH')); a0 = mt('MAXIMUM', age, 0.0)
+    life = mt('MULTIPLY', at('_LIFE'), gi.outputs['Life']); x = mt('DIVIDE', age, life)
+    ex = lambda tau: mt('SUBTRACT', 1.0, mt('EXPONENT', mt('MULTIPLY', mt('DIVIDE', a0, tau), -1.0)))
+    rad = mt('ADD', mt('ADD', at('_RA'), mt('MULTIPLY', at('_RB'), ex(at('_TAU')))), mt('MULTIPLY', at('_RC'), mt('POWER', a0, 0.72)))
+    rad = mt('MULTIPLY', mt('MULTIPLY', rad, at('_LEN')), gi.outputs['Thickness'])
+    fade = mt('DIVIDE', mt('SUBTRACT', x, 0.45), 0.55, True)                    # 後半は、粒をまばらにして薄くする
+    gone = N('FunctionNodeCompare'); gone.data_type = 'FLOAT'; gone.operation = 'LESS_THAN'; lk(age, gone.inputs[0]); gone.inputs[1].default_value = 0.0
+    old = N('FunctionNodeCompare'); old.data_type = 'FLOAT'; old.operation = 'LESS_THAN'
+    lk(mt('ADD', mt('MULTIPLY', at('_SEED'), 0.999), 0.0005), old.inputs[0]); lk(fade, old.inputs[1])
+    bo = N('FunctionNodeBooleanMath'); bo.operation = 'OR'; lk(gone.outputs[0], bo.inputs[0]); lk(old.outputs[0], bo.inputs[1])
+    dl = N('GeometryNodeDeleteGeometry'); lk(gi.outputs['Geometry'], dl.inputs['Geometry']); lk(bo.outputs[0], dl.inputs['Selection'])
+    dv = N('ShaderNodeCombineXYZ'); [lk(at(n), dv.inputs[i]) for i, n in enumerate(('_DX', '_DY', '_DZ'))]
+    off = vm('ADD', vm('SCALE', dv.outputs[0], ex(at('_TD'))), vm('SCALE', gi.outputs['Wind'], a0))
+    ps = N('GeometryNodeInputPosition'); nz = N('ShaderNodeTexNoise'); sl = vm('SCALE', ps.outputs[0], mt('DIVIDE', 0.9, at('_LEN'))); lk(sl, nz.inputs['Vector']); nz.inputs['Scale'].default_value = 1.0; nz.inputs['Detail'].default_value = 3.0
+    hf = N('ShaderNodeVectorMath'); hf.operation = 'SUBTRACT'; lk(nz.outputs['Color'], hf.inputs[0]); hf.inputs[1].default_value = (0.5, 0.5, 0.5)
+    amp = mt('MULTIPLY', mt('MULTIPLY', gi.outputs['Turbulence'], at('_LEN')), mt('MULTIPLY', 0.10, mt('MINIMUM', mt('MULTIPLY', a0, 0.18), 1.0)))
+    off = vm('ADD', off, vm('SCALE', hf.outputs[0], amp))
+    jt = N('FunctionNodeRandomValue'); jt.data_type = 'FLOAT_VECTOR'; jt.inputs[0].default_value = (-1, -1, -1); jt.inputs[1].default_value = (1, 1, 1)
+    off = vm('ADD', off, vm('SCALE', jt.outputs[0], mt('MULTIPLY', rad, 0.5)))
+    se = N('GeometryNodeSetPosition'); lk(dl.outputs[0], se.inputs['Geometry']); lk(off, se.inputs['Offset'])
+    mp = N('GeometryNodeMeshToPoints'); lk(se.outputs[0], mp.inputs['Mesh']); lk(rad, mp.inputs['Radius'])
+    pv = N('GeometryNodePointsToVolume')
+    try: pv.resolution_mode = 'VOXEL_SIZE'                                     # 4.x
+    except Exception: pv.inputs['Resolution Mode'].default_value = 'Size'      # 5.x
+    lk(mp.outputs[0], pv.inputs['Points']); lk(gi.outputs['Density'], pv.inputs['Density']); lk(gi.outputs['Voxel'], pv.inputs['Voxel Size'])
+    ra = N('GeometryNodeInputRadius'); lk(ra.outputs[0], pv.inputs['Radius'])
+    sm = N('GeometryNodeSetMaterial'); lk(pv.outputs[0], sm.inputs['Geometry']); lk(gi.outputs['Material'], sm.inputs['Material']); lk(sm.outputs[0], go.inputs[0])
+    for i, n in enumerate(t.nodes): n.location = ((i % 12) * 190, -(i // 12) * 260)
+    return t
+
+def smoke_mat(name, col, L):
+    m = bpy.data.materials.new(name + '_Volume'); nt = nodes_on(m); nt.nodes.clear(); N = nt.nodes.new; lk = nt.links.new
+    out = N('ShaderNodeOutputMaterial'); pv = N('ShaderNodeVolumePrincipled'); tc = N('ShaderNodeTexCoord'); nz = N('ShaderNodeTexNoise'); rp = N('ShaderNodeValToRGB')
+    lk(tc.outputs['Object'], nz.inputs['Vector']); nz.inputs['Scale'].default_value = 9.0 / L; nz.inputs['Detail'].default_value = 5.0; nz.inputs['Roughness'].default_value = 0.6
+    a = rp.color_ramp.elements; a[0].position = 0.36; a[0].color = (0.06, 0.06, 0.06, 1); a[1].position = 0.62; a[1].color = (1, 1, 1, 1)
+    lk(nz.outputs[0], rp.inputs[0]); lk(rp.outputs[0], pv.inputs['Density'])
+    pv.inputs['Color'].default_value = tuple(min(0.995, c ** 0.35) for c in col) + (1,); pv.inputs['Anisotropy'].default_value = 0.25
+    pd = N('ShaderNodeMath'); pd.operation = 'MULTIPLY'; pd.inputs[1].default_value = (0.02 if S['night'] else 0.24) if SKY == 'sky' else 0.35   # 細かい散乱の分の明るさ（計算を軽くするため、光で補う）
+    vi = N('ShaderNodeVolumeInfo'); dm = N('ShaderNodeMath'); dm.operation = 'MULTIPLY'; lk(vi.outputs['Density'], dm.inputs[0]); lk(rp.outputs[0], dm.inputs[1]); lk(dm.outputs[0], pd.inputs[0]); lk(pd.outputs[0], pv.inputs['Emission Strength']); pv.inputs['Emission Color'].default_value = tuple(col) + (1,)
+    lk(pv.outputs[0], out.inputs['Volume']); return m
+
+for q in S['smoke']:
+    o = bpy.data.objects.get(q['n'])
+    if not o or o.modifiers.get('ArcamSmoke'): continue
+    for a in list(o.data.attributes):
+        if a.name.startswith('__'): a.name = a.name[1:]
+    rk = q['k'] == 'rocket'; L = S['len']; md = o.modifiers.new('ArcamSmoke', 'NODES'); tr = smoke_tree(); md.node_group = tr
+    ids = {i.name: i.identifier for i in tr.interface.items_tree if i.in_out == 'INPUT'}
+    def st(k, v):
+        pr = getattr(getattr(md, 'properties', None), 'inputs', None)          # 5.3 から、値の入れ方が変わった
+        if pr is not None and hasattr(pr, ids[k]): getattr(pr, ids[k]).value = v
+        else: md[ids[k]] = v
+    st('Thickness', 1.0); st('Life', 1.0); st('Wind', tuple(S['wind'])); st('Turbulence', 1.0)
+    st('Density', (6.0 if rk else 9.0) * max(0.1, S['dens']) / L); st('Voxel', L * (0.03 if rk else 0.032)); st('Material', smoke_mat(q['n'], q['c'], L * (0.5 if rk else 1.0)))
+
+# ---- 光 ----
+def sun(n, d, c, e, ang=0.53):
+    o = bpy.data.objects.get(n)
+    if not o:
+        o = bpy.data.objects.new(n, bpy.data.lights.new(n, 'SUN')); sc.collection.objects.link(o)
+    o.rotation_euler = Vector(d).to_track_quat('Z', 'Y').to_euler(); o.data.color = c; o.data.energy = e; o.data.angle = math.radians(ang)
+real = SKY == 'sky'
+for l in S['lights']:
+    if real and l['n'] != 'App_Sun': continue                                   # 本物の空の時は、太陽と空の光だけ
+    sun(l['n'], l['d'], (1, 0.95, 0.88) if real else l['c'], (0.05 if S['night'] else 4.0) if real else l['e'], 0.53 if real else 6.0)
+
+# ---- 背景 ----
+w = bpy.data.worlds.new('App_World'); sc.world = w; nt = nodes_on(w); nt.nodes.clear(); N = nt.nodes.new; lk = nt.links.new
+out = N('ShaderNodeOutputWorld'); bg = N('ShaderNodeBackground'); lk(bg.outputs[0], out.inputs[0])
+bi = bpy.data.objects.get('BG_IMAGE'); img = None
+if bi:
+    for m in bi.data.materials:
+        for x in m.node_tree.nodes:
+            if x.type == 'TEX_IMAGE': img = x.image
+    if img: img.use_fake_user = True
+    bpy.data.objects.remove(bi, do_unlink=True)
+if real:
+    s0 = next((l for l in S['lights'] if l['n'] == 'App_Sun'), None); d = s0['d'] if s0 else (0.4, -0.5, 0.7)
+    if S['night']: bg.inputs[0].default_value = (0.006, 0.011, 0.03, 1); bg.inputs[1].default_value = 1.0
+    else:
+        sky = N('ShaderNodeTexSky')
+        for t in ('MULTIPLE_SCATTERING', 'NISHITA', 'SINGLE_SCATTERING'):
+            try: sky.sky_type = t; break
+            except TypeError: pass
+        sky.sun_disc = False; sky.sun_elevation = max(0.01, math.asin(max(-1, min(1, d[2])))); sky.sun_rotation = math.atan2(d[0], d[1]) % (2 * math.pi)
+        tc = N('ShaderNodeTexCoord'); sp = N('ShaderNodeSeparateXYZ'); mx = N('ShaderNodeMath'); mx.operation = 'MAXIMUM'; mx.inputs[1].default_value = 0.02; ad = N('ShaderNodeMath'); ad.operation = 'ADD'; ad.inputs[1].default_value = 0.0 if S['ground'] else 0.32; cb = N('ShaderNodeCombineXYZ')   # 水平線より下も空でうめ、飛行機の時は少し高い所の青い空にする
+        lk(tc.outputs['Generated'], sp.inputs[0]); lk(sp.outputs[2], mx.inputs[0]); lk(mx.outputs[0], ad.inputs[0]); lk(sp.outputs[0], cb.inputs[0]); lk(sp.outputs[1], cb.inputs[1]); lk(ad.outputs[0], cb.inputs[2]); lk(cb.outputs[0], sky.inputs[0])
+        lk(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 0.12
+elif img and SKY in ('sphere', 'plate'):
+    tc = N('ShaderNodeTexCoord'); tx = N('ShaderNodeTexEnvironment' if SKY == 'sphere' else 'ShaderNodeTexImage'); tx.image = img
+    lk(tc.outputs['Generated' if SKY == 'sphere' else 'Window'], tx.inputs[0]); lk(tx.outputs[0], bg.inputs[0])
+else:
+    tc = N('ShaderNodeTexCoord'); sp = N('ShaderNodeSeparateXYZ'); rp = N('ShaderNodeValToRGB'); lk(tc.outputs['Window'], sp.inputs[0]); lk(sp.outputs[1], rp.inputs[0]); lk(rp.outputs[0], bg.inputs[0])
+    rp.color_ramp.elements[0].color = tuple(S['c2']) + (1,); rp.color_ramp.elements[1].color = tuple(S['c1']) + (1,)
+if S['ground'] and not bpy.data.objects.get('App_Ground'):
+    y, col, big = S['ground']; q = 60000 if big else 60 * max(1.0, S['len']); me = bpy.data.meshes.new('App_Ground'); me.from_pydata([(-q, -q, y), (q, -q, y), (q, q, y), (-q, q, y)], [], [(0, 1, 2, 3)])
+    o = bpy.data.objects.new('App_Ground', me); sc.collection.objects.link(o); m = bpy.data.materials.new('App_Ground'); me.materials.append(m); g = nodes_on(m)
+    b = next((x for x in g.nodes if x.type == 'BSDF_PRINCIPLED'), None)
+    if b: b.inputs['Base Color'].default_value = tuple(col) + (1,); b.inputs['Roughness'].default_value = 0.9
+
+# ---- 描き方 ----
+if ENGINE == 'CYCLES':
+    sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = SAMPLES; c.use_denoising = True; c.volume_bounces = 6; c.transparent_max_bounces = 32
+    try:                                       # 使えるGPUがあれば使う
+        pr = bpy.context.preferences.addons['cycles'].preferences
+        for t in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+            try: pr.compute_device_type = t
+            except Exception: continue
+            pr.get_devices()
+            if any(d.type == t for d in pr.devices):
+                for d in pr.devices: d.use = d.type == t
+                c.device = 'GPU'; break
+    except Exception as e: print('GPU:', e)
+else:
+    for e in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
+        try: sc.render.engine = e; break
+        except TypeError: pass
+sc.render.use_motion_blur = True
+sc.render.filepath = '//render/scene_'
+sc.render.image_settings.file_format = 'PNG'   # 1コマずつの画像（途中で止めても続きから描けます）
+sc.render.use_overwrite = False
+try: sc.view_settings.view_transform = 'AgX'
+except TypeError: pass
+sc.frame_set(0)
+print('できました。テンキーの0でカメラから見て、F12で1コマ、Ctrl+F12で全コマを描きます。')
 `;
 function blSetup() { $('blGo').addEventListener('click', blMake); $('blS0').addEventListener('click', () => blSave(0)); $('blS1').addEventListener('click', () => blSave(1)); $('blFar').checked = fx.blFar; $('blFar').addEventListener('change', e => { fx.blFar = e.target.checked; saveFX(); }); fxRefreshers.push(() => { $('blFar').checked = fx.blFar; }); blUi(); }
 
@@ -6010,7 +6364,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorFollow: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, ckR: 1.3, op5n: -1, op6n: -1, op5d: 'r', op6d: 'r', opGap: 0, opHx: 0, opUp: -1, opLf: -1, opZM: {}, opZH: {}, opDy: 0, opSide: 'r', opFront: 5, opEnter: 'first', opSlow: 'auto', smMarks2: null, apKind: '', smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', cuC4: 'same', cuPuff: 0.6, cuOff: 0, cuOn: 0, ckIn: 18, smRoot: 1.6, smW: 1.2, smLife: 10, smSoft: 0.75, smGrow: 1, wdOn: false, wdV: 5, wdFrom: 270, wdLook: 180, smAir: 1, smDens: 0.6, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, stSS: 1.5, lnSite: 'ksc', lnSeas: 'now', lnHour: 21, lnStar: 1, lnCloud: 1, lnMilky: 1, lnLines: false, lnCnt: 'heavy', lnVo: 'male', lnVoR: true, lnVoV: 1, lnCH: 0.85, lnCLead: 6, lnCHold: 8, lnSH: 1.2, lnSLead: 8, lnSYaw: 0, lnEnt: 1, lnPlace: 'auto', lnCatchSnd: 'real', lnTwr: 'mz', lnMeth: true, lnSepT: 1, lnSlWhen: 'dusk', lnSlEl: 52, lnSlGap: 8, lnSlAlt: 275, lnSlBr: 1, lnSlLine: true, lnSplit: 0.575, lnLights: true, lnLitV: 1, lnTags: false, lnPhoto: true, lnHQ: true, lnShK: 0.45, lnShB: 1.2, lnCuA: 1, lnSelfK: 0.85, lnAoK: 0.8, lnH3: '22S', gHQ: false, gSelfK: 0.85, gAoK: 0.65, shPc: false, shPcK: 0.4, plLat: 35.68124, plLon: 139.76712, plName: '東京駅', plZ: 14, plR: 200, plShape: 'round', plLod: /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'lod2n' : 'lod2', plLook: 'real', plFlat: true, plGnd: 'photo', plCred: true, plLink: true, plMin: 900, plDay: 356, plPlay: false, plSpd: 60, plLoop: true, plShK: 0.9, plFine: true, plSunK: 1, plSkyK: 1, plSky: true, plN: 0, plSav: null, plAuto: false, c9n: 3, c9gap: 1, c9r: 1, c9mk: '', plTex: 'high', drPre: 'round', drH: 100, drV: 170, drRd: 0.9, drLook: 'tgt', drTilt: -10, drBank: 0.6, drMm: 24, drAvoid: true, drLoop: false, drFarG: true, drPts: null, drTgt: null, drOff: null, nlMode: 'auto', nlF: 0.55, nlB: 1, nlC: 0.5, nlG: 1, nlLate: true, nlRed: true, nlRh: 60, nlRs: 1, nlSty: 'photo', nlSg: 1, nlSgA: true, nlPn: {}, blFps: 30, blFar: true, lnGim: 1, lnHeat: 1, lnArmC: 'y', lnSlide: true, lnLower: true, lnLowT: 8, lnPadK: 'auto', lnCatchVol: 1, lnCX: 0, lnCY: 0, lnCD: 1, lnCam: null, vAdj: null, lnCount: 10, lnFly: 26, lnSpd: 1, lnFire: 1, lnSmoke: 1, lnShake: 1, lnStand: 'auto', lnTod: 'day', lnLand: 'cape', lnPad: true, lnTxt: 'both', lnSnd: true, lnVol: 1, lnSav: null, auMode: 'sky', auOX: 0, auOY: 0, auX: 0, auY: 0.1, auZ: -2.2, auRX: 0, auRY: 0, auRZ: 0, auSize: 2.6, auWid: 7, auU: 0, auO: null, auOn: false, auScene: 'curtain', auAz: 180, auLand: 'lake', auCG: false, auLit: true, auLitK: 1, auStars: true, auLines: false, auSite: 'yk', auHour: 23, auDark: 0, auHz: 3, auQ: 'std', auSav: null, auInt: 1, auSpd: 1, auN: 2, auW: 0.05, auGap: 1.3, auDist: 1.5, auFold: 0.85, auRay: 0.65, auTall: 1.1, auG: 1, auR: 0.4, auE: 0.3, auP: 0.18, auB: 77, auPuls: 0, auPick: 0, auC1: '#3dff86', auC2: '#ff3048', auC3: '#ff4fa8', auC4: '#6a4bff', auS1: '#03060f', auS2: '#0c1a26', iceOn: false, iceBody: true, iceCG: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
+  beamStyle: 'energy', bxFps: 30, bxMode: 'path', bxSky: 'auto', bxSmoke: true, bxLen: 13, skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, ckR: 1.3, op5n: -1, op6n: -1, op5d: 'r', op6d: 'r', opGap: 0, opHx: 0, opUp: -1, opLf: -1, opZM: {}, opZH: {}, opDy: 0, opSide: 'r', opFront: 5, opEnter: 'first', opSlow: 'auto', smMarks2: null, apKind: '', smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', cuC4: 'same', cuPuff: 0.6, cuDip: 0.3, cuFade: 0.8, cuOff: 0, cuOn: 0, ckIn: 18, smRoot: 1.6, smW: 1.2, smLife: 10, smSoft: 0.75, smGrow: 1, wdOn: false, wdV: 5, wdFrom: 270, wdLook: 180, smAir: 1, smDens: 0.6, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, stSS: 1.5, lnSite: 'ksc', lnSeas: 'now', lnHour: 21, lnStar: 1, lnCloud: 1, lnMilky: 1, lnLines: false, lnCnt: 'heavy', lnVo: 'male', lnVoR: true, lnVoV: 1, lnCH: 0.85, lnCLead: 6, lnCHold: 8, lnSH: 1.2, lnSLead: 8, lnSYaw: 0, lnEnt: 1, lnPlace: 'auto', lnCatchSnd: 'real', lnTwr: 'mz', lnMeth: true, lnSepT: 1, lnSlWhen: 'dusk', lnSlEl: 52, lnSlGap: 8, lnSlAlt: 275, lnSlBr: 1, lnSlLine: true, lnSplit: 0.575, lnLights: true, lnLitV: 1, lnTags: false, lnPhoto: true, lnHQ: true, lnShK: 0.45, lnShB: 1.2, lnCuA: 1, lnSelfK: 0.85, lnAoK: 0.8, lnH3: '22S', gHQ: false, gSelfK: 0.85, gAoK: 0.65, shPc: false, shPcK: 0.4, plLat: 35.68124, plLon: 139.76712, plName: '東京駅', plZ: 14, plR: 200, plShape: 'round', plLod: /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'lod2n' : 'lod2', plLook: 'real', plFlat: true, plGnd: 'photo', plCred: true, plLink: true, plMin: 900, plDay: 356, plPlay: false, plSpd: 60, plLoop: true, plShK: 0.9, plFine: true, plSunK: 1, plSkyK: 1, plSky: true, plN: 0, plSav: null, plAuto: false, c9n: 3, c9gap: 1, c9r: 1, c9mk: '', plTex: 'high', drPre: 'round', drH: 100, drV: 170, drRd: 0.9, drLook: 'tgt', drTilt: -10, drBank: 0.6, drMm: 24, drAvoid: true, drLoop: false, drFarG: true, drPts: null, drTgt: null, drOff: null, nlMode: 'auto', nlF: 0.55, nlB: 1, nlC: 0.5, nlG: 1, nlLate: true, nlRed: true, nlRh: 60, nlRs: 1, nlSty: 'photo', nlSg: 1, nlSgA: true, nlPn: {}, blFps: 30, blFar: true, lnGim: 1, lnHeat: 1, lnArmC: 'y', lnSlide: true, lnLower: true, lnLowT: 8, lnPadK: 'auto', lnCatchVol: 1, lnCX: 0, lnCY: 0, lnCD: 1, lnCam: null, vAdj: null, lnCount: 10, lnFly: 26, lnSpd: 1, lnFire: 1, lnSmoke: 1, lnShake: 1, lnStand: 'auto', lnTod: 'day', lnLand: 'cape', lnPad: true, lnTxt: 'both', lnSnd: true, lnVol: 1, lnSav: null, auMode: 'sky', auOX: 0, auOY: 0, auX: 0, auY: 0.1, auZ: -2.2, auRX: 0, auRY: 0, auRZ: 0, auSize: 2.6, auWid: 7, auU: 0, auO: null, auOn: false, auScene: 'curtain', auAz: 180, auLand: 'lake', auCG: false, auLit: true, auLitK: 1, auStars: true, auLines: false, auSite: 'yk', auHour: 23, auDark: 0, auHz: 3, auQ: 'std', auSav: null, auInt: 1, auSpd: 1, auN: 2, auW: 0.05, auGap: 1.3, auDist: 1.5, auFold: 0.85, auRay: 0.65, auTall: 1.1, auG: 1, auR: 0.4, auE: 0.3, auP: 0.18, auB: 77, auPuls: 0, auPick: 0, auC1: '#3dff86', auC2: '#ff3048', auC3: '#ff4fa8', auC4: '#6a4bff', auS1: '#03060f', auS2: '#0c1a26', iceOn: false, iceBody: true, iceCG: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -20773,15 +21127,15 @@ function cuSim(F, Y, L, side) {
   const D = Math.PI / 180, ds = 0.08, ss = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (10 - 15 * x + 6 * x * x); }, R = F.clone().multiplyScalar(-side), Aw = new THREE.Vector3().crossVectors(F, Y).normalize().multiplyScalar(side), r = CU.r, base = -(2.95 * r), RP = 6;
   // ハートの右半分（x,y,向きの角度 th: 0=真上、時計回り）
   // くぼみ: 小さく外へ開く → 上のふくらみ: 大きな丸 → 下の辺: ゆるくふくらんだまま、真ん中の先へ（先でちょうど出会う曲がり方を、二分法で求める）
-  const pf = THREE.MathUtils.clamp(+fx.cuPuff, 0, 1) || 0, bend = 224 - 20 * pf, tipA = 234 + 10 * pf, R2 = 1 + 0.16 * pf;   // pf=ふくらみ
-  const trace = Rb => { const H = []; let x = CU.half, y = 0, th = 0; const k1 = 1 / (0.45 * r), k2 = 1 / (R2 * r), k3 = 1 / Rb; while (H.length < 6000) { H.push([x, y, th]); if (x <= 0 && th > 180) break; const m = (a, b, c) => THREE.MathUtils.lerp(a, b, ss((th - c + 7) / 14)); let k = th < 120 ? m(k1, k2, CU.split) : m(k2, k3, bend); if (th >= tipA) k = 0; k *= ss(H.length * ds / 1.2); x += Math.sin(th * D) * ds; y += Math.cos(th * D) * ds; th = Math.min(tipA, th + k * ds / D); } return H; };
+  const pf = THREE.MathUtils.clamp(+fx.cuPuff, 0, 1) || 0, bend = 224 - 20 * pf, tipA = 234 + 10 * pf, R2 = 1 + 0.16 * pf, dp = THREE.MathUtils.clamp(+fx.cuDip, 0, 1) || 0;   // pf=ふくらみ dp=くぼみの深さ（1=写真のように深く、煙が1本に重なって下へ長く伸びる）
+  const trace = Rb => { const H = []; let x = CU.half, y = 0, th = 0; const k1 = 1 / (THREE.MathUtils.lerp(0.26, 0.45, dp) * r), k2 = 1 / (R2 * r), k3 = 1 / Rb; while (H.length < 6000) { H.push([x, y, th]); if (x <= 0 && th > 180) break; const m = (a, b, c) => THREE.MathUtils.lerp(a, b, ss((th - c + 7) / 14)); let k = th < 120 ? m(k1, k2, THREE.MathUtils.lerp(56, CU.split, dp)) : m(k2, k3, bend); if (th >= tipA) k = 0; k *= ss(H.length * ds / 1.2); x += Math.sin(th * D) * ds; y += Math.cos(th * D) * ds; th = Math.min(tipA, th + k * ds / D); } return H; };
   let H; { let lo = 2 * r, hi = 60 * r; for (let i = 0; i < 26; i++) { const m = Math.sqrt(lo * hi); H = trace(m); if (H[H.length - 1][2] >= tipA - 0.02) lo = m; else hi = m; } H = trace(lo); }
   const sPull = RP * Math.PI / 2, sUp = -base - RP, sH = Math.ceil((9 + sPull + sUp) / ds) * ds, sLev = sH - sPull - sUp, sTip = sH + H.length * ds;
   // 矢の線: ハートの真ん中を通り、左下から右上へ
   const a = CU.ang * D, cx = 0, cy = -1.0 * r, on = q => [cx + q * Math.cos(a), cy + q * Math.sin(a)]; let bl = -9, br = 9; { const poly = H.map(h => [h[0], h[1]]).concat(H.slice().reverse().map(h => [-h[0], h[1]])), hit = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], g = v => -(v[0] - cx) * Math.sin(a) + (v[1] - cy) * Math.cos(a), u = g(p), w = g(q); if (u * w < 0) { const f = u / (u - w), X = p[0] + (q[0] - p[0]) * f, Yy = p[1] + (q[1] - p[1]) * f; hit.push((X - cx) * Math.cos(a) + (Yy - cy) * Math.sin(a)); } } if (hit.length > 1) { bl = Math.min(...hit); br = Math.max(...hit); } }
   const arm = 3.35 * r, arm2 = br + 13, sC = sTip - bl + 5, tot = sC + arm2 + 8, N = Math.round(tot / ds), P3 = (x, y, z) => new THREE.Vector3().addScaledVector(R, x * L).addScaledVector(Y, y * L).addScaledVector(Aw, z * L);
   const fin = (pp, up, aoa) => pp.map((p, i) => { const f = pp[Math.min(N, i + 1)].clone().sub(pp[Math.max(0, i - 1)]).normalize(), U = up[i].clone().addScaledVector(f, -up[i].dot(f)).normalize(), X = new THREE.Vector3().crossVectors(f, U).normalize(); return { p, f: f.clone(), nf: f.clone().applyAxisAngle(X, aoa * D), nu: U.clone().applyAxisAngle(X, aoa * D), t: i * ds, g: 4, ab: 0, body: false }; });
-  const stem = CU.stem * r, latS = sLev + sPull, latE = sH - stem - 1.5, lat = c => CU.wide / 2 + (CU.half - CU.wide / 2) * ss((c - latS) / (latE - latS));   // 横に並んで来て、昇りながら会場から見て重なる位置へ寄る（奥行きは離したまま）
+  const stem = THREE.MathUtils.lerp(0.05, CU.stem, dp) * r, latS = sLev + sPull, latE = sH - stem - 1.5, lat = c => CU.wide / 2 + (CU.half - CU.wide / 2) * ss((c - latS) / (latE - latS));   // 横に並んで来て、昇りながら会場から見て重なる位置へ寄る（奥行きは離したまま）
   const half = h => { const pp = [], up = [], z = -h * CU.gap / 2;   // h=+1:右半分 −1:左半分。奥行きを少しずらし、下で交差する時に離れているようにする
     let ex = 0, ey = 0, eth = 0;
     for (let i = 0; i <= N; i++) { const c = i * ds;
@@ -20795,7 +21149,7 @@ function cuSim(F, Y, L, side) {
   for (let i = 0; i <= N; i++) { const q = i * ds - sC; let x, y; const q1 = qs - RQ * a; if (q >= qs) [x, y] = on(q); else { const [x0, y0] = on(qs); if (q >= q1) { const t = a - (qs - q) / RQ; x = x0 - RQ * (Math.sin(a) - Math.sin(t)); y = y0 - RQ * (Math.cos(t) - Math.cos(a)); } else { x = x0 - RQ * Math.sin(a) - (q1 - q); y = y0 - RQ * (1 - Math.cos(a)); } }
     pp.push(P3(x, y, 0.2)); const S0 = Y.clone(); up.push(S0); }
   const A = B5; A.k0 = Math.round(sH / ds); const u = c => c / (N * ds);
-  return { A, B: B6, C: fin(pp, up, 1.5), sm: { h: [[u(sH - stem), u(sTip + 0.75)]], a: [u(sC - arm), u(sC + bl - 0.35), u(sC + br + 0.35), u(sC + arm2)] }, uH: u(sH - stem), uUp: u(sLev + 2), uTip: u(sTip), uC: u(sC), H: P3(0, -1.0 * r, 0), Sv: Aw.clone().negate(), R, r };
+  return { A, B: B6, C: fin(pp, up, 1.5), sm: { h: [[u(sH - stem), u(sTip + 0.75)]], a: [u(sC - arm), u(sC + bl - 0.35), u(sC + br + 0.35), u(sC + arm2)] }, uH: u(sH - stem), uUp: u(sLev + 2), uTip: u(sTip), uC: u(sC), tot: N * ds, ramp: stem + 0.75 * r, H: P3(0, -1.0 * r, 0), Sv: Aw.clone().negate(), R, r };
 }
 const cuNo = m => { const n = (m.name || '').replace(/（.*?機目）/g, '').replace(/(^|[^a-z])T-?4(?!\d)/gi, '$1 '), t = [...n.matchAll(/(?:^|[^0-9])([1-6])(?=番|号|[^0-9]|$)/g)].pop(); return t ? +t[1] : 0; };
 function cuPick() {   // 名前の番号で5・6・4番機を決め、足りない役は残りの機体で埋める
@@ -20803,6 +21157,7 @@ function cuPick() {   // 名前の番号で5・6・4番機を決め、足りな�
 }
 function triPlace(e) { const d = walk.flight.tri; if (!d || !models.includes(d.m)) return; const k = wkFlightAt(e, {}, d.S), P = d.m.pivot; P.visible = true; P.quaternion.copy(k.q); P.position.copy(k.p).sub(d.cl.clone().applyQuaternion(k.q)); d.lastP = P.position.clone(); d.m.abOv = walk.m.abOv && d.m.abGroup ? { mode: 'mil', pow: 0.75 } : null; }
 function triHome(d, L) { if (d && models.includes(d.m) && d.lastP && (L == null || d.lastP.distanceTo(d.m.pivot.position) < 1e-4 * (1 + L))) { d.m.pivot.position.copy(d.homeP); d.m.pivot.quaternion.copy(d.homeQ); d.m.abOv = null; d.m.pivot.visible = true; } }
+function cuHead(cu) { const x = Math.min(1, Math.max(0, (walk.u - cu.uH) * cu.tot / cu.ramp)), f = Math.min(1, Math.max(0, +fx.cuFade || 0)); return 1 - f * (1 - (0.04 + 0.96 * x * x * (3 - 2 * x))); }   // ハートの描き始め: 煙をだんだん濃くする（2機の煙が重なる所が、くっきりし過ぎないように）
 const cuSmAt = (u, M) => M.some(q => u >= q[0] && u < q[1]);
 function cuArrow(a) { const w = a[2] - a[1], x = a[1] + w * THREE.MathUtils.clamp(+fx.cuOff || 0, 0, 1), y = a[2] - w * THREE.MathUtils.clamp(+fx.cuOn || 0, 0, 1); return y <= x ? [[a[0], a[3]]] : [[a[0], x], [y, a[3]]]; }   // 矢の煙: ハートの中のどこまで出すか（0=縁で切る 1=反対の縁まで）。重なったら切れ目なし
 function c9Sim(F, Y, L, side, W) {
@@ -20969,12 +21324,12 @@ function idleTick() {
 function smZmUI() {
   const p = $('smZm'); if (!p) return; const hide = !fx.smOn || !walk.curve || !walk.m || cw.on || fxOpen || panelOpen || sceneOpen || walk.placing || mapOn() || !!fx.smZmHide; if (p.hidden !== hide) p.hidden = hide; if (hide) return;
   const cu = !!(walk.flight && walk.flight.cu), op = !!fx.smZmOpen, b = $('smZmB'), pn = (cu ? '💨 濃さ・太さ・💘矢 ' : '💨 濃さ・太さ ') + (op ? '▴' : '▾'); p.classList.toggle('cu', cu); p.classList.toggle('op', op); if ($('smZmC').hidden === cu) $('smZmC').hidden = !cu; if ($('smZmT').dataset.t !== pn) { $('smZmT').dataset.t = pn; $('smZmT').textContent = pn; } if (b.hidden === op) b.hidden = !op;
-  if (op) for (const e of p.querySelectorAll('input')) { const v = fx[e.dataset.k], t = e.dataset.k[0] === 'c' ? (v < 0.02 ? '縁' : v > 0.44 && v < 0.56 ? '中ほど' : Math.round(v * 100) + '%') : e.dataset.k === 'smDens' ? Math.round(v * 100) + '%' : (+v).toFixed(e.dataset.k === 'smRoot' ? 1 : 2) + '×', o = e.nextElementSibling; if (Math.abs(+e.value - v) > 1e-4) e.value = v; if (o.textContent !== t) o.textContent = t; }
+  if (op) for (const e of p.querySelectorAll('input')) { const v = fx[e.dataset.k], t = e.dataset.k === 'cuFade' ? (v < 0.02 ? 'なし' : Math.round(v * 100) + '%') : e.dataset.k[0] === 'c' ? (v < 0.02 ? '縁' : v > 0.44 && v < 0.56 ? '中ほど' : Math.round(v * 100) + '%') : e.dataset.k === 'smDens' ? Math.round(v * 100) + '%' : (+v).toFixed(e.dataset.k === 'smRoot' ? 1 : 2) + '×', o = e.nextElementSibling; if (Math.abs(+e.value - v) > 1e-4) e.value = v; if (o.textContent !== t) o.textContent = t; }
   if (!(p._fm && p._fm.pos)) { let y = stuTopY(), x = 8; for (const id of ['wkCtl', 'opZm']) { const q = $(id), c = q && !q.hidden && q.getBoundingClientRect(); if (c && c.height && c.left < 60 && c.top < window.innerHeight / 2) y = Math.max(y, c.bottom); } const t = Math.round(Math.min(y + 6, window.innerHeight - p.offsetHeight - 6)) + 'px'; if (p.style.top !== t) p.style.top = t; if (p.style.left !== x + 'px') p.style.left = x + 'px'; }
 }
 function smZmInit() {
   $('smZmT').addEventListener('click', () => { fx.smZmOpen = !fx.smZmOpen; saveFX(); smZmUI(); }); const show = v => { fx.smZmHide = !v; saveFX(); updateFxButtons(true); smZmUI(); toast(v ? 'スモークを使って飛ばすと、画面に調整パネルが出ます' : '隠しました。「その他」の「💨 スモークの調整」で戻せます', 2000); };
-  $('smZmX').addEventListener('click', () => show(false)); $('showSmZmBtn').addEventListener('click', () => show(!!fx.smZmHide)); $('smZmR').addEventListener('click', () => { Object.assign(fx, SMZ_DEF, walk.flight && walk.flight.cu ? { cuOff: 0, cuOn: 0 } : {}); saveFX(); refreshFXPanel(); smZmUI(); });
+  $('smZmX').addEventListener('click', () => show(false)); $('showSmZmBtn').addEventListener('click', () => show(!!fx.smZmHide)); $('smZmR').addEventListener('click', () => { Object.assign(fx, SMZ_DEF, walk.flight && walk.flight.cu ? { cuOff: 0, cuOn: 0, cuFade: 0.8 } : {}); saveFX(); refreshFXPanel(); smZmUI(); });
   for (const e of $('smZm').querySelectorAll('input')) { e.addEventListener('input', () => { fx[e.dataset.k] = +e.value; smZmUI(); }); e.addEventListener('change', () => { saveFX(); refreshFXPanel(); }); }
   floatMove($('smZm'), 'smZm');
 }
@@ -21091,7 +21446,7 @@ function wdInit() { for (const k of ['wdV', 'wdFrom', 'wdLook']) $(k).addEventLi
 function updateSmoke(dt) {
   idleTick(); smZmUI(); if (!smoke.mesh && !(fx.smOn && walk.run)) return; smInit(); const now = performance.now() / 1000, FL = walk.flight, duo = FL && FL.duo && models.includes(FL.duo.m) ? FL.duo.m : null;
   const still = walk.paused && !walk.run; if (still && smoke.nowP) smoke.t0 += now - smoke.nowP; const isOp = !!(FL && (WK_PRE[FL.id] || {}).op); if (isOp && walk.run && smoke.nowP && smoke.n) smoke.t0 += (now - smoke.nowP) * (1 - smRate(FL)); smoke.nowP = now;   // 途中で止めている間は、煙も止める（構図を決めて静止画を撮れるように）
-  if (!smoke.n) smoke.t0 = now; const T = now - smoke.t0, cu = FL && FL.cu, tri = cu && FL.tri && models.includes(FL.tri.m) ? FL.tri.m : null, on = fx.smOn && walk.run && walk.m && dt > 0 && (!!cu || smStateAt(walk.u) || !!duo && smStateAt(walk.u, 2)), s1 = cu ? cuSmAt(walk.u, cu.sm.h) : !duo || smStateAt(walk.u), s2 = cu ? s1 : !duo || smStateAt(walk.u, 2);
+  if (!smoke.n) smoke.t0 = now; const T = now - smoke.t0, cu = FL && FL.cu, tri = cu && FL.tri && models.includes(FL.tri.m) ? FL.tri.m : null, on = fx.smOn && walk.run && walk.m && dt > 0 && (!!cu || smStateAt(walk.u) || !!duo && smStateAt(walk.u, 2)), s1 = cu ? cuSmAt(walk.u, cu.sm.h) : !duo || smStateAt(walk.u), s2 = cu ? s1 : !duo || smStateAt(walk.u, 2), hd = cu ? cuHead(cu) : 1;
   if (walk.run && walk.smU != null && walk.u < walk.smU) { if (isOp || cu) smClear(); else smoke.last.clear(); } walk.smU = walk.u;   // くり返しで始めに戻った時は、線をつながない
   const list = on ? [[walk.m, fx.smC1, fx.smWho !== 'b' && s1], [duo, fx.smC2 === 'same' ? fx.smC1 : fx.smC2, (fx.smWho !== 'a' || !duo) && s2]] : [], seen = new Set(), tm = FL && FL.team && TM.m === walk.m ? TM.list : null; if (on && tm) { if (fx.smWho === 'b') list.length = 0; tm.forEach((t, i) => { const so = i >= tm.length - 2; if (so ? fx.smWho !== 'a' : fx.smWho !== 'b') list.push([walk.m, so && fx.smC2 !== 'same' ? fx.smC2 : fx.smC1, true, t.g]); }); }
   if (on && tri) list.push([tri, fx.cuC4 === 'same' ? fx.smC1 : fx.cuC4, cuSmAt(walk.u, cuArrow(cu.sm.a))]); for (const [m, ck, ok, gm] of list) { if (!m || !m.pivot.visible || !ok && duo) continue; const col = smColor(ck); m.pivot.updateWorldMatrix(true, false);
@@ -21101,7 +21456,7 @@ function updateSmoke(dt) {
       if (!o) { smoke.last.set(id, { P, T, r: 0 }); return; }
       const d = P.distanceTo(o.P); if (d < 1e-6) { o.T = T; return; } const st = L * (tm ? plPhone() ? 0.095 : 0.06 : 0.036) * Math.max(0.6, fx.smW); let x = st - o.r; const A = smoke.a;
       for (; x <= d; x += st) { const f = x / d, i = smoke.i; smoke.i = (i + 1) % smoke.N; smoke.n = Math.min(smoke.N, smoke.n + 1);
-        A.p.setXYZ(i, o.P.x + (P.x - o.P.x) * f, o.P.y + (P.y - o.P.y) * f, o.P.z + (P.z - o.P.z) * f); A.d.setXYZW(i, o.T + (T - o.T) * f, Math.random(), L, fx.smEng === 'both' ? 0.8 : 1); A.c.setXYZ(i, col.r, col.g, col.b); }
+        A.p.setXYZ(i, o.P.x + (P.x - o.P.x) * f, o.P.y + (P.y - o.P.y) * f, o.P.z + (P.z - o.P.z) * f); A.d.setXYZW(i, o.T + (T - o.T) * f, Math.random(), L, (fx.smEng === 'both' ? 0.8 : 1) * (cu && m !== tri ? hd : 1)); A.c.setXYZ(i, col.r, col.g, col.b); }
       o.r = d - (x - st); o.P = P; o.T = T; for (const k in A) A[k].needsUpdate = true; smoke.mesh.geometry.instanceCount = smoke.n;
     }); }
   if (!still) for (const k of [...smoke.last.keys()]) if (!seen.has(k)) smoke.last.delete(k);
@@ -21188,7 +21543,7 @@ function wkPreApply(quiet) { wkBack(); sideSync(); for (const q of models) seSho
     if (fx.ckFit && Math.abs(W.len * s2 / (M.len * sc) - 1) > 0.02) { V.scale.multiplyScalar(M.len * sc / (W.len * s2)); V.updateMatrixWorld(true); s2 = new THREE.Vector3().setFromMatrixScale(V.matrixWorld).x; }   // 2機の全長をそろえる
     const L2 = wkBasis(W.fwd, new THREE.Vector3(0, 1, 0), loc).clone().transpose(), B = sim2.B; B.forEach((q, i) => { q.p.add(off); q.q = new THREE.Quaternion().setFromRotationMatrix(wkBasis(q.nf, q.nu, wm).multiply(L2)); if (i && q.q.dot(B[i - 1].q) < 0) q.q.set(-q.q.x, -q.q.y, -q.q.z, -q.q.w); });
     walk.flight.duo = { m: wing, S: B, homeP: hp, homeQ: hq, cl: W.c.clone().multiplyScalar(s2), lastP: null };
-    if (P.cu) { const G = walk.flight.cu = { sm: sim2.sm, H: sim2.H.clone().add(off), Sv: sim2.Sv, R: sim2.R, r: sim2.r, uH: sim2.uH, uUp: sim2.uUp, uTip: sim2.uTip, uC: sim2.uC };
+    if (P.cu) { const G = walk.flight.cu = { sm: sim2.sm, H: sim2.H.clone().add(off), Sv: sim2.Sv, R: sim2.R, r: sim2.r, uH: sim2.uH, uUp: sim2.uUp, uTip: sim2.uTip, uC: sim2.uC, tot: sim2.tot, ramp: sim2.ramp };
       if (third) { const V3 = third.pivot, h3 = V3.position.clone(), q3 = V3.quaternion.clone(), W3 = wkModelFrame(third); let s3 = new THREE.Vector3().setFromMatrixScale(V3.matrixWorld).x; if (fx.ckFit && Math.abs(W3.len * s3 / (M.len * sc) - 1) > 0.02) { V3.scale.multiplyScalar(M.len * sc / (W3.len * s3)); V3.updateMatrixWorld(true); s3 = new THREE.Vector3().setFromMatrixScale(V3.matrixWorld).x; } const L3 = wkBasis(W3.fwd, new THREE.Vector3(0, 1, 0), loc).clone().transpose(), C = sim2.C; C.forEach((q, i) => { q.p.add(off); q.q = new THREE.Quaternion().setFromRotationMatrix(wkBasis(q.nf, q.nu, wm).multiply(L3)); if (i && q.q.dot(C[i - 1].q) < 0) q.q.set(-q.q.x, -q.q.y, -q.q.z, -q.q.w); }); walk.flight.tri = { m: third, S: C, homeP: h3, homeQ: q3, cl: W3.c.clone().multiplyScalar(s3), lastP: null }; }
       else setTimeout(() => toast('4番機のモデルがありません。もう1機読み込むか、「👯 同じ機体をもう1機増やす」を押してください', 3800), 60);
       if (!FL || FL.id !== fx.wkPre) fx.smOn = true; }   // スモークで描く課目なので、置いた時に入れておく
@@ -25708,7 +26063,7 @@ function initFXPanel() {
     chipRow2('lnSiteChips', Object.assign({ auto: '✨ 自動（ロケットに合わせる）' }, Object.fromEntries(Object.entries(LN_SITE).map(([k, v]) => [k, v[0]]))), 'lnPlace'); fxRefreshers.push(epInfo); epInfo(); { const inf = () => { $('lnSiteInfo').textContent = { ksc: 'フロリダ。まっすぐな砂浜と潟、組立棟へ続く2本筋の道、高さ88mの給水塔、赤い鉄塔。', tane: '海へ突き出た岬、青緑の浅瀬と緑の丘、紅白の避雷鉄塔2本（75.5m）、灰色の移動発射台、白い組立棟。', star: 'テキサスの干潟と砂丘、アームの付いた塔（隣にもう1本）、横置きのタンク群、浜で終わる国道。' }[lnPlace()] || ''; }; fxRefreshers.push(inf); inf(); $('lnSiteChips').addEventListener('click', () => setTimeout(() => { inf(); re(); }, 0)); } chipRow2('lnSeasChips', LN_SEAS, 'lnSeas'); chipRow2('lnCntChips', { heavy: '重い衝撃音', horn: '低い警報', beep: '電子音', none: 'なし' }, 'lnCnt'); chipRow2('lnVoChips', { male: '英語・男性', female: '英語・女性', off: 'なし' }, 'lnVo'); $('lnVoChips').addEventListener('click', () => setTimeout(() => lnVoice(3), 0)); $('lnCntChips').addEventListener('click', () => setTimeout(() => { lnBeep(3); }, 0));
     chipRow2('plShapeChips', { round: '⭕ 円', sq: '⬜ 四角' }, 'plShape'); $('plShapeChips').addEventListener('click', () => plMap()); chipRow2('plLodChips', { lod2: '🏢 くわしい形＋写真（重い）', lod2n: '🏢 くわしい形・写真なし', lod1: '📦 箱の形（軽い）' }, 'plLod'); chipRow2('plTexChips', { std: '標準（軽い）', high: '高精細', raw: '最高' }, 'plTex'); chipRow2('plGndChips', { photo: '📷 航空写真', map: '🗺 地図', plain: '⬜ 無地', none: 'なし' }, 'plGnd'); chipRow2('plLookChips', { real: '🏢 本物の色', white: '⬜ 白い模型', height: '🌈 高さで色分け' }, 'plLook'); $('plLookChips').addEventListener('click', () => { for (const m of models) if (m.city) plMats(m); }); plSetup();
     chipRow2('drLookChips', { fwd: '⬆ 進む方を見る', tgt: '🎯 選んだ所を見続ける', down: '⬇ 真下を見る' }, 'drLook'); $('drLookChips').addEventListener('click', () => drUi()); for (const k of ['drAvoid', 'drFarG']) $(k).addEventListener('change', () => { if (k === 'drFarG' && DRN.on && $(k).checked) { fx.drFarG = true; drFar(); } setTimeout(drUi, 0); }); drSetup();
-    chipRow2('nlStyChips', { photo: '🖼 写真に合わせる', grid: '▦ 規則正しく並べる' }, 'nlSty'); npSetup(); blSetup(); chipRow2('blFpsChips', { 24: '24コマ', 30: '30コマ', 60: '60コマ' }, 'blFps'); chipRow2('nlModeChips', { auto: '🌙 暗くなったら点ける', on: '💡 いつも点ける', off: '消す' }, 'nlMode'); $('nlModeChips').addEventListener('click', () => setTimeout(nlUi, 200)); $('nlGo').addEventListener('click', () => { fx.plMin = 1200; fx.plLink = true; fx.plPlay = false; if (fx.nlMode === 'off') fx.nlMode = 'auto'; saveFX(); refreshFXPanel(); setTimeout(nlUi, 200); }); fxRefreshers.push(nlUi); for (const e of ['plMin', 'plDay']) $(e).addEventListener('input', () => setTimeout(nlUi, 100));
+    chipRow2('nlStyChips', { photo: '🖼 写真に合わせる', grid: '▦ 規則正しく並べる' }, 'nlSty'); npSetup(); blSetup(); bxSetup(); chipRow2('bxFpsChips', { 24: '24コマ', 30: '30コマ', 60: '60コマ' }, 'bxFps'); chipRow2('bxModeChips', { path: '🛤 置いた道を動く', turn: '🔄 カメラが回る', still: '📷 今の1コマだけ' }, 'bxMode'); chipRow2('bxSkyChips', { auto: 'おまかせ', sky: '☁️ 本物の空', app: '🎬 アプリの背景' }, 'bxSky'); chipRow2('blFpsChips', { 24: '24コマ', 30: '30コマ', 60: '60コマ' }, 'blFps'); chipRow2('nlModeChips', { auto: '🌙 暗くなったら点ける', on: '💡 いつも点ける', off: '消す' }, 'nlMode'); $('nlModeChips').addEventListener('click', () => setTimeout(nlUi, 200)); $('nlGo').addEventListener('click', () => { fx.plMin = 1200; fx.plLink = true; fx.plPlay = false; if (fx.nlMode === 'off') fx.nlMode = 'auto'; saveFX(); refreshFXPanel(); setTimeout(nlUi, 200); }); fxRefreshers.push(nlUi); for (const e of ['plMin', 'plDay']) $(e).addEventListener('input', () => setTimeout(nlUi, 100));
     for (const k of ['nlSgA', 'nlLate', 'nlRed', 'drAvoid', 'drFarG', 'drLoop', 'plAuto', 'plFlat', 'plCred', 'plLink', 'plLoop', 'plFine', 'plSky']) { $(k).checked = fx[k]; $(k).addEventListener('change', () => { fx[k] = $(k).checked; saveFX(); }); fxRefreshers.push(() => { $(k).checked = fx[k]; }); }
     chipRow2('lnSlWhenChips', { dusk: '🌆 夕方（日の入りの後）', dawn: '🌅 明け方（日の出の前）' }, 'lnSlWhen'); chipRow2('lnTodChips', Object.fromEntries(Object.entries(LN_TOD).map(([k, v]) => [k, v.name])), 'lnTod'); chipRow2('lnLandChips', { cape: '🏝 発射場の景色', sky: '☁️ 空だけ', keep: '🖼 今の背景のまま' }, 'lnLand'); chipRow2('lnTxtChips', { both: '数字と中継風', big: '大きな数字', tv: '中継風（時刻・速度・高度）', none: '出さない' }, 'lnTxt'); chipRow2('lnStandChips', { auto: '✨ 自動', up: 'そのまま', flip: '🔃 上下を逆に' }, 'lnStand');
     for (const id of ['lnStandChips']) $(id).addEventListener('click', () => setTimeout(re, 0));
@@ -26513,7 +26868,7 @@ function initFXPanel() {
     $('smCust').value = fx.smCust; fxRefreshers.push(() => { $('smCust').value = fx.smCust; }); $('smCust').addEventListener('input', e => { fx.smCust = e.target.value; saveFX(); });
     const pc = v => Math.round(v * 100) + '%', no = () => {}; bind('smW', 'smW', v => (+v).toFixed(2) + '×', no); bind('smDens', 'smDens', pc, no); bind('smRoot', 'smRoot', v => (+v).toFixed(1) + '×', no); smZmInit(); bind('smSoft', 'smSoft', pc, no); bind('smAir', 'smAir', v => +v < 0.03 ? 'なし' : (+v).toFixed(2) + '×', no); bind('smGrow', 'smGrow', v => (+v).toFixed(2) + '×', no); bind('smLife', 'smLife', v => (+v).toFixed(1) + '秒', no); bind('smWind', 'smWind', v => +v < 0.01 ? 'なし' : (+v).toFixed(2), no); bind('smLit', 'smLit', pc, no); smUI();
     { let t = 0; const u = () => { const v = ckRad(); $('ckIn').value = fx.ckIn; $('oCkIn').textContent = fx.ckIn < 9 ? '急' : fx.ckIn < 15 ? 'やや緩やか' : fx.ckIn < 23 ? '緩やか' : 'とても緩やか'; $('ckR').value = v; $('oCkR').textContent = `約${Math.round(v * 13)}m`; const q = $('ckRChips'); q.innerHTML = ''; for (const [k, n] of [[1, '細い'], [1.3, 'ふつう'], [1.65, '広め'], [2.1, 'いちばん広い']]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (Math.abs(v - k) < 0.01 ? ' on' : ''); b.textContent = n; b.addEventListener('click', () => set(k)); q.appendChild(b); } },
-        setIn = v => { fx.ckIn = v; saveFX(); u(); clearTimeout(t); t = setTimeout(() => { if (walk.flight && walk.flight.id === 'cork') wkPreApply(true); }, 160); }, set = v => { fx.ckR = v; saveFX(); u(); clearTimeout(t); t = setTimeout(() => { if (walk.flight && walk.flight.id === 'cork') wkPreApply(true); }, 160); }; $('ckR').addEventListener('input', e => set(+e.target.value)); $('ckIn').addEventListener('input', e => setIn(+e.target.value)); { let t2 = 0; const u2 = () => { $('cuPuff').value = fx.cuPuff; $('oCuPuff').textContent = Math.round(fx.cuPuff * 100) + '%'; }; $('cuPuff').addEventListener('input', e => { fx.cuPuff = +e.target.value; saveFX(); u2(); clearTimeout(t2); t2 = setTimeout(() => { if (walk.flight && walk.flight.cu) wkPreApply(true); }, 160); }); fxRefreshers.push(u2); u2(); const u3 = () => { const a = +fx.cuOff || 0, b = +fx.cuOn || 0; $('cuOff').value = a; $('cuOn').value = b; $('oCuOff').textContent = a < 0.02 ? '縁' : a > 0.44 && a < 0.56 ? '中ほど' : Math.round(a * 100) + '%'; $('oCuOn').textContent = b < 0.02 ? '縁' : b > 0.44 && b < 0.56 ? '中ほど' : Math.round(b * 100) + '%'; $('cuTxt').textContent = a + b >= 0.99 ? '矢は切れ目なく、1本の線になります。' : a > 0.02 ? '左の煙が、ハートの中まで伸びます。' : 'ハートの左の縁で煙を切ります。'; }; for (const k of ['cuOff', 'cuOn']) $(k).addEventListener('input', e => { fx[k] = +e.target.value; saveFX(); u3(); }); fxRefreshers.push(u3); u3(); } fxRefreshers.push(u); u(); }
+        setIn = v => { fx.ckIn = v; saveFX(); u(); clearTimeout(t); t = setTimeout(() => { if (walk.flight && walk.flight.id === 'cork') wkPreApply(true); }, 160); }, set = v => { fx.ckR = v; saveFX(); u(); clearTimeout(t); t = setTimeout(() => { if (walk.flight && walk.flight.id === 'cork') wkPreApply(true); }, 160); }; $('ckR').addEventListener('input', e => set(+e.target.value)); $('ckIn').addEventListener('input', e => setIn(+e.target.value)); { let t2 = 0; const u2 = () => { $('cuPuff').value = fx.cuPuff; $('oCuPuff').textContent = Math.round(fx.cuPuff * 100) + '%'; $('cuDip').value = fx.cuDip; $('oCuDip').textContent = Math.round(fx.cuDip * 100) + '%'; $('cuFade').value = fx.cuFade; $('oCuFade').textContent = fx.cuFade < 0.02 ? 'なし' : Math.round(fx.cuFade * 100) + '%'; }; $('cuFade').addEventListener('input', e => { fx.cuFade = +e.target.value; saveFX(); u2(); }); $('cuDip').addEventListener('input', e => { fx.cuDip = +e.target.value; saveFX(); u2(); clearTimeout(t2); t2 = setTimeout(() => { if (walk.flight && walk.flight.id === 'cupid') wkPreApply(true); }, 160); }); $('cuPuff').addEventListener('input', e => { fx.cuPuff = +e.target.value; saveFX(); u2(); clearTimeout(t2); t2 = setTimeout(() => { if (walk.flight && walk.flight.cu) wkPreApply(true); }, 160); }); fxRefreshers.push(u2); u2(); const u3 = () => { const a = +fx.cuOff || 0, b = +fx.cuOn || 0; $('cuOff').value = a; $('cuOn').value = b; $('oCuOff').textContent = a < 0.02 ? '縁' : a > 0.44 && a < 0.56 ? '中ほど' : Math.round(a * 100) + '%'; $('oCuOn').textContent = b < 0.02 ? '縁' : b > 0.44 && b < 0.56 ? '中ほど' : Math.round(b * 100) + '%'; $('cuTxt').textContent = a + b >= 0.99 ? '矢は切れ目なく、1本の線になります。' : a > 0.02 ? '左の煙が、ハートの中まで伸びます。' : 'ハートの左の縁で煙を切ります。'; }; for (const k of ['cuOff', 'cuOn']) $(k).addEventListener('input', e => { fx[k] = +e.target.value; saveFX(); u3(); }); fxRefreshers.push(u3); u3(); } fxRefreshers.push(u); u(); }
     $('ckCopy').addEventListener('click', ckAddCopy); $('ckSwapBtn').addEventListener('click', ckSwap); $('ckFit').addEventListener('change', e => { fx.ckFit = e.target.checked; saveFX(); if (walk.flight && walk.flight.duo) wkPreApply(true); });
   }
   // お手本の道
@@ -26626,7 +26981,7 @@ function initFXPanel() {
         add(1, 'kata', '🌀 課目', strip(P.name), ['#wkPreChips', '#wkPreInfo'], { sv: 1, to: sh.length ? [...sh, ...fxs.slice(1)] : fxs });
         add(1, 'path', '📐 大きさ・向き', `${(+fx.wkPreSize).toFixed(1)}倍・${fx.wkPreYaw}°`, ['row:fxWkPreSize', 'row:fxWkPreYaw', '#apSideRow']);
         add(1, 'time', '⏱ 秒数', `${fx.wkTime}秒`, ['sub:fxWkTime']);
-        if (P.cu) { add(2, 'heart', '💘 ハート', `ふくらみ ${pc(fx.cuPuff)}`, ['row:cuPuff'], { c: OR, to: ['smoke'] }); add(2, 'arrow', '🏹 矢', fx.cuOff > 0.02 || fx.cuOn > 0.02 ? `切る ${$('oCuOff').textContent}・出す ${$('oCuOn').textContent}` : '縁で切る', ['row:cuOff', 'row:cuOn', '#cuTxt'], { c: PK, to: ['smoke'] }); }
+        if (P.cu) { add(2, 'heart', '💘 ハート', `ふくらみ ${pc(fx.cuPuff)}・くぼみ ${pc(fx.cuDip)}`, ['row:cuPuff', 'row:cuDip', 'row:cuFade'], { c: OR, to: ['smoke'] }); add(2, 'arrow', '🏹 矢', fx.cuOff > 0.02 || fx.cuOn > 0.02 ? `切る ${$('oCuOff').textContent}・出す ${$('oCuOn').textContent}` : '縁で切る', ['row:cuOff', 'row:cuOn', '#cuTxt'], { c: PK, to: ['smoke'] }); }
         else if (P.op) add(2, 'op', '✖️ すれ違い方', `間隔 ${$('oOpGap').textContent.replace('全長の', '')}`, ['#opBox', 'up:opReset'], { to: ['smoke'] });
         else if (k === 'cork') add(2, 'cork', '🌀 らせん', `半径 ${$('oCkR').textContent}`, ['#ckRBox', '#ckInRow'], { to: ['smoke'] });
         else if (k === 'cork9') add(2, 'c9', '🔷 編隊とらせん', `${fx.c9n}回`, ['#c9Box'], { to: ['smoke'] });
@@ -26638,7 +26993,7 @@ function initFXPanel() {
         add(4, 'view', '🎥 撮り方', on && F.view && WK_VIEW[F.view] ? strip(WK_VIEW[F.view].name) : 'おすすめ', ['#wkViewChips', '#wkViewInfo'], { sv: 1, to: ['run', 'mov'] });
         if (P.op) add(4, 'fov', '🔭 画角', $('oOpFov').textContent || '全体', ['#opFovBox']); add(4, 'hq', '✨ 高精細', $('gHQ2').checked ? '入り' : '切り', ['row:gHQ2'], { off: !$('gHQ2').checked, sub: 1 });
         add(5, 'run', walk.run ? '⏸ 止める' : '▶ 飛ばす', walk.run ? '再生中' : '最初から', null, { act: () => { if (walk.run) wkStop(); else $('wkPreGo').click(); } });
-        add(5, 'mov', '⏺ 動画', '書き出し', null, { act: () => { if (!walk.flight) return toast('先に「▶ 飛ばす」で道を置いてください', 1800); close(); stuExportVideo(); }, rec: 1 });
+        add(5, 'bx', '📦 Blender', 'へ書き出す', ['sec:bxGo'], { sv: 1 }); add(5, 'mov', '⏺ 動画', '書き出し', null, { act: () => { if (!walk.flight) return toast('先に「▶ 飛ばす」で道を置いてください', 1800); close(); stuExportVideo(); }, rec: 1 });
         return D;
       };
       // 設定画面の見出し（大項目・中項目）の一覧。部品が借り出されていない時に、1回だけ作る
@@ -26665,7 +27020,7 @@ function initFXPanel() {
           [2, '動きと炎>rkTime', '⏱ 時間・昇り方'], [2, '動きと炎>rkDir', '↗️ 傾く向き'], [2, '動きと炎>rkFire', '🔥 噴射炎と煙'], [2, '分離・帰還>rkSep', '✂️ 分離'], [2, '分離・帰還>rkSl', '🛰 スターリンク'], [2, '分離・帰還>rkEnt', '☄️ 大気圏突入'], [2, '分離・帰還>rkCt', '🔄 ブースター帰還'], [2, '分離・帰還>rkCs', '🔄 宇宙船の帰還'], [2, '分離・帰還>rkCat', '🗼 受け止め'],
           [3, '発射場と景色>rkSite', '🌍 場所と時間'], [3, '発射場と景色>rkPad', '🏗 発射台と塔'], [3, '発射場と景色>rkGnd', '⛅ 地面と雲'], [3, '発射場と景色>rkLit', '💡 灯りと名札'], [3, '発射場と景色>rkNight', '✨ 星空'],
           [4, '高精細（影と質感）>*', '💎 高精細'], [4, '高精細（影と質感）>rkShP', '影の描き方'], [4, '高精細（影と質感）>rkShG', '地面の影'], [4, '高精細（影と質感）>rkShO', '機体の影'], [4, '高精細（影と質感）>rkCu', '☁️ 入道雲'], [4, 'カウントと音>rkTxt', '🔢 カウント'], [4, 'カウントと音>rkVo', '🗣 秒読みの声'], [4, 'カウントと音>rkSnd', '🔊 打ち上げの音'],
-          [5, 'ロケット打ち上げ>rkS4', '🎥 撮り方'], [5, 'ロケット打ち上げ>rkCam', '🎚 微調整'], [6, 'ロケット打ち上げ>rkS3', '📍 置き方']],
+          [5, 'ロケット打ち上げ>rkS4', '🎥 撮り方'], [5, 'ロケット打ち上げ>rkCam', '🎚 微調整'], [6, 'ロケット打ち上げ>rkS3', '📍 置き方'], [6, '場面をBlenderへ', '📦 Blender']],
           act: () => [[6, 'run', walk.run ? '⏸ 止める' : '🚀 打ち上げ', walk.run ? '再生中' : '最初から', () => { if (walk.run) wkStop(); else $('wkPreGo_rk').click(); }], [6, 'mov', '⏺ 動画', '書き出し', () => { if (!walk.flight || !walk.flight.ln) return toast('先に「🚀 打ち上げ」で置いてください', 1800); close(); stuExportVideo(); }, 1]] },
         pl: { st: ['場所', '時刻', '見た目', '飛ぶ', '出力'], n: [
           [0, 'PLATEAU>場所を選ぶ', '📍 場所'], [0, 'PLATEAU>広さと形', '📐 広さ・読み込み'], [0, 'PLATEAU>端末に残す', '💾 残す・消す'], [0, 'PLATEAU>*', 'ℹ️ 説明'], [1, 'PLATEAU>日付・時刻', '🕒 日付・時刻'], [1, 'PLATEAU>夜の灯り', '🌃 夜の灯り'], [2, 'PLATEAU>見た目', '🏙 見た目'], [3, 'PLATEAU>空から飛ぶ', '🛸 ドローンの道'], [4, 'PLATEAU>Blender', '📦 Blender用']],
@@ -26675,7 +27030,7 @@ function initFXPanel() {
           [1, 'ライトと影>キーライト', '💡 キーライト'], [1, 'ライトと影>フィル', '🔆 フィル・リム'], [1, 'ライトと影>=影', '🌑 影'], [1, 'ライトと影>霧', '🌫 霧・光の筋'], [1, '背景と環境光>環境光', '🌐 環境光'], [1, 'ライトと影>*', 'ライトの基本'],
           [2, 'カメラとボケ>カメラの位置', '📷 位置'], [2, 'カメラとボケ>被写界深度', '🔍 ボケ'], [2, 'カメラとボケ>ガイド', '📏 ガイド'], [2, '追尾カメラ', '🎯 追尾カメラ'], [2, 'カメラとボケ>*', 'カメラの基本'],
           [3, '画質とスタイル>=画質', '✨ 画質'], [3, '画質とスタイル>色の仕上げ', '🎨 色の仕上げ'], [3, '画質とスタイル>表現スタイル', '🖌 スタイル'], [3, '画質とスタイル>材質（', '🪙 材質'], [3, 'モデルの材質を調べて', '🔧 材質を直す'], [3, 'ブルーム', '🌟 ブルーム'], [3, '色調', '色調'], [3, '質感', '質感'],
-          [4, '静止画の書き出し', '⚪ 静止画の設定'], [4, '動画の書き出し', '🔴 動画の設定'], [4, '動画の音', '🎵 動画の音'], [4, '画質とスタイル>動画の質', '動画の質'], [4, '画質とスタイル>編集アプリ', '編集アプリ用'], [4, '画質とスタイル>どの書き出し', '📋 対応の一覧'], [4, '画質とスタイル>*', '画質の基本']],
+          [4, '静止画の書き出し', '⚪ 静止画の設定'], [4, '動画の書き出し', '🔴 動画の設定'], [4, '動画の音', '🎵 動画の音'], [4, '場面をBlenderへ', '📦 Blender'], [4, '画質とスタイル>動画の質', '動画の質'], [4, '画質とスタイル>編集アプリ', '編集アプリ用'], [4, '画質とスタイル>どの書き出し', '📋 対応の一覧'], [4, '画質とスタイル>*', '画質の基本']],
           act: () => [[4, 'still', '⚪ 静止画を出す', '書き出し', () => { close(); stuExportStill(); }], [4, 'mov', '🔴 動画を出す', '書き出し', () => { close(); stuExportVideo(); }, 1]] }
       };
       const SHORT = { 'ダイヤモンドダスト・サンピラー・ムーンピラー': '氷の粒・光の柱', '人物にエフェクト': '体につける効果', 'グリップを色で追う': 'おもちゃの刀を追う', 'ウォークスルー': '道を決めて動かす', '録画の画質': '録画の画質', '戦車・車の足回り': '足回り' };
