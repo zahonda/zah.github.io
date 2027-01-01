@@ -435,6 +435,7 @@
   #drBar button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;border-radius:13px;padding:7px 11px;font-size:13px;font-weight:700;white-space:nowrap}
   #drBar input{flex:1;min-width:0}
 /* ---- 🗺 見取り図 ---- */
+  .cmwh{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;border:2px solid #1cf;background:radial-gradient(circle,transparent 0 5px,rgba(20,200,255,.28) 6px);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;box-sizing:border-box;touch-action:none;text-shadow:0 1px 2px #000}
   #mapV{position:fixed;z-index:40;display:flex;flex-direction:column;box-sizing:border-box;background:rgba(14,19,28,.975);color:#fff;border:1px solid rgba(255,255,255,.18);--cc:#6cc4ff;-webkit-user-select:none;user-select:none}
   #mapV[hidden]{display:none}
   #mapHd{display:flex;align-items:center;gap:7px;flex:none;min-height:38px;padding:3px 10px;border-bottom:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:700}
@@ -1779,12 +1780,12 @@
   <input type="file" id="p3PsdFile" accept=".psd,image/vnd.adobe.photoshop,application/x-photoshop,application/octet-stream" hidden>
   <input type="file" id="p3PhotoFile" accept="image/*" hidden><input type="file" id="p3DepthFile" accept="image/*" hidden><input type="file" id="p3NormFile" accept="image/*" hidden>
   <div id="p3Thumbs" style="display:flex;gap:6px;margin:4px 0 2px"></div>
-  <div class="subh">🤖 AIで奥行きを推定（iPhoneの中で計算）</div>
+  <div class="subh">🤖 AIで奥行きを推定</div>
   <div class="chips" id="p3AiChips"></div>
   <div class="chips"><button class="chip" id="p3AiBtn">🤖 AIで深度マップを作る</button></div>
   <div class="pnote" id="p3AiStore">AIのデータの保存状況を確認しています…</div>
-  <div class="chips"><button class="chip" id="p3AiDelS">🗑 標準を削除</button><button class="chip" id="p3AiDelB">🗑 高精度を削除</button><button class="chip" id="p3AiDelAll">🗑 AIのデータをすべて削除</button></div>
-  <div class="pnote">読み込んだ写真から、AI（Depth Anything V2）が奥行きを推定して深度マップを作ります。写真はiPhoneの中だけで計算し、外部には送りません。初回だけAIの部品を通信で読み込みます（標準 約30〜50MB、高精度 約70〜100MB。2回目からは保存したものを使います）。人物向けのポートレートと違い、遠くの壁や床まで奥行きが出ます。</div>
+  <div class="chips"><button class="chip" id="p3AiDelS">🗑 V2 標準を削除</button><button class="chip" id="p3AiDelB">🗑 V2 高精度を削除</button><button class="chip" id="p3AiDel3">🗑 V3を削除</button><button class="chip" id="p3AiDelAll">🗑 AIのデータをすべて削除</button></div>
+  <div class="pnote">読み込んだ写真から、AI（Depth Anything V2・V3）が奥行きを推定して深度マップを作ります。写真は外部に送りません。初回だけAIの部品を通信で読み込みます（V2 標準 約30〜50MB、V2 高精度 約70〜100MB、V3 標準 約30〜105MB。2回目からは保存したものを使います）。人物向けのポートレートと違い、遠くの壁や床まで奥行きが出ます。</div>
   <div class="subh">✨ かんたん奥行き（深度マップがない時）</div>
   <div class="chips" id="p3AutoChips"></div>
   <div class="chips"><button class="chip" id="p3AutoBtn">✨ かんたん奥行きを作る</button></div>
@@ -2156,6 +2157,74 @@
   <div class="chips"><button class="chip" id="stVidBtn">🔴 動画を書き出す</button><button class="chip" id="stWavBtn" hidden>🎵 音声ファイルを保存</button></div>
   <div class="pnote" id="stAudInfo" hidden></div>
   <div class="pnote">時間を止めて1コマずつ描くので、重いモデルや効果でもカクつきません（書き出しには時間がかかります）。「🔄 ターンテーブル」はカメラがモデルのまわりを回る動画。「▶ アニメーションのみ（カメラ固定）」は、モデルに入っているアニメーションだけを、1回分の長さ×回数でつなぎ目なく書き出します（アニメーションの入ったモデルがない時は、カメラを固定して「長さ」の秒数だけ書き出します）。書き出しを始める時に、どの書き出し方で書き出すかが画面に出ます。「🛤 ウォークスルーを最初から」は、決めた道をモデルが最初から最後まで進む様子を、カメラが追いながら書き出します。「🎬 記録した動きを再現」は、あなたの操作を記録して、同じタイミングで流して動画にします。まず「⏺ 動きを記録する」を押し、ふだん通りに効果のボタン（撃つ・発射など）やウォークスルーの再生、スライダー、画面のタップやドラッグ（モデルを動かす・回す）を操作して「■ 止める」。記録するのは「操作」と「記録を始めた時の状態（位置・設定・アニメーションが何秒目か）」と音です。モデルに入っているアニメーション（リグの動き）そのものは記録せず、書き出しの時もその場で動かします。書き出す時は、記録を始めた時の状態に戻し、アニメーションも同じ秒から動かしながら、同じ操作を同じ時刻に流して描くので、「腕を振り上げた瞬間に発射」のようなタイミングもそのまま再現されます（記録はスタジオ撮影の状態で行います）。</div>
+  <h4 data-c="look" data-t="10秒までの動画に、3Dを自然に重ねる">🎞 動画に3Dを合成</h4>
+  <div class="pnote" id="cmNext" style="margin-top:0;font-weight:700"></div>
+  <div class="chips"><button class="chip" id="cmPlay">▶ 合成を再生</button></div>
+  <div class="prow"><span>画面の見え方</span></div><div class="chips" id="cmViewChips"></div>
+  <div class="subh" id="cmS1">1. 動画を読み込む</div>
+  <div class="chips"><button class="chip" id="cmPick">🎬 動画を選ぶ（10秒まで）</button></div><input type="file" id="cmFile" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
+  <div class="pnote" id="cmI1"></div>
+  <div class="prow"><span>使い始める位置</span><input type="range" id="cmStS" min="0" max="10" step="0.1"><output id="o_cmStS"></output></div>
+  <div class="prow"><span>使う長さ</span><input type="range" id="cmLenS" min="0.5" max="10" step="0.1"><output id="o_cmLenS"></output></div>
+  <div class="pnote">位置と長さは、奥行きの計算より先に決めてください。計算した奥行きと動きは保存され、同じ動画を選び直すと続きから始められます。</div>
+  <div class="subh" id="cmS2">2. 奥行きを調べる（AI）</div>
+  <div class="prow"><span>AIの種類</span></div><div class="chips" id="cmAiChips"></div>
+  <div class="prow"><span>1秒に調べるコマ数</span></div><div class="chips" id="cmDfpsChips"></div>
+  <div class="chips"><button class="chip" id="cmGoD">🤖 AIで奥行きを計算</button><button class="chip" id="cmDVid">📥 奥行きの動画を読み込む</button></div><input type="file" id="cmDFile" accept="video/*,.mp4,.mov,.webm" hidden>
+  <div id="cmCmpBox" hidden><div class="prow"><span>見比べる</span></div><div class="chips" id="cmCmpChips"></div></div>
+  <div class="pnote" id="cmI2"></div>
+  <div class="pnote">先に「3 動きを追う」を済ませておくと、カメラが動く動画でもちらつきが減ります。「奥行きの動画」は、パソコンの動画専用AIなどで作った白黒の動画（白が手前）です。動画は外部に送りません。V2とV3の両方で計算すると、「見比べる」で切り替えられます。</div>
+  <div class="subh" id="cmS3">3. カメラの動きを追う</div>
+  <div class="prow"><span>手がかりにする所</span></div><div class="chips" id="cmAreaChips"></div>
+  <div class="chips"><button class="chip" id="cmGoT">🧭 カメラの動きを追う</button></div>
+  <div class="pnote" id="cmI3"></div>
+  <div class="prow"><label><input type="checkbox" id="cmTrk"> 追った動きを3Dに使う</label></div>
+  <div class="pnote">手ぶれ・首振り・傾きを追います。歩きながら撮った動画は、景色の遠近で動きが変わるため、ずれが残ります。その時は「遠くの物」「近くの物」で、3Dを置く場所に近い方を選んでください（奥行きを調べた後に使えます）。途中でズームした動画は追えません。</div>
+  <div class="subh" id="cmS4">4. 3Dを置く</div>
+  <div class="chips"><button class="chip" id="cmToAir">✈️ 飛行機を選ぶ</button><button class="chip" id="cmToRk">🚀 ロケットを選ぶ</button><button class="chip" id="cmToMdl">📦 モデルを選ぶ</button></div>
+  <div class="chips"><button class="chip" id="cmFixB">📍 3Dを映像に固定</button><button class="chip" id="cmAllB">🔎 全体を枠に入れる</button></div>
+  <div id="cmPosBox">
+    <div class="prow"><span>左右の位置</span><input type="range" id="cmX" min="-1.5" max="1.5" step="0.005"><output id="o_cmX"></output></div>
+    <div class="prow"><span>上下の位置</span><input type="range" id="cmY" min="-1.5" max="1.5" step="0.005"><output id="o_cmY"></output></div>
+    <div class="prow"><span>大きさ（近い ⇔ 遠い）</span><input type="range" id="cmZ" min="-5" max="5" step="0.02"><output id="o_cmZ"></output></div>
+    <div class="prow"><span>見る向き</span><input type="range" id="cmAz" min="-180" max="180" step="1"><output id="o_cmAz"></output></div>
+    <div class="prow"><span>見る高さ（見上げる ⇔ 見下ろす）</span><input type="range" id="cmEl" min="-80" max="80" step="0.5"><output id="o_cmEl"></output></div>
+  </div>
+  <div class="prow"><span>3Dが動き始める時刻</span><input type="range" id="cmDelayS" min="0" max="9" step="0.1"><output id="o_cmDelayS"></output></div>
+  <div class="chips"><button class="chip" id="cmFit">⏱ 動きの長さを動画に合わせる</button></div>
+  <div class="pnote">飛行機やロケットは、先に課目や打ち上げ方を選んで飛ばし、良い構図の時に「固定」を押します。固定すると、3Dのカメラは動画のカメラと同じ動きだけをします。</div>
+  <div class="subh" id="cmS5">5. 前後を直す</div>
+  <div class="prow"><label><input type="checkbox" id="cmOcc"> 動画の手前の物で、3Dを隠す</label></div>
+  <div class="prow"><span>手前を見分ける方法</span></div><div class="chips" id="cmSrcChips"></div>
+  <div id="cmDepBox"><div class="prow"><span>前後の境目（奥 ⇔ 手前）</span><input type="range" id="cmThS" min="0" max="1" step="0.005"><output id="o_cmThS"></output></div>
+  <div class="prow"><label><input type="checkbox" id="cmAuto"> 機体が遠ざかったら、境目も奥へ動かす</label></div></div>
+  <div id="cmKeyBox"><div class="prow"><span>手前とみなす暗さ</span><input type="range" id="cmKeyS" min="0" max="1" step="0.005"><output id="o_cmKeyS"></output></div>
+  <div class="prow"><label><input type="checkbox" id="cmKeyInv"> 明るい所を手前にする</label></div></div>
+  <div class="prow"><span>ふちのやわらかさ</span><input type="range" id="cmSoftS" min="0" max="1" step="0.01"><output id="o_cmSoftS"></output></div>
+  <div class="prow"><span>煙を景色の光の色に寄せる</span><input type="range" id="cmTintS" min="0" max="1" step="0.01"><output id="o_cmTintS"></output></div>
+  <div class="prow"><span>塗って直す</span></div><div class="chips"><button class="chip" id="cmT_front">🖌 手前にする</button><button class="chip" id="cmT_back">🖌 奥にする</button><button class="chip" id="cmT_erase">🧽 塗りを消す</button><button class="chip" id="cmT_clr">🗑 全部消す</button></div>
+  <div class="prow"><span>筆の太さ</span><input type="range" id="cmBrS" min="0.01" max="0.4" step="0.01"><output id="o_cmBrS"></output></div>
+  <div class="pnote">「明るさの差」は、夕焼け空の前の電柱や木のような、影絵になった物に向いています。塗った所は、追ったカメラの動きに合わせて景色に付いていきます。</div>
+  <div class="subh" id="cmS7">5-2. ビルの面（隠す・映り込み）</div>
+  <div class="chips"><button class="chip" id="cmWAdd">➕ 面を追加（四隅を置く）</button></div>
+  <div class="chips" id="cmWList"></div>
+  <div id="cmWBox" hidden>
+    <div class="chips"><button class="chip" id="cmWEdit">✏️ 四隅を直す</button><button class="chip" id="cmWDel">🗑 この面を消す</button></div>
+    <div class="prow"><label><input type="checkbox" id="cmWHide"> 機体が裏に回ったら隠す</label></div>
+    <div class="prow"><span>面までの距離（手前 ⇔ 奥）</span><input type="range" id="cmWD" min="-3" max="3" step="0.005"><output id="o_cmWD"></output></div>
+    <div class="chips"><button class="chip" id="cmWFront">✈️ 機体のすぐ後ろに置く</button><button class="chip" id="cmWBack">🏢 機体のすぐ手前に置く</button></div>
+    <div class="pnote" id="cmWInfo"></div>
+    <div class="prow"><label><input type="checkbox" id="cmWMir"> ガラスに映り込ませる</label></div>
+    <div id="cmWMBox"><div class="prow"><span>映り込みの濃さ</span><input type="range" id="cmWK" min="0" max="1" step="0.01"><output id="o_cmWK"></output></div>
+    <div class="prow"><span>窓ごとのゆがみ</span><input type="range" id="cmWW" min="0" max="2" step="0.01"><output id="o_cmWW"></output></div>
+    <div class="prow"><span>窓の段の数</span><input type="range" id="cmWN" min="2" max="70" step="1"><output id="o_cmWN"></output></div></div>
+  </div>
+  <div class="pnote">ビルの平らな壁を1面ずつ、左上・右上・右下・左下の順に四隅で合わせます。壁の向きは四隅から計算します。角が見えるビルは、左右の壁を別々の面にします。面は「3 動きを追う」の動きに合わせて、ビルに付いていきます。手前を通る時は「機体のすぐ後ろ」、裏をくぐる時は「機体のすぐ手前」を、機体がその場所にいる時に押します。</div>
+  <div class="subh" id="cmS6">6. 仕上げ</div>
+  <div class="chips"><button class="chip" id="cmPlay2">▶ 合成を再生</button><button class="chip" id="cmMovie">🔴 アプリで動画にする</button></div>
+  <div class="chips"><button class="chip" id="cmGoB">📦 Blender用の一式を作る</button><button class="chip" id="cmSaveB" hidden>💾 一式を保存</button><button class="chip" id="cmAi" hidden>📋 AIへの指示文をコピー</button></div>
+  <div class="pnote" id="cmI6"></div><div class="pnote" id="cmAiT" hidden style="white-space:pre-wrap"></div>
+  <div class="pnote">おすすめの進め方：まず「🔴 アプリで動画にする」で位置・大きさ・前後・タイミングを決めます。気に入ったら「📦 Blender用の一式」を作り、光・煙・なじみを仕上げます。直したくなったら、アプリに戻って直し、一式を作り直せます。Blenderの大きさとコマ数は「動画の書き出し」と「場面をBlenderへ書き出す」の設定を使います。</div>
   <h4 data-c="look" data-t="見えているモデルと、置いた道">📦 場面をBlenderへ書き出す</h4>
   <div class="pnote" style="margin-top:0">飛行機・ロケット・道を歩くモデルなど、今の場面をBlenderで組み立てるファイルにします。入る物：モデルと材質、動き、カメラの動きと画角、スモーク・飛行機雲・打ち上げの煙、噴射炎、光、背景。</div>
   <div class="prow"><span>動き</span></div><div class="chips" id="bxModeChips"></div>
@@ -2397,6 +2466,8 @@
 <button id="bodyBadge" class="pbadge" hidden>👆 人の手・頭・足などをタップ（ここを押すと終了）</button>
 <button id="placeBadge" hidden>🔥 タップした所に炎を置きます（ここを押すと終了）</button>
 <div id="shotFlash"></div>
+<div id="cmWPad" hidden style="position:fixed;inset:0;z-index:45;touch-action:none"><svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><polygon id="cmWPoly" fill="none" stroke="#1cf" stroke-width="2"/></svg><div class="cmwh">1</div><div class="cmwh">2</div><div class="cmwh">3</div><div class="cmwh">4</div><canvas id="cmWZoom" width="280" height="280" hidden style="position:absolute;top:calc(env(safe-area-inset-top) + 120px);left:12px;width:140px;height:140px;border-radius:14px;border:2px solid #1cf;pointer-events:none"></canvas><div style="position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);display:flex;gap:10px;align-items:center;background:rgba(14,19,28,.95);color:#fff;border-radius:22px;padding:8px 8px 8px 16px;font-size:14px;font-weight:700;white-space:nowrap"><span>壁の四隅に合わせる</span><button id="cmWEnd" style="border:none;border-radius:16px;background:#f5c842;color:#111;font-weight:700;font-size:14px;padding:8px 16px">終わる</button></div><div style="position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);display:flex;gap:10px;align-items:center;background:rgba(14,19,28,.95);color:#fff;border-radius:18px;padding:10px 16px;font-size:13px;font-weight:700"><span>時刻</span><input type="range" id="cmWTime" min="0" max="10" step="0.033" style="flex:1"></div></div>
+<div id="cmPad" hidden style="position:fixed;inset:0;z-index:45;touch-action:none;cursor:crosshair"><div style="position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);display:flex;gap:10px;align-items:center;background:rgba(14,19,28,.95);color:#fff;border-radius:22px;padding:8px 8px 8px 16px;font-size:14px;font-weight:700;white-space:nowrap"><span id="cmPadT"></span><button id="cmPadX" style="border:none;border-radius:16px;background:#f5c842;color:#111;font-weight:700;font-size:14px;padding:8px 16px">終わる</button></div></div>
 <div id="proc"><div id="procText"></div><div id="procBar"><span></span></div><button id="procCancel" hidden style="margin-top:8px;background:#444;color:#fff;border:none;border-radius:12px;padding:6px 14px;font-size:13px">やめる</button></div>
 
 <div id="bottom" class="bar">
@@ -2409,7 +2480,7 @@
 
 <div id="start">
   <h1>ARエフェクトカメラ</h1>
-  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2026-12-31 p</div>
+  <div id="appVer" style="font-size:13px;opacity:.7;margin:-6px 0 12px">2027-01-01 d</div>
   <p class="startLead">3Dモデル・写真・アニメ画像・動画を、カメラの中の空間に置いて、オーラ・光線・爆発・水・星空などのエフェクトと一緒に撮影。撮った動画は、その場で仕上げ（切り取り・文字・色・BGM）までできます。</p>
   <p class="startNote">開始後、「📂 追加」から置くものを選びます。<br>
   3Dモデル: .glb / .gltf / .fbx / .zip（関連ファイルは一緒に選ぶかZIPに）<br>
@@ -3368,12 +3439,13 @@ const BXS = { busy: false, files: [], cancel: false }, BX_AI = `ダウンロー�
 1. 新しいシーンで arcam_setup.py を読み込んで実行する（.glb も自動で読み込まれます）
 2. 物の名前: 機体＝モデルの名前、カメラ＝App_Camera、太陽＝App_Sun、煙＝Smoke_ で始まる物（モディファイアー ArcamSmoke の Thickness・Density・Life・Wind・Turbulence で調整）、噴射炎＝Flame_ で始まる物
 3. カメラと機体の動きは変えずに、組み立てた後の1コマを試しに描いて見せてください`;
-async function bxMake() {
-  if (BXS.busy || studio.exporting) return; const inf = s => { $('bxInfo').textContent = s; }, P0 = walk.m && models.includes(walk.m) && walk.curve, mode = fx.bxMode === 'path' ? (P0 ? 'walk' : 'none') : fx.bxMode;
+async function bxMake(CM) {
+  CM = CM && CM.matte !== undefined ? CM : null;
+  if (BXS.busy || studio.exporting) return; const inf = s => { $('bxInfo').textContent = s; }, P0 = walk.m && models.includes(walk.m) && walk.curve, mode = CM ? 'cmp' : fx.bxMode === 'path' ? (P0 ? 'walk' : 'none') : fx.bxMode;
   if (mode === 'none') return toast('先に、道を置いてください（飛行機は「▶ 飛ばす」、ロケットは「🚀 打ち上げ」）', 2800); wkBack(); if (!models.some(m => m.pivot.visible)) return toast('先にモデルを読み込んでください', 1800);
   let GE; try { ({ GLTFExporter: GE } = await import('three/addons/exporters/GLTFExporter.js')); } catch (e) { return toast('書き出しの部品を読み込めませんでした（通信を確認してください）', 3000); }
   if (!studio.on) setStudio(true); { const EF = lnFL(); if (EF && fx.lnLand === 'cape') { try { await eaReady((EF.lnA || EF.ln).K); } catch (e) {} } }
-  const fps = +fx.bxFps || 30, N = mode === 'still' ? 1 : Math.max(2, Math.round((mode === 'walk' ? wkDur() + (lnFL() ? 0 : 1.5) : fx.stSec) * fps)); if (N / fps > 240) return toast('長すぎます（4分まで）。秒数を短くしてください', 3000);
+  const fps = +fx.bxFps || 30, N = mode === 'still' ? 1 : Math.max(2, Math.round((CM ? cmLen() : mode === 'walk' ? wkDur() + (lnFL() ? 0 : 1.5) : fx.stSec) * fps)); if (N / fps > 240) return toast('長すぎます（4分まで）。秒数を短くしてください', 3000);
   if (take.rec) takeStop(); BXS.busy = true; BXS.cancel = false; BXS.files = []; bxUi(); inf('動きを記録しています…'); workSnap(true); const [W, H] = stuVidSize(), turn0 = studio.turn, mute = sfxMaster ? sfxMaster.gain.value : null, rr = renderer.render, paused0 = walk.paused && !walk.run;
   const recs = new Map(), Cam = { p: [], q: [], t: [], f: [] }, V = () => new THREE.Vector3(), Qn = () => new THREE.Quaternion(), pts = {}, tr = new Map(), lnSeen = new Set(), out = new THREE.Scene(), tmp = [V(), Qn(), V()], v3 = V(), ground = [null]; let K = 1, kSet = false, sI = -1, cap = null, F = 0, wind = V(), rkF = null, smL = 1, meth = false;
   const FL0 = walk.flight, mv = v => [v.x * K, v.y * K, v.z * K], inModel = o => { for (const m of models) if (m.pivot === o) return m; return null; };
@@ -3395,7 +3467,7 @@ async function bxMake() {
     n.name = root ? (m ? m.name.replace(/\.(glb|gltf|fbx|obj|usdz|stl)$/i, '') : o.name || 'Scene_' + recs.size) : kind === 'flame' ? 'Flame_' + (recs.size) : (o.name || (o.parent && o.parent.name || 'part') + '_' + recs.size); if (kind && root && m) n.name += '_mesh';
     if (n.morphTargetInfluences && o.morphTargetInfluences) n.morphTargetInfluences = o.morphTargetInfluences.slice(); if (R) { while (R.n.children.length) n.add(R.n.children[0]); R.n.removeFromParent(); R.n = n; R.mesh = true; } else { R = { o, n, k: {}, mesh: !!kind, top: root, flame: kind === 'flame', vis: [], seen: -1 }; recs.set(o, R); } (par ? par.n : out).add(n); if (kind) R.kind = kind;
     if (kind === 'skin') { const bs = o.skeleton.bones.map(b => ensure(b, null, m).n); n.bindMode = o.bindMode; n.bind(new THREE.Skeleton(bs, o.skeleton.boneInverses.map(x => x.clone())), o.bindMatrix.clone()); } return R; };
-  const skip = new Set([studio.floor, studio.bg, ...(studio.contact || [])]), visit = (o, m, ab) => {
+  const skip = new Set([...(cmp.wm || []), cmp.mesh, studio.floor, studio.bg, ...(studio.contact || [])]), visit = (o, m, ab) => {
     if (!o.visible || o === camera || skip.has(o)) return; if (m && o !== m.pivot && o.userData && o.userData.stAdd && !o.userData.team && !ab) { if (o !== m.abGroup) return; ab = true; }
     if (o.isMesh && o.geometry && o.geometry.attributes.position) { let kind = null; if (ab) { const u = o.material.uniforms; if (u && u.uCore && u.uPow.value > 0.02) kind = 'flame'; } else { const M0 = o.userData && o.userData.stOrig || o.material, M = Array.isArray(M0) ? M0[0] : M0; if (m ? M && M.visible !== false && !(M.isShaderMaterial && !o.userData.stOrig) && M.blending !== THREE.AdditiveBlending : M && M.isMeshStandardMaterial && M.visible && M.colorWrite && (!M.transparent || M.opacity > 0.05)) kind = o.isInstancedMesh ? 'inst' : o.isSkinnedMesh ? 'skin' : 'mesh'; } if (kind) { const R = ensure(o, kind, m); R.seen = F; } }
     for (const c of o.children) visit(c, m, ab); };
@@ -3422,13 +3494,14 @@ async function bxMake() {
     if (mode === 'walk') { if (walk.run) wkStop(); smClear(); wkGo(true); }
     for (F = 0; F < N && !BXS.cancel; F++) {
       if (mode === 'turn') studio.turn = turn0 + (fx.stDir === 'ccw' ? -1 : 1) * 360 * fx.stTurns * F / N;
-      capturing = true; stuStep(F === 0 ? 0 : 1 / fps); capturing = false; if (!cap) cap = { p: camera.getWorldPosition(V()), q: camera.getWorldQuaternion(Qn()), f: camera.projectionMatrix.elements[5] }; sample();
+      if (CM) cmExStep(F, fps); capturing = true; stuStep(F === 0 ? 0 : 1 / fps); capturing = false; if (!cap) cap = { p: camera.getWorldPosition(V()), q: camera.getWorldQuaternion(Qn()), f: camera.projectionMatrix.elements[5] }; sample();
+      if (F === 0 && CM) { camera.updateMatrixWorld(true); CM.walls = cmWs().filter(w => w.hide).map(w => cmWallPos(w, _cwv).map(v => [v.x * K, -v.z * K, v.y * K].map(a => +a.toFixed(4)))); }
       if (F === 0) { const dl = (l, n, e) => { if (!l || !(l.intensity > 0.01) || l.visible === false) return; const d = l.position.clone().sub(l.target.position).normalize(); lights.push({ n, d: [d.x, -d.z, d.y].map(x => +x.toFixed(4)), c: [l.color.r, l.color.g, l.color.b].map(x => +x.toFixed(4)), e: +e(l).toFixed(3) }); }; dl(sun, 'App_Sun', l => l.intensity); dl(studio.fill, 'App_Fill', l => l.intensity); dl(studio.rim, 'App_Rim', l => l.intensity); }
       if (F % 5 === 0) { procShow(`動きを記録しています ${F + 1}/${N}`, F / N * 0.8); await sleep(0); }
     }
   } catch (e) { err = e; console.error(e); }
   const floorY = studio.floor && studio.floor.visible && fx.stFloor && !(FL0 && !FL0.ln) ? studio.floor.getWorldPosition(V()).y * K : null, isAir = !!(walk.flight && !walk.flight.ln && mode === 'walk'), isRk = !!lnFL();
-  renderer.render = rr; canvas.setPointerCapture = spc0; canvas.releasePointerCapture = rpc0; stuTimeEnd(); studio.turn = turn0; stuRestoreSize(); if (sfxMaster && mute !== null) sfxMaster.gain.value = mute; studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true); updateFxButtons(true); workBack();
+  cmp.xt = null; cmp.started = false; renderer.render = rr; canvas.setPointerCapture = spc0; canvas.releasePointerCapture = rpc0; stuTimeEnd(); studio.turn = turn0; stuRestoreSize(); if (sfxMaster && mute !== null) sfxMaster.gain.value = mute; studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true); updateFxButtons(true); workBack();
   try {
     if (err) throw err; if (BXS.cancel) { inf('やめました。'); return; }
     procShow('ファイルを作っています…', 0.85); await sleep(0); inf('ファイルを作っています…');
@@ -3437,10 +3510,10 @@ async function bxMake() {
     const cm = new THREE.PerspectiveCamera(2 * Math.atan(12 / Cam.f[0]) * 180 / Math.PI, W / H, 0.1, 1e5); cm.name = 'App_Camera'; names.add('App_Camera'); cm.position.fromArray(Cam.p); cm.quaternion.fromArray(Cam.q); out.add(cm); if (N > 1) tk.push(new THREE.VectorKeyframeTrack(cm.uuid + '.position', Cam.t, Cam.p), new THREE.QuaternionKeyframeTrack(cm.uuid + '.quaternion', Cam.t, Cam.q));
     const smk = []; for (const id in pts) { const P = pts[id], n = P.a.length, g = new THREE.BufferGeometry(), A = new Float32Array(n * 3); P.a.forEach((q, i) => { A[i * 3] = q[0]; A[i * 3 + 1] = q[1]; A[i * 3 + 2] = q[2]; }); g.setAttribute('position', new THREE.BufferAttribute(A, 3)); ['BIRTH', 'SEED', 'LEN', 'RA', 'RB', 'RC', 'TAU', 'LIFE', 'DX', 'DY', 'DZ', 'TD'].forEach((k, j) => g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(P.a, q => j === 9 ? -q[13] : j === 10 ? q[12] : q[3 + j]), 1))); const o = new THREE.Points(g, new THREE.PointsMaterial({ name: id })); o.name = uniq(id); out.add(o); smk.push({ n: o.name, c: [P.col.r, P.col.g, P.col.b].map(x => +x.toFixed(4)), k: id === 'Smoke_Rocket' ? 'rocket' : 'smoke', cnt: n }); }
     // 背景
-    const im = studio.hdr && (studio.hdrBg || studio.hdr).image, photo = fx.stBg === 'hdri' && studio.hdr && !studio.hdrIsHDR && !studio.vid && im && (im.width || im.naturalWidth), sky = fx.bxSky === 'sky' || fx.bxSky === 'auto' && !photo && (isAir || isRk) ? 'sky' : photo ? studio.pano.mode === 'sphere' ? 'sphere' : 'plate' : 'color';
-    if (photo && sky !== 'sky') { const k = Math.min(1, 4096 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.mimeType = 'image/jpeg'; t.flipY = false; const o = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial({ name: 'BG_IMAGE', map: t })); o.name = 'BG_IMAGE'; out.add(o); }
+    const im = studio.hdr && (studio.hdrBg || studio.hdr).image, photo = fx.stBg === 'hdri' && studio.hdr && !studio.hdrIsHDR && !studio.vid && im && (im.width || im.naturalWidth), sky = CM ? 'video' : fx.bxSky === 'sky' || fx.bxSky === 'auto' && !photo && (isAir || isRk) ? 'sky' : photo ? studio.pano.mode === 'sphere' ? 'sphere' : 'plate' : 'color';
+    if (photo && sky !== 'sky' && !CM) { const k = Math.min(1, 4096 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.mimeType = 'image/jpeg'; t.flipY = false; const o = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial({ name: 'BG_IMAGE', map: t })); o.name = 'BG_IMAGE'; out.add(o); }
     const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b].map(x => +x.toFixed(4)); }, nt = isRk && lnTodN() === 'night', w3 = [wind.x, -wind.z, wind.y].map(x => +x.toFixed(4));
-    const cfg = { fps, frames: N, size: [W, H], lens: Cam.f.every(x => Math.abs(x - Cam.f[0]) < 0.01) ? [Cam.f[0]] : Cam.f, vis, smoke: smk, wind: w3, len: +smL.toFixed(4), lights, sky, night: nt, c1: lin(fx.stC1), c2: lin(fx.stBg === 'solid' ? fx.stC1 : fx.stC2), ground: ground[0] != null && fx.lnLand === 'cape' ? [+ground[0].toFixed(3), [0.16, 0.19, 0.10], 1] : floorY != null ? [+floorY.toFixed(4), lin(fx.stC2), 0] : null, dens: +fx.smDens, meth, far: isRk ? 2e5 : 1e5 };
+    const cfg = { fps, frames: N, size: [W, H], lens: Cam.f.every(x => Math.abs(x - Cam.f[0]) < 0.01) ? [Cam.f[0]] : Cam.f, vis, smoke: smk, wind: w3, len: +smL.toFixed(4), lights, sky, night: nt, c1: lin(fx.stC1), c2: lin(fx.stBg === 'solid' ? fx.stC1 : fx.stC2), ground: ground[0] != null && fx.lnLand === 'cape' ? [+ground[0].toFixed(3), [0.16, 0.19, 0.10], 1] : floorY != null ? [+floorY.toFixed(4), lin(fx.stC2), 0] : null, dens: +fx.smDens, cm: CM && { matte: CM.matte, depth: CM.depth, walls: CM.walls || [], t: [cmLt.r, cmLt.g, cmLt.b].map(x => +x.toFixed(3)), a: lin('#' + studio.pano.top.getHexString()), b: lin('#' + studio.pano.bot.getHexString()) }, meth, far: isRk ? 2e5 : 1e5 };
     const clip = tk.length ? [new THREE.AnimationClip('AppMotion', N / fps, tk)] : [], glb = await new GE().parseAsync(out, { binary: true, trs: true, onlyVisible: false, animations: clip, maxTextureSize: 4096, includeCustomExtensions: false });
     BXS.files = [new File([glb], 'arcam_scene.glb', { type: 'model/gltf-binary' }), new File([bxPy(cfg)], 'arcam_setup.py', { type: 'text/x-python' })];
     const nm = [...recs.values()].filter(R => R.top && !R.syn).length; inf(`できました：物 ${nm}個・${N === 1 ? '1コマ' : `${(N / fps).toFixed(1)}秒（${N}コマ・${fps}fps）`}・${W}×${H}${smk.length ? `・煙 ${smk.reduce((a, q) => a + q.cnt, 0).toLocaleString()}粒` : ''}${flM.some(m => [...recs.values()].some(R => R.flame)) ? '・噴射炎' : ''}。下の2つを同じフォルダに保存してください。`); BXS.last = { cfg, n: recs.size, tracks: tk.length }; toast('Blender用のファイルができました', 1800);
@@ -3461,10 +3534,11 @@ from mathutils import Vector
 S = json.loads(r'''${JSON.stringify(c)}''')
 ENGINE = 'CYCLES'      # 'CYCLES'＝高画質 / 'EEVEE'＝速い
 SAMPLES = 96
+CM = S.get('cm')         # 実写との合成（動画に3Dを合成、で書き出した時だけ）
 SKY = S['sky']         # 'sky'＝本物の空 / 'color'＝アプリの背景色 / 'sphere'・'plate'＝アプリの背景写真（写真を使った時だけ）
 GLB = 'arcam_scene.glb'
 
-def find_glb():
+def find_glb(GLB=GLB):
     here = []
     try: here.append(os.path.dirname(os.path.abspath(__file__)))
     except NameError: pass
@@ -3627,7 +3701,7 @@ for q in S['smoke']:
         if pr is not None and hasattr(pr, ids[k]): getattr(pr, ids[k]).value = v
         else: md[ids[k]] = v
     st('Thickness', 1.0); st('Life', 1.0); st('Wind', tuple(S['wind'])); st('Turbulence', 1.0)
-    st('Density', (6.0 if rk else 9.0) * max(0.1, S['dens']) / L); st('Voxel', L * (0.03 if rk else 0.032)); st('Material', smoke_mat(q['n'], q['c'], L * (0.5 if rk else 1.0)))
+    st('Density', (6.0 if rk else 9.0) * max(0.1, S['dens']) / L); st('Voxel', L * (0.03 if rk else 0.032)); st('Material', smoke_mat(q['n'], [a * b for a, b in zip(q['c'], CM['t'])] if CM else q['c'], L * (0.5 if rk else 1.0)))
 
 # ---- 光 ----
 def sun(n, d, c, e, ang=0.53):
@@ -3662,13 +3736,16 @@ if real:
         tc = N('ShaderNodeTexCoord'); sp = N('ShaderNodeSeparateXYZ'); mx = N('ShaderNodeMath'); mx.operation = 'MAXIMUM'; mx.inputs[1].default_value = 0.02; ad = N('ShaderNodeMath'); ad.operation = 'ADD'; ad.inputs[1].default_value = 0.0 if S['ground'] else 0.32; cb = N('ShaderNodeCombineXYZ')   # 水平線より下も空でうめ、飛行機の時は少し高い所の青い空にする
         lk(tc.outputs['Generated'], sp.inputs[0]); lk(sp.outputs[2], mx.inputs[0]); lk(mx.outputs[0], ad.inputs[0]); lk(sp.outputs[0], cb.inputs[0]); lk(sp.outputs[1], cb.inputs[1]); lk(ad.outputs[0], cb.inputs[2]); lk(cb.outputs[0], sky.inputs[0])
         lk(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 0.12
+elif CM:      # 実写の上下の色で、3Dをやわらかく照らす
+    tc = N('ShaderNodeTexCoord'); sp = N('ShaderNodeSeparateXYZ'); mr = N('ShaderNodeMapRange'); mr.inputs[1].default_value = -0.3; mr.inputs[2].default_value = 0.6; rp = N('ShaderNodeValToRGB'); lk(tc.outputs['Generated'], sp.inputs[0]); lk(sp.outputs[2], mr.inputs[0]); lk(mr.outputs[0], rp.inputs[0]); lk(rp.outputs[0], bg.inputs[0])
+    rp.color_ramp.elements[0].color = tuple(CM['b']) + (1,); rp.color_ramp.elements[1].color = tuple(CM['a']) + (1,)
 elif img and SKY in ('sphere', 'plate'):
     tc = N('ShaderNodeTexCoord'); tx = N('ShaderNodeTexEnvironment' if SKY == 'sphere' else 'ShaderNodeTexImage'); tx.image = img
     lk(tc.outputs['Generated' if SKY == 'sphere' else 'Window'], tx.inputs[0]); lk(tx.outputs[0], bg.inputs[0])
 else:
     tc = N('ShaderNodeTexCoord'); sp = N('ShaderNodeSeparateXYZ'); rp = N('ShaderNodeValToRGB'); lk(tc.outputs['Window'], sp.inputs[0]); lk(sp.outputs[1], rp.inputs[0]); lk(rp.outputs[0], bg.inputs[0])
     rp.color_ramp.elements[0].color = tuple(S['c2']) + (1,); rp.color_ramp.elements[1].color = tuple(S['c1']) + (1,)
-if S['ground'] and not bpy.data.objects.get('App_Ground'):
+if S['ground'] and not CM and not bpy.data.objects.get('App_Ground'):
     y, col, big = S['ground']; q = 60000 if big else 60 * max(1.0, S['len']); me = bpy.data.meshes.new('App_Ground'); me.from_pydata([(-q, -q, y), (q, -q, y), (q, q, y), (-q, q, y)], [], [(0, 1, 2, 3)])
     o = bpy.data.objects.new('App_Ground', me); sc.collection.objects.link(o); m = bpy.data.materials.new('App_Ground'); me.materials.append(m); g = nodes_on(m)
     b = next((x for x in g.nodes if x.type == 'BSDF_PRINCIPLED'), None)
@@ -3695,8 +3772,68 @@ sc.render.use_motion_blur = True
 sc.render.filepath = '//render/scene_'
 sc.render.image_settings.file_format = 'PNG'   # 1コマずつの画像（途中で止めても続きから描けます）
 sc.render.use_overwrite = False
-try: sc.view_settings.view_transform = 'AgX'
+try: sc.view_settings.view_transform = 'Standard' if CM else 'AgX'        # 合成の時は、実写の色を変えない
 except TypeError: pass
+
+# ---- 実写との合成（コンポジター） ----
+def compositor():
+    sc.render.film_transparent = True
+    def movie(name):
+        p = find_glb(name)
+        if not p: print(name + ' が見つかりません（同じフォルダに置いてください）'); return None
+        im = bpy.data.images.load(p, check_existing=True); im.source = 'MOVIE'
+        if name != 'arcam_plate.mp4': im.colorspace_settings.name = 'Non-Color'
+        return im
+    sc.use_nodes = True if hasattr(sc, 'node_tree') else sc.use_nodes
+    new = hasattr(sc, 'compositing_node_group')                   # 5.0 から、合成の置き場所が変わった
+    if new:
+        t = bpy.data.node_groups.new('Arcam_Composite', 'CompositorNodeTree'); sc.compositing_node_group = t; t.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+    else: t = sc.node_tree; t.nodes.clear()
+    x = [0]
+    def N(ty, name, label=None):
+        n = t.nodes.new(ty); n.name = name; n.label = label or name; n.location = (x[0], 0 if (x[0] // 220) % 2 else -320); x[0] += 220; return n
+    def clip(name, im):
+        n = N('CompositorNodeImage', name); n.image = im
+        u = n if hasattr(n, 'frame_duration') else n.image_user
+        u.frame_duration = S['frames']; u.frame_start = 0; u.frame_offset = -1; u.use_auto_refresh = True
+        s = N('CompositorNodeScale', name + '_Size')               # 出力の大きさに合わせる
+        try: s.space = 'RENDER_SIZE'
+        except Exception: s.inputs['Type'].default_value = 'Render Size'
+        t.links.new(n.outputs[0], s.inputs[0]); return s.outputs[0]
+    def over(name, back, front, fac=None):
+        n = N('CompositorNodeAlphaOver', name); I = [i for i in n.inputs if i.type == 'RGBA']; f = next(i for i in n.inputs if i.type == 'VALUE')
+        b = next((i for i in I if i.name == 'Background'), I[0]); g = next((i for i in I if i.name == 'Foreground'), I[1]); t.links.new(back, b); t.links.new(front, g)
+        if fac is not None: t.links.new(fac, f)
+        return n.outputs[0]
+    pl = movie('arcam_plate.mp4')
+    if not pl: return
+    plate = clip('Arcam_Plate', pl); rl = N('CompositorNodeRLayers', 'Arcam_3D')
+    look = N('CompositorNodeHueSat', 'Arcam_3D_Look', '3Dの色と明るさ'); t.links.new(rl.outputs['Image'], next(i for i in look.inputs if i.type == 'RGBA'))
+    hz = N('CompositorNodeSetAlpha', 'Arcam_Haze_Shape'); blur = N('CompositorNodeBlur', 'Arcam_Haze_Blur'); t.links.new(plate, blur.inputs['Image'])   # かすみ: ぼかした実写の色を、3Dの形にだけ薄く重ねる
+    try: blur.size_x = blur.size_y = 120
+    except Exception: blur.inputs['Size'].default_value = (120, 120)
+    mul = N('CompositorNodeMath' if not new else 'ShaderNodeMath', 'Arcam_Haze', '空気のかすみ（2つ目の数値で調整）'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = 0.10; t.links.new(rl.outputs['Alpha'], mul.inputs[0])
+    try: hz.mode = 'APPLY'
+    except Exception: hz.inputs['Type'].default_value = 'Apply Mask'
+    t.links.new(blur.outputs[0], hz.inputs['Image']); t.links.new(mul.outputs[0], hz.inputs['Alpha'])   # 色にも濃さを掛ける（足しすぎて白くならないように）
+    img = over('Arcam_Over_3D', plate, look.outputs[0]); img = over('Arcam_Over_Haze', img, hz.outputs[0])
+    if CM.get('matte'):
+        mt = movie('arcam_matte.mp4')
+        if mt:
+            m = clip('Arcam_Matte', mt); mb = N('CompositorNodeBlur', 'Arcam_Matte_Blur', '切り抜きのふちのぼかし'); t.links.new(m, mb.inputs['Image'])
+            try: mb.size_x = mb.size_y = 1
+            except Exception: mb.inputs['Size'].default_value = (1, 1)
+            img = over('Arcam_Front', img, plate, mb.outputs[0])
+    if CM.get('depth'):
+        dp = movie('arcam_depth.mp4')
+        if dp: clip('Arcam_Depth', dp)                             # 奥行き（白が手前）。かすみやぼけを足したい時に使う
+    if new: t.links.new(img, N('NodeGroupOutput', 'Arcam_Out').inputs[0])
+    else: t.links.new(img, N('CompositorNodeComposite', 'Arcam_Out').inputs[0])
+def walls():          # ビルの面: 裏に回った機体を隠す、見えない板
+    for i, P in enumerate(CM.get('walls', [])):
+        me = bpy.data.meshes.new('Arcam_Wall_%d' % (i + 1)); me.from_pydata([tuple(p) for p in P], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new(me.name, me); sc.collection.objects.link(o); o.is_holdout = True
+        o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
+if CM: walls(); compositor()
 sc.frame_set(0)
 print('できました。テンキーの0でカメラから見て、F12で1コマ、Ctrl+F12で全コマを描きます。')
 `;
@@ -6380,7 +6517,7 @@ const FX_DEFAULT = {
   lensDrops: false, lensAmt: 1, tornado: false, tornadoPow: 1, msCount: 4, msSpeed: 1, ctShape: 'band', ctStrict: true, ctLen: 3, ctWidth: 1, ctTol: 14, ctDebug: true, ctShake: true, sbMark: false, sbHitFloor: true, sbHitModels: true, sbFloorOff: 1, sbMarkLife: 20, sbType: 'blade', sbFire: 'orange', sbColor: 'blue', sbLen: 3.6, sbWidth: 1, sbHum: true, sbTrail: true, sbLight: true, stBg: 'cyc', stC1: '#e9edf2', stC2: '#b9c0c8', stBlur: 0.2, stHdrYaw: 0, stHdrEnv: true, stPano: 'auto', stPanoH: 0, stPanoV: 0, stEnv: 1, stShadowC: '#000000', stMatchOn: false, stMatchGrade: 0.6, stMatchWrap: 0.4, stMatchGrain: 0.5, stMatchBlur: 0, stMatchHaze: 0.2, stSizeCommon: true, stPlateFit: 'contain', stPlateZoom: 1, stPlateX: 0, stPlateY: 0, stEnvMode: 'room', stEnvYaw: 0, stKey: 2.2, stKeyC: '#fff4e6', stKeyAz: -40, stKeyEl: 45, stFill: 0.6, stFillAz: 0, stFillEl: 15, stFillC: '#ffffff', stRim: 1.2, stRimAz: 0, stRimEl: 35, stRimC: '#ffffff', stSoft: 0.4, stShadow: 0.4, stFloor: true, stAO: 0.5, stAz: 20, stEl: 15, stDist: 1.0, stFocal: 50, stOrbit: true, stStill: 'fhd', stTransparent: false, stTilt: 0, stPan: 0, stLift: 0, stDof: false, stFStop: 2.8, stPtSamples: 128, stPtBounces: 5, stTakeAudio: true, stTakeVol: 1, stMusic: false, stMusicVol: 0.6, stMusicFade: true, stMusicLoop: true, stMode: 'anim', stVid: 'fhd', stFps: '30', stSec: 6, stTurns: 1, stDir: 'cw', stLock: true, stDragFloat: true, stShutFloat: true, stKeepSize: false, stChroma: false, stPreset: 'off', stAccum: 16, stAOx: false, stAOInt: 1.5, stReflect: false, stReflAmt: 0.4, stStyle: 'normal', stLine: 1, stToonSteps: 3, stToonShade: 0.27, stToonPos: 0, stToonSoft: 0, stToonShadeC: '#ffffff', stToonSpec: 0, stToonSpecSize: 0.3, stToonRim: 0, stToonRimW: 0.3, stToonSat: 1, stToonLineC: '#111111', stToonTex: true, stToonPreset: 'anime', stLnPreset: 'std', stLnColor: '#111111', stLnEdges: true, stLnAngle: 28, stLnThin: 0, stLnWob: 0, stLnPaper: '#ffffff', stLnGrain: 0, stLnShade: 0.16, stLnSteps: 1, stLnHatch: 0, stLnHatchS: 1, stLnCross: true, stHoloC: '#38e1ff', stDepthCue: 0.7, stMBlur: false, stMBSub: 6, stShutter: 0.5, stFilm: false, stFilmAmt: 0.6, stDepthOut: false, stMaskOut: false, stLayerOut: false, stPtTiles: 'auto', stPtDenoise: 'mid', stTone: 'neutral', stEV: 0, stMat: 'off', stMatKeep: true, stMatVar: {}, stLayerN: '3', stLayerMode: 'auto', stKeyShape: 'round', stRealLog: 0, stUpAI: 'off', stUpKind: 'cg', stAnimLoops: '1', stAnimTurn: false, stGuideFrame: false, stGuideBase: 'still', stGuideInfo: true, stGuideAxes: true, stGuideGrid: true, stAlignAxes: true, stQuad: false, stQuadFront: 'front', stQuadSide: 'right', stFog: false, stFogDen: 0.3, stFogC: '#ffffff', stFogG: 0.5, p3On: true, p3Inv: 'white', p3Depth: 6, p3Fov: 60, p3Cut: 0.3, p3Scale: 1.5, p3Dist: 2.6, p3Y: 0, p3Yaw: 0, p3Base: 1, p3Lit: 0, p3Fit: true, p3NFlip: false, p3Save: true, p3AiModel: 'small', p3Fill: true, p3Smooth: 4, p3Res: 'fine', stGround: true, stMoveSpd: 'slow', psMode: 'off', psAmt: 5, psSec: 6, psCropAuto: true, psCrop: 8, psCropPrev: false, stFloorFollow: false, stFloorOff: 0, sc3On: true, sc3Fit: 'human', sc3Scale: 1, sc3Yaw: 0, sc3Y: 0, sc3X: 0, sc3Z: 0, sc3Base: 1, sc3Lit: 0, sc3Shadow: 0.45, sc3Save: true, p3AutoType: 'out', p3Hz: 0.45, p3Vx: 0.5, p3Ceil: 0.7, stStage: false, stStageC: '#d8dce2', stStageSize: 1, rfTint: 0.3, rfTexScale: 1.5, rfModelN: 6, rfModelSize: 1.2, rfFish: true, rfFishN: 60, rfFishSize: 1, rfFishSpd: 1, rfSp: {}, rfVis: 30, rfDepth: 1.5, rfCoral: 1, rfCoralSize: 1, rfWater: 'tropic', rfRays: true, rfSnow: true, rfSnd: true, rfYaw: 0, rfUp: false, rfPitch: 0, rfSunAz: 0, rfSunEl: 65, rfGlit: 1, rfSurfH: 3, bcSky: true, bcPitch: 0, bcRoll: 0, bcYaw: 0, bcEye: 1.2, bcShore: 6, bcSlope: 0.05, bcWave: 1, bcSpeed: 1, bcTime: 'day', bcSnd: true, tsH: 1.5, tsV: 18, tsW: 6, tsShake: true, spcReal: true, skyNight: false, skyNightAmt: 0.85, spcNeb: 'purple', spcNebAmt: 1, spcMW: true, spcStars: 1, spcTwinkle: true, spcSun: true, spcDust: 0, spcDrift: false, spcFollow: true, wpCharge: 2, wpDur: 6, wpSpeed: 1, wpColor: 'blue', wpTunnel: true, wpFlash: true, wpShake: true, wpSnd: true, wpCx: 0, wpCy: 0, wpExitSnd: 'cinema', pcStyle: 'ring', pcStrands: 5, pcCharge: 3, pcWidth: 1, pcDur: 2.5, pcRange: 10, pcColor: 'ao', pcBoom: true, pcShake: true, tankPow: 1, tankShell: true, tankRange: 5, tankShake: true, burnFrom: 'tap', burnTime: 6, burnFlame: 1, msPod: false, msPodRec: true, msBreak: 'shatter', msMulti: false, leaf: false, leafKind: 'green', leafTarget: 'model', leafAmt: 1, leafPow: 1, leafSize: 1, leafHide: 1.5, leafWhere: 'same', wtTarget: 'model', puddle: false, puddleSize: 1, wballSize: 1,
   bubbles: false, bubbleRate: 1.5, bubbleSize: 1, splashSize: 1, rainRipples: true, underwater: false, uwAmt: 1,
   kiTarget: 'model', kiPal: 'gold', kiAura: false, kiPow: 1, kiBolt: true, beamDir: 'auto', beamDuel: false, duelOrder: 'counter', gestureFire: false, showScript: 'kame', scriptWithRec: false, scriptStopRec: true, beamCharge: 1.5, beamWidth: 1, beamBoom: true,
-  beamStyle: 'energy', bxFps: 30, bxMode: 'path', bxSky: 'auto', bxSmoke: true, bxLen: 13, skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, ckR: 1.3, op5n: -1, op6n: -1, op5d: 'r', op6d: 'r', opGap: 0, opHx: 0, opUp: -1, opLf: -1, opZM: {}, opZH: {}, opDy: 0, opSide: 'r', opFront: 5, opEnter: 'first', opSlow: 'auto', smMarks2: null, apKind: '', smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', cuC4: 'same', cuPuff: 0.6, cuDip: 0.3, cuFade: 0.8, cuOff: 0, cuOn: 0, ckIn: 18, smRoot: 1.6, smW: 1.2, smLife: 10, smSoft: 0.75, smGrow: 1, wdOn: false, wdV: 5, wdFrom: 270, wdLook: 180, smAir: 1, smDens: 0.6, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, stSS: 1.5, lnSite: 'ksc', lnSeas: 'now', lnHour: 21, lnStar: 1, lnCloud: 1, lnMilky: 1, lnLines: false, lnCnt: 'heavy', lnVo: 'male', lnVoR: true, lnVoV: 1, lnCH: 0.85, lnCLead: 6, lnCHold: 8, lnSH: 1.2, lnSLead: 8, lnSYaw: 0, lnEnt: 1, lnPlace: 'auto', lnCatchSnd: 'real', lnTwr: 'mz', lnMeth: true, lnSepT: 1, lnSlWhen: 'dusk', lnSlEl: 52, lnSlGap: 8, lnSlAlt: 275, lnSlBr: 1, lnSlLine: true, lnSplit: 0.575, lnLights: true, lnLitV: 1, lnTags: false, lnPhoto: true, lnHQ: true, lnShK: 0.45, lnShB: 1.2, lnCuA: 1, lnSelfK: 0.85, lnAoK: 0.8, lnH3: '22S', gHQ: false, gSelfK: 0.85, gAoK: 0.65, shPc: false, shPcK: 0.4, plLat: 35.68124, plLon: 139.76712, plName: '東京駅', plZ: 14, plR: 200, plShape: 'round', plLod: /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'lod2n' : 'lod2', plLook: 'real', plFlat: true, plGnd: 'photo', plCred: true, plLink: true, plMin: 900, plDay: 356, plPlay: false, plSpd: 60, plLoop: true, plShK: 0.9, plFine: true, plSunK: 1, plSkyK: 1, plSky: true, plN: 0, plSav: null, plAuto: false, c9n: 3, c9gap: 1, c9r: 1, c9mk: '', plTex: 'high', drPre: 'round', drH: 100, drV: 170, drRd: 0.9, drLook: 'tgt', drTilt: -10, drBank: 0.6, drMm: 24, drAvoid: true, drLoop: false, drFarG: true, drPts: null, drTgt: null, drOff: null, nlMode: 'auto', nlF: 0.55, nlB: 1, nlC: 0.5, nlG: 1, nlLate: true, nlRed: true, nlRh: 60, nlRs: 1, nlSty: 'photo', nlSg: 1, nlSgA: true, nlPn: {}, blFps: 30, blFar: true, lnGim: 1, lnHeat: 1, lnArmC: 'y', lnSlide: true, lnLower: true, lnLowT: 8, lnPadK: 'auto', lnCatchVol: 1, lnCX: 0, lnCY: 0, lnCD: 1, lnCam: null, vAdj: null, lnCount: 10, lnFly: 26, lnSpd: 1, lnFire: 1, lnSmoke: 1, lnShake: 1, lnStand: 'auto', lnTod: 'day', lnLand: 'cape', lnPad: true, lnTxt: 'both', lnSnd: true, lnVol: 1, lnSav: null, auMode: 'sky', auOX: 0, auOY: 0, auX: 0, auY: 0.1, auZ: -2.2, auRX: 0, auRY: 0, auRZ: 0, auSize: 2.6, auWid: 7, auU: 0, auO: null, auOn: false, auScene: 'curtain', auAz: 180, auLand: 'lake', auCG: false, auLit: true, auLitK: 1, auStars: true, auLines: false, auSite: 'yk', auHour: 23, auDark: 0, auHz: 3, auQ: 'std', auSav: null, auInt: 1, auSpd: 1, auN: 2, auW: 0.05, auGap: 1.3, auDist: 1.5, auFold: 0.85, auRay: 0.65, auTall: 1.1, auG: 1, auR: 0.4, auE: 0.3, auP: 0.18, auB: 77, auPuls: 0, auPick: 0, auC1: '#3dff86', auC2: '#ff3048', auC3: '#ff4fa8', auC4: '#6a4bff', auS1: '#03060f', auS2: '#0c1a26', iceOn: false, iceBody: true, iceCG: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
+  beamStyle: 'energy', cmOn: false, cmFix: false, cmLen: 10, cmDelay: 0, cmDfps: 10, cmArea: 'all', cmTrk: true, cmOcc: true, cmSrc: 'depth', cmTh: 0.5, cmSoft: 0.15, cmAuto: false, cmKey: 0.28, cmKeyInv: false, cmBr: 0.12, cmTint: 0.7, cmView: 'comp', bxFps: 30, bxMode: 'path', bxSky: 'auto', bxSmoke: true, bxLen: 13, skyStars: true, skyLines: true, skyConNames: true, skyStarNames: true, skyPlanets: true, skyMoon: true, skySun: true, skyGrid: true, skyAlt: false, skyBodyScale: 1, skyStarScale: 1, ckR: 1.3, op5n: -1, op6n: -1, op5d: 'r', op6d: 'r', opGap: 0, opHx: 0, opUp: -1, opLf: -1, opZM: {}, opZH: {}, opDy: 0, opSide: 'r', opFront: 5, opEnter: 'first', opSlow: 'auto', smMarks2: null, apKind: '', smOn: false, smMarks: [{ u: 0.1, on: true }, { u: 0.88, on: false }], smC1: 'white', smC2: 'same', smCust: '#ff66aa', smWho: 'both', smEng: 'r', cuC4: 'same', cuPuff: 0.6, cuDip: 0.3, cuFade: 0.8, cuOff: 0, cuOn: 0, ckIn: 18, smRoot: 1.6, smW: 1.2, smLife: 10, smSoft: 0.75, smGrow: 1, wdOn: false, wdV: 5, wdFrom: 270, wdLook: 180, smAir: 1, smDens: 0.6, smWind: 0.15, smLit: 1, ckFit: true, stMatAdj: {}, vpKind: 'wing', vpWhere: 'wing', vpW: 1, vpL: 1, vpT: 1, vpD: 1, vpPos: {}, stSS: 1.5, lnSite: 'ksc', lnSeas: 'now', lnHour: 21, lnStar: 1, lnCloud: 1, lnMilky: 1, lnLines: false, lnCnt: 'heavy', lnVo: 'male', lnVoR: true, lnVoV: 1, lnCH: 0.85, lnCLead: 6, lnCHold: 8, lnSH: 1.2, lnSLead: 8, lnSYaw: 0, lnEnt: 1, lnPlace: 'auto', lnCatchSnd: 'real', lnTwr: 'mz', lnMeth: true, lnSepT: 1, lnSlWhen: 'dusk', lnSlEl: 52, lnSlGap: 8, lnSlAlt: 275, lnSlBr: 1, lnSlLine: true, lnSplit: 0.575, lnLights: true, lnLitV: 1, lnTags: false, lnPhoto: true, lnHQ: true, lnShK: 0.45, lnShB: 1.2, lnCuA: 1, lnSelfK: 0.85, lnAoK: 0.8, lnH3: '22S', gHQ: false, gSelfK: 0.85, gAoK: 0.65, shPc: false, shPcK: 0.4, plLat: 35.68124, plLon: 139.76712, plName: '東京駅', plZ: 14, plR: 200, plShape: 'round', plLod: /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'lod2n' : 'lod2', plLook: 'real', plFlat: true, plGnd: 'photo', plCred: true, plLink: true, plMin: 900, plDay: 356, plPlay: false, plSpd: 60, plLoop: true, plShK: 0.9, plFine: true, plSunK: 1, plSkyK: 1, plSky: true, plN: 0, plSav: null, plAuto: false, c9n: 3, c9gap: 1, c9r: 1, c9mk: '', plTex: 'high', drPre: 'round', drH: 100, drV: 170, drRd: 0.9, drLook: 'tgt', drTilt: -10, drBank: 0.6, drMm: 24, drAvoid: true, drLoop: false, drFarG: true, drPts: null, drTgt: null, drOff: null, nlMode: 'auto', nlF: 0.55, nlB: 1, nlC: 0.5, nlG: 1, nlLate: true, nlRed: true, nlRh: 60, nlRs: 1, nlSty: 'photo', nlSg: 1, nlSgA: true, nlPn: {}, blFps: 30, blFar: true, lnGim: 1, lnHeat: 1, lnArmC: 'y', lnSlide: true, lnLower: true, lnLowT: 8, lnPadK: 'auto', lnCatchVol: 1, lnCX: 0, lnCY: 0, lnCD: 1, lnCam: null, vAdj: null, lnCount: 10, lnFly: 26, lnSpd: 1, lnFire: 1, lnSmoke: 1, lnShake: 1, lnStand: 'auto', lnTod: 'day', lnLand: 'cape', lnPad: true, lnTxt: 'both', lnSnd: true, lnVol: 1, lnSav: null, auMode: 'sky', auOX: 0, auOY: 0, auX: 0, auY: 0.1, auZ: -2.2, auRX: 0, auRY: 0, auRZ: 0, auSize: 2.6, auWid: 7, auU: 0, auO: null, auOn: false, auScene: 'curtain', auAz: 180, auLand: 'lake', auCG: false, auLit: true, auLitK: 1, auStars: true, auLines: false, auSite: 'yk', auHour: 23, auDark: 0, auHz: 3, auQ: 'std', auSav: null, auInt: 1, auSpd: 1, auN: 2, auW: 0.05, auGap: 1.3, auDist: 1.5, auFold: 0.85, auRay: 0.65, auTall: 1.1, auG: 1, auR: 0.4, auE: 0.3, auP: 0.18, auB: 77, auPuls: 0, auPick: 0, auC1: '#3dff86', auC2: '#ff3048', auC3: '#ff4fa8', auC4: '#6a4bff', auS1: '#03060f', auS2: '#0c1a26', iceOn: false, iceBody: true, iceCG: false, iceScene: 'morning', iceSrc: 'sun', iceEl: 2, iceAz: 180, iceAge: 14.8, iceMag: 1, icePil: 1, iceTilt: 2.6, iceW: 1, iceDust: 0.6, iceSize: 1, iceSpd: 1, iceTwk: 1, iceHue: 0.35, iceHalo: 0.2, iceLand: 'snow', iceC1: '#3c6298', iceC2: '#cf9476', iceLit: true, iceLitK: 1, iceSav: null, stFlow: 'off', stFlowSpd: 0.6, stFlowBlur: 1, vkOn: false, vkType: 'auto', vkWhen: 'pass', vkSize: 1, vkLen: 1, vkDens: 1, vkPos: 0, vkY: 0, vkFl: 0.5, vkEdge: 0.65, vkT0: -1, vkTD: 2, vkIn: 0.4, vkOut: 0.5, vkBowl: 0, vkFrom: 'l', skyHours: 0, skyYaw: 0, bsCount: 4, bsGap: 0.75, bsDir: 'both', bsShow: 1.5, bsHide: 0, bsPop: true, bsFade: 0.8, bsDelay: 0.08, bsTint: 'none', boomLook: 'anime', beamLook: 'anime', kiLook: 'anime', beamSnd: 'auto', gunRate: 10, gunSpread: 4, gunRange: 1, waterArc: 1, waterFlow: 1, beamYaw: 0, beamPitch: 0, wkMode: 'ground', wkShape: 'smooth', wkTime: 6, tkOn: false, tkWheels: true, tkTracks: true, tkTrackSpd: 1, tkDust: true, tkVib: true, tkExhaust: true, wkWithRec: true, wkSpeed: 1, wkEase: 'const', wkCon: false, wkVap: false, wkVapMode: 'turn', wkEngines: '2', wkConLife: 6, wkConW: 1, wkEngPos: 0, wkEngGap: 0.15, wkWing: 0.97, wkEnd: 'stop', wkTurn: true, wkTilt: true, wkFace: 'front', wkSnd: 'jet', wkSndOn: false, wkVol: 1, abSnd: true, abSndKind: 'roar', abSndVol: 1, abSndIgn: true, stVidLoop: true, stVidSnd: true, stVidVol: 1, stVidStart: 0, stVidSync: true, cwBase: 'world', cwLag: 0.35, cwAuto: false, cwFill: 0.75, cwLead: 0, cwFocus: true, cwMark: 'frame', cwPinch: 'zoom', wkPre: 'hirate', wkPreSize: 1, wkPreYaw: 0, wkPreSide: 'r', wkAutoAB: true,
   beamFrom: 'belly', beamMode: 'once', beamOffX: 0, beamOffY: 0, beamOffZ: 0,
   animeSize: 1, animePal: 'fire', animeText: 'auto', animeOno: true, animeImpact: true, animeShake: true, animeLines: true, animeLinesHold: false, animeLinesColor: 'black',
   bodyOn: false, bodyList: [], bodyPart: 'rhand', bodyEffect: 'fire', bodyColor: 'gold', bodySize: 1,
@@ -10649,20 +10786,21 @@ function stuExifFocal(buf) {
 }
 // なじませる処理（画面全体の後処理）: モデル（奥行きのある所）だけに、色合わせ・ライトラップ・ぼかし・かすみ・粒子をかける。背景・見えない床・影はそのまま
 const STU_MATCH_FRAG = `
-uniform vec3 uBlack, uTint, uHazeC; uniform float uGrade, uSat, uWrap, uWrapR, uGrainA, uBlur, uBlurR, uHaze, uHazeD, uNear, uFar, uSeed;
+uniform vec3 uBlack, uTint, uHazeC; uniform float uGrade, uSat, uWrap, uWrapR, uGrainA, uBlur, uBlurR, uHaze, uHazeD, uNear, uFar, uSeed; uniform vec4 uWl[6]; uniform vec4 uWp;
+float wz(float d, vec2 uv){ if (d > 0.99999) return 1.0; float z = d * 2.0 - 1.0, vz = 2.0 * uNear * uFar / ((uFar + uNear) - z * (uFar - uNear)); vec2 n = uv * 2.0 - 1.0; vec3 r = vec3((n.x + uWp.z) / uWp.x, (n.y + uWp.w) / uWp.y, -1.0); for (int i = 0; i < 6; i++) { float q = dot(uWl[i].xyz, r); if (abs(q) > 1e-5 && abs(uWl[i].w / q / vz - 1.0) < 0.003) return 1.0; } return d; }   // ビルの面は背景として扱う
 float mh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
-  if (depth > 0.99999) { outputColor = inputColor; return; }
+  if (wz(depth, uv) > 0.99999) { outputColor = inputColor; return; }
   vec3 c = inputColor.rgb;
   // ぼかし（モデルの中だけ）
   if (uBlur > 0.001) { vec3 s = c; float n = 1.0;
-    for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398; vec2 o = vec2(cos(a), sin(a)) * texelSize * uBlurR; if (readDepth(uv + o) < 0.99999) { s += texture2D(inputBuffer, uv + o).rgb; n += 1.0; } }
+    for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398; vec2 o = vec2(cos(a), sin(a)) * texelSize * uBlurR; if (wz(readDepth(uv + o), uv + o) < 0.99999) { s += texture2D(inputBuffer, uv + o).rgb; n += 1.0; } }
     c = mix(c, s / n, uBlur); }
   // 色合わせ: 背景の黒の明るさ・色かぶり・鮮やかさに寄せる
   { float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 g = mix(vec3(l), c, uSat); g = g * uTint; g = uBlack + g * (1.0 - uBlack * 0.5); c = mix(c, g, uGrade); }
   // ライトラップ: 輪郭のすぐ外の背景の色を、ふちににじませる
   if (uWrap > 0.001) { vec3 s = vec3(0.0); float n = 0.0;
-    for (int i = 0; i < 12; i++) { float a = float(i) * 0.523599; for (int j = 1; j <= 2; j++) { vec2 o = vec2(cos(a), sin(a)) * texelSize * uWrapR * float(j) * 0.5; if (readDepth(uv + o) > 0.99999) { s += texture2D(inputBuffer, uv + o).rgb; n += 1.0; } } }
+    for (int i = 0; i < 12; i++) { float a = float(i) * 0.523599; for (int j = 1; j <= 2; j++) { vec2 o = vec2(cos(a), sin(a)) * texelSize * uWrapR * float(j) * 0.5; if (wz(readDepth(uv + o), uv + o) > 0.99999) { s += texture2D(inputBuffer, uv + o).rgb; n += 1.0; } } }
     if (n > 0.0) { float f = n / 24.0; c = mix(c, c + s / n * 0.6, uWrap * f * 1.6); c = mix(c, s / n, uWrap * f * 0.35); } }
   // かすみ（遠いほど背景の空の色に）
   if (uHaze > 0.001) { float z = depth * 2.0 - 1.0, vz = 2.0 * uNear * uFar / ((uFar + uNear) - z * (uFar - uNear)); c = mix(c, uHazeC, (1.0 - exp(-vz * uHazeD)) * uHaze); }
@@ -10670,15 +10808,16 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   if (uGrainA > 0.0001) { float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c += (mh(uv * resolution + uSeed) - 0.5) * uGrainA * (0.35 + sqrt(max(l, 0.0))); }
   outputColor = vec4(max(c, 0.0), inputColor.a);
 }`;
+let _mtU = null;
 function stuMatchEffect() {
   const U = v => new THREE.Uniform(v);
   const e = new PP.Effect('StudioMatch', STU_MATCH_FRAG, {
     attributes: PP.EffectAttribute.DEPTH | PP.EffectAttribute.CONVOLUTION,
-    uniforms: new Map([['uBlack', U(new THREE.Color())], ['uTint', U(new THREE.Color(1, 1, 1))], ['uHazeC', U(new THREE.Color())], ['uGrade', U(0)], ['uSat', U(1)], ['uWrap', U(0)], ['uWrapR', U(8)],
+    uniforms: new Map([['uWl', U([0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4()))], ['uWp', U(new THREE.Vector4(1, 1, 0, 0))], ['uBlack', U(new THREE.Color())], ['uTint', U(new THREE.Color(1, 1, 1))], ['uHazeC', U(new THREE.Color())], ['uGrade', U(0)], ['uSat', U(1)], ['uWrap', U(0)], ['uWrapR', U(8)],
       ['uGrainA', U(0)], ['uBlur', U(0)], ['uBlurR', U(1.5)], ['uHaze', U(0)], ['uHazeD', U(0.1)], ['uNear', U(0.1)], ['uFar', U(100)], ['uSeed', U(0)]])
   });
   e.update = () => stuMatchUpdate(e);
-  return e;
+  _mtU = e.uniforms; return e;
 }
 function stuMatchUpdate(e) {
   const u = e.uniforms, S = studio.bgStats, R = studio.R || 1, on = !!(S && fx.stBg === 'hdri' && studio.hdr);
@@ -11184,35 +11323,51 @@ function p3Apply(set) {
 async function aiCached(id) {
   try { const c = await caches.open('transformers-cache'); const ks = await c.keys(); return ks.some(r => r.url.includes(id) && /\.onnx(_data)?($|\?)/.test(r.url)); } catch (e) { return false; }
 }
-// ---- AIで深度を推定（transformers.js ＋ Depth Anything V2）。iPhoneの中で計算する ----
-const P3_AI = { small: ['標準（速い）', 'onnx-community/depth-anything-v2-small'], base: ['高精度（重い）', 'onnx-community/depth-anything-v2-base'] };
+// ---- AIで深度を推定（transformers.js ＋ Depth Anything V2） ----
+const P3_AI = { small: ['V2 標準（速い）', 'onnx-community/depth-anything-v2-small'], base: ['V2 高精度（重い）', 'onnx-community/depth-anything-v2-base'], v3: ['V3 標準（新しい）', 'onnx-community/depth-anything-v3-small'] };
+if (!isIOS && !/Android/i.test(navigator.userAgent)) P3_AI.v3b = ['V3 高精度（パソコン用・約412MB）', 'onnx-community/depth-anything-v3-base'];
+// V3で使うファイルの候補（上から順に試す）: [置き場所, 計算する所, 種類]
+const V3_TRY = { v3: [['en970/depth-anything-v3-small-onnx', 'webgpu', 'fp16'], ['onnx-community/depth-anything-v3-small', 'webgpu', 'fp32'], ['en970/depth-anything-v3-small-onnx', 'wasm', 'q8'], ['onnx-community/depth-anything-v3-small', 'wasm', 'fp32']], v3b: [['onnx-community/depth-anything-v3-base', 'webgpu', 'fp32'], ['onnx-community/depth-anything-v3-base', 'wasm', 'fp32']] };
 let _p3Tf = null; const _p3Pipe = {};
+const aiFree = k => { try { _p3Pipe[k] && _p3Pipe[k].dispose && _p3Pipe[k].dispose(); } catch (e) {} delete _p3Pipe[k]; };
+// 奥行きのAIを用意する。返すのは「canvas → 近いほど大きい値」の関数（V2もV3も同じ使い方）
+async function aiDepthLoad(key) {
+  if (_p3Pipe[key]) return _p3Pipe[key]; if (isIOS) for (const k of Object.keys(_p3Pipe)) aiFree(k);   // iPhone・iPadはメモリが少ないので、前のAIを片づける
+  procShow('AIの部品を読み込んでいます…', 0.02); if (!_p3Tf) _p3Tf = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js').catch(e => { _p3Tf = null; throw e; });
+  const tf = await _p3Tf; let gpu = false, f16 = false; try { const ad = navigator.gpu && await navigator.gpu.requestAdapter(); gpu = !!ad; f16 = gpu && ad.features.has('shader-f16'); } catch (e) {}   // 本当に使えるGPUがあるかを先に確かめる（ないのに試すと、CPUでも動かなくなるため）
+  tf.env.allowLocalModels = false; let files = {}, cached = false;
+  const prog = d => { if (d.status === 'progress' && d.total) { files[d.file] = [d.loaded, d.total]; const q = Object.values(files), L = q.reduce((a, x) => a + x[0], 0), T = q.reduce((a, x) => a + x[1], 0); procShow(cached ? `保存してあるAIを読み込んでいます ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（通信なし）` : `AIをダウンロードしています ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（初回だけ）`, 0.05 + 0.75 * L / T); } };
+  if (!V3_TRY[key]) {   // V2
+    const id = P3_AI[key][1], make = (device, dtype) => tf.pipeline('depth-estimation', id, { device, dtype, progress_callback: prog }); cached = await aiCached(id); let pipe;
+    // GPUの時: 標準は fp16（約50MB）、高精度は q4f16（約73MB）。CPUの時は q8（約27MB／約102MB）
+    try { pipe = f16 ? await make('webgpu', key === 'base' ? 'q4f16' : 'fp16') : await make('wasm', 'q8'); } catch (e) { if (!f16) throw e; pipe = await make('wasm', 'q8'); }   // GPUで動かない時はCPUで
+    const f = c => pipe(tf.RawImage.fromCanvas(c)); f.dispose = () => pipe.dispose && pipe.dispose(); return _p3Pipe[key] = f;
+  }
+  // V3: 入力は [1, 枚数, 3, 高さ, 幅]、出力は「距離」（遠いほど大きい）なので、1/距離 にして V2 と同じ向きにそろえる
+  const L = V3_TRY[key].filter(t => t[1] === 'wasm' || gpu && (t[2] !== 'fp16' || f16)); let at = 0, m = null, now = null, last = null;
+  const open = async () => { while (at < L.length) { now = L[at]; files = {}; cached = await aiCached(now[0]); try { m = await tf.AutoModelForDepthEstimation.from_pretrained(now[0], { device: now[1], dtype: now[2], use_external_data_format: now[2] === 'fp32', progress_callback: prog }); return; } catch (e) { last = e; console.warn('V3', now.join(' '), e); at++; } } throw last || new Error('V3を読み込めませんでした'); };
+  const run = async (c, side) => {
+    side = now[1] === 'wasm' ? Math.min(side, 392) : side; const k = side / Math.max(c.width, c.height), r = v => Math.max(14, Math.round(v * k / 14) * 14), w = r(c.width), h = r(c.height), q = document.createElement('canvas'); q.width = w; q.height = h; const g = q.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h);
+    const p = g.getImageData(0, 0, w, h).data, n = w * h, a = new Float32Array(n * 3), M = [0.485, 0.456, 0.406], S = [0.229, 0.224, 0.225]; for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) a[j * n + i] = (p[i * 4 + j] / 255 - M[j]) / S[j];
+    const o = await m({ pixel_values: new tf.Tensor('float32', a, [1, 1, 3, h, w]) }), t = o.predicted_depth, H = t.dims[t.dims.length - 2], W = t.dims[t.dims.length - 1], d = t.type === 'float32' ? t.data : t.to('float32').data, N = H * W, smp = []; for (let i = 0; i < N; i += 37) smp.push(d[i]); for (const x of Object.values(o)) x.dispose && x.dispose();
+    smp.sort((x, y) => x - y); const md = smp[smp.length >> 1]; if (smp.some(v => !isFinite(v)) || !(md > 0) || !(smp[smp.length - 1] - smp[0] > md * 1e-4)) throw new Error('V3の計算結果が正しくありません');
+    const z = new Float32Array(N), lo = md * 0.03; for (let i = 0; i < N; i++) z[i] = 1 / Math.max(lo, d[i]); const u = []; for (let i = 0; i < N; i += 37) u.push(z[i]); u.sort((x, y) => x - y); const A = u[Math.floor(u.length * 0.002)], B = u[Math.floor((u.length - 1) * 0.998)], b = new Uint8Array(N); for (let i = 0; i < N; i++) b[i] = Math.max(0, Math.min(255, (z[i] - A) / Math.max(1e-9, B - A) * 255));
+    return { predicted_depth: { data: z, dims: [H, W] }, depth: { data: b, width: W, height: H, channels: 1 } };
+  };
+  const f = async (c, side = 504) => { for (;;) { if (!m) await open(); try { const r = await run(c, side); f.good = true; return r; } catch (e) { if (f.good) throw e; console.warn('V3 run', now.join(' '), e); last = e; try { m.dispose && await m.dispose(); } catch (x) {} m = null; at++; } } };   // 最初の1枚で正しく計算できない時は、次の候補へ
+  f.dispose = () => { m && m.dispose && m.dispose(); m = null; }; f.how = () => now && now.join(' '); await open(); return _p3Pipe[key] = f;
+}
 async function p3AiDepth() {
   if (!p3.img) { toast('先に写真を読み込んでください', 1600); return; }
-  const key = P3_AI[fx.p3AiModel] ? fx.p3AiModel : 'small', id = P3_AI[key][1];
-  procShow('AIの部品を読み込んでいます…', 0.02);
+  const key = P3_AI[fx.p3AiModel] ? fx.p3AiModel : 'small';
   try {
-    if (!_p3Tf) _p3Tf = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');
-    const tf = await _p3Tf; tf.env.allowLocalModels = false;
-    const files = {}, cached = !_p3Pipe[key] && await aiCached(id);
-    const prog = d => {
-      if (d.status === 'progress' && d.total) { files[d.file] = [d.loaded, d.total]; const L = Object.values(files).reduce((a, x) => a + x[0], 0), T = Object.values(files).reduce((a, x) => a + x[1], 0); procShow(cached ? `保存してあるAIを読み込んでいます ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（通信なし）` : `AIをダウンロードしています ${Math.round(L / 1048576)}/${Math.round(T / 1048576)}MB（初回だけ）`, 0.05 + 0.75 * L / T); }
-    };
-    const gpu = !!navigator.gpu;
-    const make = async (device, dtype) => tf.pipeline('depth-estimation', id, { device, dtype, progress_callback: prog });
-    let pipe = _p3Pipe[key];
-    if (!pipe) {
-      // GPUの時: 標準は fp16（約50MB）、高精度は q4f16（約73MB）。CPUの時は q8（約27MB／約102MB）
-      try { pipe = gpu ? await make('webgpu', key === 'base' ? 'q4f16' : 'fp16') : await make('wasm', 'q8'); }
-      catch (e) { if (!gpu) throw e; pipe = await make('wasm', 'q8'); }   // GPUで動かない時はCPUで
-      _p3Pipe[key] = pipe;
-    }
+    const pipe = await aiDepthLoad(key);
     procShow('AIが奥行きを推定しています…', 0.85); await sleep(30);
     // 大きな写真は、計算の前に縮める（結果は写真に合わせて引き伸ばす）
     const W = p3.img.naturalWidth, H = p3.img.naturalHeight, k = Math.min(1, 1280 / Math.max(W, H));
     const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); c.getContext('2d').drawImage(p3.img, 0, 0, c.width, c.height);
     const t0 = performance.now();
-    const out = await pipe(tf.RawImage.fromCanvas(c));
+    const out = await pipe(c, 728);
     // 結果（近いほど明るい＝白が手前）を、普通のcanvasに描き直してから画像にする（toCanvasはOffscreenCanvasを返すことがあるため）
     const R0 = out.depth, dw = R0.width, dh = R0.height, ch = R0.channels || 1, src = R0.data;
     const dc = document.createElement('canvas'); dc.width = dw; dc.height = dh; const dg = dc.getContext('2d'), idt = dg.createImageData(dw, dh), o = idt.data;
@@ -11225,20 +11380,20 @@ async function p3AiDepth() {
     setTimeout(p3AiStorageShow, 1500);
   } catch (e) {
     procShow(''); console.warn(e);
-    toast('AIで推定できませんでした: ' + (e && e.message ? e.message : e) + '（通信やメモリを確認してください。高精度で失敗する時は標準で）', 5000);
+    toast('AIで推定できませんでした: ' + (e && e.message ? e.message : e) + '（通信やメモリを確認してください。失敗する時は「V2 標準」で）', 5000);
   }
 }
 // ---- AIのデータの保存状況（ブラウザの Cache Storage「transformers-cache」）と削除 ----
 const P3_CACHE = 'transformers-cache';
 const p3MB = b => b >= 1048576 ? (b / 1048576).toFixed(b >= 104857600 ? 0 : 1) + 'MB' : Math.round(b / 1024) + 'KB';
 async function p3AiStorageScan() {
-  const r = { small: 0, base: 0, other: 0, list: [] };
+  const r = { small: 0, base: 0, v3: 0, other: 0, list: [] };
   if (!('caches' in window)) return null;
   const c = await caches.open(P3_CACHE), keys = await c.keys();
   for (const req of keys) {
     const res = await c.match(req); let n = res ? +(res.headers.get('content-length') || 0) : 0;
     if (res && !n) { try { n = (await res.clone().blob()).size; } catch (e) {} }
-    const g = /depth-anything-v2-small/.test(req.url) ? 'small' : /depth-anything-v2-base/.test(req.url) ? 'base' : 'other';
+    const g = /depth-anything-v2-small/.test(req.url) ? 'small' : /depth-anything-v2-base/.test(req.url) ? 'base' : /depth-anything-v3/.test(req.url) ? 'v3' : 'other';
     r[g] += n; r.list.push({ req, g });
   }
   return r;
@@ -11251,8 +11406,8 @@ async function p3AiStorageShow() {
     let tail = '';
     if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e && e.usage != null) tail = `（このサイト全体の保存量 約${p3MB(e.usage)}` + (e.quota ? `・上限の目安 約${(e.quota / 1073741824).toFixed(1)}GB）` : '）'); }
     const t = v => v ? p3MB(v) : 'なし';
-    el.textContent = `保存済みのAIのデータ：標準 ${t(r.small)}／高精度 ${t(r.base)}／計算部品 ${t(r.other)}` + tail + '。保存してあれば、次からはダウンロードなしで始まります。';
-    $('p3AiDelS').classList.toggle('dis', !r.small); $('p3AiDelB').classList.toggle('dis', !r.base); $('p3AiDelAll').classList.toggle('dis', !(r.small + r.base + r.other));
+    el.textContent = `保存済みのAIのデータ：V2 標準 ${t(r.small)}／V2 高精度 ${t(r.base)}／V3 ${t(r.v3)}／計算部品 ${t(r.other)}` + tail + '。保存してあれば、次からはダウンロードなしで始まります。';
+    $('p3AiDelS').classList.toggle('dis', !r.small); $('p3AiDelB').classList.toggle('dis', !r.base); $('p3AiDel3').classList.toggle('dis', !r.v3); $('p3AiDelAll').classList.toggle('dis', !(r.small + r.base + r.v3 + r.other));
   } catch (e) { el.textContent = 'AIのデータの保存状況を確認できませんでした: ' + (e.message || e); }
 }
 async function p3AiDelete(which) {
@@ -11263,9 +11418,9 @@ async function p3AiDelete(which) {
     } else {
       const r = await p3AiStorageScan(), c = await caches.open(P3_CACHE);
       for (const x of r.list) if (x.g === which) await c.delete(x.req);
-      if (_p3Pipe[which]) { try { _p3Pipe[which].dispose && _p3Pipe[which].dispose(); } catch (e) {} delete _p3Pipe[which]; }
+      for (const k of which === 'v3' ? ['v3', 'v3b'] : [which]) aiFree(k);
     }
-    toast(which === 'all' ? 'AIのデータをすべて削除しました' : (which === 'small' ? '標準' : '高精度') + 'のAIのデータを削除しました', 1800);
+    toast(which === 'all' ? 'AIのデータをすべて削除しました' : ({ small: 'V2 標準', base: 'V2 高精度', v3: 'V3' })[which] + 'のAIのデータを削除しました', 1800);
   } catch (e) { toast('削除できませんでした: ' + (e.message || e), 2600); }
   p3AiStorageShow();
 }
@@ -12442,7 +12597,7 @@ function stuVidTime(t, t0) { const V = studio.vid, s = Math.min(fx.stVidStart, V
 function stuVidRewind() { const V = studio.vid; if (!V) return; V.el.currentTime = Math.max(0.001, Math.min(fx.stVidStart, V.dur - 0.04)); V.last = -1; }
 // 画面: 毎コマ、動画の今のコマを写す
 function stuVidTick() {
-  const V = studio.vid; if (!V || studio.exporting || !V.tex) return;
+  const V = studio.vid; if (!V || V.hold || studio.exporting || !V.tex) return;
   const show = studio.on && fx.stBg === 'hdri' && document.visibilityState !== 'hidden', el = V.el, rv = $('resVideo'), want = show && V.play && !(rv && rv.src && !rv.paused);   // 書き出した動画を確かめている間は止める
   el.muted = !(fx.stVidSnd && want && !pickerPaused); el.volume = Math.min(1, fx.stVidVol);
   if (el.ended || el.currentTime >= V.dur - 0.03) { if (fx.stVidLoop && want) { stuVidRewind(); el.play().catch(() => {}); } }
@@ -12523,6 +12678,288 @@ function stuClearHDRI(quiet) {
   if (!quiet) { if (fx.stBg === 'hdri') fx.stBg = 'cyc'; bgOverlay(); saveFX(); refreshFXPanel(); updateFxButtons(true); toast(wasV ? '背景の動画を消しました' : '背景の写真を消しました', 1400); }
 }
 // レンダリングのプリセット（背景・ライト・カメラ・ボケを一式で）
+// ==== 🎞 動画に3Dを合成: 動画 → 奥行き → カメラの動き → 3Dを置く → 前後となじみ → 仕上げ（アプリ／Blender） ====
+// 動画は「背景の動画」（2D・枠いっぱい）をそのまま使う。奥行き（1コマずつのAI推定）で手前の物を切り抜き、3Dの上に動画の同じ所を重ね直す
+const cmp = { DS: {}, busy: false, stop: false, D: null, T: null, F: 0, xt: null, started: false, lt: 0, mesh: null, tx: [null, null], ti: [-1, -1], P: null, pg: null, paint: null, files: [], note: '', d0: 0 };
+const cmOn = () => fx.cmOn && studio.on && !!studio.vid && cmp.V === studio.vid && fx.stBg === 'hdri', cmHeld = () => cmOn() && fx.cmFix, CM_MAXS = 10;
+const cmLen = () => { const V = studio.vid; return V ? Math.min(CM_MAXS, fx.cmLen, Math.max(0.2, V.dur - fx.stVidStart)) : fx.cmLen; };
+const cmNow = () => cmp.xt != null ? fx.stVidStart + cmp.xt : studio.vid ? studio.vid.t : 0;   // 動画の中の時刻
+const cmTanV = () => { const V = studio.vid, IA = V.cv.width / V.cv.height, FA = stuExportAspect(); return Math.tan(THREE.MathUtils.degToRad(studio.fovE || 2 * Math.atan(12 / fx.stFocal) * 180 / Math.PI) / 2) * Math.max(1, FA / IA); };   // 動画の縦半分の tan
+// ---- 1. 動画 ----
+async function cmFocalMeta(file) {   // iPhoneの動画に入っている「35mm判換算の焦点距離」を読む
+  const rd = async (a, b) => new Uint8Array(await file.slice(a, b).arrayBuffer()), N = file.size, parts = N < 12e6 ? [await rd(0, N)] : [await rd(0, 4e6), await rd(N - 8e6, N)], KEY = 'com.apple.quicktime.camera.focal_length.35mm_equivalent', asc = (u, o, n) => String.fromCharCode(...u.subarray(o, o + n));
+  for (const u of parts) { const dv = new DataView(u.buffer); for (let i = 4; i < u.length - 16; i++) { if (u[i] !== 107 || u[i + 1] !== 101 || u[i + 2] !== 121 || u[i + 3] !== 115) continue; const n = dv.getUint32(i + 8); if (!n || n > 200) continue; let o = i + 12, ix = 0; for (let k = 1; k <= n && o + 8 < u.length; k++) { const s = dv.getUint32(o); if (s < 8 || s > 300) break; if (asc(u, o + 8, s - 8) === KEY) ix = k; o += s; } if (!ix) continue;
+    const e = Math.min(u.length - 24, o + 4000); for (let j = o; j < e; j++) { if (asc(u, j, 4) !== 'ilst') continue; let q = j + 4; const end = Math.min(u.length - 24, j - 4 + dv.getUint32(j - 4)); while (q < end) { const s = dv.getUint32(q), id = dv.getUint32(q + 4); if (s < 24) break; if (id === ix) { const ty = dv.getUint32(q + 16), L = s - 24, p = q + 24, v = ty === 23 ? dv.getFloat32(p) : ty === 24 ? dv.getFloat64(p) : L === 8 ? Number(dv.getBigInt64(p)) : L === 4 ? dv.getInt32(p) : L === 2 ? dv.getInt16(p) : L === 1 ? u[p] : parseFloat(asc(u, p, L)); return v > 5 && v < 2000 ? v : 0; } q += s; } } } }
+  return 0;
+}
+const cmMm = (mm, back) => { const V = studio.vid, W = V ? V.cv.width : 16, H = V ? V.cv.height : 9, k = 24 / 36 * Math.max(W, H) / H; return back ? mm / k : mm * k; };   // カメラの「○mm相当」（長い辺36mm）↔ アプリの焦点距離（縦24mm）
+async function cmOpen(file) {
+  if (!isVideoFile(file)) return toast('動画のファイルを選んでください', 1800); if (!studio.on) setStudio(true);
+  await stuLoadHDRI(file); const V = studio.vid; if (!V) return; Object.assign(cmp, { V, W: [], wi: 0, wD0: 0, DS: {}, D: null, T: null, paint: null, files: [], ti: [-1, -1], note: '' }); cmp.pg = null;
+  Object.assign(fx, { cmOn: true, cmFix: false, stPano: 'plate', stPlateFit: 'cover', stFlow: 'off', stBlur: 0, stTone: 'off', stVidLoop: true, stVidSync: false, stSizeCommon: false, p3On: false, stVid: V.cv.width > V.cv.height * 1.2 ? 'fhd' : V.cv.height > V.cv.width * 1.2 ? 'fhdv' : 'sq', stGuideBase: 'vid', stVidStart: 0, stGuideFrame: true }); fx.cmLen = Math.min(CM_MAXS, +V.dur.toFixed(1));
+  stuPanoUpdate(); let mm = 0; try { mm = await cmFocalMeta(file); } catch (e) { console.warn('focal', e); } cmp.mm = mm; if (mm) { fx.stFocal = THREE.MathUtils.clamp(Math.round(cmMm(mm)), 12, 400); studio.photoFocal = null; }
+  await cmLoad().catch(() => {}); saveFX(); refreshFXPanel(); cmUi(); toast(`動画を読み込みました（${V.dur.toFixed(1)}秒${mm ? `・${Math.round(mm)}mm相当のレンズ` : ''}）${V.dur > CM_MAXS + 0.05 ? '。10秒までを使います。「始める位置」で場所を選べます' : ''}`, 3600);
+}
+const cmKey = () => { const V = studio.vid; return V ? `cm|${V.name}|${V.file.size}|${V.dur.toFixed(2)}` : ''; };
+function cmSave() { if (!cmp.D && !cmp.T && !cmWs().length) return; const c = cmp.pg && cmp.paint ? cmp.pg.canvas.toDataURL('image/png') : null, v = { key: cmKey(), D: cmp.D && { ...cmp.D }, DS: { ...cmp.DS }, W: cmWs(), T: cmp.T, paint: c, box: cmp.paint }; p3DbDo('readwrite', st => st.put(v, 'cmp')).catch(e => console.warn('cmSave', e)); }
+async function cmLoad() { const v = await p3DbDo('readonly', st => st.get('cmp')); if (!v || v.key !== cmKey()) return; cmp.DS = v.DS || {}; cmp.W = v.W || []; cmp.wi = 0; cmp.D = v.D ? cmp.DS[v.D.ai] || v.D : null; cmp.T = v.T || null; if (v.paint && v.box && v.box[4]) { const im = new Image(); im.src = v.paint; await im.decode(); cmPaintInit(v.box); cmp.pg.drawImage(im, 0, 0); cmp.P.needsUpdate = true; } cmp.note = '前回の計算を読み込みました'; }
+// 動画のコマを、決まった時刻に順番に取り出す
+async function cmFrames(times, each, label) {
+  const V = studio.vid, play = V.play; V.play = false; V.hold = true; cmp.busy = true; cmp.stop = false; studio.cancel = () => { cmp.stop = true; }; $('procCancel') && ($('procCancel').hidden = false); cmUi();
+  try { await stuVidExportStart(times); let t0 = _realNow(); for (let i = 0; i < times.length; i++) { if (cmp.stop) return false; await stuVidExportFrame(times[i]); await each(V.cv, i, times[i]); if (i % 2 === 0 || _realNow() - t0 > 200) { t0 = _realNow(); procShow(`${label} ${i + 1}/${times.length}`, (i + 1) / times.length); await sleep(0); } } return true; }
+  finally { stuVidExportEnd(); V.hold = false; V.play = play; stuVidRewind(); cmp.busy = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true); procShow(''); cmUi(); }
+}
+// ---- 2. 奥行き ----
+const cmTimes = f => { const n = Math.max(2, Math.round(cmLen() * f) + 1), V = studio.vid; return Array.from({ length: n }, (_, i) => Math.min(V.dur - 0.02, fx.stVidStart + i / f)); };
+function cmResize(src, sw, sh, w, h) { const o = new Float32Array(w * h), kx = sw / w, ky = sh / h; for (let y = 0; y < h; y++) { const y0 = Math.floor(y * ky), y1 = Math.max(y0 + 1, Math.floor((y + 1) * ky)); for (let x = 0; x < w; x++) { const x0 = Math.floor(x * kx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * kx)); let s = 0; for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) s += src[j * sw + i]; o[y * w + x] = s / ((y1 - y0) * (x1 - x0)); } } return o; }
+async function cmDepthRun() {
+  const V = studio.vid; if (!V || !cmOn()) return toast('先に「1 動画」で動画を読み込んでください', 2000); if (cmp.busy) return; const key = P3_AI[fx.p3AiModel] ? fx.p3AiModel : 'small'; let pipe; cmp.busy = true; cmUi();
+  try { pipe = await aiDepthLoad(key); } catch (e) { procShow(''); return toast('AIを読み込めませんでした: ' + (e.message || e) + '（通信やメモリを確認してください。「V2 標準」でも試せます）', 4500); } finally { cmp.busy = false; cmUi(); }
+  const k = Math.min(1, 640 / Math.max(V.cv.width, V.cv.height)), c = document.createElement('canvas'); c.width = Math.round(V.cv.width * k); c.height = Math.round(V.cv.height * k); const g = c.getContext('2d', { willReadFrequently: true }), w = V.cv.width >= V.cv.height ? 384 : Math.round(384 * V.cv.width / V.cv.height), h = Math.round(w * V.cv.height / V.cv.width), fr = [], f = +fx.cmDfps || 10, ts = cmTimes(f); let t0 = 0, per = 0;
+  try {
+    const ok = await cmFrames(ts, async (cv, i) => { g.drawImage(cv, 0, 0, c.width, c.height); t0 = _realNow(); const r = await pipe(c, 504), pd = r.predicted_depth; if (pd && pd.data && pd.dims && pd.dims.length >= 2) { const H = pd.dims[pd.dims.length - 2], W = pd.dims[pd.dims.length - 1]; fr.push(cmResize(pd.data, W, H, w, h)); } else { const q = r.depth, n = q.channels || 1, s = new Float32Array(q.width * q.height); for (let j = 0; j < s.length; j++) s[j] = q.data[j * n]; fr.push(cmResize(s, q.width, q.height, w, h)); } const d = (_realNow() - t0) / 1000; per = i ? per * 0.7 + d * 0.3 : d; cmp.left = per * (ts.length - i - 1); procShow(`奥行きを計算しています ${i + 1}/${ts.length}（あと約${cmp.left > 90 ? Math.ceil(cmp.left / 60) + '分' : Math.ceil(cmp.left) + '秒'}）`, (i + 1) / ts.length); }, '奥行きを計算しています');
+    if (!ok) return toast('奥行きの計算をやめました', 1500); cmDepthSet(fr, w, h, f, ts[0], 'AI', false, key); toast(`${P3_AI[key][0].split('（')[0]} で奥行きができました（${ts.length}コマ・1コマ ${per.toFixed(1)}秒）`, 2600);
+  } catch (e) { console.warn(e); procShow(''); toast('奥行きを計算できませんでした: ' + (e.message || e) + '（コマ数を減らすか、標準で試してください）', 4500); }
+}
+// 奥行きの動画（パソコンのAIなどで作った白黒の動画。白が手前）を読み込む
+async function cmDepthFile(file) {
+  if (!cmOn()) return toast('先に「1 動画」で動画を読み込んでください', 2000); if (cmp.busy) return; const V0 = studio.vid; let V; try { V = await stuVidOpen(file); } catch (e) { return toast('読み込めませんでした: ' + (e.message || e), 3000); }
+  const w = V0.cv.width >= V0.cv.height ? 384 : Math.round(384 * V0.cv.width / V0.cv.height), h = Math.round(w * V0.cv.height / V0.cv.width), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }), fr = [], f = 15, same = Math.abs(V.dur - V0.dur) < 0.5, ts = cmTimes(f).map(t => Math.min(V.dur - 0.02, same ? t : t - fx.stVidStart)); V.tex = { needsUpdate: false };
+  const keep = studio.vid; studio.vid = V; try { const ok = await cmFrames(ts, async cv => { g.drawImage(cv, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, o = new Float32Array(w * h); for (let i = 0; i < o.length; i++) o[i] = d[i * 4 + 1]; fr.push(o); }, '奥行きの動画を読んでいます'); studio.vid = keep; if (ok) { cmDepthSet(fr, w, h, f, fx.stVidStart, '動画', true); toast('奥行きの動画を読み込みました（白を手前とします）', 2200); } } finally { studio.vid = V; stuVidClose(); studio.vid = keep; cmUi(); }
+}
+function cmDepthSet(fr, w, h, f, t0, src, raw, ai = 'file') {   // コマごとに違う奥行きの基準をそろえ、ちらつきをおさえて 0〜255 にする
+  const n = w * h, D = { w, h, f, t0, n: fr.length, src, fr: [] }, warp = (a, k) => { if (!cmp.T) return a; const M = cmWarp(t0 + k / f, t0 + (k - 1) / f), o = new Float32Array(n).fill(NaN), T = cmp.T, tv = T.tanV, tx = tv * w / h; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = ((x + 0.5) / w * 2 - 1) * tx, Y = (1 - (y + 0.5) / h * 2) * tv, z = M[2] * X + M[5] * Y - M[8], u = ((M[0] * X + M[3] * Y - M[6]) / -z / tx + 1) / 2 * w, v = (1 - (M[1] * X + M[4] * Y - M[7]) / -z / tv) / 2 * h; if (u >= 0 && v >= 0 && u < w && v < h) o[y * w + x] = a[(v | 0) * w + (u | 0)]; } return o; };
+  let P = null; fr.forEach((a, k) => { if (raw) return; if (P) { const q = warp(P, k); let A = 1, B = 0, lim = 1e9; for (let it = 0; it < 4; it++) { let sx = 0, sy = 0, xx = 0, xy = 0, m = 0; const rs = []; for (let i = (k * 7) % 31; i < n; i += 31) { const x = a[i], y = q[i]; if (!(y === y)) continue; const e = Math.abs(A * x + B - y); if (it && e > lim) continue; rs.push(e); sx += x; sy += y; xx += x * x; xy += x * y; m++; } const d = m * xx - sx * sx; if (m < 50 || Math.abs(d) < 1e-9) break; A = (m * xy - sx * sy) / d; B = (sy - A * sx) / m; rs.sort((x, y) => x - y); lim = Math.max(1e-6, rs[Math.floor(rs.length * 0.7)] * 1.6); } if (!(A > 0.3 && A < 3)) { A = 1; B = 0; } for (let i = 0; i < n; i++) { const v = A * a[i] + B, e = Math.abs(v - q[i]); a[i] = e === e ? v + (q[i] - v) * 0.45 * Math.exp(-((e / (lim * 1.2)) ** 2)) : v; } } P = a; });
+  const s = []; for (const a of fr) for (let i = 0; i < n; i += 97) s.push(a[i]); s.sort((x, y) => x - y); const lo = raw ? 0 : s[Math.floor(s.length * 0.005)], hi = raw ? 255 : s[Math.floor(s.length * 0.995)] || 1; for (const a of fr) { const o = new Uint8Array(n); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o[(h - 1 - y) * w + x] = Math.max(0, Math.min(255, (a[y * w + x] - lo) / Math.max(1e-6, hi - lo) * 255)); D.fr.push(o); }
+  D.ai = ai; cmp.DS[ai] = D; cmp.D = D; cmp.ti = [-1, -1]; if (fx.cmSrc === 'key') fx.cmSrc = 'depth'; cmSave(); cmUi();
+}
+// ---- 3. カメラの動きを追う（画面の模様を追い、カメラの回転として解く） ----
+function cmGray(g, cv, w, h) { g.drawImage(cv, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, o = new Float32Array(w * h); for (let i = 0; i < o.length; i++) o[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; const P = [{ a: o, w, h }]; for (let l = 1; l < 4; l++) { const q = P[l - 1], W = q.w >> 1, H = q.h >> 1, b = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * 2 * q.w + x * 2; b[y * W + x] = (q.a[i] + q.a[i + 1] + q.a[i + q.w] + q.a[i + q.w + 1]) / 4; } P.push({ a: b, w: W, h: H }); } return P; }
+function cmFeat(P, sel) {   // 画面をます目に分け、ますごとに追いやすい所（角）を選ぶ
+  const { a, w, h } = P[0], out = [], CX = 20, CY = 12, cw = w / CX, ch = h / CY; for (let cy = 0; cy < CY; cy++) for (let cx = 0; cx < CX; cx++) { const B = []; for (let y = Math.max(9, Math.floor(cy * ch)); y < Math.min(h - 9, (cy + 1) * ch); y += 3) for (let x = Math.max(9, Math.floor(cx * cw)); x < Math.min(w - 9, (cx + 1) * cw); x += 3) { if (sel && !sel(x / w, y / h)) continue; let xx = 0, yy = 0, xy = 0; for (let j = -3; j <= 3; j += 1) for (let i = -3; i <= 3; i += 1) { const q = (y + j) * w + x + i, gx = a[q + 1] - a[q - 1], gy = a[q + w] - a[q - w]; xx += gx * gx; yy += gy * gy; xy += gx * gy; } const e = (xx + yy) / 2 - Math.sqrt(((xx - yy) / 2) ** 2 + xy * xy); if (e > 160) B.push([e, x, y]); } B.sort((p, q) => q[0] - p[0]); const K = []; for (const b of B) { if (K.every(k => Math.hypot(k[1] - b[1], k[2] - b[2]) > 8)) K.push(b); if (K.length >= 3) break; } out.push(...K); } out.sort((p, q) => q[0] - p[0]); return out.slice(0, 260).map(b => [b[1], b[2]]); }
+function cmLK(A, B, p, g) {   // 1点を、小さな窓の模様の一致で追う（粗い画像→細かい画像）
+  let dx = g[0], dy = g[1]; const R = 6, bl = (I, x, y) => { const x0 = x | 0, y0 = y | 0, fx_ = x - x0, fy = y - y0, i = y0 * I.w + x0, a = I.a; return (a[i] * (1 - fx_) + a[i + 1] * fx_) * (1 - fy) + (a[i + I.w] * (1 - fx_) + a[i + I.w + 1] * fx_) * fy; }; let err = 0;
+  for (let l = A.length - 1; l >= 0; l--) { const s = 1 / (1 << l), IA = A[l], IB = B[l], x = p[0] * s, y = p[1] * s; if (x < R + 2 || y < R + 2 || x > IA.w - R - 3 || y > IA.h - R - 3) continue; const T = [], GX = [], GY = []; let xx = 0, yy = 0, xy = 0, m = 0; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const t = bl(IA, x + i, y + j), gx = (bl(IA, x + i + 1, y + j) - bl(IA, x + i - 1, y + j)) / 2, gy = (bl(IA, x + i, y + j + 1) - bl(IA, x + i, y + j - 1)) / 2; T.push(t); GX.push(gx); GY.push(gy); xx += gx * gx; yy += gy * gy; xy += gx * gy; m += t; } const d = xx * yy - xy * xy; if (d < 1e-3) continue; m /= T.length;
+    for (let it = 0; it < 10; it++) { const X = x + dx * s, Y = y + dy * s; if (X < R + 1 || Y < R + 1 || X > IB.w - R - 2 || Y > IB.h - R - 2) return null; const V = []; let mb = 0; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const v = bl(IB, X + i, Y + j); V.push(v); mb += v; } mb /= V.length; let bx = 0, by = 0; err = 0; for (let k = 0; k < V.length; k++) { const e = T[k] - m - (V[k] - mb); bx += e * GX[k]; by += e * GY[k]; err += Math.abs(e); } err /= V.length; const ux = (yy * bx - xy * by) / d, uy = (xx * by - xy * bx) / d; dx += ux / s; dy += uy / s; if (Math.hypot(ux, uy) < 0.01) break; } }
+  return err < 14 ? [p[0] + dx, p[1] + dy] : null;
+}
+const cmM = { fix: a => { const l = Math.hypot(a[0], a[1], a[2]), x = [a[0] / l, a[1] / l, a[2] / l], d = x[0] * a[3] + x[1] * a[4] + x[2] * a[5], y = [a[3] - d * x[0], a[4] - d * x[1], a[5] - d * x[2]], m = Math.hypot(...y); for (let i = 0; i < 3; i++) y[i] /= m; return [...x, ...y, x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]; }, mul: (a, b) => { const o = new Array(9); for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o[c * 3 + r] = a[r] * b[c * 3] + a[3 + r] * b[c * 3 + 1] + a[6 + r] * b[c * 3 + 2]; return o; }, t: a => [a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8]], exp: w => { const q = new THREE.Quaternion(), l = Math.hypot(...w); if (l > 1e-12) q.setFromAxisAngle(new THREE.Vector3(...w).multiplyScalar(1 / l), l); const e = new THREE.Matrix4().makeRotationFromQuaternion(q).elements; return [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]]; } };   // 3×3（列ごと）
+function cmSolve(p, q, F, w, h, R) {   // q の光線 = R × p の光線 となる回転 R。外れた点（動く物）は重みを下げる
+  const n = p.length; let sg = 1e6, res = []; for (let it = 0; it < 14; it++) { const H = [0, 0, 0, 0, 0, 0, 0, 0, 0], b = [0, 0, 0]; res = []; for (let i = 0; i < n; i++) { const X = (p[i][0] - w / 2) / F, Y = -(p[i][1] - h / 2) / F, x = R[0] * X + R[3] * Y - R[6], y = R[1] * X + R[4] * Y - R[7], z = R[2] * X + R[5] * Y - R[8], iz = -1 / z, u = x * iz, v = y * iz, ex = (q[i][0] - w / 2) / F - u, ey = -(q[i][1] - h / 2) / F - v, e = Math.hypot(ex, ey) * F; res.push(e); const k = e < sg ? (1 - (e / sg) ** 2) ** 2 : 0; if (!k) continue;
+      const J1 = [u * v, -(1 + u * u), -v], J2 = [1 + v * v, -u * v, u]; for (let r = 0; r < 3; r++) { b[r] += k * (J1[r] * ex + J2[r] * ey); for (let c = 0; c < 3; c++) H[r * 3 + c] += k * (J1[r] * J1[c] + J2[r] * J2[c]); } }
+    for (let r = 0; r < 3; r++) H[r * 4] += 1e-9; const M = new THREE.Matrix3().fromArray(H).invert().elements, d = [0, 1, 2].map(r => M[r] * b[0] + M[3 + r] * b[1] + M[6 + r] * b[2]); R = cmM.mul(cmM.exp(d), R); const s = [...res].sort((x, y) => x - y); sg = Math.max(0.8, Math.min(sg, (s[Math.floor(n * 0.5)] || 1) * 4)); }
+  R = cmM.fix(R); const s = [...res].sort((x, y) => x - y), inl = res.filter(e => e < sg); return { R, med: s[Math.floor(s.length / 2)] || 0, inl: inl.length, rms: Math.sqrt(inl.reduce((a, e) => a + e * e, 0) / Math.max(1, inl.length)) };
+}
+async function cmTrackRun() {
+  const V = studio.vid; if (!V || !cmOn()) return toast('先に「1 動画」で動画を読み込んでください', 2000); if (cmp.busy) return; const W = V.cv.width, H = V.cv.height, k = Math.min(1, 720 / Math.max(W, H)), w = Math.round(W * k), h = Math.round(H * k), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }), f = 30, ts = cmTimes(f), D = cmp.D, aw = fx.cmArea, sel = aw === 'all' || !D ? null : t => (x, y) => { const i = Math.min(D.n - 1, Math.max(0, Math.round((t - D.t0) * D.f))), v = D.fr[i][Math.min(D.h - 1, Math.floor((1 - y) * D.h)) * D.w + Math.min(D.w - 1, Math.floor(x * D.w))] / 255; return aw === 'near' ? v > 0.45 : v < 0.45; };
+  const pr = [], keys = [0]; let K = null, KP = [], last = [], ki = 0, prev = null; const newKey = (P, i) => { K = P; ki = i; KP = cmFeat(P, sel && sel(ts[i])); last = KP.map(() => [0, 0]); };
+  const ok = await cmFrames(ts, async (cv, i) => { const P = cmGray(g, cv, w, h); if (!i) { newKey(P, 0); return; } const track = () => { const p = [], q = []; KP.forEach((a, j) => { if (!last[j]) return; const r = cmLK(K, P, a, last[j]); if (r && r[0] > 2 && r[1] > 2 && r[0] < w - 3 && r[1] < h - 3) { p.push(a); q.push(r); last[j] = [r[0] - a[0], r[1] - a[1]]; } else last[j] = null; }); return { p, q }; }; const n0 = KP.length, r = track(); pr.push({ i, k: ki, p: r.p, q: r.q }); if (r.p.length < Math.max(24, n0 * 0.55) || i - ki >= 75) { newKey(P, i); keys.push(i); } }, 'カメラの動きを追っています');
+  if (!ok) return toast('追うのをやめました', 1500); procShow('カメラの動きを解いています…', 0.9); await sleep(0);
+  const I = [1, 0, 0, 0, 1, 0, 0, 0, 1], chain = F => { const Rs = [I], st = []; for (const q of pr) { const RK = Rs[q.k], g0 = q.i - 1 >= q.k ? cmM.mul(Rs[q.i - 1], cmM.t(RK)) : I, s = q.p.length >= 8 ? cmSolve(q.p, q.q, F, w, h, g0) : { R: g0, med: 99, inl: 0, rms: 99 }; Rs[q.i] = cmM.fix(cmM.mul(s.R, RK)); st.push(s); } return { Rs, st }; };
+  // レンズの長さ: 動画に書いてあればその近くで、なければ広い範囲で、いちばんずれの少ない値を探す（首を振った映像の時だけ決まる）
+  const F0 = h / 2 / cmTanV(), score = F => { let s = 0, n = 0; for (const q of pr) { if (q.p.length < 20 || (q.i - q.k) % 6) continue; const m = q.p.map((a, j) => Math.hypot(q.q[j][0] - a[0], q.q[j][1] - a[1])).sort((a, b) => a - b)[q.p.length >> 1]; if (m < w * 0.06) continue; const r = cmSolve(q.p, q.q, F, w, h, I); s += r.med; n++; } return n ? [s / n, n] : [0, 0]; }; let F = F0, auto = false;
+  if (cmp.mm) F = cmp.mm / 36 * Math.max(w, h);   // 動画にレンズの長さが書いてあれば、それを使う
+  else if (score(F0)[1] >= 2) { const mm = [13, 16, 20, 24, 28, 35, 45, 60, 80, 105, 140, 200, 300], FF = mm.map(m => m / 36 * Math.max(w, h)), S = FF.map(x => score(x)[0]), b = S.indexOf(Math.min(...S)), wk = Math.max(...S) / Math.max(1e-3, S[b]); if (wk > 1.25) { let lo = FF[Math.max(0, b - 1)], hi = FF[Math.min(FF.length - 1, b + 1)]; for (let i = 0; i < 9; i++) { const a = lo + (hi - lo) * 0.38, d = lo + (hi - lo) * 0.62; if (score(a)[0] < score(d)[0]) hi = d; else lo = a; await sleep(0); } F = (lo + hi) / 2; auto = true; } }
+  const C = chain(F), med = C.st.map(s => s.med).sort((a, b) => a - b), kpx = W / w, e = (med[med.length >> 1] || 0) * 1920 / Math.max(W, H) * kpx, bad = C.st.filter(s => s.med > 3 || s.inl < 12).length / Math.max(1, C.st.length), ang = R => { const x = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().set(R[0], R[3], R[6], 0, R[1], R[4], R[7], 0, R[2], R[5], R[8], 0, 0, 0, 0, 1), 'YXZ'); return [Math.atan2(-R[2], R[8]), Math.asin(Math.max(-1, Math.min(1, R[5]))), x.z].map(v => v * 180 / Math.PI); }, L = C.Rs.map(ang), _un = L.forEach((a, i) => { if (i) for (const j of [0, 2]) { while (a[j] - L[i - 1][j] > 180) a[j] -= 360; while (a[j] - L[i - 1][j] < -180) a[j] += 360; } }), rg = j => Math.max(...L.map(a => a[j])) - Math.min(...L.map(a => a[j]));
+  cmp.T = { f, t0: ts[0], n: C.Rs.length, R: C.Rs, tanV: h / 2 / F, err: e, bad, pan: rg(0), tilt: rg(1), auto, keys: keys.length, mm: F / Math.max(w, h) * 36 }; if (auto || cmp.mm) { fx.stFocal = THREE.MathUtils.clamp(+cmMm(cmp.T.mm).toFixed(1), 12, 600); } fx.cmTrk = true; procShow(''); cmSave(); saveFX(); refreshFXPanel(); cmUi(); toast(`カメラの動きを追いました（ずれ 約${e.toFixed(1)}画素）`, 2600);
+}
+function cmRot(t) { const T = cmp.T; if (!T) return null; const x = Math.max(0, Math.min(T.n - 1, (t - T.t0) * T.f)), i = Math.floor(x), f = x - i, A = T.R[i], B = T.R[Math.min(T.n - 1, i + 1)], q = m => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1)); return q(A).slerp(q(B), f); }
+function cmWarp(t, k) { const a = cmRot(t), b = cmRot(k); if (!a) return [1, 0, 0, 0, 1, 0, 0, 0, 1]; const e = new THREE.Matrix4().makeRotationFromQuaternion(b.multiply(a.invert())).elements; return [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]]; }   // 時刻 t の画面の光線 → 時刻 k の画面の光線
+function cmCam() {   // 3Dのカメラに、追った動きを足す
+  if (!cmOn() || !fx.cmTrk || !cmp.T || !fx.cmFix) return; const q = cmRot(cmNow()), T = cmp.T, r = T.tanV ? cmTanV() / T.tanV : 1; q.invert(); if (Math.abs(r - 1) > 0.01) { const a = new THREE.Vector3(q.x, q.y, q.z), s = a.length(), an = 2 * Math.atan2(s, q.w); if (s > 1e-9) { a.multiplyScalar(an / s); a.x *= r; a.y *= r; const l = a.length(); q.setFromAxisAngle(a.normalize(), l); } } camera.quaternion.multiply(q);
+}
+// ---- 4. 3Dを置く ----
+const CM_CAM = ['stAz', 'stEl', 'stDist', 'stPan', 'stTilt', 'stLift', 'stFocal', 'stKeepSize', 'stBg', 'stPlateFit', 'stTone'];
+function cmGuard(fn) { if (!cmHeld()) return fn(); const k = CM_CAM.map(q => fx[q]), fr = studio.frame && { T: studio.frame.T.clone(), R: studio.frame.R }, r = fn(); CM_CAM.forEach((q, i) => { fx[q] = k[i]; }); studio.frame = fr; studio.turn = 0; if (fx.lnLand === 'cape' && lnFL()) fx.lnLand = 'keep'; return r; }
+function cmFix(on) {
+  if (!on) { fx.cmFix = false; studio.frame = null; saveFX(); cmUi(); return; } if (!cmOn()) return toast('先に「1 動画」で動画を読み込んでください', 2000);
+  const was = cmp.T && fx.cmFix; if (!was) { updateStudio(0); camera.updateMatrixWorld(true); const C = camera.position.clone(), d = camera.getWorldDirection(new THREE.Vector3()), F = walk.flight, L = F && F.L || studio.R, m = wkTarget(), dist = Math.max(studio.R * 0.5, m ? m.pivot.getWorldPosition(new THREE.Vector3()).sub(C).dot(d) : 0, studio.target.clone().sub(C).dot(d)); const T = C.clone().addScaledVector(d, dist);
+    fx.stFocal = cmp.T ? THREE.MathUtils.clamp(+cmMm(cmp.T.mm).toFixed(1), 12, 600) : cmp.mm ? Math.round(cmMm(cmp.mm)) : fx.stFocal; const f0 = studio.fovE || camera.fov, zoom = Math.tan(f0 * Math.PI / 360) / (12 / fx.stFocal), D = dist * zoom;   // レンズを動画に合わせた分、離れて同じ大きさに見せる
+    fx.stKeepSize = false; const fB = 2 * Math.atan(12 / 50), hf = 2 * Math.atan(Math.tan(fB / 2) * stuExportAspect()); studio.turn = 0; Object.assign(fx, { stAz: +(Math.atan2(-d.x, -d.z) * 180 / Math.PI).toFixed(2), stEl: +(Math.asin(-d.y) * 180 / Math.PI).toFixed(2), stDist: 1, stPan: 0, stTilt: 0, stLift: 0 }); studio.frame = { T, R: D * Math.sin(Math.min(1.4, Math.min(fB, hf) / 2)) }; }
+  fx.cmFix = true; cmp.R0 = studio.frame ? studio.frame.R : studio.R; if (lnFL()) fx.lnLand = 'keep'; saveFX(); refreshFXPanel(); cmUi(); toast('3Dを映像に固定しました。下のつまみで位置と大きさを合わせます', 2600);
+}
+function cmAll() {   // 飛ぶ道（なければモデル）の全体が、枠に入るように置く
+  if (!cmOn()) return toast('先に「1 動画」で動画を読み込んでください', 2000); const m = wkTarget() || models[0]; if (!m) return toast('先に3Dのモデルを読み込んでください', 1800); if (!fx.cmFix) cmFix(true); const P = []; if (walk.curve && walk.m) P.push(...walk.curve.getPoints(60)); const B = new THREE.Box3().setFromObject(m.pivot); for (let i = 0; i < 8; i++) P.push(new THREE.Vector3(i & 1 ? B.min.x : B.max.x, i & 2 ? B.min.y : B.max.y, i & 4 ? B.min.z : B.max.z));
+  const D = Math.PI / 180, a = fx.stAz * D, e = fx.stEl * D, d = new THREE.Vector3(-Math.sin(a) * Math.cos(e), -Math.sin(e), -Math.cos(a) * Math.cos(e)), r = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, d), b = [1e9, -1e9, 1e9, -1e9, 1e9]; for (const p of P) { const x = p.dot(r), y = p.dot(u), z = p.dot(d); b[0] = Math.min(b[0], x); b[1] = Math.max(b[1], x); b[2] = Math.min(b[2], y); b[3] = Math.max(b[3], y); b[4] = Math.min(b[4], z); }
+  const tv = 12 / fx.stFocal, tx = tv * stuExportAspect(), T = new THREE.Vector3().addScaledVector(r, (b[0] + b[1]) / 2).addScaledVector(u, (b[2] + b[3]) / 2).addScaledVector(d, b[4]), dist = Math.max((b[1] - b[0]) / 2 / tx, (b[3] - b[2]) / 2 / tv) / 0.86, fB = 2 * Math.atan(12 / 50), hf = 2 * Math.atan(Math.tan(fB / 2) * stuExportAspect()); studio.turn = 0; Object.assign(fx, { stDist: 1, stPan: 0, stTilt: 0, stLift: 0, cmFix: true }); studio.frame = { T, R: dist * Math.sin(Math.min(1.4, Math.min(fB, hf) / 2)) }; saveFX(); refreshFXPanel(); cmUi(); toast('全体が枠に入るように置きました', 1500);
+}
+function cmRun(on) {   // 動画の頭から、3Dの動きと一緒に再生
+  const V = studio.vid; if (!V) return; if (!on) { V.play = false; if (walk.run) wkStop(); cmUi(); return; } if (walk.curve && walk.m && !cmHeld()) cmFix(true); cmGuard(() => { if (walk.curve && walk.m) wkRewind(); }); cmp.started = false; cmp.lt = -1; stuVidRewind(); V.t = fx.stVidStart; V.play = true; ensureAudio(); cmUi();
+}
+function cmTick() {   // 画面: 動画が始まりに戻ったら、3Dも始めからにする
+  if (!cmOn()) return; const V = studio.vid; if (studio.exporting || cmp.busy || !V) return; const t = V.t - fx.stVidStart; if (V.play && V.t > fx.stVidStart + cmLen() + 0.02) { stuVidRewind(); return; } if (!V.play) return; if (t < cmp.lt - 0.15) { cmp.started = false; if (walk.run) cmGuard(() => wkStop()); } cmp.lt = t; if (!cmp.started && t >= fx.cmDelay && cmp.lt >= 0 && fx.cmFix) { cmp.started = true; if (walk.curve && walk.m) cmGuard(() => wkGo(true)); }
+}
+function cmExStep(i, fps) { cmp.xt = i / fps; if (i === 0) { cmp.started = false; if (walk.curve && walk.m) cmGuard(() => { if (walk.run) wkStop(); smClear(); wkRewind(); }); } if (!cmp.started && cmp.xt >= fx.cmDelay - 1e-6) { cmp.started = true; if (walk.curve && walk.m) cmGuard(() => wkGo(true)); } }
+// ---- 5. 前後（動画の手前の物を、3Dの上に重ね直す） ----
+const CM_FS = `uniform float uTanV, uFA, uIA, uOn, uTh, uSo, uKt, uKs, uMix, uView, uHasD, uUseD, uUseK, uHasP, uTw, uInv; uniform vec3 uCR, uCU, uCF, uPS; uniform sampler2D uTex, uA, uB, uP; uniform mat3 uMA, uMB, uMP; uniform vec4 uBox; uniform vec2 uPx; varying vec3 vD;
+  vec2 rp(mat3 M, vec2 s){ vec3 r = M * vec3(s * vec2(uTw * uIA, uTw), -1.0); return r.z > -1e-3 ? vec2(-9.0) : r.xy / -r.z / vec2(uTw * uIA, uTw) * 0.5 + 0.5; }
+  float dep(vec2 uv, vec2 s, vec3 c){ vec2 a = rp(uMA, s), b = rp(uMB, s), st = uPx; float sm = 0.0, w = 1e-4; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 o = vec2(float(i), float(j)) * st; vec3 q = texture2D(uTex, clamp(uv + o, 0.001, 0.999)).rgb - c; float k = exp(-dot(q, q) * 260.0) * (1.2 - 0.2 * float(i * i + j * j)); float da = texture2D(uA, clamp(a + o, 0.002, 0.998)).r, db = texture2D(uB, clamp(b + o, 0.002, 0.998)).r; sm += k * mix(da, db, uMix); w += k; } return sm / w; }
+  void main(){
+    if (uOn < 0.5) discard; vec3 d = normalize(vD); float z = dot(d, uCF); if (z <= 1e-4) discard;
+    vec2 s = vec2(dot(d, uCR) / z / (uTanV * uFA), dot(d, uCU) / z / uTanV); float h = uPS.x, w = h * uIA / uFA; s = vec2(s.x / w, s.y / h); vec2 uv = s * 0.5 + 0.5; if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) discard;
+    vec3 c = texture2D(uTex, uv).rgb; float D = uHasD > 0.5 ? dep(uv, s, c) : 0.0, m = 0.0;
+    if (uUseD > 0.5 && uHasD > 0.5) m = smoothstep(uTh - uSo, uTh + uSo, D);
+    if (uUseK > 0.5) { float l = pow(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.4545); float k = smoothstep(uKt + uKs, uKt - uKs, l); m = max(m, uInv > 0.5 ? 1.0 - k : k); }
+    if (uHasP > 0.5) { vec3 r = uMP * vec3(s * vec2(uTw * uIA, uTw), -1.0); vec2 q = (vec2(atan(r.x, -r.z), r.y / length(r.xz)) - uBox.xy) / uBox.zw; if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) { vec4 p = texture2D(uP, q); m = mix(m, p.r > p.b ? 1.0 : 0.0, p.a); } }
+    if (uView > 3.5) { gl_FragColor = vec4(vec3(D), 1.0); return; } if (uView > 2.5) { gl_FragColor = vec4(vec3(m), 1.0); return; }
+    if (uView > 1.5) { gl_FragColor = vec4(mix(c * 0.35, vec3(1.0, 0.16, 0.10), 0.0) + m * (c * 0.5 + vec3(0.16, 0.50, 0.10)), 1.0); return; } if (uView > 0.5) { gl_FragColor = vec4(mix(vec3(0.02, 0.03, 0.12), vec3(1.0, 0.95, 0.75), D) * (0.25 + 0.75 * D), 1.0); return; }
+    if (m < 0.004) discard; gl_FragColor = vec4(c, m);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+function cmMesh() {
+  if (cmp.mesh) return cmp.mesh; const v3 = () => ({ value: new THREE.Vector3() }), F = v => ({ value: v }), blank = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat); blank.needsUpdate = true;
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: true, depthTest: true, depthFunc: THREE.AlwaysDepth, side: THREE.BackSide, uniforms: { uTex: F(null), uA: F(blank), uB: F(blank), uP: F(null), uOn: F(1), uTh: F(0.5), uSo: F(0.04), uKt: F(0.25), uKs: F(0.05), uMix: F(0), uView: F(0), uHasD: F(0), uUseD: F(1), uUseK: F(0), uHasP: F(0), uTw: F(0.3), uInv: F(0), uMA: F(new THREE.Matrix3()), uMB: F(new THREE.Matrix3()), uMP: F(new THREE.Matrix3()), uBox: F(new THREE.Vector4(-1, -1, 2, 2)), uPx: F(new THREE.Vector2(0.003, 0.005)), uCR: v3(), uCU: v3(), uCF: v3(), uTanV: F(0.5), uFA: F(1.78), uIA: F(1.78), uPS: F(new THREE.Vector3(1, 0, 0)) }, vertexShader: LAYER_GLSL.vs, fragmentShader: CM_FS });
+  const q = cmp.mesh = new THREE.Mesh(new THREE.SphereGeometry(140, 48, 24), m); q.frustumCulled = false; q.raycast = () => {}; q.userData.stLayer = true; q.userData.stAdd = true; q.renderOrder = 890; q.visible = false;
+  q.onBeforeRender = (r, sc, cam) => { const u = m.uniforms, V = studio.vid; if (!V || studio.bgFreeze) return; stuPlateU(u, cam, V.cv.width / V.cv.height, 'cover', 1, 0, 0); u.uOn.value = cam.isPerspectiveCamera ? 1 : 0; }; scene.add(q); return q;
+}
+function cmTh() { let th = fx.cmTh; const F = walk.flight, m = F && F.m; if (fx.cmAuto && m && models.includes(m) && cmp.d0 > 0) { const d = m.pivot.position.distanceTo(camera.position); th = THREE.MathUtils.clamp(th * cmp.d0 / Math.max(1e-6, d), 0.005, 0.995); } return th; }
+function cmUpdate() {
+  cmWallUpdate();
+  const on = cmOn() && !(stuQuadActive() || stuViewMaxActive()) && (fx.cmOcc || fx.cmView !== 'comp') && !studio.transparentPass; if (!on) { if (cmp.mesh) cmp.mesh.visible = false; return; } const q = cmMesh(), u = q.material.uniforms, V = studio.vid, D = cmp.D, t = cmNow(), set = (m, k) => m.value.fromArray(cmWarp(t, k)); q.visible = true; q.position.copy(camera.position); u.uTex.value = studio.hdrBg || studio.hdr; u.uTw.value = cmp.T ? cmp.T.tanV : cmTanV();
+  u.uHasD.value = D ? 1 : 0; if (D) { const x = Math.max(0, Math.min(D.n - 1, (t - D.t0) * D.f)), i = Math.floor(x), j = Math.min(D.n - 1, i + 1); [i, j].forEach((n, s) => { let T = cmp.tx[s]; if (!T || T.image.width !== D.w || T.image.height !== D.h) { if (T) T.dispose(); T = cmp.tx[s] = new THREE.DataTexture(new Uint8Array(D.w * D.h), D.w, D.h, THREE.RedFormat); T.minFilter = T.magFilter = THREE.LinearFilter; T.unpackAlignment = 1; cmp.ti[s] = -1; } if (cmp.ti[s] !== n) { T.image.data.set(D.fr[n]); T.needsUpdate = true; cmp.ti[s] = n; } }); u.uA.value = cmp.tx[0]; u.uB.value = cmp.tx[1]; u.uMix.value = x - i; set(u.uMA, D.t0 + i / D.f); set(u.uMB, D.t0 + j / D.f); u.uPx.value.set(0.9 / D.w, 0.9 / D.h); }
+  u.uTh.value = cmTh(); u.uSo.value = 0.004 + fx.cmSoft * 0.16; u.uKt.value = fx.cmKey; u.uKs.value = 0.008 + fx.cmSoft * 0.14; u.uUseD.value = fx.cmOcc && fx.cmSrc !== 'key' ? 1 : 0; u.uUseK.value = fx.cmOcc && fx.cmSrc !== 'depth' ? 1 : 0; u.uInv.value = fx.cmKeyInv ? 1 : 0; u.uView.value = cmp.view ?? { comp: 0, depth: 1, mask: 2 }[fx.cmView] ?? 0;
+  u.uHasP.value = cmp.paint ? 1 : 0; if (cmp.paint) { u.uP.value = cmp.P; u.uBox.value.fromArray(cmp.paint.slice(0, 4)); set(u.uMP, cmp.T ? cmp.T.t0 : t); }
+}
+// ---- 5-2. ビルの面: 動画の中の平らな壁を四隅で決めて、機体を裏に隠す・ガラスに映り込ませる ----
+const cmWs = () => cmp.W || (cmp.W = []), cmWo = () => cmWs()[cmp.wi] || null, cmT0 = () => cmp.T ? cmp.T.t0 : 0, _cwv = [0, 1, 2, 3].map(() => new THREE.Vector3());
+function cmView() { const g = stuGuideRect(), r = canvas.getBoundingClientRect(), fw = g ? g.fw : r.width, fh = g ? g.fh : r.height, V = studio.vid, IA = V.cv.width / V.cv.height, FA = fw / fh, hh = Math.max(1, FA / IA); return { fw, fh, x0: g ? g.x : r.left, y0: g ? g.y : r.top, hh, ww: hh * IA / FA, tv: cmp.T ? cmp.T.tanV : cmTanV(), IA }; }
+function cmToRef(X, Y) {   // 画面の点 → 基準の向きの光線（長さ1）
+  const v = cmView(), x = ((X - v.x0) / v.fw * 2 - 1) / v.ww * v.tv * v.IA, y = (1 - (Y - v.y0) / v.fh * 2) / v.hh * v.tv, M = cmWarp(cmNow(), cmp.T ? cmT0() : cmNow()), r = [M[0] * x + M[3] * y - M[6], M[1] * x + M[4] * y - M[7], M[2] * x + M[5] * y - M[8]], l = Math.hypot(...r); return r.map(a => a / l);
+}
+function cmFromRef(r) { const v = cmView(), q = cmRay(r), z = -q[2]; if (z < 0.02) return null; return [((q[0] / z / (v.tv * v.IA) * v.ww) + 1) / 2 * v.fw + v.x0, (1 - q[1] / z / v.tv * v.hh) / 2 * v.fh + v.y0]; }
+function cmRay(r) { const M = cmWarp(cmp.T ? cmT0() : cmNow(), cmNow()); return [M[0] * r[0] + M[3] * r[1] + M[6] * r[2], M[1] * r[0] + M[4] * r[1] + M[7] * r[2], M[2] * r[0] + M[5] * r[1] + M[8] * r[2]]; }
+function cmWallFit(w) {   // 四隅の光線が1枚の長方形（平行四辺形）になるように、それぞれの遠さの比を求める → 壁の向きが決まる
+  const p = w.p, M = new THREE.Matrix3().set(p[0][0], -p[1][0], p[2][0], p[0][1], -p[1][1], p[2][1], p[0][2], -p[1][2], p[2][2]); let s = [1, 1, 1, 1]; if (Math.abs(M.determinant()) > 1e-9) { const q = new THREE.Vector3(...p[3]).applyMatrix3(M.invert()), t = [q.x, q.y, q.z, 1]; if (Math.min(...t) > 0.2 && Math.max(...t) < 5) s = t; } const m = (s[0] + s[1] + s[2] + s[3]) / 4; w.s = s.map(a => a / m);
+}
+function cmWallPos(w, out) {   // いまのカメラから見た、四隅の場所
+  const k = cmp.T ? cmTanV() / cmp.T.tanV : 1; for (let i = 0; i < 4; i++) { const q = cmRay(w.p[i]), d = w.s[i] * w.d; out[i].set(q[0] * k * d, q[1] * k * d, q[2] * d).applyQuaternion(camera.quaternion).add(camera.position); } return out;
+}
+const _cwn = new THREE.Vector3(), _cwa = new THREE.Vector3();
+function cmWallN(P) { _cwn.copy(P[1]).sub(P[0]).cross(_cwa.copy(P[3]).sub(P[0])).normalize(); if (_cwa.copy(camera.position).sub(P[0]).dot(_cwn) < 0) _cwn.negate(); return _cwn; }   // カメラ側を向く法線
+function cmWallSide(w) { const m = wkTarget() || models[0]; if (!m) return null; const P = cmWallPos(w, _cwv), n = cmWallN(P), B = new THREE.Box3().setFromObject(m.pivot), c = B.getCenter(new THREE.Vector3()), L = B.getSize(new THREE.Vector3()).length() / 2, h = _cwa.copy(camera.position).sub(P[0]).dot(n) / w.d; return { d: c.clone().sub(P[0]).dot(n), L, h, c: c.sub(camera.position).dot(n) }; }
+function cmWallNear(w, side) { const q = cmWallSide(w); if (!q) return toast('先に「4 3Dを置く」で機体を置いてください', 2000); const d = (side * q.L * 0.9 - q.c) / q.h; if (!(d > 1e-6)) return toast('機体がこの面から離れすぎています。機体が面の近くにある時に押してください', 2600); w.d = d; cmWallSave(); toast(side > 0 ? '面を、機体のすぐ後ろに置きました' : '面を、機体のすぐ手前に置きました', 1500); }
+const cmWallSave = () => { clearTimeout(cmp.wt); cmp.wt = setTimeout(cmSave, 600); cmUi(); };
+const CM_WVS = `uniform vec3 uC[4]; varying vec3 vD; varying vec4 vP; varying vec2 vQ; void main(){ int i = int(position.x + 0.5); vec3 p = i == 0 ? uC[0] : i == 1 ? uC[1] : i == 2 ? uC[2] : uC[3]; vD = p - cameraPosition; vQ = position.yz; vP = projectionMatrix * viewMatrix * vec4(p, 1.0); gl_Position = vP; }`;
+const CM_WFS = `uniform float uTanV, uFA, uIA, uK, uWob, uNx, uNy, uShow; uniform vec3 uCR, uCU, uCF, uPS; uniform sampler2D uTex, uRef; varying vec3 vD; varying vec4 vP; varying vec2 vQ;
+  vec2 h2(vec2 p){ return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+  void main(){ vec3 d = normalize(vD); float z = dot(d, uCF); if (z <= 1e-4) discard; vec2 s = vec2(dot(d, uCR) / z / (uTanV * uFA), dot(d, uCU) / z / uTanV); float h = uPS.x; s = vec2(s.x / (h * uIA / uFA), s.y / h); vec2 uv = s * 0.5 + 0.5; if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) discard;
+    vec3 c = texture2D(uTex, uv).rgb;
+    if (uK > 0.0) { vec2 q = vP.xy / vP.w * 0.5 + 0.5, r = h2(floor(vQ * vec2(uNx, uNy))); vec4 R = texture2D(uRef, vec2(1.0 - q.x, q.y) + (r - 0.5) * uWob * vec2(0.012, 0.010));
+      const vec3 Y = vec3(0.2126, 0.7152, 0.0722); float e = 0.006, a = (dot(texture2D(uTex, uv + vec2(e, 0.0)).rgb, Y) + dot(texture2D(uTex, uv - vec2(e, 0.0)).rgb, Y) + dot(texture2D(uTex, uv + vec2(0.0, e)).rgb, Y) + dot(texture2D(uTex, uv - vec2(0.0, e)).rgb, Y)) * 0.25;
+      float k = uK * clamp(dot(c, Y) / max(a, 1e-3), 0.3, 1.2) * mix(1.0, 0.78 + 0.4 * r.x, min(1.0, uWob)); k = min(k, 1.0); c = c * (1.0 - R.a * k) + R.rgb * vec3(0.76, 0.89, 1.0) * k; }   // ガラスの青みを少し足す
+    if (uShow > 0.5) { vec2 g = min(vQ, 1.0 - vQ); c = mix(c, vec3(0.1, 0.75, 1.0), min(g.x * uNx, g.y * uNy) < 0.35 ? 0.9 : 0.16); }
+    gl_FragColor = vec4(c, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+function cmWallMesh(i) {
+  cmp.wm = cmp.wm || []; if (cmp.wm[i]) return cmp.wm[i]; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 1, 1, 1, 2, 1, 0, 3, 0, 0]), 3)); g.setIndex([0, 3, 1, 1, 3, 2]); const F = v => ({ value: v }), v3 = () => F(new THREE.Vector3());
+  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uC: F([0, 1, 2, 3].map(() => new THREE.Vector3())), uTex: F(null), uRef: F(null), uK: F(0), uWob: F(0), uNx: F(20), uNy: F(20), uShow: F(0), uCR: v3(), uCU: v3(), uCF: v3(), uTanV: F(0.5), uFA: F(1), uIA: F(1), uPS: v3() }, vertexShader: CM_WVS, fragmentShader: CM_WFS }), q = cmp.wm[i] = new THREE.Mesh(g, m); q.frustumCulled = false; q.raycast = () => {}; q.userData.stLayer = true; q.userData.stAdd = true; q.userData.noBloom = true; q.renderOrder = -950; q.visible = false; scene.add(q);
+  q.onBeforeRender = (r, sc, cam) => { const w = cmWs()[i], u = m.uniforms, V = studio.vid; if (!w || !V || cmp.inRef) return; stuPlateU(u, cam, V.cv.width / V.cv.height, 'cover', 1, 0, 0); cmWallPos(w, u.uC.value); u.uK.value = 0; if (w.mir && cam === camera) { const t = cmReflect(r, u.uC.value, w); if (t) { u.uRef.value = t; u.uK.value = w.k; } } m.uniformsNeedUpdate = true; }; return q;
+}
+const _rc = { cam: null, rt: null };
+function cmReflect(R, P, w) {   // 面を鏡にして、機体・スモーク・炎だけを、反対側から描く
+  const n = cmWallN(P).clone(), C = camera, keep = new Set([smoke.mesh, ...models.map(m => m.pivot)]); for (const T of wkTrails.list) if (T.mesh) keep.add(T.mesh); for (const k in ln) if (ln[k] && ln[k].isObject3D && ['pl', 'cl', 'jt'].includes(k)) keep.add(ln[k]);
+  const dd = n.dot(P[0]), c = _rc.cam || (_rc.cam = new THREE.PerspectiveCamera()), ref = v => v.addScaledVector(n, -2 * n.dot(v)), e = C.matrixWorld.elements, x = ref(new THREE.Vector3(e[0], e[1], e[2])).negate(), y = ref(new THREE.Vector3(e[4], e[5], e[6])), z = ref(new THREE.Vector3(e[8], e[9], e[10])), p = new THREE.Vector3(e[12], e[13], e[14]); p.addScaledVector(n, -2 * (n.dot(p) - dd));
+  c.matrixAutoUpdate = false; c.matrixWorldAutoUpdate = false; c.matrixWorld.makeBasis(x, y, z).setPosition(p); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.projectionMatrix.copy(C.projectionMatrix); const E = c.projectionMatrix.elements; E[8] *= -1; c.near = C.near; c.far = C.far; c.layers.mask = C.layers.mask;
+  // 面より奥にある物は映さない（手前の切り取り面を、壁に合わせて傾ける）
+  const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, P[0]).applyMatrix4(c.matrixWorldInverse), q = new THREE.Vector4((Math.sign(pl.normal.x) + E[8]) / E[0], (Math.sign(pl.normal.y) + E[9]) / E[5], -1, (1 + E[10]) / E[14]), v = new THREE.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant); v.multiplyScalar(2 / v.dot(q)); E[2] = v.x; E[6] = v.y; E[10] = v.z + 1; E[14] = v.w; c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+  const sz = R.getDrawingBufferSize(new THREE.Vector2()).multiplyScalar(studio.exporting ? 1 : 0.6), W = Math.max(16, Math.round(sz.x)), H = Math.max(16, Math.round(sz.y)); if (!_rc.rt) _rc.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 2 }); else if (_rc.rt.width !== W || _rc.rt.height !== H) _rc.rt.setSize(W, H);
+  const old = R.getRenderTarget(), af = R.getActiveCubeFace(), am = R.getActiveMipmapLevel(), ac = R.autoClear, col = R.getClearColor(new THREE.Color()), al = R.getClearAlpha(), sh = R.shadowMap.autoUpdate, sb = scene.background, mwa = scene.matrixWorldAutoUpdate, vis = new Map(); let any = false; for (const o of scene.children) { vis.set(o, o.visible); const on = cmp.vis ? cmp.vis.get(o) : o.visible; o.visible = o.isLight ? on : keep.has(o) && on; if (o.visible && !o.isLight) any = true; }
+  try { if (any) { cmp.inRef = true; scene.background = null; scene.matrixWorldAutoUpdate = false; R.shadowMap.autoUpdate = false; R.setRenderTarget(_rc.rt); R.setClearColor(0, 0); R.autoClear = false; R.state.buffers.depth.setMask(true); R.clear(); R.render(scene, c); } } finally { cmp.inRef = false; for (const [o, b] of vis) o.visible = b; scene.background = sb; scene.matrixWorldAutoUpdate = mwa; R.shadowMap.autoUpdate = sh; R.setClearColor(col, al); R.autoClear = ac; R.setRenderTarget(old, af, am); }
+  return any ? _rc.rt.texture : null;
+}
+function cmWallUpdate() {
+  const on = cmOn() && !(stuQuadActive() || stuViewMaxActive()) && !studio.transparentPass && cmp.view === undefined && (fx.cmView === 'comp' || fx.cmView === undefined), W = cmWs(); for (let i = 0; i < Math.max(W.length, (cmp.wm || []).length); i++) { const w = W[i]; if (!w || !on || !(w.hide || w.mir || cmp.wEd)) { if (cmp.wm && cmp.wm[i]) cmp.wm[i].visible = false; continue; } if (!w.s) cmWallFit(w); const q = cmWallMesh(i), u = q.material.uniforms; q.visible = true; if (q.material.depthWrite !== !!w.hide) q.material.depthWrite = !!w.hide; u.uTex.value = studio.hdrBg || studio.hdr; u.uWob.value = w.wob; u.uNy.value = w.n; const P = cmWallPos(w, _cwv); u.uNx.value = Math.max(1, Math.round(w.n * P[0].distanceTo(P[1]) / Math.max(1e-6, P[0].distanceTo(P[3])))); u.uShow.value = cmp.wEd && i === cmp.wi ? 1 : 0; }
+  cmWallMatch(on ? W.filter(w => w.hide) : []);
+}
+function cmWallMatch(W) {   // 「なじませる」処理が、ビルの面を3Dと間違えないようにする
+  if (!matchPass || !_mtU) return; const a = _mtU.get('uWl').value; for (let i = 0; i < 6; i++) { const w = W[i]; if (!w) { a[i].set(0, 0, 0, 0); continue; } const P = cmWallPos(w, _cwv), n = cmWallN(P).clone().transformDirection(camera.matrixWorldInverse), p = P[0].clone().applyMatrix4(camera.matrixWorldInverse); a[i].set(n.x, n.y, n.z, n.dot(p)); } const e = camera.projectionMatrix.elements; _mtU.get('uWp').value.set(e[0], e[5], e[8], e[9]);
+}
+// 四隅を置く画面
+function cmWallEdit(on) {
+  const L = $('cmWPad'); cmp.wEd = on; L.hidden = !on; if (!on) { cancelAnimationFrame(cmp.wr); cmWallSave(); return; } const V = studio.vid; V.play = false; V.el.pause(); if (walk.run) cmGuard(() => wkStop()); fx.cmView = 'comp'; walk.mapClose && walk.mapClose(); if (fxOpen) { fxOpen = false; syncPanels(); } $('cmWTime').min = fx.stVidStart; $('cmWTime').max = fx.stVidStart + cmLen(); $('cmWTime').value = V.t;
+  const dr_ = () => { if (!cmp.wEd) return; const w = cmWo(); if (!w) return cmWallEdit(false); const s = w.p.map(cmFromRef); s.forEach((q, i) => { const h = L.querySelectorAll('.cmwh')[i]; h.style.display = q ? '' : 'none'; if (q) h.style.transform = `translate(${q[0] - 24}px,${q[1] - 24}px)`; }); $('cmWPoly').setAttribute('points', s.every(Boolean) ? s.map(q => q.map(a => a.toFixed(1)).join()).join(' ') : ''); cmp.wr = requestAnimationFrame(dr_); }; dr_();
+}
+function cmWallAdd() {
+  if (!cmOn()) return toast('先に「1 動画」で動画を読み込んでください', 2000); if (cmWs().length >= 6) return toast('面は6つまでです', 1500); if (!cmp.T) toast('「3 動きを追う」を済ませておくと、面がビルに付いていきます', 2600); const v = cmView(), at = (a, b) => cmToRef(v.x0 + v.fw * a, v.y0 + v.fh * b), m = wkTarget() || models[0]; let d = studio.target.distanceTo(camera.position); if (m) d = m.pivot.getWorldPosition(new THREE.Vector3()).distanceTo(camera.position);
+  cmWs().push({ p: [at(0.3, 0.25), at(0.7, 0.25), at(0.7, 0.7), at(0.3, 0.7)], d: Math.max(1e-3, d * 1.15), hide: true, mir: true, k: 0.5, wob: 0.5, n: 24 }); cmp.wi = cmWs().length - 1; cmWallFit(cmWo()); cmWallEdit(true); cmUi();
+}
+function cmWallUi() {
+  const W = cmWs(), w = cmWo(), b = $('cmWList'), key = W.length + '|' + cmp.wi; $('cmWBox').hidden = !w; if (b.dataset.k !== key) { b.dataset.k = key; b.innerHTML = ''; W.forEach((_, i) => { const q = document.createElement('button'); q.className = 'chip' + (i === cmp.wi ? ' on' : ''); q.textContent = '面' + (i + 1); q.addEventListener('click', () => { cmp.wi = i; cmUi(); }); b.appendChild(q); }); }
+  if (!w) return; $('cmWHide').checked = w.hide; $('cmWMir').checked = w.mir; $('cmWMBox').hidden = !w.mir; const m = wkTarget() || models[0], D = m ? m.pivot.position.distanceTo(camera.position) || 1 : w.d, sl = (id, v, t) => { const e = $(id); if (document.activeElement !== e) e.value = v; $('o_' + id).textContent = t; }; sl('cmWD', THREE.MathUtils.clamp(Math.log2(w.d / (cmp.wD0 = cmp.wD0 || D)), -3, 3), `${Math.round(w.d / cmp.wD0 * 100)}%`); sl('cmWK', w.k, `${Math.round(w.k * 100)}%`); sl('cmWW', w.wob, `${Math.round(w.wob * 100)}%`); sl('cmWN', w.n, `${w.n}段`); const s = m && cmOn() ? cmWallSide(w) : null; $('cmWInfo').textContent = s ? (s.d > 0 ? `いまの機体は、この面の手前です（機体の長さの約${(s.d / s.L / 2).toFixed(1)}倍 離れています）` : 'いまの機体は、この面の裏です') : '';
+}
+function cmWallSetup() {
+  const on = (id, f) => $(id).addEventListener('click', f), S = (id, f) => $(id).addEventListener('input', e => { const w = cmWo(); if (w) { f(w, +e.target.value); cmWallSave(); } }); on('cmWAdd', cmWallAdd); on('cmWEdit', () => cmOn() && cmWo() ? cmWallEdit(true) : toast('先に動画を読み込んでください', 1500)); on('cmWDel', () => { cmWs().splice(cmp.wi, 1); cmp.wi = Math.max(0, cmWs().length - 1); $('cmWList').dataset.k = ''; cmWallSave(); }); on('cmWFront', () => cmWo() && cmWallNear(cmWo(), 1)); on('cmWBack', () => cmWo() && cmWallNear(cmWo(), -1)); on('cmWEnd', () => cmWallEdit(false));
+  S('cmWD', (w, v) => { w.d = (cmp.wD0 || 1) * 2 ** v; }); S('cmWK', (w, v) => { w.k = v; }); S('cmWW', (w, v) => { w.wob = v; }); S('cmWN', (w, v) => { w.n = Math.round(v); }); for (const [id, k] of [['cmWHide', 'hide'], ['cmWMir', 'mir']]) $(id).addEventListener('change', e => { const w = cmWo(); if (w) { w[k] = e.target.checked; cmWallSave(); } });
+  $('cmWTime').addEventListener('input', e => { const V = studio.vid; if (V) V.el.currentTime = +e.target.value; });
+  const L = $('cmWPad'), z = $('cmWZoom'), g = z.getContext('2d'); L.querySelectorAll('.cmwh').forEach((h, i) => { let o = null; h.addEventListener('pointerdown', e => { e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (x) {} const q = cmFromRef(cmWo().p[i]); o = q ? [q[0] - e.clientX, q[1] - e.clientY] : [0, 0]; loupe(q || [e.clientX, e.clientY]); z.hidden = false; }); h.addEventListener('pointermove', e => { if (!o) return; const q = [e.clientX + o[0], e.clientY + o[1]], w = cmWo(); w.p[i] = cmToRef(...q); cmWallFit(w); loupe(q); z.style.left = e.clientX < innerWidth / 2 ? 'auto' : '12px'; z.style.right = e.clientX < innerWidth / 2 ? '12px' : 'auto'; }); for (const t of ['pointerup', 'pointercancel']) h.addEventListener(t, () => { o = null; z.hidden = true; }); });
+  function loupe(q) { const v = cmView(), V = studio.vid, k = V.cv.height * 1 / (v.fh * v.hh), x = (q[0] - v.x0 - v.fw / 2) * k + V.cv.width / 2, y = (q[1] - v.y0 - v.fh / 2) * k + V.cv.height / 2, s = 140 * k / 4; g.fillStyle = '#000'; g.fillRect(0, 0, 280, 280); g.drawImage(V.cv, x - s / 2, y - s / 2, s, s, 0, 0, 280, 280); g.strokeStyle = '#1cf'; g.lineWidth = 2; g.beginPath(); g.moveTo(140, 90); g.lineTo(140, 190); g.moveTo(90, 140); g.lineTo(190, 140); g.stroke(); }
+}
+// 塗って直す: 追った動きに合わせた「基準の向き」の紙に塗るので、カメラが動いても塗った所は景色に付いていく
+function cmPaintInit(box) {
+  const c = document.createElement('canvas'), V = studio.vid; if (!box) { const tv = cmp.T ? cmp.T.tanV : cmTanV(), tx = tv * V.cv.width / V.cv.height, b = [1e9, 1e9, -1e9, -1e9], T = cmp.T, n = T ? T.n : 1; for (let i = 0; i < n; i += 10) { const M = T ? cmWarp(T.t0 + i / T.f, T.t0) : null; for (const [x, y] of [[-tx, -tv], [tx, -tv], [-tx, tv], [tx, tv]]) { const r = M ? [M[0] * x + M[3] * y - M[6], M[1] * x + M[4] * y - M[7], M[2] * x + M[5] * y - M[8]] : [x, y, -1]; const a = Math.atan2(r[0], -r[2]), h = r[1] / Math.hypot(r[0], r[2]); b[0] = Math.min(b[0], a); b[1] = Math.min(b[1], h); b[2] = Math.max(b[2], a); b[3] = Math.max(b[3], h); } } box = [b[0], b[1], b[2] - b[0], b[3] - b[1], 1]; }
+  const k = 2048 / Math.max(box[2], box[3]); c.width = Math.max(16, Math.round(box[2] * k)); c.height = Math.max(16, Math.round(box[3] * k)); cmp.pg = c.getContext('2d', { willReadFrequently: true }); cmp.paint = box; if (cmp.P) cmp.P.dispose(); cmp.P = new THREE.CanvasTexture(c); cmp.P.colorSpace = THREE.NoColorSpace; cmp.P.generateMipmaps = false; cmp.P.minFilter = THREE.LinearFilter; cmp.P.premultiplyAlpha = false;
+}
+function cmPaintAt(cx, cy, px, py) {   // 画面の点 → 基準の向き → 紙
+  const g = stuGuideRect(), W = innerWidth, H = innerHeight, r = canvas.getBoundingClientRect(), fw = g ? g.fw : r.width, fh = g ? g.fh : r.height, x0 = g ? g.x : r.left, y0 = g ? g.y : r.top, V = studio.vid, IA = V.cv.width / V.cv.height, FA = fw / fh, hh = Math.max(1, FA / IA), ww = hh * IA / FA, tv = cmp.T ? cmp.T.tanV : cmTanV(), t = cmNow(); if (!cmp.pg || !cmp.paint) cmPaintInit();
+  const M = cmWarp(t, cmp.T ? cmp.T.t0 : t), c = cmp.pg.canvas, B = cmp.paint, map = (X, Y) => { const sx = ((X - x0) / fw * 2 - 1) / ww, sy = (1 - (Y - y0) / fh * 2) / hh, x = sx * tv * IA, y = sy * tv, R = [M[0] * x + M[3] * y - M[6], M[1] * x + M[4] * y - M[7], M[2] * x + M[5] * y - M[8]]; return [(Math.atan2(R[0], -R[2]) - B[0]) / B[2] * c.width, (1 - (R[1] / Math.hypot(R[0], R[2]) - B[1]) / B[3]) * c.height]; }, a = map(px ?? cx, py ?? cy), b = map(cx, cy), rad = fx.cmBr / 2 * tv / hh / B[3] * c.height * 2, G = cmp.pg; G.save(); G.lineCap = 'round'; G.lineWidth = Math.max(1, rad); G.globalCompositeOperation = cmp.tool === 'erase' ? 'destination-out' : 'source-over'; G.strokeStyle = cmp.tool === 'back' ? '#00f' : '#f00'; G.beginPath(); G.moveTo(...a); G.lineTo(b[0] + 0.01, b[1]); G.stroke(); G.restore(); cmp.P.needsUpdate = true;
+}
+function cmTool(k) { cmp.tool = cmp.tool === k ? null : k; const L = $('cmPad'); L.hidden = !cmp.tool; if (cmp.tool) { const V = studio.vid; if (V) { V.play = false; V.el.pause(); } if (walk.run) cmGuard(() => wkStop()); fx.cmView = 'mask'; fx.cmOcc = true; walk.mapClose && walk.mapClose(); if (fxOpen) { fxOpen = false; syncPanels(); } $('cmPadT').textContent = { front: '手前にする所をなぞる', back: '奥にする所をなぞる', erase: '塗った所を消す' }[cmp.tool]; } else { fx.cmView = 'comp'; cmSave(); } cmUi(); }
+const _cmW = new THREE.Color(1, 1, 1), cmLt = new THREE.Color(1, 1, 1);
+function cmSmoke(u) {   // 煙の色を、映像の光（明るい所の色）に寄せる
+  cmLt.set(1, 1, 1); const S = studio.bgStats; if (cmOn() && S && fx.cmTint > 0) { const m = Math.max(S.bright.r, S.bright.g, S.bright.b, 1e-4), k = THREE.MathUtils.clamp(0.25 + 0.9 * Math.sqrt(S.brightL), 0.2, 1); cmLt.setRGB(S.bright.r / m, S.bright.g / m, S.bright.b / m).lerp(_cmW, 0.25).multiplyScalar(k); cmLt.lerp(_cmW, 1 - fx.cmTint); } u.value.copy(cmLt);
+}
+// ---- 6. 仕上げ ----
+async function cmPassVideo(kind, W, H, fps, N, k0, kn) {   // Blenderで重ねるための動画: plate=元の映像 matte=手前の切り抜き（白黒） depth=奥行き（白黒）
+  const M = await loadMuxer(), rate = W * H >= 3840 * 2160 ? 70e6 : 45e6, vc = await pickVideoCodec(W, H, fps, rate); if (!vc) throw new Error(`${W}×${H} の動画を圧縮できません`); const mx = new M.Muxer({ target: new M.ArrayBufferTarget(), video: { codec: vc.kind, width: W, height: H, frameRate: fps }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' }); let err = null; const ve = new VideoEncoder({ output: (c, m) => { try { muxVideo(mx, c, m, fps); } catch (e) { err = e; } }, error: e => { err = e; } }); ve.configure(vc.cfg);
+  const V = studio.vid, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), IA = V.cv.width / V.cv.height, FA = W / H, h = Math.max(1, FA / IA) * H, w = h * IA, one = new THREE.Scene(), mir = cmWs().some(w => w.mir && w.k > 0); if (kind === 'plate' && mir) { cmWallUpdate(); cmp.wm = cmp.wm || []; } if (kind !== 'plate') { cmMesh(); }
+  await stuVidExportStart(Array.from({ length: N }, (_, i) => stuVidTime(i / fps)));
+  for (let i = 0; i < N && !err && !cmp.stop; i++) { await stuVidExportFrame(stuVidTime(i / fps)); cmp.xt = i / fps; if (kind === 'plate' && mir) { const sv = new Map(); cmExStep(i, fps); capturing = true; stuStep(i ? 1 / fps : 0); capturing = false; for (const o of scene.children) { sv.set(o, o.visible); if (!o.isLight && o !== studio.bg && !cmp.wm.includes(o)) o.visible = false; } cmp.vis = sv; renderer.setRenderTarget(null); renderer.autoClear = true; try { renderer.render(scene, camera); } finally { cmp.vis = null; for (const [o, b] of sv) o.visible = b; } g.drawImage(canvas, 0, 0, W, H); } else if (kind === 'plate') g.drawImage(V.cv, (W - w) / 2, (H - h) / 2, w, h); else { cmp.view = kind === 'matte' ? 3 : 4; updateStudio(0); cmUpdate(); const q = cmp.mesh, pa = q.parent; one.add(q); q.visible = true; renderer.setRenderTarget(null); renderer.autoClear = true; renderer.render(one, camera); pa.add(q); g.drawImage(canvas, 0, 0, W, H); } const f = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); ve.encode(f, { keyFrame: i % fps === 0 }); f.close(); while (ve.encodeQueueSize > 3) await sleep(4); if (i % 4 === 0) { procShow(`${{ plate: '元の映像', matte: '手前の切り抜き', depth: '奥行き' }[kind]}を書き出しています ${i + 1}/${N}`, k0 + kn * i / N); await sleep(0); } }
+  stuVidExportEnd(); cmp.view = undefined; await ve.flush(); ve.close(); if (err) throw err; mx.finalize(); return new File([mx.target.buffer], `arcam_${kind}.mp4`, { type: 'video/mp4' });
+}
+async function cmBlender() {
+  const V = studio.vid; if (!V || !cmOn()) return toast('先に「1 動画」で動画を読み込んでください', 2000); if (!models.some(m => m.pivot.visible || m.wkGone)) return toast('先に、合成する3Dモデルを読み込んでください', 2200); if (!hqSupported()) return toast('この端末は動画の書き出しに対応していません', 3000); if (cmp.busy || BXS.busy || studio.exporting) return; if (!fx.cmFix) cmFix(true);
+  cmp.files = []; cmp.stop = false; cmp.busy = true; cmUi(); const [W, H] = stuVidSize(), fps = +fx.bxFps || 30, N = Math.max(2, Math.round(cmLen() * fps)), play = V.play; V.play = false;
+  try {
+    workSnap(true); studio.exporting = true; studio.cancel = () => { cmp.stop = true; }; $('procCancel') && ($('procCancel').hidden = false); stuSetSize(W, H, 1); stuTimeStart(); const F = [], need = fx.cmOcc && (cmp.D || fx.cmSrc !== 'depth' || cmp.paint); try { F.push(await cmPassVideo('plate', W, H, fps, N, 0, 0.3)); if (need && !cmp.stop) F.push(await cmPassVideo('matte', W, H, fps, N, 0.3, 0.3)); if (cmp.D && !cmp.stop) F.push(await cmPassVideo('depth', W, H, fps, N, 0.6, 0.3)); } finally { stuTimeEnd(); stuRestoreSize(); studio.exporting = false; studio.cancel = null; cmp.xt = null; cmp.view = undefined; stuVidExportEnd(); $('procCancel') && ($('procCancel').hidden = true); workBack(); }
+    if (cmp.stop) return toast('やめました', 1200); cmp.busy = false; await bxMake({ matte: F.some(f => /matte/.test(f.name)), depth: F.some(f => /depth/.test(f.name)) }); if (BXS.files.length) { cmp.files = [...BXS.files, ...F]; toast(`Blender用の一式ができました（${cmp.files.length}個）`, 2200); } else toast($('bxInfo').textContent || '書き出せませんでした', 3500);
+  } catch (e) { console.error(e); toast('書き出せませんでした: ' + (e.message || e), 4000); } finally { cmp.busy = false; V.play = play; V.hold = false; procShow(''); cmUi(); }
+}
+async function cmSaveAll() { const F = cmp.files; if (!F.length) return; if (navigator.canShare && navigator.canShare({ files: F }) && isIOS) { try { await navigator.share({ files: F }); return; } catch (e) { if (e.name === 'AbortError') return; } } for (const f of F) { await blSaveF(f); await sleep(400); } }
+const CM_AI = `ダウンロードした5つのファイル（arcam_scene.glb、arcam_setup.py、arcam_plate.mp4、arcam_matte.mp4、arcam_depth.mp4。matteとdepthは無いこともあります）で、実写と3Dの合成をBlenderに組み立ててください。
+1. 新しいシーンで arcam_setup.py を実行する（ほかのファイルも同じフォルダから自動で読み込まれます）
+2. カメラの動きと機体の動きは、実写に合わせてあるので変えない
+3. Arcam_Wall_1 などの板は、ビルの裏に回った機体を隠すためのもの。消さない。ガラスへの映り込みは、arcam_plate.mp4 に入っている
+4. 合成（コンポジター）の部品の名前: Arcam_Plate＝元の映像、Arcam_3D_Look＝3Dの色と明るさ、Arcam_Matte＝手前の切り抜き、Arcam_Matte_Blur＝切り抜きのふちのぼかし、Arcam_Haze＝空気のかすみ
+5. まず真ん中のコマを1枚描いて見せてください。私が直したい所を伝えます。全部のコマを描くのは、その後にしてください
+6. 最後に、描いたコマを arcam_plate.mp4 と同じコマ数の速さでつなぎ、元の動画の音を付けて mp4 にしてください`;
+// ---- 画面 ----
+function cmSteps() { const V = studio.vid && cmOn(), T = cmp.T, D = cmp.D; return [[!!V, V ? `${studio.vid.dur.toFixed(1)}秒` : 'まだ'], [!!D, D ? `${D.n}コマ` : 'まだ'], [!!T, T ? `ずれ ${T.err.toFixed(1)}px` : 'まだ'], [!!(V && fx.cmFix), fx.cmFix && V ? '固定中' : 'まだ'], [!!(V && fx.cmOcc), !fx.cmOcc ? '切り' : { depth: '奥行きで', key: '明るさで', both: '両方で' }[fx.cmSrc]], [cmp.files.length > 0, cmp.files.length ? `${cmp.files.length}個` : '書き出し'], [cmWs().length > 0, cmWs().length ? `${cmWs().length}面` : 'なし']]; }
+const cmNm = a => P3_AI[a] ? P3_AI[a][0].split('（')[0] : '奥行きの動画';
+function cmCmp() {   // 計算ずみの奥行きを、押すだけで見比べる
+  const b = $('cmCmpChips'), L = Object.keys(cmp.DS), k = L.join() + (cmp.D ? cmp.D.ai : ''); $('cmCmpBox').hidden = L.length < 2; if (b.dataset.k === k) return; b.dataset.k = k; b.innerHTML = ''; for (const a of L) { const q = document.createElement('button'); q.className = 'chip' + (cmp.D && cmp.D.ai === a ? ' on' : ''); q.textContent = cmNm(a); q.addEventListener('click', () => { if (cmp.busy) return; cmp.D = cmp.DS[a]; cmp.ti = [-1, -1]; cmSave(); cmUi(); }); b.appendChild(q); }
+}
+function cmUi() {
+  if (!$('cmS1')) return; const V = studio.vid, S = cmSteps(), T = cmp.T, D = cmp.D, b = cmp.busy, st = (id, t) => { $(id).textContent = t; }; S.forEach(([ok, v], i) => { const h = $('cmS' + (i + 1)); h.dataset.a = (ok && i < 4 ? '✓ ' : '') + v; });
+  const nx = !S[0][0] ? '「1 動画」で、10秒までの動画を選びます。' : !S[1][0] ? '「2 奥行き」で、建物や木の前後をAIに調べさせます（空だけを使うなら飛ばせます）。' : !S[2][0] ? '「3 動きを追う」で、カメラの揺れや首振りを追います（三脚で撮った動画なら飛ばせます）。' : !models.length ? '「4 3Dを置く」で、飛行機・ロケット・モデルを選びます。' : !S[3][0] ? '「4 3Dを置く」の「📍 映像に固定」を押します。' : '「▶ 合成を再生」で確かめ、「5 前後」を直したら「6 仕上げ」へ進みます。'; st('cmNext', '👉 次にすること：' + nx);
+  st('cmI1', V && fx.cmOn ? `🎞 ${V.name}（${V.dur.toFixed(1)}秒・${V.el.videoWidth}×${V.el.videoHeight}${cmp.mm ? `・${Math.round(cmp.mm)}mm相当` : ''}）${cmp.note ? '。' + cmp.note : ''}` : 'まだ動画がありません。'); st('cmI2', D ? `✓ 使っている奥行き：${cmNm(D.ai)}（${D.n}コマ・1秒${D.f}コマ）${Object.keys(cmp.DS).length > 1 ? '。計算ずみの奥行きは、上の「見比べる」で切り替えられます' : ''}` : 'まだ計算していません。'); st('cmI3', T ? `${T.bad > 0.2 || T.err > 3 ? '⚠️ うまく追えていない所があります' : '✓ 追えました'}：ずれ 約${T.err.toFixed(1)}画素（横1920の時）・左右 ${T.pan.toFixed(1)}°・上下 ${T.tilt.toFixed(1)}°・レンズ ${Math.round(T.mm)}mm相当${T.auto ? '（映像から計算）' : ''}` : 'まだ追っていません。'); st('cmI6', cmp.files.length ? `できました：${cmp.files.map(f => `${f.name}（${plMB(f.size)}）`).join('、')}` : '');
+  cmWallUi(); cmCmp(); st('cmGoD', b ? '⏳ お待ちください' : '🤖 AIで奥行きを計算'); for (const i of ['cmGoD', 'cmGoT', 'cmGoB', 'cmPick', 'cmDVid']) $(i).disabled = b; st('cmFixB', S[3][0] ? '📍 固定中（押すと外す）' : '📍 3Dを映像に固定'); $('cmFixB').classList.toggle('on', S[3][0]); for (const i of ['cmPlay', 'cmPlay2']) st(i, V && V.play ? '⏸ 止める' : '▶ 合成を再生'); $('cmSaveB').hidden = $('cmAi').hidden = !cmp.files.length; $('cmPosBox').hidden = !S[3][0]; for (const k of ['cmOcc', 'cmAuto', 'cmTrk', 'cmKeyInv']) $(k).checked = fx[k]; $('cmKeyBox').hidden = fx.cmSrc === 'depth'; $('cmDepBox').hidden = fx.cmSrc === 'key'; for (const k of ['front', 'back', 'erase']) $('cmT_' + k).classList.toggle('on', cmp.tool === k);
+  const sl = (id, v, t) => { const e = $(id); if (document.activeElement !== e) e.value = v; $('o_' + id).textContent = t; }, hT = 12 / fx.stFocal, tx = hT * stuExportAspect(), D2 = Math.PI / 180; sl('cmX', -Math.tan(fx.stPan * D2) / tx, `${Math.round(-Math.tan(fx.stPan * D2) / tx * 100)}%`); sl('cmY', -Math.tan(fx.stTilt * D2) / hT, `${Math.round(-Math.tan(fx.stTilt * D2) / hT * 100)}%`); sl('cmZ', Math.log2(1 / fx.stDist), `${(1 / fx.stDist).toFixed(2)}倍`); sl('cmAz', ((fx.stAz + 540) % 360) - 180, `${Math.round(((fx.stAz + 540) % 360) - 180)}°`); sl('cmEl', fx.stEl, `${Math.round(fx.stEl)}°`);
+  sl('cmLenS', cmLen(), `${cmLen().toFixed(1)}秒`); sl('cmDelayS', fx.cmDelay, `${fx.cmDelay.toFixed(1)}秒`); sl('cmThS', fx.cmTh, `${Math.round(fx.cmTh * 100)}%`); sl('cmSoftS', fx.cmSoft, `${Math.round(fx.cmSoft * 100)}%`); sl('cmKeyS', fx.cmKey, `${Math.round(fx.cmKey * 100)}%`); sl('cmTintS', fx.cmTint, `${Math.round(fx.cmTint * 100)}%`); sl('cmBrS', fx.cmBr, `${Math.round(fx.cmBr * 100)}%`); if (V) { $('cmStS').max = Math.max(0.1, V.dur - 0.3); } sl('cmStS', fx.stVidStart, `${(+fx.stVidStart).toFixed(1)}秒`); $('cmLenS').max = V ? Math.min(CM_MAXS, Math.max(0.5, V.dur - fx.stVidStart)) : CM_MAXS;
+}
+function cmSetup(row) {
+  const on = (id, f) => $(id).addEventListener('click', f), S = (id, f) => $(id).addEventListener('input', e => { f(+e.target.value); saveFX(); cmUi(); }), D2 = Math.PI / 180;
+  on('cmPick', () => $('cmFile').click()); $('cmFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) cmOpen(f); }); on('cmDVid', () => $('cmDFile').click()); $('cmDFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) cmDepthFile(f); }); on('cmGoD', cmDepthRun); on('cmGoT', cmTrackRun); on('cmFixB', () => cmFix(!cmHeld())); on('cmAllB', cmAll); on('cmFit', () => { if (!walk.curve || !walk.m) return toast('先に、課目を選んで飛ばしてください', 2000); if (lnFL()) return toast('ロケットは実際の秒数で進みます。「3Dが動き始める時刻」で合わせてください', 2800); fx.wkTime = Math.max(1, cmLen() - fx.cmDelay) * Math.max(0.05, fx.wkSpeed); saveFX(); refreshFXPanel(); toast(`3Dの動きを ${(cmLen() - fx.cmDelay).toFixed(1)}秒に合わせました`, 1600); }); on('cmPlay', () => cmRun(!(studio.vid && studio.vid.play))); on('cmPlay2', () => cmRun(!(studio.vid && studio.vid.play)));
+  for (const k of ['front', 'back', 'erase']) on('cmT_' + k, () => { if (!cmOn()) return toast('先に動画を読み込んでください', 1600); cmTool(k); }); on('cmT_clr', () => { cmp.paint = null; cmp.pg = null; cmSave(); cmUi(); toast('塗った所をすべて消しました', 1300); }); on('cmPadX', () => cmTool(cmp.tool)); on('cmMovie', () => { if (!cmOn()) return toast('先に動画を読み込んでください', 1600); walk.mapClose && walk.mapClose(); stuExportVideo(); }); on('cmGoB', cmBlender); on('cmSaveB', cmSaveAll); on('cmAi', async () => { try { await navigator.clipboard.writeText(CM_AI); toast('AIへの指示文をコピーしました', 1600); } catch (e) { $('cmAiT').hidden = false; $('cmAiT').textContent = CM_AI; } });
+  for (const [id, k] of [['cmToAir', 'air'], ['cmToRk', 'rk'], ['cmToMdl', 'mdl']]) on(id, () => walk.mapOpen(k));
+  const tX = () => 12 / fx.stFocal * stuExportAspect(), tY = () => 12 / fx.stFocal; S('cmX', v => { fx.stPan = -Math.atan(v * tX()) / D2; }); S('cmY', v => { fx.stTilt = -Math.atan(v * tY()) / D2; }); S('cmZ', v => { fx.stDist = Math.pow(2, -v); }); S('cmAz', v => { fx.stAz = v; }); S('cmEl', v => { fx.stEl = v; }); S('cmStS', v => { fx.stVidStart = v; stuVidRewind(); }); S('cmLenS', v => { fx.cmLen = v; }); S('cmDelayS', v => { fx.cmDelay = v; }); S('cmThS', v => { fx.cmTh = v; const m = walk.flight && walk.flight.m; cmp.d0 = m ? m.pivot.position.distanceTo(camera.position) : 0; }); S('cmSoftS', v => { fx.cmSoft = v; }); S('cmKeyS', v => { fx.cmKey = v; }); S('cmBrS', v => { fx.cmBr = v; }); S('cmTintS', v => { fx.cmTint = v; });
+  for (const k of ['cmOcc', 'cmAuto', 'cmTrk', 'cmKeyInv']) $(k).addEventListener('change', e => { fx[k] = e.target.checked; if (k === 'cmAuto' && walk.flight && walk.flight.m) cmp.d0 = walk.flight.m.pivot.position.distanceTo(camera.position); saveFX(); cmUi(); });
+  row('cmAiChips', Object.fromEntries(Object.entries(P3_AI).map(([k, v]) => [k, v[0]])), 'p3AiModel'); row('cmDfpsChips', { 5: '5コマ（速い）', 10: '10コマ', 15: '15コマ（細かい）' }, 'cmDfps'); row('cmAreaChips', { all: '画面ぜんぶ', far: '遠くの物', near: '近くの物' }, 'cmArea'); row('cmViewChips', { comp: '🎬 合成', depth: '🌗 奥行き', mask: '✂️ 手前の切り抜き' }, 'cmView'); row('cmSrcChips', { depth: '🌗 奥行き', key: '🌓 明るさの差', both: '両方' }, 'cmSrc');
+  cmWallSetup(); const P = $('cmPad'); let a = null; P.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; try { P.setPointerCapture(e.pointerId); } catch (x) {} a = [e.clientX, e.clientY]; cmPaintAt(...a); }); P.addEventListener('pointermove', e => { if (!a) return; const b = [e.clientX, e.clientY]; cmPaintAt(...b, ...a); a = b; }); for (const t of ['pointerup', 'pointercancel']) P.addEventListener(t, () => { a = null; });
+  const G = f => (...x) => cmGuard(() => f(...x)); wkPreApply = G(wkPreApply); wkGo = G(wkGo); wkViewApply = G(wkViewApply); wkRewind = G(wkRewind); fx.cmView = 'comp'; fxRefreshers.push(cmUi); document.querySelector('#cmViewChips').addEventListener('click', () => setTimeout(cmUi, 0)); cmUi();
+}
 // ---------- 空間シーン風: カメラを少しだけ回り込ませて、手前の物を浮かせて見せる ----------
 const psc = { b0: null, g0: null, tx: 0, ty: 0, x: 0, y: 0, last: 0, exp: null, listening: false };
 function psOrient(e) {
@@ -13126,7 +13563,7 @@ function stuFloorShadow(R, T) {
   }
 }
 function updateStudio(dt) {
-  if (TM.m) teamTick(); if (studio.vid) stuVidTick(); if (DRN.on || DRN.far) drTick(); nlTick(dt);
+  if (TM.m) teamTick(); if (studio.vid) { stuVidTick(); cmTick(); } if (DRN.on || DRN.far) drTick(); nlTick(dt);
   if (!studio.on) { if (cw.on) cwHud(); return; }
   const box = stuBounds();
   // カメラの基準（見る中心と大きさ）を固定している時は、それを使う（モデルを動かした・大きさを変えた結果が画面でわかるように）
@@ -13137,7 +13574,7 @@ function updateStudio(dt) {
     const FL = walk.flight; if (!FL.cam || walk.u < 0.002 || !walk.run && !FL.cam) FL.cam = FL.c.clone(); else FL.cam.lerp(FL.c, 1 - Math.exp(-Math.min(0.1, dt) * 11));
     studio.target.copy(FL.pan || FL.cam); studio.R = FL.R; panAt = FL.pan ? FL.cam : null;   // 振って追う時は、カメラの場所を見せ場のそばに固定する
   }
-  const cwp = cwPose(dt) || ckPose(); if (cwp) { studio.target.copy(cwp.aim); studio.R = cwp.R || cw.R; panAt = null; }   // 追尾カメラ・コークスクリューのカメラ
+  const cwp = cmHeld() ? null : cwPose(dt) || ckPose(); if (cwp) { studio.target.copy(cwp.aim); studio.R = cwp.R || cw.R; panAt = null; }   // 追尾カメラ・コークスクリューのカメラ
   const T = studio.target, R = studio.R, D2 = Math.PI / 180;
   // カメラ: 目標のまわりを回る（方位・高さ・距離・焦点距離）
   let fov = 2 * Math.atan(12 / (drOn() ? fx.drMm : fx.stFocal)) / D2;   // 35mm判（縦24mm）換算
@@ -13183,6 +13620,7 @@ function updateStudio(dt) {
     camera.position.sub(P).applyQuaternion(q).add(P); camera.quaternion.premultiply(q);
   }
   if (drOn()) drCam(dt);   // 街を飛ぶカメラ
+  cmCam();   // 動画のカメラの動きを足す
   camera.updateMatrixWorld();
   studio.fovE = fovE; if (cw.on || $('cwFrame')) cwHud();
   depthFit(); ppCamSync(); opFovUI(); stuGuideDraw(gR, fovE, gR ? gR.A : camera.aspect); stuAxesUpdate(); stuGridUpdate(studio.floor ? studio.floor.position.y : (studio.origin ? studio.origin.y : 0));
@@ -13195,7 +13633,7 @@ function updateStudio(dt) {
   u.uMode.value = bgMode ?? 0; u.uC1.value.set(fx.stC1); u.uC2.value.set(fx.stC2);
   { const dk = { blue: ['#163d74', '#163d74'], holo: ['#0a1424', '#020308'], xray: ['#05070c', '#000000'] }[fx.stStyle];   // 設計図は青地、ホログラム・X線は暗い背景（光る線が見えるように）
     if (dk && fx.stBg !== 'camera') { u.uMode.value = 1; u.uC1.value.set(dk[0]); u.uC2.value.set(dk[1]); } }
-  stuPanoUpdate(); u.uTex.value = studio.hdrBg || studio.hdr; u.uUse.value = studio.hdr ? 1 : 0; u.uPlate.value = studio.hdr && studio.pano.mode === 'plate' ? 1 : 0; stuLayerSync(); { const P = studio.pano; u.uPM.value = P.mode === 'sphere' ? 0 : 1; u.uPH.value = P.H * D2; u.uPV.value = fx.stPanoV * D2; u.uPA.value = P.asp; u.uTop.value.copy(P.top); u.uBot.value.copy(P.bot); } u.uBlur.value = fx.stBlur * 0.45; u.uYaw.value = fx.stHdrYaw * D2; u.uExp.value = studio.hdrIsHDR ? 1 : 1;
+  stuPanoUpdate(); u.uTex.value = studio.hdrBg || studio.hdr; u.uUse.value = studio.hdr ? 1 : 0; u.uPlate.value = studio.hdr && studio.pano.mode === 'plate' ? 1 : 0; stuLayerSync(); { const P = studio.pano; u.uPM.value = P.mode === 'sphere' ? 0 : 1; u.uPH.value = P.H * D2; u.uPV.value = fx.stPanoV * D2; u.uPA.value = P.asp; u.uTop.value.copy(P.top); u.uBot.value.copy(P.bot); } u.uBlur.value = fx.stBlur * 0.45; u.uYaw.value = fx.stHdrYaw * D2; u.uExp.value = studio.hdrIsHDR ? 1 : 1; cmUpdate();
   // 環境光（映り込み）: 360°写真か、標準のスタジオ照明
   const solo = studio.solo || null, sOn = k => !solo || solo === k;
   if (fx.stHdrEnv && studio.hdrEnv) { scene.environment = studio.hdrEnv; scene.environmentIntensity = fx.stEnv; scene.environmentRotation && scene.environmentRotation.set(0, -fx.stHdrYaw * D2, 0); }
@@ -14089,7 +14527,7 @@ async function upLoad(key, opt) {
   };
   // fp16（半分の精度）・q8（8ビットに縮めた版）は、Swin2SR の注意の計算であふれて、黒い四角の穴や紫のふち・ブロック状のにじみが出る。
   // 拡大のAIは小さいので、GPUでもCPUでも、いつも本来の精度（fp32）で計算する
-  const tries = navigator.gpu ? [['webgpu', 'fp32'], ['wasm', 'fp32']] : [['wasm', 'fp32']];
+  const tries = navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null) ? [['webgpu', 'fp32'], ['wasm', 'fp32']] : [['wasm', 'fp32']];
   const errs = [];
   for (const [device, dtype] of (opt && opt.cpu ? tries.filter(t => t[0] === 'wasm') : tries)) {
     try { procShow(`${cached ? '保存してある' : ''}拡大のAIを準備しています（${device === 'webgpu' ? 'GPU' : 'CPU'}・${dtype}）…`, 0.02); const pipe = await tf.pipeline('image-to-image', id, { device, dtype, progress_callback: prog }); _upPipe[key] = { pipe, tf, device }; return _upPipe[key]; }
@@ -14715,19 +15153,19 @@ async function stuExportVideo() {
   if (!hqSupported()) return toast('この端末は動画の書き出し（WebCodecs）に対応していません', 3500);
   let M; try { M = await loadMuxer(); } catch (e) { return toast('動画の部品を読み込めませんでした（通信を確認してください）', 3500); }
   { const EF = lnFL(); if (EF && fx.lnLand === 'cape') await eaReady((EF.lnA || EF.ln).K); }
-  const mode = fx.stMode || 'turn';
+  const cmX = cmOn(), mode = cmX ? 'cmp' : fx.stMode || 'turn'; if (cmX && models.length && !fx.cmFix) cmFix(true);
   if (mode === 'walk' && !(walk.m && models.includes(walk.m) && walk.curve)) return toast('先にウォークスルーで道を決めてください', 2500);
   if (mode === 'take' && !take.snap) return toast('先に「⏺ 動きを記録する」で操作を記録してください', 2500);
   if (mode === 'drone') { if (!plM() || !drPath()) return toast('先に街を読み込んで、「街」の「6. 空から飛ぶ」で道を決めてください', 3000); if (drDur() > 180) return toast('飛ぶ時間が長すぎます（3分まで）。速さを上げてください', 3000); }
   const ab = mode === 'anim' ? stuAnimBase() : null;
   if (mode === 'anim' && ab && ab.dur < 0.1) return toast('アニメーションが短すぎます', 2500);
   // どの書き出し方で書き出すかを知らせる（画面のシャッターから書き出す時は、選んでいる書き出し方が見えないため）
-  const MODE_NAME = { anim: ab ? `▶ アニメーションのみ（${(+fx.stAnimLoops || 1)}回・カメラ固定）` : `▶ カメラを固定して${fx.stSec}秒（アニメーションの入ったモデルがないため）`, turn: '🔄 ターンテーブル（カメラが回る）', walk: '🛤 ウォークスルー', take: '🎬 記録した動きを再現', ps: '🌀 空間シーン風', drone: '🏙 街を飛ぶ（ドローン視点）' };
+  const MODE_NAME = { anim: ab ? `▶ アニメーションのみ（${(+fx.stAnimLoops || 1)}回・カメラ固定）` : `▶ カメラを固定して${fx.stSec}秒（アニメーションの入ったモデルがないため）`, turn: '🔄 ターンテーブル（カメラが回る）', walk: '🛤 ウォークスルー', take: '🎬 記録した動きを再現', ps: '🌀 空間シーン風', drone: '🏙 街を飛ぶ（ドローン視点）', cmp: '🎞 動画に3Dを合成' };
   toast(`${MODE_NAME[mode] || mode} で書き出します`, 2500);
   if (take.rec) takeStop();
   workSnap(true);
   const [W, H] = stuVidSize(), fps = +fx.stFps || 30;
-  const drW = [DRN.on, DRN.t, DRN.run], N = Math.max(2, Math.round((mode === 'drone' ? drDur() + (drPath().closed ? 0 : 0.3) : mode === 'walk' ? wkDur() + (lnFL() ? 0 : 1.5) : mode === 'take' ? take.dur / 1000 + 0.5 : mode === 'anim' && ab ? ab.dur * (+fx.stAnimLoops || 1) : fx.stSec) * fps));
+  const drW = [DRN.on, DRN.t, DRN.run], N = Math.max(2, Math.round((cmX ? cmLen() : mode === 'drone' ? drDur() + (drPath().closed ? 0 : 0.3) : mode === 'walk' ? wkDur() + (lnFL() ? 0 : 1.5) : mode === 'take' ? take.dur / 1000 + 0.5 : mode === 'anim' && ab ? ab.dur * (+fx.stAnimLoops || 1) : fx.stSec) * fps));
   // くり返し: 1コマの時間を「アニメの長さ×回数÷コマ数」にぴったり合わせる（最後のコマの次が最初のコマになる）
   const animDt = mode === 'anim' && ab ? ab.dur * (+fx.stAnimLoops || 1) / N : 1 / fps;
   if (mode === 'anim' && ab && ab.dur * (+fx.stAnimLoops || 1) > 120) return toast('アニメーションが長すぎます（2分まで）。くり返す回数を減らしてください', 3000);
@@ -14776,7 +15214,7 @@ async function stuExportVideo() {
     try {
     for (let i = 0; i < N; i++) {
       if (cancelled || err) break;
-      sndCap.t = i / fps;
+      sndCap.t = i / fps; if (cmX) cmExStep(i, fps);
       if (vidOn) await stuVidExportFrame(stuVidTime(i / fps, vidT0));   // 背景の動画を、このコマの時刻に合わせる
       let src = canvas;
       if (fx.stMBlur && i > 0) {
@@ -14849,7 +15287,7 @@ async function stuExportVideo() {
     if (stuClock !== null) stuTimeEnd(); studio.turn = turn0; psc.exp = null; stuRestoreSize(); procShow('');
     if (sfxMaster && mute !== null) sfxMaster.gain.value = mute;
     toast('動画を書き出せませんでした: ' + (e.message || e), 4000);
-  } finally { sndCap.on = false; sndCap.ev = []; if (animFroze) studio.frame = null; stuVidExportEnd(); studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true);  updateFxButtons(true); if ($('modal').hidden) workBack(); }   // やめた時・失敗した時は、すぐ元の作業画面へ
+  } finally { cmp.xt = null; cmp.started = false; cmp.lt = 0; sndCap.on = false; sndCap.ev = []; if (animFroze) studio.frame = null; stuVidExportEnd(); studio.exporting = false; capturing = false; studio.cancel = null; $('procCancel') && ($('procCancel').hidden = true);  updateFxButtons(true); if ($('modal').hidden) workBack(); }   // やめた時・失敗した時は、すぐ元の作業画面へ
 }
 
 // ================= 🌌 星空・月・太陽を本当の方角に重ねる =================
@@ -21483,7 +21921,7 @@ function smInit() {
   const at = (k, n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * n), n); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; };
   smoke.a = { p: at('iP', 3), d: at('iD', 4), c: at('iC', 3) };
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false,
-    uniforms: { uT: { value: 0 }, uLife: { value: 16 }, uW: { value: 1 }, uDens: { value: 1 }, uWind: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3(0.3, 0.8, 0.5) }, uLit: { value: 1 }, uWob: { value: 0.1 }, uGo: { value: 1 }, uSoft: { value: 0.75 }, uGrow: { value: 1 }, uRoot: { value: 1.6 }, uAx: { value: new THREE.Vector4() }, uH0: { value: 0 }, uShr: { value: 0 }, uPw: { value: 0 }, uN: { value: smNoiseTex() } },
+    uniforms: { uT: { value: 0 }, uLife: { value: 16 }, uW: { value: 1 }, uDens: { value: 1 }, uWind: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3(0.3, 0.8, 0.5) }, uLt: { value: new THREE.Color(1, 1, 1) }, uLit: { value: 1 }, uWob: { value: 0.1 }, uGo: { value: 1 }, uSoft: { value: 0.75 }, uGrow: { value: 1 }, uRoot: { value: 1.6 }, uAx: { value: new THREE.Vector4() }, uH0: { value: 0 }, uShr: { value: 0 }, uPw: { value: 0 }, uN: { value: smNoiseTex() } },
     vertexShader: `attribute vec2 corner; attribute vec3 iP; attribute vec4 iD; attribute vec3 iC;
       uniform float uT, uLife, uW, uDens, uWob, uGo, uSoft, uGrow, uRoot, uH0, uShr, uPw; uniform vec3 uWind, uSun; uniform vec4 uAx; varying vec2 vP; varying float vE; varying vec2 vS; varying float vA; varying vec3 vC; varying vec3 vL;
       void main(){
@@ -21508,13 +21946,13 @@ function smInit() {
         float ea = abs(dot(normalize(c - cameraPosition), uAx.xyz)); ea *= ea; ea *= ea;   // 飛ぶ線を縦に見通す時は、粒が何重にも重なって真っ白になるので、その分だけ薄くする
         float x = age / uLife; vE = uGo * x; vA = (1.0 - uAx.w * ea) * mix(1.0, mix(0.80, 0.50, yg) / (sz * sz), uSoft) * iD.w * uDens * smoothstep(0.012, 0.11, age) * mix(1.0 - smoothstep(0.45, 1.0, x), pow(1.0 - smoothstep(0.12, 1.0, x), 1.25), uGo) *  mix(0.62, 0.30, min(1.0, age / 7.0));
       }`,
-    fragmentShader: `uniform sampler2D uN; uniform float uLit, uSoft; varying float vE; varying vec2 vP; varying vec2 vS; varying float vA; varying vec3 vC; varying vec3 vL;
+    fragmentShader: `uniform sampler2D uN; uniform vec3 uLt; uniform float uLit, uSoft; varying float vE; varying vec2 vP; varying vec2 vS; varying float vA; varying vec3 vC; varying vec3 vL;
       void main(){
         float r = length(vP); if (r > 1.0) discard; float n = texture2D(uN, vS).r, m = texture2D(uN, vS * 2.3 + 0.37).r, f = n * 0.65 + m * 0.35;
         float d = 1.0 - smoothstep(0.12, 0.92, r + (f - 0.5) * (0.85 + 0.9 * vE) + 0.22 * vE); float g = max(0.0, 1.0 - r * r); d = mix(d, g * g * clamp(1.05 + (f - 0.5) * 3.2 - 0.5 * vE, 0.0, 1.9), uSoft); float a = min(0.96, vA * d);   // 中心から外へ、なだらかに薄くする if (a < 0.004) discard;
         vec3 N = normalize(vec3(vP * 0.95 + (vec2(n, m) - 0.5) * 0.9, sqrt(max(0.05, 1.0 - r * r))));
         float l = mix(smoothstep(-0.55, 0.85, dot(N, vL)), 0.78, 0.22 * uSoft); float hi = max(vC.r, max(vC.g, vC.b)), lo = min(vC.r, min(vC.g, vC.b)), w = hi > 0.0 ? lo / hi : 1.0;   // w=白っぽさ（白い煙の陰は空の色で少し青い）
-        vec3 sh = mix(vC * 0.58, vC * vec3(0.50, 0.57, 0.68), w), c = mix(sh, mix(vC, vec3(hi), 0.10 * (1.0 - w)), l) * mix(0.93 + 0.14 * f, 0.84 + 0.30 * f, uSoft) * uLit;
+        vec3 sh = mix(vC * 0.58, vC * vec3(0.50, 0.57, 0.68), w), c = mix(sh, mix(vC, vec3(hi), 0.10 * (1.0 - w)), l) * mix(0.93 + 0.14 * f, 0.84 + 0.30 * f, uSoft) * uLit * uLt;
         gl_FragColor = vec4(c, a);
         #include <colorspace_fragment>
       }` });
@@ -21573,7 +22011,7 @@ function updateSmoke(dt) {
   else if (wd) { wdVec(U.uWind.value).multiplyScalar(fx.wdV / 13); U.uShr.value = fx.smAir * Math.max(0.12, 0.15 * fx.wdV); U.uWob.value = 0.012; }   // 1秒に全長（T-4は約13m）の何倍流れるか。乱れの速さは、風速の約12%
   else if (isOp) U.uWind.value.copy(FL.F0).multiplyScalar(-fx.smWind).addScaledVector(FL.Y, fx.smWind * 0.05).addScaledVector(new THREE.Vector3().crossVectors(FL.F0, FL.Y), fx.smWind * 0.35); else U.uWind.value.set(fx.smWind, fx.smWind * 0.06, fx.smWind * 0.35);
   if (cu && !wd) U.uWind.value.multiplyScalar(0.2);   // 絵を描く課目なので、おまかせの時は、ほとんど流さない（ハートと矢の形を保つ）
-  if (sun) U.uSun.value.copy(sun.position).sub(sun.target ? sun.target.position : new THREE.Vector3()).normalize(); smoke.mesh.visible = smoke.n > 0;
+  cmSmoke(U.uLt); if (sun) U.uSun.value.copy(sun.position).sub(sun.target ? sun.target.position : new THREE.Vector3()).normalize(); smoke.mesh.visible = smoke.n > 0;
   const lab = !fx.smOn ? '' : smStateAt(smNow()) ? '💨 止める' : '💨 出す'; if (lab !== smoke.btn) smUI();
 }
 function smUI() {
@@ -26172,7 +26610,7 @@ function initFXPanel() {
     chipRow2('lnSiteChips', Object.assign({ auto: '✨ 自動（ロケットに合わせる）' }, Object.fromEntries(Object.entries(LN_SITE).map(([k, v]) => [k, v[0]]))), 'lnPlace'); fxRefreshers.push(epInfo); epInfo(); { const inf = () => { $('lnSiteInfo').textContent = { ksc: 'フロリダ。まっすぐな砂浜と潟、組立棟へ続く2本筋の道、高さ88mの給水塔、赤い鉄塔。', tane: '海へ突き出た岬、青緑の浅瀬と緑の丘、紅白の避雷鉄塔2本（75.5m）、灰色の移動発射台、白い組立棟。', star: 'テキサスの干潟と砂丘、アームの付いた塔（隣にもう1本）、横置きのタンク群、浜で終わる国道。' }[lnPlace()] || ''; }; fxRefreshers.push(inf); inf(); $('lnSiteChips').addEventListener('click', () => setTimeout(() => { inf(); re(); }, 0)); } chipRow2('lnSeasChips', LN_SEAS, 'lnSeas'); chipRow2('lnCntChips', { heavy: '重い衝撃音', horn: '低い警報', beep: '電子音', none: 'なし' }, 'lnCnt'); chipRow2('lnVoChips', { male: '英語・男性', female: '英語・女性', off: 'なし' }, 'lnVo'); $('lnVoChips').addEventListener('click', () => setTimeout(() => lnVoice(3), 0)); $('lnCntChips').addEventListener('click', () => setTimeout(() => { lnBeep(3); }, 0));
     chipRow2('plShapeChips', { round: '⭕ 円', sq: '⬜ 四角' }, 'plShape'); $('plShapeChips').addEventListener('click', () => plMap()); chipRow2('plLodChips', { lod2: '🏢 くわしい形＋写真（重い）', lod2n: '🏢 くわしい形・写真なし', lod1: '📦 箱の形（軽い）' }, 'plLod'); chipRow2('plTexChips', { std: '標準（軽い）', high: '高精細', raw: '最高' }, 'plTex'); chipRow2('plGndChips', { photo: '📷 航空写真', map: '🗺 地図', plain: '⬜ 無地', none: 'なし' }, 'plGnd'); chipRow2('plLookChips', { real: '🏢 本物の色', white: '⬜ 白い模型', height: '🌈 高さで色分け' }, 'plLook'); $('plLookChips').addEventListener('click', () => { for (const m of models) if (m.city) plMats(m); }); plSetup();
     chipRow2('drLookChips', { fwd: '⬆ 進む方を見る', tgt: '🎯 選んだ所を見続ける', down: '⬇ 真下を見る' }, 'drLook'); $('drLookChips').addEventListener('click', () => drUi()); for (const k of ['drAvoid', 'drFarG']) $(k).addEventListener('change', () => { if (k === 'drFarG' && DRN.on && $(k).checked) { fx.drFarG = true; drFar(); } setTimeout(drUi, 0); }); drSetup();
-    chipRow2('nlStyChips', { photo: '🖼 写真に合わせる', grid: '▦ 規則正しく並べる' }, 'nlSty'); npSetup(); blSetup(); bxSetup(); chipRow2('bxFpsChips', { 24: '24コマ', 30: '30コマ', 60: '60コマ' }, 'bxFps'); chipRow2('bxModeChips', { path: '🛤 置いた道を動く', turn: '🔄 カメラが回る', still: '📷 今の1コマだけ' }, 'bxMode'); chipRow2('bxSkyChips', { auto: 'おまかせ', sky: '☁️ 本物の空', app: '🎬 アプリの背景' }, 'bxSky'); chipRow2('blFpsChips', { 24: '24コマ', 30: '30コマ', 60: '60コマ' }, 'blFps'); chipRow2('nlModeChips', { auto: '🌙 暗くなったら点ける', on: '💡 いつも点ける', off: '消す' }, 'nlMode'); $('nlModeChips').addEventListener('click', () => setTimeout(nlUi, 200)); $('nlGo').addEventListener('click', () => { fx.plMin = 1200; fx.plLink = true; fx.plPlay = false; if (fx.nlMode === 'off') fx.nlMode = 'auto'; saveFX(); refreshFXPanel(); setTimeout(nlUi, 200); }); fxRefreshers.push(nlUi); for (const e of ['plMin', 'plDay']) $(e).addEventListener('input', () => setTimeout(nlUi, 100));
+    chipRow2('nlStyChips', { photo: '🖼 写真に合わせる', grid: '▦ 規則正しく並べる' }, 'nlSty'); npSetup(); blSetup(); bxSetup(); cmSetup(chipRow2); chipRow2('bxFpsChips', { 24: '24コマ', 30: '30コマ', 60: '60コマ' }, 'bxFps'); chipRow2('bxModeChips', { path: '🛤 置いた道を動く', turn: '🔄 カメラが回る', still: '📷 今の1コマだけ' }, 'bxMode'); chipRow2('bxSkyChips', { auto: 'おまかせ', sky: '☁️ 本物の空', app: '🎬 アプリの背景' }, 'bxSky'); chipRow2('blFpsChips', { 24: '24コマ', 30: '30コマ', 60: '60コマ' }, 'blFps'); chipRow2('nlModeChips', { auto: '🌙 暗くなったら点ける', on: '💡 いつも点ける', off: '消す' }, 'nlMode'); $('nlModeChips').addEventListener('click', () => setTimeout(nlUi, 200)); $('nlGo').addEventListener('click', () => { fx.plMin = 1200; fx.plLink = true; fx.plPlay = false; if (fx.nlMode === 'off') fx.nlMode = 'auto'; saveFX(); refreshFXPanel(); setTimeout(nlUi, 200); }); fxRefreshers.push(nlUi); for (const e of ['plMin', 'plDay']) $(e).addEventListener('input', () => setTimeout(nlUi, 100));
     for (const k of ['nlSgA', 'nlLate', 'nlRed', 'drAvoid', 'drFarG', 'drLoop', 'plAuto', 'plFlat', 'plCred', 'plLink', 'plLoop', 'plFine', 'plSky']) { $(k).checked = fx[k]; $(k).addEventListener('change', () => { fx[k] = $(k).checked; saveFX(); }); fxRefreshers.push(() => { $(k).checked = fx[k]; }); }
     chipRow2('lnSlWhenChips', { dusk: '🌆 夕方（日の入りの後）', dawn: '🌅 明け方（日の出の前）' }, 'lnSlWhen'); chipRow2('lnTodChips', Object.fromEntries(Object.entries(LN_TOD).map(([k, v]) => [k, v.name])), 'lnTod'); chipRow2('lnLandChips', { cape: '🏝 発射場の景色', sky: '☁️ 空だけ', keep: '🖼 今の背景のまま' }, 'lnLand'); chipRow2('lnTxtChips', { both: '数字と中継風', big: '大きな数字', tv: '中継風（時刻・速度・高度）', none: '出さない' }, 'lnTxt'); chipRow2('lnStandChips', { auto: '✨ 自動', up: 'そのまま', flip: '🔃 上下を逆に' }, 'lnStand');
     for (const id of ['lnStandChips']) $(id).addEventListener('click', () => setTimeout(re, 0));
@@ -26386,7 +26824,7 @@ function initFXPanel() {
   $('stGround').addEventListener('change', e => { fx.stGround = e.target.checked; saveFX(); });
   chipRow2('p3AiChips', Object.fromEntries(Object.entries(P3_AI).map(([k, v]) => [k, v[0]])), 'p3AiModel');
   $('p3AiBtn').addEventListener('click', () => { if (!studio.on) setStudio(true); p3AiDepth(); });
-  $('p3AiDelS').addEventListener('click', () => p3AiDelete('small')); $('p3AiDelB').addEventListener('click', () => p3AiDelete('base'));
+  $('p3AiDelS').addEventListener('click', () => p3AiDelete('small')); $('p3AiDelB').addEventListener('click', () => p3AiDelete('base')); $('p3AiDel3').addEventListener('click', () => p3AiDelete('v3'));
   $('p3AiDelAll').addEventListener('click', () => p3AiDelete('all'));
   p3AiStorageShow();
   p3Restore();
@@ -27117,7 +27555,7 @@ function initFXPanel() {
       // 箱に出す今の値: 見出しの一言 → 入り切り → 選んでいる項目 → 最初のつまみの値
       const auto = els => {
         const o = { v: '', off: false, na: false }; for (const e of els) { if (e.classList.contains('na')) o.na = true; }
-        const h = els[0] && els[0].querySelector(':scope > .subh'), da = h && h.dataset.a || ''; if (h && /^(rk|ap)S\d/.test(h.id) && da) { o.v = da; return o; }
+        const h = els[0] && els[0].querySelector(':scope > .subh'), da = h && h.dataset.a || ''; if (h && /^(rk|ap|cm)S\d/.test(h.id) && da) { o.v = da; return o; }
         const vis = (x, e) => { const q = x.closest('[hidden]'); return !q || !e.contains(q); }, sh = c => { const t = c.textContent.trim(); return strip(t) || t; };
         let f = null; for (const e of els) { f = e.matches('input,.chip') ? e : e.querySelector('input,.chip'); if (f) break; }
         if (f && f.type === 'checkbox') { const l = (f.closest('label') || f).textContent; if (/(使う|出す|付ける|表示|入れる|光らせ|つける|描く|回す|動かす|敷く|流す|かける|にする|補正|追う|ぼか|オン)/.test(l)) { o.v = f.checked ? '入り' : '切り'; o.off = !f.checked; return o; } }
@@ -27145,8 +27583,13 @@ function initFXPanel() {
           [4, '静止画の書き出し', '⚪ 静止画の設定'], [4, '動画の書き出し', '🔴 動画の設定'], [4, '動画の音', '🎵 動画の音'], [4, '場面をBlenderへ', '📦 Blender'], [4, '画質とスタイル>動画の質', '動画の質'], [4, '画質とスタイル>編集アプリ', '編集アプリ用'], [4, '画質とスタイル>どの書き出し', '📋 対応の一覧'], [4, '画質とスタイル>*', '画質の基本']],
           act: () => [[4, 'still', '⚪ 静止画を出す', '書き出し', () => { close(); stuExportStill(); }], [4, 'mov', '🔴 動画を出す', '書き出し', () => { close(); stuExportVideo(); }, 1]] }
       };
+      FLOW.cmp = { st: ['1 動画', '2 奥行', '3 動き', '4 配置', '5 前後', '6 仕上'], n: [
+          [0, '動画に3Dを合成>cmS1', '🎬 動画'], [0, '動画に3Dを合成>*', '👉 次にすること'], [1, '動画に3Dを合成>cmS2', '🤖 奥行き'], [2, '動画に3Dを合成>cmS3', '🧭 動きを追う'], [3, '動画に3Dを合成>cmS4', '📍 3Dを置く'],
+          [4, '動画に3Dを合成>cmS5', '✂️ 前後を直す'], [4, '動画に3Dを合成>cmS7', '🏢 ビルの面'], [4, 'ライトと影>キーライト', '💡 光の向き'], [4, 'ライトと影>=影', '🌑 影'], [4, '背景になじませる', '🤝 色をなじませる'], [4, '画質とスタイル>色の仕上げ', '🎨 色の仕上げ'],
+          [5, '動画に3Dを合成>cmS6', '🏁 仕上げ'], [5, '動画の書き出し', '⚙️ 動画の設定'], [5, '動画の音', '🎵 動画の音'], [5, '場面をBlenderへ', '📦 Blenderの設定']],
+          act: () => [[5, 'run', studio.vid && studio.vid.play ? '⏸ 止める' : '▶ 合成を再生', '頭から', () => $('cmPlay').click()], [5, 'mov', '🔴 動画を出す', '書き出し', () => $('cmMovie').click(), 1]] };
       const SHORT = { 'ダイヤモンドダスト・サンピラー・ムーンピラー': '氷の粒・光の柱', '人物にエフェクト': '体につける効果', 'グリップを色で追う': 'おもちゃの刀を追う', 'ウォークスルー': '道を決めて動かす', '録画の画質': '録画の画質', '戦車・車の足回り': '足回り' };
-      const KIND = { air: '✈️ 飛行機', rk: '🚀 ロケット', pl: '🏙️ 街', look: '🎬 スタジオ', nat: '🌌 自然・空', man: '🧍 人物', atk: '💥 攻撃・爆発', veh: '🛡️ 戦車・戦艦', mdl: '📦 モデル', snd: '🔊 音・設定' }, built = {};
+      const KIND = { cmp: '🎞 動画に合成', air: '✈️ 飛行機', rk: '🚀 ロケット', pl: '🏙️ 街', look: '🎬 スタジオ', nat: '🌌 自然・空', man: '🧍 人物', atk: '💥 攻撃・爆発', veh: '🛡️ 戦車・戦艦', mdl: '📦 モデル', snd: '🔊 音・設定' }, built = {};
       const bld = kd => built[kd] || (built[kd] = (() => {   // 図の骨組み（部品への参照）を作る
         const X = index(), L = [], ST = []; if (FLOW[kd]) { FLOW[kd].n.forEach(([si, q, t], i) => { const [a, u] = q.split('>'), c = a === '質感' || a === '色調' ? X.find(z => z.t === a) : S0(a); if (!c) return console.warn('見取り図: 見出しがありません', q); let els, sec = false; if (u === '*') { if (!c.has) return; els = c.loose; } else if (u) { const e = u[0] === '=' ? c.subs.find(z => z.n === u.slice(1)) : c.subs.find(z => z.id === u || z.t.includes(u)); if (!e) return console.warn('見取り図: 中項目がありません', q); els = [e.e]; } else { els = [...c.loose, ...c.subs.map(z => z.e)]; sec = c.subs.length > 0; } L.push({ s: si, id: 'n' + i, t, els, sec }); }); return { L, ST: FLOW[kd].st }; }
         const C = X.filter(c => c.tab === kd), solo = C.filter(c => c.subs.length < 2); let k = 0; if (solo.length) { ST.push(C.length === solo.length ? 'すべて' : '単独の効果'); for (const c of solo) L.push({ s: 0, id: 'n' + k++, t: SHORT[c.n] || c.n, ic: c.ic, els: [...c.loose, ...c.subs.map(z => z.e)], sec: c.subs.length > 0 }); }
@@ -27196,7 +27639,7 @@ function initFXPanel() {
       const close = () => { if (V.hidden) return; giveBack(); Ed.innerHTML = ''; st.sel = ''; V.hidden = true; clearInterval(st.tm); $('mapBtn').classList.remove('on'); refreshFXPanel(); };
       const setKind = kd => { if (!KIND[kd]) kd = 'air'; giveBack(); Ed.innerHTML = ''; st.sel = ''; $('fxPanel')._apHome(); index(); kind = kd; try { localStorage.setItem('arcam_map', kd); } catch (e) {} $('mapKp').value = kd; for (const b of $('mapKs').children) { const o = b.dataset.k === kd; b.classList.toggle('on', o); if (o) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } st.key = ''; st.tt = null; layout(); G.scrollTop = G.scrollLeft = 0; openNode(''); };
       for (const [k, t] of Object.entries(KIND)) { const o = el('option', '', t.replace(/^\S+\s/, '')); o.value = k; $('mapKp').appendChild(o); const b = el('button', '', t); b.type = 'button'; b.dataset.k = k; b.addEventListener('click', () => setKind(k)); $('mapKs').appendChild(b); } $('mapKp').addEventListener('change', e => setKind(e.target.value));
-      walk.mapGoto = t => { const has = () => st.list.find(n => n.els && !n.act && n.els.some(q => (typeof q === 'string' ? find(q) : [q]).some(e => e && (e === t || e.contains(t) || t.contains(e))))); let n = has(); if (!n) { const c = index().find(q => q.sc.contains(t) || q.loose.includes(t) || q.subs.some(z => z.e.contains(t))); if (!c || !KIND[c.tab]) return false; setKind(c.tab); n = has(); } if (!n) return false; openNode(n.id); return true; };
+      walk.mapGoto = t => { const has = () => st.list.find(n => n.els && !n.act && n.els.some(q => (typeof q === 'string' ? find(q) : [q]).some(e => e && (e === t || e.contains(t) || t.contains(e))))); let n = has(); if (!n) { const c = index().find(q => q.sc.contains(t) || q.loose.includes(t) || q.subs.some(z => z.e.contains(t))); if (!c || !KIND[c.tab]) return false; setKind(c.t.includes('動画に3Dを合成') ? 'cmp' : c.tab); n = has(); } if (!n) return false; openNode(n.id); return true; };
       walk.mapOpen = kd => open(kd); walk.mapDump = kd => { index(); return kd === 'air' ? null : bld(kd).L; };
       const open = kd => { if (fxOpen || panelOpen || sceneOpen || videoOpen) { fxOpen = panelOpen = sceneOpen = videoOpen = false; syncPanels(); } $('moreRow').hidden = true; $('moreBtn').classList.remove('on'); $('fxPanel')._apHome(); V.hidden = false; ui(); setKind(typeof kd === 'string' ? kd : (() => { try { return localStorage.getItem('arcam_map') || 'air'; } catch (e) { return 'air'; } })()); $('mapBtn').classList.add('on'); clearInterval(st.tm); st.tm = setInterval(draw, 350); };
       walk.mapClose = close; $('smZmM').addEventListener('click', () => open(walk.flight && walk.flight.ln ? 'rk' : 'air')); $('mapBtn').addEventListener('click', () => { if (V.hidden) open(); else close(); }); $('mapOpenP').addEventListener('click', () => { const b = document.querySelector('.fxTabs .on'); open(b && KIND[b.dataset.tab] ? b.dataset.tab : undefined); }); Ed.addEventListener('click', () => { walk.mapClk = true; setTimeout(() => { walk.mapClk = false; }, 0); }, true); $('mapX').addEventListener('click', close); $('mapBack').addEventListener('click', () => openNode('')); $('mapPv').addEventListener('click', () => step(-1)); $('mapNx').addEventListener('click', () => step(1)); $('mapSz').addEventListener('click', () => { st.big = !st.big; layout(); st.key = ''; draw(); });
